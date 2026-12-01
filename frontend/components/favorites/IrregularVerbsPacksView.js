@@ -421,6 +421,17 @@ function getStylesHtml() {
         align-items: center;
         gap: 8px;
       }
+      .ivp-verb-main.is-long {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .ivp-verb-main.is-long .ivp-row-actions {
+        order: -1;
+        justify-content: flex-end;
+        width: 100%;
+      }
       .ivp-forms-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -437,6 +448,13 @@ function getStylesHtml() {
         text-align: center;
         overflow-wrap: anywhere;
         border: 1px solid transparent;
+      }
+      .ivp-verb-main.is-long .ivp-form-cell {
+        font-size: 13px;
+        padding: 6px 4px;
+        overflow-wrap: normal;
+        word-break: normal;
+        white-space: nowrap;
       }
       .ivp-form-cell.is-v1 {
         color: var(--primary-color, #2563eb);
@@ -490,11 +508,6 @@ function getStylesHtml() {
         color: var(--text-muted, #64748b);
         font-weight: 600;
         overflow-wrap: anywhere;
-      }
-      .ivp-verb-trans {
-        font-size: 11.5px;
-        color: var(--text-muted, #94a3b8);
-        flex-shrink: 0;
       }
       .ivp-mastered-tag {
         color: #10b981;
@@ -688,14 +701,14 @@ export function renderIrregularVerbsPacksView(allWords = [], containerSelector =
 
       const rowsHtml = pack.words.map((w) => {
         const { v1, v2, v3 } = splitVerbForms(w.word);
+        const isLongVerb = Math.max(v1.length, v2.length, v3.length) >= 8 || (v1.length + v2.length + v3.length) >= 20;
         const mastered = isMasteredWord(w);
         const isFav = favSet.has(String(w.id));
         const translation = getWordTranslation(w) || w.translation || '';
-        const trans = w.transcription ? `/${String(w.transcription).replace(/^\/|\/$/g, '')}/` : '';
 
         return `
           <div class="ivp-verb-row ${mastered ? 'is-mastered' : ''}" data-word-id="${escapeHtml(w.id)}">
-            <div class="ivp-verb-main">
+            <div class="ivp-verb-main ${isLongVerb ? 'is-long' : ''}">
               <div class="ivp-forms-grid" dir="ltr">
                 <span class="ivp-form-cell is-v1">${escapeHtml(v1)}</span>
                 <span class="ivp-form-cell ${isHighlightV2 ? 'is-highlighted' : ''}">${escapeHtml(v2)}</span>
@@ -708,10 +721,7 @@ export function renderIrregularVerbsPacksView(allWords = [], containerSelector =
             </div>
             <div class="ivp-verb-meta">
               <span class="ivp-verb-tr">${escapeHtml(translation)}</span>
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                ${trans ? `<span class="ivp-verb-trans" dir="ltr">${escapeHtml(trans)}</span>` : ''}
-                ${mastered ? `<span class="ivp-mastered-tag">✓ ${escapeHtml(s.masteredLabel)}</span>` : ''}
-              </span>
+              ${mastered ? `<span class="ivp-mastered-tag">✓ ${escapeHtml(s.masteredLabel)}</span>` : ''}
             </div>
           </div>
         `;

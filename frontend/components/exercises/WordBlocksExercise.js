@@ -115,14 +115,16 @@ export function renderWordBlocksExercise(container, wordObj, allWords, onWordSol
     };
   });
 
-  // 2. Build letter tiles (target letters + 3 traps)
+  // 2. Build letter tiles: ONE tile per unique letter (+ 3 traps).
+  // A repeated letter (e.g. BROADCAST: A, B... ) stays in the pool until its last occurrence is placed.
   const letterChars = chars.filter((c) => /[a-zA-Z]/.test(c)).map((c) => c.toUpperCase());
+  const uniqueLetterChars = Array.from(new Set(letterChars));
   const trapLetters = getTrapLetters(rawWord, allWords);
 
   let tileCounter = 0;
   const tiles = [];
 
-  letterChars.forEach((ch) => {
+  uniqueLetterChars.forEach((ch) => {
     tiles.push({
       id: `tile_${tileCounter++}`,
       letter: ch,
@@ -166,6 +168,24 @@ export function renderWordBlocksExercise(container, wordObj, allWords, onWordSol
 
   const slotsRowEl = container.querySelector('#wb-slots-row');
   const poolGridEl = container.querySelector('#wb-pool-grid');
+
+  // True while some still-open slot needs this letter (tile must stay usable in the pool)
+  function isLetterStillNeeded(letter) {
+    return slots.some((s) => !s.isLocked && !s.isPunctuation && s.char === letter);
+  }
+
+  // After a correct placement: keep the tile in the pool if the letter repeats later in the word
+  function settleTileAfterCorrect(tile) {
+    if (isLetterStillNeeded(tile.letter)) {
+      tile.isPlaced = false;
+      tile.isLocked = false;
+    } else {
+      tile.isPlaced = true;
+      tile.isLocked = true;
+    }
+    tile.isYellow = false;
+    tile.isGray = false;
+  }
 
   function renderSlots() {
     if (!slotsRowEl) return;
@@ -280,10 +300,10 @@ export function renderWordBlocksExercise(container, wordObj, allWords, onWordSol
     const isCorrect = (tile.letter === targetSlot.char);
 
     if (isCorrect) {
-      // 1. CORRECT: locks green immediately in slot
+      // 1. CORRECT: locks green immediately in slot; tile stays in pool if the letter repeats
       targetSlot.isLocked = true;
       targetSlot.status = 'green';
-      tile.isLocked = true;
+      settleTileAfterCorrect(tile);
 
       renderSlots();
       renderPool();
@@ -375,24 +395,13 @@ export function renderWordBlocksExercise(container, wordObj, allWords, onWordSol
     if (!targetSlot) return;
 
     const neededChar = targetSlot.char;
-    let matchingTile = tiles.find((t) => t.letter === neededChar && !t.isLocked);
-    if (!matchingTile) {
-      matchingTile = tiles.find((t) => t.letter === neededChar);
-    }
+    const matchingTile = tiles.find((t) => t.letter === neededChar);
 
+    targetSlot.isLocked = true;
+    targetSlot.status = 'green';
     if (matchingTile) {
-      if (matchingTile.isPlaced) {
-        const oldSlot = slots.find((s) => s.currentTileId === matchingTile.id);
-        if (oldSlot) oldSlot.currentTileId = null;
-      }
-      matchingTile.isPlaced = true;
-      matchingTile.isLocked = true;
-      matchingTile.isGray = false;
-      matchingTile.isYellow = false;
-
       targetSlot.currentTileId = matchingTile.id;
-      targetSlot.isLocked = true;
-      targetSlot.status = 'green';
+      settleTileAfterCorrect(matchingTile);
     }
   }
 

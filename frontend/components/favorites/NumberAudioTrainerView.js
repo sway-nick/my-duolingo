@@ -249,7 +249,7 @@ function getStylesHtml() {
       .nat-listen-prompt {
         font-size: 15px;
         font-weight: 700;
-        margin: 4px 0 4px;
+        margin: 4px 0 20px;
       }
       .nat-replay-hint {
         font-size: 12.5px;
@@ -415,7 +415,6 @@ export function renderNumberAudioTrainerView(containerSelector = '#app-content',
             </svg>
           </button>
           <p class="nat-listen-prompt">${escapeHtml(s.listenPrompt)}</p>
-          <p class="nat-replay-hint">${escapeHtml(s.replayHint)}</p>
           <div class="nat-choices-grid" dir="ltr">
             ${q.choices.map((ch) => `
               <button type="button" class="nat-choice-btn" data-choice="${escapeHtml(ch)}">${escapeHtml(ch)}</button>

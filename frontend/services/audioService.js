@@ -748,11 +748,14 @@ function preloadWordAudio(text, voiceAccentOverride = null) {
 let sharedWordAudioPlayer = null;
 let currentPlayingWordAudio = null;
 let activeAutoplayAudio = null;
+const activeWordAudioElements = new Set();
 
 function trackPlayingAudio(audio) {
   currentPlayingWordAudio = audio;
   if (!audio) return;
+  activeWordAudioElements.add(audio);
   const clear = () => {
+    activeWordAudioElements.delete(audio);
     if (currentPlayingWordAudio === audio) {
       currentPlayingWordAudio = null;
     }
@@ -775,10 +778,22 @@ function getSharedWordAudioPlayer() {
 // finished downloading late can never be heard on top of the next quiz word.
 let speakGeneration = 0;
 let activeSpeakWatchdogId = null;
+let wordAudioPending = false;
 // If studio audio has not started within this time after the request, it is abandoned and the
 // word is spoken with instant device TTS instead (no "word heard 3-7 seconds later" effect).
 const SPEAK_MAX_LATENCY_MS = 2500;
 let nativeWordTtsActive = false;
+let nativeWordTtsUtteranceId = null;
+let nativeWordTtsFallbackTimer = null;
+
+function clearNativeWordTtsState() {
+  nativeWordTtsActive = false;
+  nativeWordTtsUtteranceId = null;
+  if (nativeWordTtsFallbackTimer) {
+    clearTimeout(nativeWordTtsFallbackTimer);
+    nativeWordTtsFallbackTimer = null;
+  }
+}
 
 function abortAudioElement(el) {
   if (!el) return;
@@ -799,37 +814,54 @@ function abortAudioElement(el) {
  */
 function cancelPendingWordSpeech() {
   speakGeneration += 1;
+  wordAudioPending = false;
+  if (activeSpeakWatchdogId) {
+    clearTimeout(activeSpeakWatchdogId);
+    activeSpeakWatchdogId = null;
+  }
 }
 
 /**
  * Stops whatever word audio is currently audible (studio mp3, Web Speech, native TTS started by
  * speakWord) without touching SFX.
+ * NOTE: Does NOT increment speakGeneration so speakWord() can call it right after setting gen.
  */
 function stopWordPlayback() {
+  wordAudioPending = false;
   if (activeSpeakWatchdogId) {
     clearTimeout(activeSpeakWatchdogId);
     activeSpeakWatchdogId = null;
   }
+  clearNativeWordTtsState();
   if (typeof window === 'undefined') return;
   if ('speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
     } catch (e) {}
   }
-  if (nativeWordTtsActive) {
-    nativeWordTtsActive = false;
-    try {
-      if (window.AndroidAudioBridge && typeof window.AndroidAudioBridge.stopSpeech === 'function') {
-        window.AndroidAudioBridge.stopSpeech();
-      }
-    } catch (e) {}
+  try {
+    if (window.AndroidAudioBridge && typeof window.AndroidAudioBridge.stopSpeech === 'function') {
+      window.AndroidAudioBridge.stopSpeech();
+    }
+  } catch (e) {}
+  for (const el of activeWordAudioElements) {
+    abortAudioElement(el);
   }
+  activeWordAudioElements.clear();
   if (currentPlayingWordAudio) {
     abortAudioElement(currentPlayingWordAudio);
+    currentPlayingWordAudio = null;
   }
-  if (sharedWordAudioPlayer && sharedWordAudioPlayer !== currentPlayingWordAudio) {
+  if (sharedWordAudioPlayer) {
     abortAudioElement(sharedWordAudioPlayer);
   }
+  try {
+    for (const cachedEl of audioCache.values()) {
+      if (cachedEl && !cachedEl.paused) {
+        abortAudioElement(cachedEl);
+      }
+    }
+  } catch (e) {}
 }
 
 function speakWithSpeechSynthesis(text, lang, isTurtleMode, gender) {
@@ -837,17 +869,43 @@ function speakWithSpeechSynthesis(text, lang, isTurtleMode, gender) {
   // Android WebView usually has no Web Speech voices: prefer the native TTS bridge
   if (window.AndroidAudioBridge && typeof window.AndroidAudioBridge.speakText === 'function') {
     try {
+      const utteranceId = 'tts_word_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      clearNativeWordTtsState();
+      nativeWordTtsActive = true;
+      nativeWordTtsUtteranceId = utteranceId;
+
+      const prevHandler = typeof window.onNativeTtsComplete === 'function' ? window.onNativeTtsComplete : null;
+      window.onNativeTtsComplete = (doneId) => {
+        if (!doneId || doneId === utteranceId) {
+          clearNativeWordTtsState();
+          if (window.onNativeTtsComplete) {
+            window.onNativeTtsComplete = prevHandler && prevHandler !== window.onNativeTtsComplete ? prevHandler : null;
+          }
+        } else if (prevHandler) {
+          try { prevHandler(doneId); } catch (_) {}
+        }
+      };
+
+      const safetyMs = Math.max(2500, String(text || '').length * 160);
+      nativeWordTtsFallbackTimer = setTimeout(() => {
+        if (nativeWordTtsUtteranceId === utteranceId) {
+          clearNativeWordTtsState();
+        }
+      }, safetyMs);
+
       const started = window.AndroidAudioBridge.speakText(
         text,
         lang || 'en-US',
-        'tts_word_' + Date.now(),
+        utteranceId,
         isTurtleMode ? 0.6 : 0.9
       );
       if (started) {
-        nativeWordTtsActive = true;
         return;
       }
-    } catch (e) {}
+      clearNativeWordTtsState();
+    } catch (e) {
+      clearNativeWordTtsState();
+    }
   }
   if (!('speechSynthesis' in window)) return;
   try {
@@ -887,6 +945,7 @@ function speakWord(text, wordId = null, lang = null, voiceAccentOverride = null,
   const gen = speakGeneration;
   const isStale = () => gen !== speakGeneration;
   stopWordPlayback();
+  wordAudioPending = true;
 
   // 2. Track consecutive clicks for Turtle Mode (🐢 slow speed on every 3rd playback: 3, 6, 9...)
   try {
@@ -936,12 +995,14 @@ function speakWord(text, wordId = null, lang = null, voiceAccentOverride = null,
       clearWatchdogAndListeners();
       return;
     }
+    wordAudioPending = false;
     audioStarted = true;
     clearWatchdogAndListeners();
   };
 
   const ttsFallback = () => {
     if (isStale() || audioStarted) return;
+    wordAudioPending = false;
     audioStarted = true;
     clearWatchdogAndListeners();
     speakWithSpeechSynthesis(text, targetLang, isTurtleMode, isUk ? 'uk' : 'us');
@@ -964,6 +1025,7 @@ function speakWord(text, wordId = null, lang = null, voiceAccentOverride = null,
       markAudioStarted();
       return;
     }
+    wordAudioPending = false;
     audioStarted = true;
     speakGeneration += 1; // abandon the slow chain of this request
     clearWatchdogAndListeners();
@@ -1151,6 +1213,14 @@ function playFartSound() {
 }
 
 function isWordAudioPlaying() {
+  if (wordAudioPending || nativeWordTtsActive) {
+    return true;
+  }
+  for (const el of activeWordAudioElements) {
+    if (el && !el.paused && !el.ended) {
+      return true;
+    }
+  }
   if (currentPlayingWordAudio && !currentPlayingWordAudio.paused && !currentPlayingWordAudio.ended && currentPlayingWordAudio.currentTime > 0) {
     return true;
   }
@@ -1965,6 +2035,7 @@ const playAudio = speakWord;
 
 export const AudioService = {
   cancelPendingWordSpeech,
+  stopWordPlayback,
   speakWord,
   speakWordAsync,
   speakTextInLangAsync,
@@ -2012,6 +2083,7 @@ export default AudioService;
 export {
   speakWord,
   cancelPendingWordSpeech,
+  stopWordPlayback,
   speakWordAsync,
   speakTextInLangAsync,
   stopAllAudio,

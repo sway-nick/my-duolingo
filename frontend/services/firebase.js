@@ -934,8 +934,76 @@ export async function saveUserProgressFirestore(userId, wordId, progressObj) {
   }
 }
 
+const STAGE_RANK = { new: 0, quiz: 1, pairs: 2, test: 3, mastered: 4 };
+
+export function mergeWordProgressEntry(a, b) {
+  const objA = (a && typeof a === 'object') ? a : {};
+  const objB = (b && typeof b === 'object') ? b : {};
+  const known = Boolean(objA.known || objB.known);
+  const inputCorrect = Math.max(Number(objA.inputCorrect) || 0, Number(objB.inputCorrect) || 0);
+  const mastered = Boolean(objA.mastered || objB.mastered || known);
+  const seenInCards = Boolean(objA.seenInCards || objB.seenInCards || mastered);
+  const rankA = STAGE_RANK[objA.stage] || 0;
+  const rankB = STAGE_RANK[objB.stage] || 0;
+  const bestStage = mastered
+    ? 'mastered'
+    : (rankB >= rankA ? (objB.stage || objA.stage || 'new') : (objA.stage || 'new'));
+  const mAtA = Number(objA.masteredAt) || 0;
+  const mAtB = Number(objB.masteredAt) || 0;
+  const masteredAt = (mAtA && mAtB) ? Math.min(mAtA, mAtB) : (mAtA || mAtB || null);
+
+  const merged = {
+    ...objA,
+    ...objB,
+    correct: Math.max(Number(objA.correct) || 0, Number(objB.correct) || 0),
+    error: Math.max(Number(objA.error) || 0, Number(objB.error) || 0),
+    quizCorrect: Math.max(Number(objA.quizCorrect) || 0, Number(objB.quizCorrect) || 0),
+    pairsCorrect: Math.max(Number(objA.pairsCorrect) || 0, Number(objB.pairsCorrect) || 0),
+    inputCorrect,
+    hardCount: Math.max(Number(objA.hardCount) || 0, Number(objB.hardCount) || 0),
+    quizMistakes: Math.max(Number(objA.quizMistakes) || 0, Number(objB.quizMistakes) || 0),
+    pairsMistakes: Math.max(Number(objA.pairsMistakes) || 0, Number(objB.pairsMistakes) || 0),
+    inputMistakes: Math.max(Number(objA.inputMistakes) || 0, Number(objB.inputMistakes) || 0),
+    lastPracticed: Math.max(Number(objA.lastPracticed) || 0, Number(objB.lastPracticed) || 0),
+    lastReviewedAt: Math.max(Number(objA.lastReviewedAt) || 0, Number(objB.lastReviewedAt) || 0),
+    lastReviewed: Math.max(Number(objA.lastReviewed) || 0, Number(objB.lastReviewed) || 0),
+    seenInCards,
+    known,
+    mastered,
+    masteredAt,
+    stage: bestStage,
+    needsTestRepeat: mastered ? false : Boolean(objB.needsTestRepeat ?? objA.needsTestRepeat),
+  };
+  return merged;
+}
+
+async function fetchAllProgressSubcollectionDocs(uid, authHeaders) {
+  const config = getFirebaseConfig();
+  const docs = [];
+  let pageToken = '';
+  let pages = 0;
+  const MAX_PAGES = 50; // up to 15,000 word docs
+  do {
+    let pageUrl = `${getFirestoreBase()}/users/${encodeURIComponent(uid)}/progress?pageSize=300&key=${config.apiKey}`;
+    if (pageToken) {
+      pageUrl += `&pageToken=${encodeURIComponent(pageToken)}`;
+    }
+    const res = await firestoreFetch(pageUrl, { headers: authHeaders }).catch(() => null);
+    if (!res || !res.ok) break;
+    const data = await res.json().catch(() => null);
+    if (!data) break;
+    if (Array.isArray(data.documents)) {
+      docs.push(...data.documents);
+    }
+    pageToken = data.nextPageToken || '';
+    pages += 1;
+  } while (pageToken && pages < MAX_PAGES);
+  return docs;
+}
+
 export async function saveBulkProgressFirestore(userId, progressMap) {
-  if (!userId || !progressMap) return;
+  if (!userId || !progressMap || typeof progressMap !== 'object') return;
+  if (Object.keys(progressMap).length === 0) return;
   const uid = getEffectiveFirestoreUid(userId);
   if (!uid) return;
   try {
@@ -962,10 +1030,9 @@ export async function loadUserProgressFirestore(userId, preloadedDataDocs = null
   const combinedMap = {};
   try {
     const authHeaders = getAuthHeaders();
-    // Fetch collections in parallel — listing collections returns 200 OK with empty array, NEVER 404!
-    // If preloadedDataDocs is provided by loadFullUserDataFirestore, skip the duplicate /data fetch!
-    const [subRes, dataColRes] = await Promise.all([
-      firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/progress`), { headers: authHeaders }).catch(() => null),
+    // Fetch collections in parallel with full pagination — REST default caps list calls at 20 docs!
+    const [subDocs, dataColRes] = await Promise.all([
+      fetchAllProgressSubcollectionDocs(uid, authHeaders).catch(() => []),
       Array.isArray(preloadedDataDocs)
         ? Promise.resolve(null)
         : firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data`), { headers: authHeaders }).catch(() => null)
@@ -979,25 +1046,27 @@ export async function loadUserProgressFirestore(userId, preloadedDataDocs = null
       const progDoc = docs.find(d => (d.name ? d.name.split('/').pop() : '') === 'progress');
       if (progDoc?.fields?.progressJson?.stringValue) {
         try {
-          Object.assign(combinedMap, JSON.parse(progDoc.fields.progressJson.stringValue));
+          const bulk = JSON.parse(progDoc.fields.progressJson.stringValue);
+          if (bulk && typeof bulk === 'object') {
+            for (const [k, v] of Object.entries(bulk)) {
+              combinedMap[k] = mergeWordProgressEntry(combinedMap[k], v);
+            }
+          }
         } catch (e) {}
       }
     }
 
-    if (subRes && subRes.ok) {
-      const subData = await subRes.json();
-      if (Array.isArray(subData.documents)) {
-        for (const doc of subData.documents) {
-          const id = doc.name.split('/').pop();
-          const obj = {};
-          for (const [k, f] of Object.entries(doc.fields || {})) {
-            if ('stringValue' in f) obj[k] = f.stringValue;
-            else if ('integerValue' in f) obj[k] = Number(f.integerValue);
-            else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
-            else if ('booleanValue' in f) obj[k] = f.booleanValue;
-          }
-          combinedMap[id] = { ...(combinedMap[id] || {}), ...obj };
+    if (Array.isArray(subDocs)) {
+      for (const doc of subDocs) {
+        const id = doc.name.split('/').pop();
+        const obj = {};
+        for (const [k, f] of Object.entries(doc.fields || {})) {
+          if ('stringValue' in f) obj[k] = f.stringValue;
+          else if ('integerValue' in f) obj[k] = Number(f.integerValue);
+          else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
+          else if ('booleanValue' in f) obj[k] = f.booleanValue;
         }
+        combinedMap[id] = mergeWordProgressEntry(combinedMap[id], obj);
       }
     }
   } catch (err) {
@@ -2114,15 +2183,17 @@ export async function loadFullUserDataFirestore(userId) {
         return docs;
       };
 
-      // Fetch /users/{uid}, /users/{uid}/data, /users/{uid}/progress, and /users/{uid}/settings ONCE in parallel
-      const [subRes, userDocRes, dataDocs, setDocRes] = await Promise.all([
-        firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/progress`), { headers: authHeaders }).catch(() => null),
+      // Fetch /users/{uid}, /users/{uid}/data, /users/{uid}/progress (all paginated docs), and /users/{uid}/settings ONCE in parallel
+      const [subDocs, userDocRes, dataDocs, setDocRes] = await Promise.all([
+        fetchAllProgressSubcollectionDocs(uid, authHeaders).catch(() => []),
         firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}`), { headers: authHeaders }).catch(() => null),
         fetchAllDataDocs().catch(() => []),
         firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/settings`), { headers: authHeaders }).catch(() => null),
       ]);
 
       let progress = {};
+      let bulkProgressKeyCount = 0;
+      let bulkProgressMasteredCount = 0;
       let userProfile = {};
       let favorites = [];
       let deletedFavorites = [];
@@ -2181,7 +2252,15 @@ export async function loadFullUserDataFirestore(userId) {
             } else if (docName === 'progress') {
               if (doc.fields?.progressJson?.stringValue) {
                 try {
-                  Object.assign(progress, JSON.parse(doc.fields.progressJson.stringValue));
+                  const bulk = JSON.parse(doc.fields.progressJson.stringValue);
+                  if (bulk && typeof bulk === 'object') {
+                    bulkProgressKeyCount = Object.keys(bulk).length;
+                    for (const [k, v] of Object.entries(bulk)) {
+                      const merged = mergeWordProgressEntry(progress[k], v);
+                      progress[k] = merged;
+                      if (merged.mastered) bulkProgressMasteredCount += 1;
+                    }
+                  }
                 } catch (e) {}
               }
             } else if (docName === 'achievements') {
@@ -2203,21 +2282,18 @@ export async function loadFullUserDataFirestore(userId) {
         } catch (e) {}
       }
 
-      if (subRes && subRes.ok) {
+      if (Array.isArray(subDocs) && subDocs.length > 0) {
         try {
-          const subData = await subRes.json();
-          if (Array.isArray(subData.documents)) {
-            for (const doc of subData.documents) {
-              const id = doc.name.split('/').pop();
-              const obj = {};
-              for (const [k, f] of Object.entries(doc.fields || {})) {
-                if ('stringValue' in f) obj[k] = f.stringValue;
-                else if ('integerValue' in f) obj[k] = Number(f.integerValue);
-                else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
-                else if ('booleanValue' in f) obj[k] = f.booleanValue;
-              }
-              progress[id] = { ...(progress[id] || {}), ...obj };
+          for (const doc of subDocs) {
+            const id = doc.name.split('/').pop();
+            const obj = {};
+            for (const [k, f] of Object.entries(doc.fields || {})) {
+              if ('stringValue' in f) obj[k] = f.stringValue;
+              else if ('integerValue' in f) obj[k] = Number(f.integerValue);
+              else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
+              else if ('booleanValue' in f) obj[k] = f.booleanValue;
             }
+            progress[id] = mergeWordProgressEntry(progress[id], obj);
           }
         } catch (e) {}
       }
@@ -2262,6 +2338,8 @@ export async function loadFullUserDataFirestore(userId) {
 
       return {
         progress,
+        bulkProgressKeyCount,
+        bulkProgressMasteredCount,
         profile: userProfile,
         favorites,
         deletedFavorites: Array.from(new Set(deletedFavorites.map(String))),

@@ -25,7 +25,8 @@ import {
   saveUserAnalyticsFirestore,
   saveSessionFirestore,
   updateUserSessionSummaryFirestore,
-  loadFullUserDataFirestore
+  loadFullUserDataFirestore,
+  mergeWordProgressEntry
 } from './firebase.js?v=423.0';
 import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=423.0';
 import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=423.0';
@@ -124,7 +125,7 @@ function saveLocalUser(user) {
   localStorage.setItem('myduo_registered_users', JSON.stringify(users));
 }
 
-const WORDS_CACHE_VERSION = 'v423_es_latam_audit_7553';
+const WORDS_CACHE_VERSION = 'v424_irreg_clean_7550';
 const VOCAB_UPDATES_SYNC_TTL = 10 * 60 * 1000; // 10 minutes cooldown for /shared/vocabulary_updates
 let _lastVocabUpdatesSyncAt = 0;
 
@@ -2352,6 +2353,29 @@ async function saveProgress(wordId, isCorrect, method = 'cards', options = {}) {
 
 let hasPendingCloudSync = false;
 let autoSyncInterval = null;
+const cloudHydratedUids = new Set();
+let cloudSyncInFlightCount = 0;
+
+function mergeWordProgressMaps(...maps) {
+  const result = {};
+  for (const map of maps) {
+    if (!map || typeof map !== 'object') continue;
+    for (const [k, v] of Object.entries(map)) {
+      if (!v || typeof v !== 'object') continue;
+      result[k] = mergeWordProgressEntry(result[k], v);
+    }
+  }
+  return result;
+}
+
+function isCloudHydratedForUid(uid) {
+  return Boolean(uid && cloudHydratedUids.has(String(uid)));
+}
+
+function resetCloudHydrationStateForTests() {
+  cloudHydratedUids.clear();
+  cloudSyncInFlightCount = 0;
+}
 
 async function flushProgressQueue() {
   if (pendingProgressQueue.length === 0) return;
@@ -2386,6 +2410,7 @@ async function fetchUserDataFromCloud(userId = null, weekKey = null) {
   const firestoreUid = getFirestoreUserId(uId);
 
   // Fetch real-time progress, XP and data from Cloud Firestore (deduplicated: loadFullUserDataFirestore already includes progress & weeklyXpMap)
+  cloudSyncInFlightCount += 1;
   try {
     const hasDistinctFbUid = Boolean(fbUid && fbUid !== uId && fbUid !== detId && fbUid !== firestoreUid);
     const hasDistinctDetId = Boolean(detId && detId !== firestoreUid && detId !== fbUid);
@@ -2407,15 +2432,26 @@ async function fetchUserDataFromCloud(userId = null, weekKey = null) {
 
     const progKey = `progress_${uId}`;
     const localProg = JSON.parse(localStorage.getItem(progKey) || '{}');
-    const mergedProg = {
-      ...(fbDoc?.progress || {}),
-      ...(detDoc?.progress || {}),
-      ...(fullDoc?.progress || {}),
-      ...(progFb || {}),
-      ...(prog2 || {}),
-      ...(prog1 || {}),
-      ...localProg
-    };
+    const mergedProg = mergeWordProgressMaps(
+      fbDoc?.progress,
+      detDoc?.progress,
+      fullDoc?.progress,
+      progFb,
+      prog2,
+      prog1,
+      localProg
+    );
+
+    if (fullDoc !== null) {
+      cloudHydratedUids.add(String(firestoreUid));
+      const mergedKeysCount = Object.keys(mergedProg).length;
+      const mergedMasteredCount = Object.values(mergedProg).filter(isWordMastered).length;
+      const remoteBulkKeys = Number(fullDoc.bulkProgressKeyCount || 0);
+      const remoteBulkMastered = Number(fullDoc.bulkProgressMasteredCount || 0);
+      if (mergedKeysCount > 0 && (mergedKeysCount > remoteBulkKeys || mergedMasteredCount > remoteBulkMastered)) {
+        saveBulkProgressFirestore(firestoreUid, mergedProg).catch(() => {});
+      }
+    }
 
     const deletedFavs = getDeletedFavoritesSet(uId);
 
@@ -2693,6 +2729,8 @@ async function fetchUserDataFromCloud(userId = null, weekKey = null) {
     }
   } catch (fsErr) {
     console.warn('Firestore progress & XP load error:', fsErr);
+  } finally {
+    cloudSyncInFlightCount = Math.max(0, cloudSyncInFlightCount - 1);
   }
 
   return null;
@@ -2710,6 +2748,9 @@ function pushUserDataToCloud(userId = null, weekKey = null, immediate = false) {
     const wKey = weekKey || getIsoWeekKey();
     const firestoreUid = getFirestoreUserId(uId);
     if (!firestoreUid || String(firestoreUid).startsWith('guest')) return;
+    if (!cloudHydratedUids.has(String(firestoreUid)) || cloudSyncInFlightCount > 0) {
+      return;
+    }
 
     const progress = JSON.parse(localStorage.getItem(`progress_${uId}`) || '{}');
     const favorites = JSON.parse(localStorage.getItem(`favs_${uId}`) || '[]');
@@ -2726,13 +2767,17 @@ function pushUserDataToCloud(userId = null, weekKey = null, immediate = false) {
         reconcileWeeklyXpFirestore(firestoreUid, wKey, weeklyXp, userName, avatar).catch(() => {});
       }
       reconcileAllTimeXpFirestore(firestoreUid, userName, avatar).catch(() => {});
-      saveUserFavoritesFirestore(firestoreUid, favorites).catch(() => {});
       const delFavsList = Array.from(getDeletedFavoritesSet(uId));
+      if (favorites.length > 0 || delFavsList.length > 0) {
+        saveUserFavoritesFirestore(firestoreUid, favorites).catch(() => {});
+      }
       if (delFavsList.length > 0) {
         saveUserDeletedFavoritesFirestore(firestoreUid, delFavsList).catch(() => {});
       }
       saveUserSettingsFirestore(firestoreUid, settings).catch(() => {});
-      saveBulkProgressFirestore(firestoreUid, progress).catch(() => {});
+      if (progress && typeof progress === 'object' && Object.keys(progress).length > 0) {
+        saveBulkProgressFirestore(firestoreUid, progress).catch(() => {});
+      }
 
       const localNotes = getUserNotesLocal();
       if (Object.keys(localNotes).length > 0) {
@@ -2805,6 +2850,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('myduo:pre_logout', () => {
     flushProgressQueue();
     pushUserDataToCloud(null, null, true);
+    cloudHydratedUids.clear();
   });
   if (typeof document !== 'undefined') {
     document.addEventListener('pause', () => {
@@ -5385,6 +5431,9 @@ const ApiService = {
   getIsoWeekKey,
   fetchUserDataFromCloud,
   pushUserDataToCloud,
+  mergeWordProgressMaps,
+  isCloudHydratedForUid,
+  resetCloudHydrationStateForTests,
   collectLocalAchievementsSnapshot,
   mergeAchievementsSnapshots,
   applyAchievementsSnapshotToLocal,
@@ -5517,6 +5566,9 @@ export {
   resetMonthlyLeaderboard,
   fetchUserDataFromCloud,
   pushUserDataToCloud,
+  mergeWordProgressMaps,
+  isCloudHydratedForUid,
+  resetCloudHydrationStateForTests,
   collectLocalAchievementsSnapshot,
   mergeAchievementsSnapshots,
   applyAchievementsSnapshotToLocal,

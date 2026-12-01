@@ -1,6 +1,7 @@
 import {
   speakWord,
   cancelPendingWordSpeech,
+  stopWordPlayback,
   speakWordAsync,
   speakTextInLangAsync,
   stopAllAudio,
@@ -101,6 +102,7 @@ function getFavsAutoplayBtnContent(isPlaying) {
 
 function onNextAfterSpeech(onNext, minDelay = 1000, maxWait = 8000) {
   const start = Date.now();
+  const capturedToken = typeof window !== 'undefined' ? window.__trainingRenderToken : null;
   let speechEverActive = false;
   try {
     speechEverActive = typeof isWordAudioPlaying === 'function' ? isWordAudioPlaying() : false;
@@ -112,7 +114,10 @@ function onNextAfterSpeech(onNext, minDelay = 1000, maxWait = 8000) {
 
   function trigger() {
     if (hasTriggered) return;
+    if (typeof window !== 'undefined' && window.__trainingRenderToken !== capturedToken) return;
     hasTriggered = true;
+    try { cancelPendingWordSpeech(); } catch (e) {}
+    try { stopWordPlayback(); } catch (e) {}
     try {
       onNext();
     } catch (err) {
@@ -122,6 +127,7 @@ function onNextAfterSpeech(onNext, minDelay = 1000, maxWait = 8000) {
 
   function check() {
     if (hasTriggered) return;
+    if (typeof window !== 'undefined' && window.__trainingRenderToken !== capturedToken) return;
     try {
       const elapsed = Date.now() - start;
       let currentlySpeaking = false;
@@ -138,9 +144,9 @@ function onNextAfterSpeech(onNext, minDelay = 1000, maxWait = 8000) {
         speechEndedTimestamp = Date.now(); // Speech just finished!
       }
 
-      // 1. If audio was playing, give a full 1.0s (1000ms) pause AFTER audio finishes completely
+      // 1. If audio was playing, give a clean 700ms pause AFTER audio finishes completely
       if (speechEndedTimestamp !== null) {
-        if (Date.now() - speechEndedTimestamp >= 1000) {
+        if (Date.now() - speechEndedTimestamp >= 700) {
           trigger();
           return;
         }
@@ -406,9 +412,9 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
     window.__activePairsTimerInterval = null;
   }
 
-  // New card: drop the previous word's audio that is still downloading so it can't start
-  // playing late on top of this word (already audible audio is left to finish).
+  // New card: drop any pending or lingering playback from the previous card before auto-speak starts.
   try { cancelPendingWordSpeech(); } catch (e) {}
+  try { stopWordPlayback(); } catch (e) {}
   const renderToken = (window.__trainingRenderToken = (window.__trainingRenderToken || 0) + 1);
 
   if (currentWord && currentWord.word) {
@@ -1221,14 +1227,15 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
         if (seg.isSyllableBreak) {
           wordsHtml += `<div class="consonants-syllable-break" style="flex-basis: 100%; width: 100%; height: 6px;"></div>`;
         } else if (seg.isWordBreak) {
+          // Skip the space char index; spacing between words comes from the grid column gap so a
+          // wrapped word never starts with an invisible spacer (keeps rows perfectly centered).
           globalCharIndex++;
-          wordsHtml += `<div class="consonants-word-spacer" style="width: 10px; height: ${tileHeight}px; flex-shrink: 0;"></div>`;
         }
       });
 
       practiceArea.innerHTML = `
         <div class="consonants-quiz-container" style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 440px; margin: 0 auto; padding: 10px 0;">
-          <div class="consonants-word-grid" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; margin-bottom: 6px; width: 100%;">
+          <div class="consonants-word-grid" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin-bottom: 6px; width: 100%;">
             ${wordsHtml}
           </div>
           <div id="consonants-kb-mount" style="width: 100%;"></div>

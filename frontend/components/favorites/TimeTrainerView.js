@@ -1663,7 +1663,6 @@ export function renderTimeTrainerView(containerSelector = '#app-content', option
               </svg>
             </button>
             <p class="tt-listen-prompt">${escapeHtml(strings.listenPrompt)}</p>
-            <p class="tt-replay-hint">${escapeHtml(strings.replayHint)}</p>
           </div>
 
           <div class="tt-choices-grid">

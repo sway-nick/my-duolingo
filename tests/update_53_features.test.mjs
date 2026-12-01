@@ -930,3 +930,152 @@ test('Smart Course auto-return: completing any recommended step returns to Smart
     assert.ok(src.includes('_cancelSmartPathReturn'), `${relPath} must cancel Smart Path timer on Back/Retry`);
   }
 });
+
+test('Cloud Progress Recovery & Guard: monotonic merge, multi-page /progress/* pagination, and no empty overwrite before hydration', async () => {
+  const prevStorage = globalThis.localStorage;
+  const prevFetch = globalThis.fetch;
+  const store = new Map();
+  globalThis.localStorage = {
+    get length() { return store.size; },
+    key(i) { return Array.from(store.keys())[i] ?? null; },
+    getItem(k) { return store.has(String(k)) ? store.get(String(k)) : null; },
+    setItem(k, v) { store.set(String(k), String(v)); },
+    removeItem(k) { store.delete(String(k)); },
+    clear() { store.clear(); },
+  };
+
+  try {
+    const {
+      mergeWordProgressEntry,
+      loadFullUserDataFirestore,
+      saveBulkProgressFirestore,
+    } = await import('../frontend/services/firebase.js');
+    const apiMod = await import('../frontend/services/api.js');
+
+    // 1. Monotonic merge preserves mastered state & higher counters
+    const merged = mergeWordProgressEntry(
+      { mastered: true, known: true, inputCorrect: 2, quizCorrect: 4, stage: 'mastered', masteredAt: 1000, lastPracticed: 2000 },
+      { mastered: false, inputCorrect: 0, quizCorrect: 1, stage: 'quiz', needsTestRepeat: true, lastPracticed: 5000 }
+    );
+    assert.equal(merged.mastered, true, 'Mastered flag must never regress');
+    assert.equal(merged.stage, 'mastered', 'Mastered stage must never regress');
+    assert.equal(merged.needsTestRepeat, false, 'Mastered word must clear needsTestRepeat');
+    assert.equal(merged.inputCorrect, 2);
+    assert.equal(merged.quizCorrect, 4);
+    assert.equal(merged.lastPracticed, 5000);
+    assert.equal(merged.masteredAt, 1000);
+
+    // 2. Paginated /users/{uid}/progress recovery & auto-heal of smaller /data/progress
+    const uid = 'TestUserUid1234567890ABCD';
+    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({ user_id: uid, sub: uid, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
+    const mockJwt = `${header}.${payload}.`;
+    localStorage.setItem('myduo_firebase_user', JSON.stringify({ id: uid, idToken: mockJwt, expiresAt: Date.now() + 3600000 }));
+    localStorage.setItem('myduo_current_user', JSON.stringify({ id: uid, firebaseUid: uid, email: 'test@example.com', name: 'Test', idToken: mockJwt }));
+
+    const patchUrls = [];
+    const makeSubDoc = (wordId) => ({
+      name: `projects/english-breakfast-181ba/databases/(default)/documents/users/${uid}/progress/${wordId}`,
+      fields: { mastered: { booleanValue: true }, inputCorrect: { integerValue: '1' }, seenInCards: { booleanValue: true } },
+    });
+
+    globalThis.fetch = async (url, opts = {}) => {
+      const u = String(url);
+      const method = String(opts.method || 'GET').toUpperCase();
+      if (method === 'PATCH') {
+        patchUrls.push(u);
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      if (u.includes(`/users/${uid}/progress`) && !u.includes('pageToken=page2')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            documents: Array.from({ length: 25 }, (_, idx) => makeSubDoc(`w_${idx + 1}`)),
+            nextPageToken: 'page2',
+          }),
+        };
+      }
+      if (u.includes(`/users/${uid}/progress`) && u.includes('pageToken=page2')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            documents: [makeSubDoc('w_26'), makeSubDoc('w_27')],
+          }),
+        };
+      }
+      if (u.includes(`/users/${uid}/data`)) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            documents: [{
+              name: `projects/english-breakfast-181ba/databases/(default)/documents/users/${uid}/data/progress`,
+              fields: { progressJson: { stringValue: JSON.stringify({ w_1: { mastered: true, inputCorrect: 1 } }) } },
+            }],
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+
+    // Empty bulk save is skipped
+    const beforeEmptyPatch = patchUrls.length;
+    await saveBulkProgressFirestore(uid, {});
+    assert.equal(patchUrls.length, beforeEmptyPatch, 'saveBulkProgressFirestore must ignore empty {} map');
+
+    // pushUserDataToCloud before hydration must NOT write /data/progress
+    apiMod.resetCloudHydrationStateForTests();
+    assert.equal(apiMod.isCloudHydratedForUid(uid), false);
+    apiMod.pushUserDataToCloud(uid, null, true);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(patchUrls.some((u) => u.includes('/data/progress')), false, 'pushUserDataToCloud must skip before hydration');
+
+    // loadFullUserDataFirestore reads all paginated /progress/* pages (27 > 20 cap)
+    const full = await loadFullUserDataFirestore(uid);
+    assert.equal(Object.keys(full.progress).length, 27, 'All 27 paginated /progress/* words must load');
+    assert.equal(full.bulkProgressKeyCount, 1);
+
+    // fetchUserDataFromCloud recovers all 27 into localStorage and heals /data/progress in Firestore
+    await apiMod.fetchUserDataFromCloud(uid);
+    await new Promise((r) => setTimeout(r, 20));
+    const restoredLocal = JSON.parse(localStorage.getItem(`progress_${uid}`) || '{}');
+    assert.equal(Object.keys(restoredLocal).length, 27, 'fetchUserDataFromCloud restores all 27 words locally');
+    assert.equal(apiMod.isCloudHydratedForUid(uid), true);
+    assert.ok(patchUrls.some((u) => u.includes('/data/progress')), 'Auto-heal PATCHes recovered map back to /data/progress');
+  } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test('Irregular verbs cleanup & small-card layout + Quiz audio overlap protection', async () => {
+  const irregWords = wordsData.filter((w) => w.category === 'Irregular verbs');
+  const slashVerbs = irregWords.filter((w) => String(w.word || '').includes('/'));
+  assert.equal(slashVerbs.length, 1, 'Only "be was/were been" keeps a slash among irregular verbs');
+  assert.equal(slashVerbs[0].word, 'be was/were been');
+
+  const bustVerbs = irregWords.filter((w) => /^bust\b/i.test(String(w.word || '')));
+  assert.equal(bustVerbs.length, 1, 'bust appears only once in Irregular verbs');
+  assert.equal(bustVerbs[0].word, 'bust bust bust');
+
+  const ivpSrc = fs.readFileSync(path.resolve('frontend/components/favorites/IrregularVerbsPacksView.js'), 'utf8');
+  assert.equal(ivpSrc.includes('ivp-verb-trans'), false, 'Small irregular verb cards must not render transcriptions');
+  assert.ok(ivpSrc.includes('.ivp-verb-main.is-long .ivp-row-actions') && ivpSrc.includes('order: -1'), 'Long irregular verbs lift audio/fav buttons above the 3 forms row');
+
+  const audioSrc = fs.readFileSync(path.resolve('frontend/services/audioService.js'), 'utf8');
+  const tcSrc = fs.readFileSync(path.resolve('frontend/components/training/TrainingCard.js'), 'utf8');
+  const audioMod = await import('../frontend/services/audioService.js');
+  assert.equal(typeof audioMod.stopWordPlayback, 'function', 'audioService exports stopWordPlayback');
+  assert.ok(audioSrc.includes('wordAudioPending') && audioSrc.includes('activeWordAudioElements'), 'audioService tracks pending & playing elements');
+  assert.ok(tcSrc.includes('stopWordPlayback()'), 'TrainingCard stops lingering word playback on card render/advance');
+  assert.ok(tcSrc.includes('window.__trainingRenderToken !== capturedToken'), 'onNextAfterSpeech aborts stale card timers');
+
+  // Consonants quiz: no invisible spacer element that could start a wrapped row and shift it right
+  assert.equal(tcSrc.includes('consonants-word-spacer'), false, 'Consonant quiz rows must not contain a wrapping spacer element');
+
+  // Word Blocks: one tile per unique letter; repeated letters keep their tile until the last occurrence
+  const wbSrc = fs.readFileSync(path.resolve('frontend/components/exercises/WordBlocksExercise.js'), 'utf8');
+  assert.ok(wbSrc.includes('uniqueLetterChars') && wbSrc.includes('settleTileAfterCorrect'), 'Word Blocks builds unique tiles and keeps repeated-letter tiles in pool');
+});
