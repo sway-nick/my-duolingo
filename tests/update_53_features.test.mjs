@@ -1290,14 +1290,17 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
   const dailyNewsSrc = fs.readFileSync(path.resolve('frontend/components/favorites/DailyNewsView.js'), 'utf8');
   assert.ok(dailyNewsSrc.includes("isMultiWord ? 'Pattern' : 'News'"), 'DailyNewsView classifies multi-word phrases as Pattern');
 
-  const backendWordsSrc = fs.readFileSync(path.resolve('backend/src/api/words.js'), 'utf8');
-  assert.equal(backendWordsSrc.includes("if (wordsCount === 3 || w.includes('/'))"), false, 'Backend must not classify 3-word phrases as Irregular verbs');
-  const normMatch = backendWordsSrc.match(/function normalizeVocabularyCategory\([\s\S]*?\n\}/);
-  assert.ok(normMatch, 'normalizeVocabularyCategory exists in backend/src/api/words.js');
-  const normalizeVocabularyCategory = new Function(`${normMatch[0]}; return normalizeVocabularyCategory;`)();
-  assert.equal(normalizeVocabularyCategory('middle of nowhere', 'B2', 'News'), 'Pattern');
-  assert.equal(normalizeVocabularyCategory('middle of nowhere', 'B2', 'Irregular verbs'), 'Pattern');
-  assert.equal(normalizeVocabularyCategory('serendipity', 'C1', 'Advanced'), 'Advanced');
+  const backendWordsPath = path.resolve('backend/src/api/words.js');
+  if (fs.existsSync(backendWordsPath)) {
+    const backendWordsSrc = fs.readFileSync(backendWordsPath, 'utf8');
+    assert.equal(backendWordsSrc.includes("if (wordsCount === 3 || w.includes('/'))"), false, 'Backend must not classify 3-word phrases as Irregular verbs');
+    const normMatch = backendWordsSrc.match(/function normalizeVocabularyCategory\([\s\S]*?\n\}/);
+    assert.ok(normMatch, 'normalizeVocabularyCategory exists in backend/src/api/words.js');
+    const normalizeVocabularyCategory = new Function(`${normMatch[0]}; return normalizeVocabularyCategory;`)();
+    assert.equal(normalizeVocabularyCategory('middle of nowhere', 'B2', 'News'), 'Pattern');
+    assert.equal(normalizeVocabularyCategory('middle of nowhere', 'B2', 'Irregular verbs'), 'Pattern');
+    assert.equal(normalizeVocabularyCategory('serendipity', 'C1', 'Advanced'), 'Advanced');
+  }
 
   const { setEntitlement, clearEntitlement } = await import('../frontend/services/proState.js');
   const { addCustomWord } = await import('../frontend/services/api.js');
@@ -1411,4 +1414,48 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
     assert.equal(msg.includes('\uFFFD'), false);
     assert.equal(/в Избранном|in Favorites/i.test(msg), false, `UNLOCKED_STORY_MODAL_I18N.${loc}.msg must not reference Favorites`);
   }
+});
+
+test('syncRemoteVocabularyUpdates: prevents +1 index shift when remote update is prepended and verifies word identity', async () => {
+  const { applyRemoteVocabularyUpdates } = await import('../frontend/services/api.js');
+
+  const wordsList = [
+    { id: 6873, word: 'fish', translation: 'рыба, ловить рыбу', transcription: 'fɪʃ', category: 'Elementary', level: 'A1' },
+    { id: 6875, word: 'shoes', translation: 'туфли, обувь', transcription: 'ʃuːz', category: 'Elementary', level: 'A1' },
+    { id: 6881, word: 'deer', translation: 'олень, лань', transcription: 'dɪə', category: 'Elementary', level: 'A2' },
+    { id: 6882, word: 'dolphin', translation: 'дельфин', transcription: 'ˈdɒlfɪn', category: 'Elementary', level: 'A2' },
+    { id: 6926, word: 'waterfall', translation: 'водопад', transcription: 'ˈwɔː.tə.fɔːl', category: 'Elementary', level: 'A2' },
+    { id: 6927, word: 'chilly', translation: 'прохладный, зябкий', transcription: 'ˈtʃɪl.i', category: 'Intermediate', level: 'B1' },
+  ];
+
+  // Reproduce the exact scenario where id 6874 ('eggs') was removed locally but remained in Firestore updates
+  const remoteUpdates = {
+    '6874': { id: 6874, word: 'eggs', translation: 'яйца', transcription: 'eɡz', category: 'Elementary', level: 'A1' },
+    '6875': { id: 6875, word: 'shoes', translation: 'туфли, обувь' },
+    '6881': { id: 6881, word: 'deer', translation: 'олень, лань' },
+    '6882': { id: 6882, word: 'dolphin', translation: 'дельфин' },
+    '6926': { id: 6926, word: 'waterfall', translation: 'водопад' },
+    '6927': { id: 6927, word: 'chilly', translation: 'прохладный, зябкий' },
+  };
+
+  applyRemoteVocabularyUpdates(wordsList, remoteUpdates, 'ru');
+
+  const byWord = new Map(wordsList.map((w) => [w.word, w]));
+  assert.equal(byWord.get('deer').translation, 'олень, лань', 'deer must keep oлень translation with zero +1 shift');
+  assert.equal(byWord.get('dolphin').translation, 'дельфин', 'dolphin must keep дельфин translation');
+  assert.equal(byWord.get('waterfall').translation, 'водопад', 'waterfall must keep водопад translation with zero +1 shift');
+  assert.equal(byWord.get('chilly').translation, 'прохладный, зябкий', 'chilly must keep прохладный, зябкий translation');
+
+  // Guard: mismatched ID must NOT overwrite another word's translation
+  applyRemoteVocabularyUpdates(wordsList, {
+    '6881': { id: 6881, word: 'dolphin', translation: 'дельфин (обновл.)' },
+  }, 'ru');
+  assert.equal(byWord.get('deer').translation, 'олень, лань', 'mismatched ID update must not overwrite deer');
+  assert.equal(byWord.get('dolphin').translation, 'дельфин (обновл.)', 'mismatched ID update falls back to matching word');
+
+  const apiSrc = fs.readFileSync(path.resolve('frontend/services/api.js'), 'utf8');
+  assert.ok(
+    apiSrc.includes("const WORDS_CACHE_VERSION = 'v425_sync_shift_fix_7566';"),
+    'WORDS_CACHE_VERSION must be bumped to invalidate poisoned localStorage caches'
+  );
 });

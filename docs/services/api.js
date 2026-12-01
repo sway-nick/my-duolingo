@@ -1,5 +1,5 @@
-import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=424.0';
-import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=424.0';
+import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=425.0';
+import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=425.0';
 import { 
   syncLeaderboardScoreFirestore, 
   commitXpDeltaFirestore,
@@ -27,10 +27,10 @@ import {
   updateUserSessionSummaryFirestore,
   loadFullUserDataFirestore,
   mergeWordProgressEntry
-} from './firebase.js?v=424.0';
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=424.0';
-import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=424.0';
-import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=424.0';
+} from './firebase.js?v=425.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=425.0';
+import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=425.0';
+import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=425.0';
 
 async function getHealth() {
   return { success: true, status: 'ok', engine: 'firebase' };
@@ -125,7 +125,7 @@ function saveLocalUser(user) {
   localStorage.setItem('myduo_registered_users', JSON.stringify(users));
 }
 
-const WORDS_CACHE_VERSION = 'v424_irreg_clean_7550';
+const WORDS_CACHE_VERSION = 'v425_sync_shift_fix_7566';
 const VOCAB_UPDATES_SYNC_TTL = 10 * 60 * 1000; // 10 minutes cooldown for /shared/vocabulary_updates
 let _lastVocabUpdatesSyncAt = 0;
 
@@ -759,6 +759,126 @@ function applyUserNotes(words) {
   });
 }
 
+const CURATED_NUMERAL_WORDS = new Set([
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+  'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'million', 'billion',
+  'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+  'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth',
+  'thirtieth', 'fortieth', 'fiftieth', 'sixtieth', 'seventieth', 'eightieth', 'ninetieth', 'hundredth', 'thousandth', 'millionth'
+]);
+
+/**
+ * Applies remote `/shared/vocabulary_updates` entries onto `wordsList` in memory.
+ * Uses direct object references (never numeric array indices) and verifies `word`
+ * identity on ID hits so newly prepended entries can never shift subsequent updates.
+ */
+function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
+  if (!Array.isArray(wordsList) || wordsList.length === 0 || !updates || typeof updates !== 'object') {
+    return false;
+  }
+
+  const byId = new Map();
+  const byWord = new Map();
+  wordsList.forEach((w) => {
+    if (!w) return;
+    if (w.id !== undefined && w.id !== null) byId.set(String(w.id), w);
+    if (w.word) byWord.set(String(w.word).toLowerCase().trim(), w);
+  });
+
+  const stalePtReg = /^(veado|usar roupas|jantar|espiga|único|couro|mundo|chão|trancar)$/i;
+  const allowedCategories = ['Elementary', 'Intermediate', 'Advanced', 'Irregular verbs', 'Pattern'];
+  const newEntriesToPrepend = [];
+  let hasChanges = false;
+
+  Object.keys(updates).forEach((idKey) => {
+    const u = updates[idKey];
+    if (!u || !u.word || u.deleted === true) return;
+
+    const cleanWord = String(u.word).toLowerCase().trim();
+    if (!cleanWord) return;
+    const isCuratedNumeral = CURATED_NUMERAL_WORDS.has(cleanWord);
+
+    let existing = u.id !== undefined && u.id !== null ? byId.get(String(u.id)) : undefined;
+    if (existing && existing.word && String(existing.word).toLowerCase().trim() !== cleanWord) {
+      existing = undefined;
+    }
+    if (!existing) {
+      existing = byWord.get(cleanWord);
+    }
+
+    if (existing) {
+      let rowChanged = false;
+      if (!isCuratedNumeral && u.translation && (existing.translation !== u.translation || !existing.translation || String(existing.translation).toLowerCase().trim() === cleanWord)) {
+        existing.translation = u.translation;
+        rowChanged = true;
+      }
+      if (!isCuratedNumeral && u.translations && typeof u.translations === 'object') {
+        if (currentLang !== 'ru' && currentLang !== 'en' && u.translations[currentLang]) {
+          let remoteVal = u.translations[currentLang];
+          // Guard curated Brazilian Portuguese translations against stale remote regression
+          if (currentLang === 'pt' && existing.translations?.pt) {
+            if (stalePtReg.test(String(remoteVal).trim()) && !stalePtReg.test(String(existing.translations.pt).trim())) {
+              remoteVal = existing.translations.pt;
+            }
+          }
+          if (existing.translations?.[currentLang] !== remoteVal) {
+            existing.translations = { ...(existing.translations || {}), [currentLang]: remoteVal };
+            rowChanged = true;
+          }
+        }
+      }
+      if (u.transcription !== undefined && existing.transcription !== u.transcription) {
+        existing.transcription = u.transcription;
+        rowChanged = true;
+      }
+      if (u.category && existing.category !== u.category) {
+        const cleanCat = String(u.category).trim();
+        if (allowedCategories.some((c) => c.toLowerCase() === cleanCat.toLowerCase())) {
+          existing.category = u.category;
+          rowChanged = true;
+        }
+      }
+      if (u.level && existing.level !== u.level) {
+        existing.level = u.level;
+        rowChanged = true;
+      }
+      if (u.excludeFromTraining !== undefined && existing.excludeFromTraining !== u.excludeFromTraining) {
+        existing.excludeFromTraining = u.excludeFromTraining;
+        rowChanged = true;
+      }
+      if (rowChanged) hasChanges = true;
+    } else {
+      const wordTranslation = u.translation || '';
+      if (!wordTranslation || wordTranslation.toLowerCase().trim() === cleanWord) {
+        // Never insert incomplete words without a valid translation into conveyor
+        return;
+      }
+      const newEntry = {
+        id: u.id || `w_${cleanWord}`,
+        word: cleanWord,
+        translation: wordTranslation,
+        transcription: u.transcription || '',
+        category: u.category || 'Elementary',
+        level: u.level || 'A2',
+        zipf: u.zipf || 0,
+      };
+      if (currentLang !== 'ru' && currentLang !== 'en' && u.translations && u.translations[currentLang]) {
+        newEntry.translations = { [currentLang]: u.translations[currentLang] };
+      }
+      newEntriesToPrepend.push(newEntry);
+      byId.set(String(newEntry.id), newEntry);
+      byWord.set(cleanWord, newEntry);
+      hasChanges = true;
+    }
+  });
+
+  if (newEntriesToPrepend.length > 0) {
+    wordsList.unshift(...newEntriesToPrepend);
+  }
+  return hasChanges;
+}
+
 let _syncUpdatesPromise = null;
 async function syncRemoteVocabularyUpdates(force = false) {
   const now = Date.now();
@@ -791,96 +911,7 @@ async function syncRemoteVocabularyUpdates(force = false) {
       }
       if (cachedWordsList.length === 0) return false;
 
-      let hasChanges = false;
-      const wordMap = new Map();
-      cachedWordsList.forEach((w, i) => {
-        wordMap.set(String(w.id), i);
-        if (w.word) wordMap.set(String(w.word).toLowerCase().trim(), i);
-      });
-
-      const CURATED_NUMERAL_WORDS = new Set([
-        'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-        'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
-        'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'million', 'billion',
-        'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
-        'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth',
-        'thirtieth', 'fortieth', 'fiftieth', 'sixtieth', 'seventieth', 'eightieth', 'ninetieth', 'hundredth', 'thousandth', 'millionth'
-      ]);
-
-      Object.keys(updates).forEach((idKey) => {
-        const u = updates[idKey];
-        if (!u || !u.word) return;
-
-        const cleanWord = String(u.word).toLowerCase().trim();
-        const isCuratedNumeral = CURATED_NUMERAL_WORDS.has(cleanWord);
-        let targetIdx = wordMap.get(String(u.id));
-        if (targetIdx === undefined) targetIdx = wordMap.get(cleanWord);
-
-        if (targetIdx !== undefined) {
-          const existing = cachedWordsList[targetIdx];
-          let rowChanged = false;
-          if (!isCuratedNumeral && u.translation && (existing.translation !== u.translation || !existing.translation || String(existing.translation).toLowerCase().trim() === cleanWord)) {
-            existing.translation = u.translation;
-            rowChanged = true;
-          }
-          if (!isCuratedNumeral && u.translations && typeof u.translations === 'object') {
-            if (currentLang !== 'ru' && currentLang !== 'en' && u.translations[currentLang]) {
-              let remoteVal = u.translations[currentLang];
-              // Guard curated Brazilian Portuguese translations against stale remote regression
-              if (currentLang === 'pt' && existing.translations?.pt) {
-                const stalePtReg = /^(veado|usar roupas|jantar|espiga|único|couro|mundo|chão|trancar)$/i;
-                if (stalePtReg.test(String(remoteVal).trim()) && !stalePtReg.test(String(existing.translations.pt).trim())) {
-                  remoteVal = existing.translations.pt;
-                }
-              }
-              if (existing.translations?.[currentLang] !== remoteVal) {
-                existing.translations = { ...(existing.translations || {}), [currentLang]: remoteVal };
-                rowChanged = true;
-              }
-            }
-          }
-          if (u.transcription !== undefined && existing.transcription !== u.transcription) {
-            existing.transcription = u.transcription;
-            rowChanged = true;
-          }
-          if (u.category && existing.category !== u.category) {
-            const cleanCat = String(u.category).trim();
-            if (['Elementary', 'Intermediate', 'Advanced', 'Irregular verbs', 'Pattern'].some(c => c.toLowerCase() === cleanCat.toLowerCase())) {
-              existing.category = u.category;
-              rowChanged = true;
-            }
-          }
-          if (u.level && existing.level !== u.level) {
-            existing.level = u.level;
-            rowChanged = true;
-          }
-          if (u.excludeFromTraining !== undefined && existing.excludeFromTraining !== u.excludeFromTraining) {
-            existing.excludeFromTraining = u.excludeFromTraining;
-            rowChanged = true;
-          }
-          if (rowChanged) hasChanges = true;
-        } else {
-          const wordTranslation = u.translation || '';
-          if (!wordTranslation || wordTranslation.toLowerCase().trim() === cleanWord) {
-            // Never insert incomplete words without a valid translation into conveyor
-            return;
-          }
-          const newEntry = {
-            id: u.id || `w_${cleanWord}`,
-            word: cleanWord,
-            translation: wordTranslation,
-            transcription: u.transcription || '',
-            category: u.category || 'Elementary',
-            level: u.level || 'A2',
-            zipf: u.zipf || 0,
-          };
-          if (currentLang !== 'ru' && currentLang !== 'en' && u.translations && u.translations[currentLang]) {
-            newEntry.translations = { [currentLang]: u.translations[currentLang] };
-          }
-          cachedWordsList.unshift(newEntry);
-          hasChanges = true;
-        }
-      });
+      const hasChanges = applyRemoteVocabularyUpdates(cachedWordsList, updates, currentLang);
 
       if (hasChanges) {
         try {
@@ -5599,7 +5630,8 @@ export {
   submitSurveyFeedbackApi,
   syncProToLeaderboard,
   isExcludedFromConveyor,
+  applyRemoteVocabularyUpdates,
   FUNCTIONAL_GRAMMAR_WORDS,
 };
 
-export { getWordTranslation, getWordNotes } from './i18n.js?v=424.0';
+export { getWordTranslation, getWordNotes } from './i18n.js?v=425.0';

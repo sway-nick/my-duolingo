@@ -22,13 +22,13 @@ import {
   updateMediaSessionStatus,
   primeAudioForAutoplay,
   triggerHaptic,
-} from '../../services/audioService.js?v=424.0';
-import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=424.0';
-import { getProStrings } from '../../services/proI18n.js?v=424.0';
+} from '../../services/audioService.js?v=425.0';
+import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=425.0';
+import { getProStrings } from '../../services/proI18n.js?v=425.0';
 import {
   isCustomKeyboardEnabled,
   renderEnglishKeyboard,
-} from './EnglishKeyboard.js?v=424.0';
+} from './EnglishKeyboard.js?v=425.0';
 import {
   saveProgress,
   toggleFavoriteApi,
@@ -41,13 +41,13 @@ import {
   transcribeAudio,
   transcribePingAudio,
   getLoadedWordsSnapshot,
-} from '../../services/api.js?v=424.0';
-import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=424.0';
-import { AdService } from '../../services/adService.js?v=424.0';
-import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=424.0';
+} from '../../services/api.js?v=425.0';
+import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=425.0';
+import { AdService } from '../../services/adService.js?v=425.0';
+import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=425.0';
 export { isNumericQuizWord };
-import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=424.0';
-import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=424.0';
+import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=425.0';
+import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=425.0';
 
 const _sanitizedCategoryCache = new Map();
 function sanitizeCategory(cat) {

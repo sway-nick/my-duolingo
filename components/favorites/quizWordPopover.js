@@ -1,9 +1,9 @@
-import { getOrBuildDictionary, resolveWord } from '../modals/MilestoneStoryModal.js?v=424.0';
+import { getOrBuildDictionary, resolveWord } from '../modals/MilestoneStoryModal.js?v=425.0';
 import {
   speakTextInLangAsync,
   getSavedVoiceAccent,
   triggerHaptic,
-} from '../../services/audioService.js?v=424.0';
+} from '../../services/audioService.js?v=425.0';
 
 let activeOutsideHandler = null;
 let activeScrollHandler = null;

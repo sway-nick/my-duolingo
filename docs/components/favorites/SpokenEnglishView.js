@@ -1,13 +1,13 @@
-import { SPOKEN_ENGLISH_ITEMS, getLocalizedSpokenItem } from './spokenEnglishData.js?v=424.0';
-import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=424.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=424.0';
-import { speakWord } from '../../services/audioService.js?v=424.0';
-import { AdService } from '../../services/adService.js?v=424.0';
-import { isProActive } from '../../services/proState.js?v=424.0';
-import { ProService } from '../../services/proService.js?v=424.0';
-import { getProStrings } from '../../services/proI18n.js?v=424.0';
-import { getMicroRulesStrings } from './grammarUiTranslations.js?v=424.0';
-import { pushNavReturn } from '../../services/navigationStack.js?v=424.0';
+import { SPOKEN_ENGLISH_ITEMS, getLocalizedSpokenItem } from './spokenEnglishData.js?v=425.0';
+import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=425.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=425.0';
+import { speakWord } from '../../services/audioService.js?v=425.0';
+import { AdService } from '../../services/adService.js?v=425.0';
+import { isProActive } from '../../services/proState.js?v=425.0';
+import { ProService } from '../../services/proService.js?v=425.0';
+import { getProStrings } from '../../services/proI18n.js?v=425.0';
+import { getMicroRulesStrings } from './grammarUiTranslations.js?v=425.0';
+import { pushNavReturn } from '../../services/navigationStack.js?v=425.0';
 
 const PAGE_SIZE = 10;
 const STORAGE_KEY_SPOKEN_AD_UNLOCKED = 'myduo_spoken_ad_unlocked';

@@ -4,13 +4,13 @@ import {
   getIrregularPacksStrings,
   getLocalizedPackText,
   groupIrregularVerbsByPack,
-} from './irregularVerbsPacksData.js?v=424.0';
-import { getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=424.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=424.0';
-import { getUserProgress, getUserFavorites, toggleFavoriteApi } from '../../services/api.js?v=424.0';
-import { speakWord, triggerHaptic } from '../../services/audioService.js?v=424.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=424.0';
-import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=424.0';
+} from './irregularVerbsPacksData.js?v=425.0';
+import { getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=425.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=425.0';
+import { getUserProgress, getUserFavorites, toggleFavoriteApi } from '../../services/api.js?v=425.0';
+import { speakWord, triggerHaptic } from '../../services/audioService.js?v=425.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=425.0';
+import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=425.0';
 
 export { IRREGULAR_PACKS_UI_I18N, IRREGULAR_VERB_PACKS, getIrregularPacksStrings, groupIrregularVerbsByPack };
 

@@ -1,4 +1,4 @@
-import { t } from '../../services/i18n.js?v=424.0';
+import { t } from '../../services/i18n.js?v=425.0';
 
 export function openWidgetInstallModal() {
   const existing = document.querySelector('#widget-install-modal');

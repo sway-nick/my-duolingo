@@ -1,5 +1,5 @@
-import { getInterfaceLanguage } from '../../services/i18n.js?v=424.0';
-import { PRIVACY_POLICY_DATA } from './privacyTranslations.js?v=424.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=425.0';
+import { PRIVACY_POLICY_DATA } from './privacyTranslations.js?v=425.0';
 
 export function openPrivacyModal() {
   if (typeof window !== 'undefined' && window.trackScreen) {

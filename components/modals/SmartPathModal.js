@@ -1,12 +1,12 @@
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=424.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=424.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=425.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=425.0';
 import {
   buildSmartPathPlan,
   SMART_PATH_LEVELS,
   setSelectedSmartPathLevel,
-} from '../../services/smartPathService.js?v=424.0';
-import { AdService } from '../../services/adService.js?v=424.0';
-import { isProActive } from '../../services/proState.js?v=424.0';
+} from '../../services/smartPathService.js?v=425.0';
+import { AdService } from '../../services/adService.js?v=425.0';
+import { isProActive } from '../../services/proState.js?v=425.0';
 
 export const SMART_PATH_I18N = {
   ar: {
