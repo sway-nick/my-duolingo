@@ -1,30 +1,41 @@
 // CEFR Level Readiness Matrix (A1–C1) & Comprehensive Certification Exams
 // Covers all 36 supported locales (+ pt-br and es-mx regional aliases).
 
-import { PREPOSITIONS_GROUPS } from './prepositionsData.js?v=423.0';
-import { PRONOUNS_GROUPS, PRONOUNS_MATRIX } from './pronounsData.js?v=423.0';
-import { getPronounMatrixLabel } from './GrammarReferenceView.js?v=423.0';
-import { CONJUNCTIONS_SECTIONS } from './conjunctionsData.js?v=423.0';
-import { IRREGULAR_VERB_PACKS, groupIrregularVerbsByPack } from './irregularVerbsPacksData.js?v=423.0';
-import { TENSE_CONSTRUCTIONS } from './tenseConstructionsData.js?v=423.0';
-import { MICRO_RULES } from './microRulesData.js?v=423.0';
-import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=423.0';
-import { WORD_ORDER_TILES_BY_RULE_ID, CEFR_WORD_ORDER_TILES_BY_LEVEL } from './wordOrderTilesData.js?v=423.0';
-import { getRelatedMicroRulesForTense } from './crossLinksMap.js?v=423.0';
-import { getCollectionWords, getCollectionTitle } from '../../services/collectionsService.js?v=423.0';
-import { getUserProgress, isWordMastered } from '../../services/api.js?v=423.0';
-import { getWordTranslation } from '../../services/i18n.js?v=423.0';
+import { PREPOSITIONS_GROUPS } from './prepositionsData.js?v=424.0';
+import { PRONOUNS_GROUPS, PRONOUNS_MATRIX } from './pronounsData.js?v=424.0';
+import { getPronounMatrixLabel } from './GrammarReferenceView.js?v=424.0';
+import { CONJUNCTIONS_SECTIONS } from './conjunctionsData.js?v=424.0';
+import { IRREGULAR_VERB_PACKS, groupIrregularVerbsByPack } from './irregularVerbsPacksData.js?v=424.0';
+import { TENSE_CONSTRUCTIONS } from './tenseConstructionsData.js?v=424.0';
+import { MICRO_RULES } from './microRulesData.js?v=424.0';
+import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=424.0';
+import { WORD_ORDER_TILES_BY_RULE_ID, CEFR_WORD_ORDER_TILES_BY_LEVEL } from './wordOrderTilesData.js?v=424.0';
+import { getRelatedMicroRulesForTense } from './crossLinksMap.js?v=424.0';
+import { getCollectionWords, getCollectionTitle } from '../../services/collectionsService.js?v=424.0';
+import { getUserProgress, isWordMastered, isExcludedFromConveyor } from '../../services/api.js?v=424.0';
+import { getWordTranslation } from '../../services/i18n.js?v=424.0';
 import {
   CEFR_LEVEL_PROFILE_I18N,
   getCefrLevelProfile,
   CEFR_EXAM_TOPICS,
-} from './cefrExamBankData.js?v=423.0';
+} from './cefrExamBankData.js?v=424.0';
 
 const STORAGE_KEY_CEFR_PASSED = 'myduo_cefr_exams_passed';
 const STORAGE_KEY_MICRORULES_DONE = 'myduo_microrules_done';
 const STORAGE_KEY_TENSES_DONE = 'myduo_tenses_done';
 const STORAGE_KEY_GRAMMAR_REF_DONE = 'myduo_grammar_ref_done';
 const STORAGE_KEY_SPOKEN_PRACTICED = 'myduo_spoken_practiced';
+
+export const CEFR_EXAM_PASS_PERCENT = 94;
+export const CEFR_EXAM_MAX_ERRORS = 3;
+
+export function isCefrExamPassed(score, total) {
+  if (!Number.isFinite(total) || total <= 0) return false;
+  const correct = Number(score) || 0;
+  const errors = total - correct;
+  const pct = Math.round((correct / total) * 100);
+  return pct >= CEFR_EXAM_PASS_PERCENT && errors <= CEFR_EXAM_MAX_ERRORS;
+}
 
 const DEFAULT_LEVEL_NAMES = {
   A1: 'A1 · Beginner',
@@ -70,7 +81,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Уровень {level} подтверждён! (+50 XP)',
     examPassDesc: 'Отличный результат! Все ключевые темы уровня усвоены.',
     examFailTitle: 'Есть над чем поработать ({score} / {total})',
-    examFailDesc: 'Для подтверждения уровня нужно минимум 80% (12 из 15). Нажмите на слабую тему ниже, чтобы доучить:',
+    examFailDesc: 'Для подтверждения уровня нужно минимум 94%. Нажмите на слабую тему ниже, чтобы доучить:',
     weakTopicsHeading: 'Рекомендуется доучить:',
     backToMatrixBtn: '← Вернуться в матрицу',
     examCorrectMsg: 'Верно! ✓',
@@ -143,7 +154,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Рівень {level} підтверджено! (+50 XP)',
     examPassDesc: 'Чудовий результат! Усі ключові теми рівня засвоєно.',
     examFailTitle: 'Є над чим попрацювати ({score} / {total})',
-    examFailDesc: 'Для підтвердження рівня потрібно щонайменше 80% (12 із 15). Натисніть на слабку тему нижче, щоб довчити:',
+    examFailDesc: 'Для підтвердження рівня потрібно щонайменше 94%. Натисніть на слабку тему нижче, щоб довчити:',
     weakTopicsHeading: 'Рекомендується довчити:',
     backToMatrixBtn: '← Повернутися до матриці',
     examCorrectMsg: 'Правильно! ✓',
@@ -216,7 +227,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Level {level} Certified! (+50 XP)',
     examPassDesc: 'Great score! You have mastered the core topics for this level.',
     examFailTitle: 'Needs More Practice ({score} / {total})',
-    examFailDesc: 'You need at least 80% (12 out of 15) to certify this level. Tap a weak topic below to review:',
+    examFailDesc: 'You need at least 94% to certify this level. Tap a weak topic below to review:',
     weakTopicsHeading: 'Recommended to review:',
     backToMatrixBtn: '← Back to Matrix',
     examCorrectMsg: 'Correct! ✓',
@@ -289,7 +300,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Stufe {level} bestätigt! (+50 XP)',
     examPassDesc: 'Tolles Ergebnis! Alle Kernthemen dieser Stufe sitzen.',
     examFailTitle: 'Noch etwas Übung nötig ({score} / {total})',
-    examFailDesc: 'Für die Bestätigung sind mindestens 80% (12 von 15) nötig. Tippe unten auf ein schwaches Thema:',
+    examFailDesc: 'Für die Bestätigung sind mindestens 94% nötig. Tippe unten auf ein schwaches Thema:',
     weakTopicsHeading: 'Empfohlen zum Wiederholen:',
     backToMatrixBtn: '← Zurück zur Matrix',
     examCorrectMsg: 'Richtig! ✓',
@@ -362,7 +373,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 ¡Nivel {level} certificado! (+50 XP)',
     examPassDesc: '¡Excelente resultado! Dominas los temas clave de este nivel.',
     examFailTitle: 'Falta un poco más de práctica ({score} / {total})',
-    examFailDesc: 'Necesitas al menos 80% (12 de 15) para certificar este nivel. Toca un tema débil para repasarlo:',
+    examFailDesc: 'Necesitas al menos 94% para certificar este nivel. Toca un tema débil para repasarlo:',
     weakTopicsHeading: 'Recomendado repasar:',
     backToMatrixBtn: '← Volver a la matriz',
     examCorrectMsg: '¡Correcto! ✓',
@@ -435,7 +446,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Niveau {level} certifié ! (+50 XP)',
     examPassDesc: 'Excellent score ! Tous les points clés du niveau sont maîtrisés.',
     examFailTitle: 'Encore un peu de pratique ({score} / {total})',
-    examFailDesc: 'Il faut au moins 80% (12 sur 15) pour valider ce niveau. Touchez un thème à revoir ci-dessous :',
+    examFailDesc: 'Il faut au moins 94% pour valider ce niveau. Touchez un thème à revoir ci-dessous :',
     weakTopicsHeading: 'À réviser en priorité :',
     backToMatrixBtn: '← Retour à la matrice',
     examCorrectMsg: 'Exact ! ✓',
@@ -508,7 +519,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Poziom {level} potwierdzony! (+50 XP)',
     examPassDesc: 'Świetny wynik! Opanowałeś kluczowe tematy tego poziomu.',
     examFailTitle: 'Warto jeszcze poćwiczyć ({score} / {total})',
-    examFailDesc: 'Aby zaliczyć poziom, potrzebujesz minimum 80% (12 z 15). Kliknij słabszy temat poniżej:',
+    examFailDesc: 'Aby zaliczyć poziom, potrzebujesz minimum 94%. Kliknij słabszy temat poniżej:',
     weakTopicsHeading: 'Zalecane do powtórki:',
     backToMatrixBtn: '← Powrót do matrycy',
     examCorrectMsg: 'Dobrze! ✓',
@@ -581,7 +592,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 {level} Seviyesi Onaylandı! (+50 XP)',
     examPassDesc: 'Harika sonuç! Bu seviyenin tüm temel konularını öğrendiniz.',
     examFailTitle: 'Biraz Daha Pratik Gerekli ({score} / {total})',
-    examFailDesc: 'Seviyeyi geçmek için en az %80 (15 soruda 12) gerekir. Çalışmak için zayıf bir konuya dokunun:',
+    examFailDesc: 'Seviyeyi geçmek için en az %94 gerekir. Çalışmak için zayıf bir konuya dokunun:',
     weakTopicsHeading: 'Tekrar edilmesi önerilenler:',
     backToMatrixBtn: '← Matrise Dön',
     examCorrectMsg: 'Doğru! ✓',
@@ -654,7 +665,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Livello {level} certificato! (+50 XP)',
     examPassDesc: 'Ottimo risultato! Hai assimilato tutti i temi chiave del livello.',
     examFailTitle: 'Serve ancora un po’ di pratica ({score} / {total})',
-    examFailDesc: 'Per confermare il livello serve almeno l’80% (12 su 15). Tocca un argomento debole per ripassarlo:',
+    examFailDesc: 'Per confermare il livello serve almeno l’94%. Tocca un argomento debole per ripassarlo:',
     weakTopicsHeading: 'Consigliato da ripassare:',
     backToMatrixBtn: '← Torna alla matrice',
     examCorrectMsg: 'Esatto! ✓',
@@ -727,7 +738,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Nível {level} certificado! (+50 XP)',
     examPassDesc: 'Excelente resultado! Todos os tópicos principais deste nível foram dominados.',
     examFailTitle: 'Vale revisar mais um pouco ({score} / {total})',
-    examFailDesc: 'Para certificar este nível, é preciso acertar pelo menos 80% (12 de 15). Toque em um tópico abaixo para revisar:',
+    examFailDesc: 'Para certificar este nível, é preciso acertar pelo menos 94%. Toque em um tópico abaixo para revisar:',
     weakTopicsHeading: 'Recomendado revisar:',
     backToMatrixBtn: '← Voltar à matriz',
     examCorrectMsg: 'Certo! ✓',
@@ -800,7 +811,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Nivelul {level} confirmat! (+50 XP)',
     examPassDesc: 'Rezultat excelent! Ai stăpânit toate temele esențiale ale nivelului.',
     examFailTitle: 'Mai este loc de exercițiu ({score} / {total})',
-    examFailDesc: 'Ai nevoie de minimum 80% (12 din 15) pentru a confirma nivelul. Apasă pe o temă slabă de mai jos:',
+    examFailDesc: 'Ai nevoie de minimum 94% pentru a confirma nivelul. Apasă pe o temă slabă de mai jos:',
     weakTopicsHeading: 'Recomandat de recapitulat:',
     backToMatrixBtn: '← Înapoi la matrice',
     examCorrectMsg: 'Corect! ✓',
@@ -873,7 +884,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Ниво {level} е потвърдено! (+50 XP)',
     examPassDesc: 'Отличен резултат! Всички ключови теми за нивото са усвоени.',
     examFailTitle: 'Има още какво да се доучи ({score} / {total})',
-    examFailDesc: 'За потвърждаване на нивото са нужни поне 80% (12 от 15). Натиснете слаба тема по-долу:',
+    examFailDesc: 'За потвърждаване на нивото са нужни поне 94%. Натиснете слаба тема по-долу:',
     weakTopicsHeading: 'Препоръчано за преговор:',
     backToMatrixBtn: '← Обратно към матрицата',
     examCorrectMsg: 'Вярно! ✓',
@@ -946,7 +957,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 {level} szint igazolva! (+50 XP)',
     examPassDesc: 'Nagyszerű eredmény! A szint kulcstémáit elsajátítottad.',
     examFailTitle: 'Van még mit gyakorolni ({score} / {total})',
-    examFailDesc: 'A szint igazolásához legalább 80% (15-ből 12) szükséges. Koppints egy gyenge témára alább:',
+    examFailDesc: 'A szint igazolásához legalább 94% szükséges. Koppints egy gyenge témára alább:',
     weakTopicsHeading: 'Ismétlésre javasolt:',
     backToMatrixBtn: '← Vissza a mátrixhoz',
     examCorrectMsg: 'Helyes! ✓',
@@ -1019,7 +1030,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Το επίπεδο {level} πιστοποιήθηκε! (+50 XP)',
     examPassDesc: 'Εξαιρετικό αποτέλεσμα! Κατακτήσατε τα βασικά θέματα του επιπέδου.',
     examFailTitle: 'Χρειάζεται λίγη εξάσκηση ακόμη ({score} / {total})',
-    examFailDesc: 'Χρειάζεται τουλάχιστον 80% (12 στις 15) για πιστοποίηση. Πατήστε σε ένα θέμα παρακάτω:',
+    examFailDesc: 'Χρειάζεται τουλάχιστον 94% για πιστοποίηση. Πατήστε σε ένα θέμα παρακάτω:',
     weakTopicsHeading: 'Προτείνεται για επανάληψη:',
     backToMatrixBtn: '← Επιστροφή στον πίνακα',
     examCorrectMsg: 'Σωστό! ✓',
@@ -1092,7 +1103,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Niveau {level} bestået! (+50 XP)',
     examPassDesc: 'Flot resultat! Alle hovedemner for niveauet er mestret.',
     examFailTitle: 'Der skal lidt mere øvelse til ({score} / {total})',
-    examFailDesc: 'Du skal bruge mindst 80% (12 ud af 15) for at bestå. Tryk på et svagt emne nedenfor:',
+    examFailDesc: 'Du skal bruge mindst 94% for at bestå. Tryk på et svagt emne nedenfor:',
     weakTopicsHeading: 'Anbefales at øve:',
     backToMatrixBtn: '← Tilbage til matrix',
     examCorrectMsg: 'Korrekt! ✓',
@@ -1165,7 +1176,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Līmenis {level} apstiprināts! (+50 XP)',
     examPassDesc: 'Lielisks rezultāts! Visas galvenās līmeņa tēmas ir apgūtas.',
     examFailTitle: 'Vēl mazliet jāpatrenējas ({score} / {total})',
-    examFailDesc: 'Lai apstiprinātu līmeni, nepieciešami vismaz 80% (12 no 15). Pieskaries vājajai tēmai zemāk:',
+    examFailDesc: 'Lai apstiprinātu līmeni, nepieciešami vismaz 94%. Pieskaries vājajai tēmai zemāk:',
     weakTopicsHeading: 'Ieteicams atkārtot:',
     backToMatrixBtn: '← Atpakaļ uz matricu',
     examCorrectMsg: 'Pareizi! ✓',
@@ -1238,7 +1249,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 {level} lygis patvirtintas! (+50 XP)',
     examPassDesc: 'Puikus rezultatas! Visos pagrindinės lygio temos įsisavintos.',
     examFailTitle: 'Verta dar pasimokyti ({score} / {total})',
-    examFailDesc: 'Lygiui patvirtinti reikia bent 80% (12 iš 15). Paspauskite silpną temą žemiau:',
+    examFailDesc: 'Lygiui patvirtinti reikia bent 94%. Paspauskite silpną temą žemiau:',
     weakTopicsHeading: 'Rekomenduojama pakartoti:',
     backToMatrixBtn: '← Grįžti į matricą',
     examCorrectMsg: 'Teisingai! ✓',
@@ -1311,7 +1322,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Úroveň {level} potvrdená! (+50 XP)',
     examPassDesc: 'Skvelý výsledok! Zvládli ste všetky kľúčové témy úrovne.',
     examFailTitle: 'Je na čom zapracovať ({score} / {total})',
-    examFailDesc: 'Na potvrdenie úrovne treba aspoň 80% (12 z 15). Ťuknite na slabšiu tému nižšie:',
+    examFailDesc: 'Na potvrdenie úrovne treba aspoň 94%. Ťuknite na slabšiu tému nižšie:',
     weakTopicsHeading: 'Odporúčame zopakovať:',
     backToMatrixBtn: '← Späť na maticu',
     examCorrectMsg: 'Správne! ✓',
@@ -1384,7 +1395,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Raven {level} potrjena! (+50 XP)',
     examPassDesc: 'Odličen rezultat! Obvladate ključne teme te ravni.',
     examFailTitle: 'Potrebne je še nekaj vaje ({score} / {total})',
-    examFailDesc: 'Za potrditev ravni potrebujete vsaj 80% (12 od 15). Dotaknite se šibke teme spodaj:',
+    examFailDesc: 'Za potrditev ravni potrebujete vsaj 94%. Dotaknite se šibke teme spodaj:',
     weakTopicsHeading: 'Priporočeno za ponovitev:',
     backToMatrixBtn: '← Nazaj na matriko',
     examCorrectMsg: 'Pravilno! ✓',
@@ -1457,7 +1468,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Taso {level} vahvistettu! (+50 XP)',
     examPassDesc: 'Loistava tulos! Olet omaksunut tason keskeiset aiheet.',
     examFailTitle: 'Kertausta tarvitaan vielä ({score} / {total})',
-    examFailDesc: 'Tason läpäisyyn tarvitaan vähintään 80% (12 / 15). Napauta heikkoa aihetta alla:',
+    examFailDesc: 'Tason läpäisyyn tarvitaan vähintään 94%. Napauta heikkoa aihetta alla:',
     weakTopicsHeading: 'Suositellaan kerrattavaksi:',
     backToMatrixBtn: '← Takaisin matriisiin',
     examCorrectMsg: 'Oikein! ✓',
@@ -1530,7 +1541,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Razina {level} potvrđena! (+50 XP)',
     examPassDesc: 'Odličan rezultat! Savladao si sve ključne teme razine.',
     examFailTitle: 'Treba još malo vježbe ({score} / {total})',
-    examFailDesc: 'Za potvrdu razine potrebno je najmanje 80% (12 od 15). Dodirni slabiju temu ispod:',
+    examFailDesc: 'Za potvrdu razine potrebno je najmanje 94%. Dodirni slabiju temu ispod:',
     weakTopicsHeading: 'Preporučeno za ponavljanje:',
     backToMatrixBtn: '← Natrag na matricu',
     examCorrectMsg: 'Točno! ✓',
@@ -1603,7 +1614,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Úroveň {level} potvrzena! (+50 XP)',
     examPassDesc: 'Skvělý výsledek! Všechna klíčová témata úrovně jsou zvládnuta.',
     examFailTitle: 'Chce to ještě trochu procvičit ({score} / {total})',
-    examFailDesc: 'Pro potvrzení úrovně je potřeba alespoň 80% (12 z 15). Klepněte na slabší téma níže:',
+    examFailDesc: 'Pro potvrzení úrovně je potřeba alespoň 94%. Klepněte na slabší téma níže:',
     weakTopicsHeading: 'Doporučujeme zopakovat:',
     backToMatrixBtn: '← Zpět na matici',
     examCorrectMsg: 'Správně! ✓',
@@ -1676,7 +1687,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Nivå {level} bekräftad! (+50 XP)',
     examPassDesc: 'Toppenresultat! Du behärskar nivåns kärnämnen.',
     examFailTitle: 'Lite mer övning behövs ({score} / {total})',
-    examFailDesc: 'Du behöver minst 80% (12 av 15) för att klara nivån. Tryck på ett svagt ämne nedan:',
+    examFailDesc: 'Du behöver minst 94% för att klara nivån. Tryck på ett svagt ämne nedan:',
     weakTopicsHeading: 'Rekommenderas att repetera:',
     backToMatrixBtn: '← Tillbaka till matrisen',
     examCorrectMsg: 'Rätt! ✓',
@@ -1749,7 +1760,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Tase {level} kinnitatud! (+50 XP)',
     examPassDesc: 'Suurepärane tulemus! Kõik selle taseme põhiteemad on omandatud.',
     examFailTitle: 'Vajab veel veidi harjutamist ({score} / {total})',
-    examFailDesc: 'Taseme kinnitamiseks on vaja vähemalt 80% (12 / 15). Puuduta allpool nõrka teemat:',
+    examFailDesc: 'Taseme kinnitamiseks on vaja vähemalt 94%. Puuduta allpool nõrka teemat:',
     weakTopicsHeading: 'Soovitame korrata:',
     backToMatrixBtn: '← Tagasi maatriksisse',
     examCorrectMsg: 'Õige! ✓',
@@ -1822,7 +1833,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 स्तर {level} प्रमाणित! (+50 XP)',
     examPassDesc: 'शानदार परिणाम! इस स्तर के सभी मुख्य विषय अच्छी तरह तैयार हैं।',
     examFailTitle: 'थोड़ा और अभ्यास ज़रूरी है ({score} / {total})',
-    examFailDesc: 'स्तर प्रमाणित करने के लिए कम से कम 80% (15 में से 12) अंक चाहिए। दोहराने के लिए नीचे कमज़ोर विषय पर टैप करें:',
+    examFailDesc: 'स्तर प्रमाणित करने के लिए कम से कम 94% अंक चाहिए। दोहराने के लिए नीचे कमज़ोर विषय पर टैप करें:',
     weakTopicsHeading: 'दोहराने के लिए सुझाव:',
     backToMatrixBtn: '← मैट्रिक्स पर लौटें',
     examCorrectMsg: 'सही! ✓',
@@ -1895,7 +1906,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 লেভেল {level} স্বীকৃত! (+50 XP)',
     examPassDesc: 'দারুণ ফলাফল! এই লেভেলের সব মূল বিষয় আয়ত্ত হয়েছে।',
     examFailTitle: 'আরও একটু অনুশীলন প্রয়োজন ({score} / {total})',
-    examFailDesc: 'উত্তীর্ণ হতে অন্তত 80% (15টির মধ্যে 12টি) প্রয়োজন। অনুশীলনের জন্য নিচের দুর্বল বিষয়ে ট্যাপ করুন:',
+    examFailDesc: 'উত্তীর্ণ হতে অন্তত 94% প্রয়োজন। অনুশীলনের জন্য নিচের দুর্বল বিষয়ে ট্যাপ করুন:',
     weakTopicsHeading: 'পুনরায় অনুশীলনের জন্য:',
     backToMatrixBtn: '← ম্যাট্রিক্সে ফিরে যান',
     examCorrectMsg: 'সঠিক! ✓',
@@ -2041,7 +2052,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 سطح {level} تایید شد! (+50 XP)',
     examPassDesc: 'نتیجه عالی! تمام مباحث کلیدی این سطح را یاد گرفته‌اید.',
     examFailTitle: 'نیاز به تمرین بیشتر ({score} / {total})',
-    examFailDesc: 'برای تایید سطح حداقل 80% (12 از 15) لازم است. روی موضوع ضعیف‌تر زیر بزنید:',
+    examFailDesc: 'برای تایید سطح حداقل 94% لازم است. روی موضوع ضعیف‌تر زیر بزنید:',
     weakTopicsHeading: 'پیشنهاد برای مرور:',
     backToMatrixBtn: '→ بازگشت به ماتریس',
     examCorrectMsg: 'درست! ✓',
@@ -2114,7 +2125,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 لیول {level} کی تصدیق ہو گئی! (+50 XP)',
     examPassDesc: 'شاندار نتیجہ! آپ نے اس لیول کے تمام اہم موضوعات پر عبور حاصل کر لیا ہے۔',
     examFailTitle: 'مزید مشق کی ضرورت ہے ({score} / {total})',
-    examFailDesc: 'لیول پاس کرنے کے لیے کم از کم 80% (15 میں سے 12) درکار ہیں۔ دہرانے کے لیے نیچے کمزور موضوع پر ٹیپ کریں:',
+    examFailDesc: 'لیول پاس کرنے کے لیے کم از کم 94% درکار ہیں۔ دہرانے کے لیے نیچے کمزور موضوع پر ٹیپ کریں:',
     weakTopicsHeading: 'دہرانے کی سفارش:',
     backToMatrixBtn: '→ میٹرکس پر واپس جائیں',
     examCorrectMsg: 'درست! ✓',
@@ -2187,7 +2198,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Level {level} Terverifikasi! (+50 XP)',
     examPassDesc: 'Hasil luar biasa! Semua materi inti level ini sudah dikuasai.',
     examFailTitle: 'Perlu Latihan Lagi ({score} / {total})',
-    examFailDesc: 'Diperlukan minimal 80% (12 dari 15) untuk lulus level ini. Ketuk topik lemah di bawah untuk belajar:',
+    examFailDesc: 'Diperlukan minimal 94% untuk lulus level ini. Ketuk topik lemah di bawah untuk belajar:',
     weakTopicsHeading: 'Disarankan untuk dipelajari:',
     backToMatrixBtn: '← Kembali ke Matriks',
     examCorrectMsg: 'Benar! ✓',
@@ -2260,7 +2271,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 Đã chứng nhận cấp độ {level}! (+50 XP)',
     examPassDesc: 'Kết quả tuyệt vời! Bạn đã nắm vững các chủ đề cốt lõi của cấp độ này.',
     examFailTitle: 'Cần luyện thêm một chút ({score} / {total})',
-    examFailDesc: 'Cần đạt tối thiểu 80% (12 / 15) để qua cấp độ. Chạm vào chủ đề yếu bên dưới để ôn tập:',
+    examFailDesc: 'Cần đạt tối thiểu 94% để qua cấp độ. Chạm vào chủ đề yếu bên dưới để ôn tập:',
     weakTopicsHeading: 'Gợi ý ôn tập:',
     backToMatrixBtn: '← Quay lại ma trận',
     examCorrectMsg: 'Chính xác! ✓',
@@ -2333,7 +2344,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 รับรองระดับ {level} แล้ว! (+50 XP)',
     examPassDesc: 'ยอดเยี่ยมมาก! คุณเข้าใจหัวข้อหลักของระดับนี้ครบถ้วนแล้ว',
     examFailTitle: 'ควรฝึกเพิ่มเติมอีกนิด ({score} / {total})',
-    examFailDesc: 'ต้องได้คะแนนอย่างน้อย 80% (12 จาก 15 ข้อ) เพื่อผ่านระดับ แตะหัวข้อที่ยังไม่แม่นด้านล่างเพื่อทบทวน:',
+    examFailDesc: 'ต้องได้คะแนนอย่างน้อย 94% เพื่อผ่านระดับ แตะหัวข้อที่ยังไม่แม่นด้านล่างเพื่อทบทวน:',
     weakTopicsHeading: 'แนะนำให้ทบทวน:',
     backToMatrixBtn: '← กลับไปที่เมทริกซ์',
     examCorrectMsg: 'ถูกต้อง! ✓',
@@ -2406,7 +2417,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 {level} 레벨 인증 완료! (+50 XP)',
     examPassDesc: '훌륭합니다! 이 레벨의 핵심 주제를 모두 마스터했습니다.',
     examFailTitle: '조금 더 연습이 필요합니다 ({score} / {total})',
-    examFailDesc: '레벨 인증에는 최소 80%(15문제 중 12문제)가 필요합니다. 아래 취약 주제를 눌러 복습하세요:',
+    examFailDesc: '레벨 인증에는 최소 94%가 필요합니다. 아래 취약 주제를 눌러 복습하세요:',
     weakTopicsHeading: '복습 추천 주제:',
     backToMatrixBtn: '← 매트릭스로 돌아가기',
     examCorrectMsg: '정답입니다! ✓',
@@ -2479,7 +2490,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 レベル {level} 認定！ (+50 XP)',
     examPassDesc: '素晴らしい結果です！このレベルの重要項目を習得しました。',
     examFailTitle: 'もう少し復習が必要です ({score} / {total})',
-    examFailDesc: '認定には80%以上（15問中12問）の正解が必要です。下の苦手な項目をタップして復習しましょう：',
+    examFailDesc: '認定には94%以上の正解が必要です。下の苦手な項目をタップして復習しましょう：',
     weakTopicsHeading: '復習がおすすめの項目：',
     backToMatrixBtn: '← マトリクスに戻る',
     examCorrectMsg: '正解！ ✓',
@@ -2552,7 +2563,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 {level} 等级认证通过！(+50 XP)',
     examPassDesc: '太棒了！你已掌握本等级的核心知识点。',
     examFailTitle: '还需继续巩固 ({score} / {total})',
-    examFailDesc: '通过认证需至少达到 80%（15 题答对 12 题）。点击下方薄弱专题前往复习：',
+    examFailDesc: '通过认证需至少达到 94%。点击下方薄弱专题前往复习：',
     weakTopicsHeading: '建议巩固：',
     backToMatrixBtn: '← 返回矩阵',
     examCorrectMsg: '回答正确！ ✓',
@@ -2625,7 +2636,7 @@ export const LEVEL_MATRIX_I18N = {
     examPassTitle: '🎉 {level} деңгейі расталды! (+50 XP)',
     examPassDesc: 'Тамаша нәтиже! Осы деңгейдің негізгі тақырыптары меңгерілді.',
     examFailTitle: 'Тағы біраз жаттығу қажет ({score} / {total})',
-    examFailDesc: 'Деңгейді растау үшін кемінде 80% (15-тен 12) жинау керек. Төмендегі әлсіз тақырыпты басыңыз:',
+    examFailDesc: 'Деңгейді растау үшін кемінде 94% жинау керек. Төмендегі әлсіз тақырыпты басыңыз:',
     weakTopicsHeading: 'Қайталау ұсынылады:',
     backToMatrixBtn: '← Матрицаға оралу',
     examCorrectMsg: 'Дұрыс! ✓',
@@ -2688,42 +2699,42 @@ function buildCefrExtraMap(fieldsByKey) {
 
 export const CEFR_EXTRA_I18N = buildCefrExtraMap({
   examFailDesc: [
-    'يتطلب اجتياز المستوى 80% على الأقل (≥ 80%). اضغط على أي موضوع أدناه للمراجعة:',
-    'উত্তীর্ণ হতে অন্তত ≥ 80% স্কোর প্রয়োজন। অনুশীলনের জন্য নিচের দুর্বল বিষয়ে ট্যাপ করুন:',
-    'За потвърждаване на нивото са нужни поне ≥ 80%. Натиснете слаба тема по-долу:',
-    '通过认证需至少达到 ≥ 80%。点击下方薄弱专题前往复习：',
-    'Za potvrdu razine potrebno je najmanje ≥ 80%. Dodirni slabiju temu ispod:',
-    'Pro potvrzení úrovně je potřeba alespoň ≥ 80%. Klepněte na slabší téma níže:',
-    'Du skal bruge mindst ≥ 80% for at bestå. Tryk på et svagt emne nedenfor:',
-    'You need at least ≥ 80% to certify this level. Tap a weak topic below to review:',
-    'Taseme kinnitamiseks on vaja vähemalt ≥ 80%. Puuduta allpool nõrka teemat:',
-    'Tason läpäisyyn tarvitaan vähintään ≥ 80%. Napauta heikkoa aihetta alla:',
-    'Il faut au moins ≥ 80% pour valider ce niveau. Touchez un thème à revoir ci-dessous :',
-    'Für die Bestätigung sind mindestens ≥ 80% nötig. Tippe unten auf ein schwaches Thema:',
-    'Χρειάζεται τουλάχιστον ≥ 80% για πιστοποίηση. Πατήστε σε ένα θέμα παρακάτω:',
-    'स्तर प्रमाणित करने के लिए कम से कम ≥ 80% अंक चाहिए। दोहराने के लिए नीचे कमज़ोर विषय पर टैप करें:',
-    'A szint igazolásához legalább ≥ 80% szükséges. Koppints egy gyenge témára alább:',
-    'Diperlukan minimal ≥ 80% untuk lulus level ini. Ketuk topik lemah di bawah untuk belajar:',
-    'Per confermare il livello serve almeno ≥ 80%. Tocca un argomento debole per ripassarlo:',
-    '認定には ≥ 80% の正解が必要です。下の苦手な項目をタップして復習しましょう：',
-    'Деңгейді растау үшін кемінде ≥ 80% жинау керек. Төмендегі әлсіз тақырыпты басыңыз:',
-    '레벨 인증에는 최소 ≥ 80%가 필요합니다. 아래 취약 주제를 눌러 복습하세요:',
-    'Lai apstiprinātu līmeni, nepieciešami vismaz ≥ 80%. Pieskaries vājajai tēmai zemāk:',
-    'Lygiui patvirtinti reikia bent ≥ 80%. Paspauskite silpną temą žemiau:',
-    'برای تایید سطح حداقل ≥ 80% لازم است. روی موضوع ضعیف‌تر زیر بزنید:',
-    'Aby zaliczyć poziom, potrzebujesz minimum ≥ 80%. Kliknij słabszy temat poniżej:',
-    'Para certificar este nível, é preciso acertar pelo menos ≥ 80%. Toque em um tópico abaixo para revisar:',
-    'Ai nevoie de minimum ≥ 80% pentru a confirma nivelul. Apasă pe o temă slabă de mai jos:',
-    'Для подтверждения уровня нужно минимум ≥ 80%. Нажмите на слабую тему ниже, чтобы доучить:',
-    'Na potvrdenie úrovne treba aspoň ≥ 80%. Ťuknite na slabšiu tému nižšie:',
-    'Za potrditev ravni potrebujete vsaj ≥ 80%. Dotaknite se šibke teme spodaj:',
-    'Necesitas al menos ≥ 80% para certificar este nivel. Toca un tema débil para repasarlo:',
-    'Du behöver minst ≥ 80% för att klara nivån. Tryck på ett svagt ämne nedan:',
-    'ต้องได้คะแนนอย่างน้อย ≥ 80% เพื่อผ่านระดับ แตะหัวข้อที่ยังไม่แม่นด้านล่างเพื่อทบทวน:',
-    'Seviyeyi geçmek için en az ≥ %80 gerekir. Çalışmak için zayıf bir konuya dokunun:',
-    'Для підтвердження рівня потрібно щонайменше ≥ 80%. Натисніть на слабку тему нижче, щоб довчити:',
-    'لیول پاس کرنے کے لیے کم از کم ≥ 80% درکار ہیں۔ دہرانے کے لیے نیچے کمزور موضوع پر ٹیپ کریں:',
-    'Cần đạt tối thiểu ≥ 80% để qua cấp độ. Chạm vào chủ đề yếu bên dưới để ôn tập:',
+    'يتطلب اجتياز المستوى 94% على الأقل (≥ 94%، بحد أقصى 3 أخطاء). اضغط على أي موضوع أدناه للمراجعة:',
+    'উত্তীর্ণ হতে অন্তত ≥ 94% (সর্বোচ্চ ৩টি ভুল) স্কোর প্রয়োজন। অনুশীলনের জন্য নিচের দুর্বল বিষয়ে ট্যাপ করুন:',
+    'За потвърждаване на нивото са нужни поне ≥ 94% (до 3 грешки). Натиснете слаба тема по-долу:',
+    '通过认证需至少达到 ≥ 94%（最多允许错 3 题）。点击下方薄弱专题前往复习：',
+    'Za potvrdu razine potrebno je najmanje ≥ 94% (najviše 3 pogreške). Dodirni slabiju temu ispod:',
+    'Pro potvrzení úrovně je potřeba alespoň ≥ 94% (maximálně 3 chyby). Klepněte na slabší téma níže:',
+    'Du skal bruge mindst ≥ 94% (højst 3 fejl) for at bestå. Tryk på et svagt emne nedenfor:',
+    'You need at least ≥ 94% (up to 3 mistakes) to certify this level. Tap a weak topic below to review:',
+    'Taseme kinnitamiseks on vaja vähemalt ≥ 94% (kuni 3 viga). Puuduta allpool nõrka teemat:',
+    'Tason läpäisyyn tarvitaan vähintään ≥ 94% (enintään 3 virhettä). Napauta heikkoa aihetta alla:',
+    'Il faut au moins ≥ 94% (3 erreurs max) pour valider ce niveau. Touchez un thème à revoir ci-dessous :',
+    'Für die Bestätigung sind mindestens ≥ 94% (max. 3 Fehler) nötig. Tippe unten auf ein schwaches Thema:',
+    'Χρειάζεται τουλάχιστον ≥ 94% (έως 3 λάθη) για πιστοποίηση. Πατήστε σε ένα θέμα παρακάτω:',
+    'स्तर प्रमाणित करने के लिए कम से कम ≥ 94% (अधिकतम 3 गलतियाँ) अंक चाहिए। दोहराने के लिए नीचे कमज़ोर विषय पर टैप करें:',
+    'A szint igazolásához legalább ≥ 94% (legfeljebb 3 hiba) szükséges. Koppints egy gyenge témára alább:',
+    'Diperlukan minimal ≥ 94% (maksimal 3 kesalahan) untuk lulus level ini. Ketuk topik lemah di bawah untuk belajar:',
+    'Per confermare il livello serve almeno ≥ 94% (massimo 3 errori). Tocca un argomento debole per ripassarlo:',
+    '認定には ≥ 94%（ミス3問以内）の正解が必要です。下の苦手な項目をタップして復習しましょう：',
+    'Деңгейді растау үшін кемінде ≥ 94% (ең көбі 3 қате) жинау керек. Төмендегі әлсіз тақырыпты басыңыз:',
+    '레벨 인증에는 최소 ≥ 94%(오답 3개 이하)가 필요합니다. 아래 취약 주제를 눌러 복습하세요:',
+    'Lai apstiprinātu līmeni, nepieciešami vismaz ≥ 94% (līdz 3 kļūdām). Pieskaries vājajai tēmai zemāk:',
+    'Lygiui patvirtinti reikia bent ≥ 94% (iki 3 klaidų). Paspauskite silpną temą žemiau:',
+    'برای تایید سطح حداقل ≥ 94% (حداکثر ۳ خطا) لازم است. روی موضوع ضعیف‌تر زیر بزنید:',
+    'Aby zaliczyć poziom, potrzebujesz minimum ≥ 94% (maks. 3 błędy). Kliknij słabszy temat poniżej:',
+    'Para certificar este nível, é preciso acertar pelo menos ≥ 94% (no máximo 3 erros). Toque em um tópico abaixo para revisar:',
+    'Ai nevoie de minimum ≥ 94% (cel mult 3 greșeli) pentru a confirma nivelul. Apasă pe o temă slabă de mai jos:',
+    'Для подтверждения уровня нужно минимум ≥ 94% (не более 3 ошибок). Нажмите на слабую тему ниже, чтобы доучить:',
+    'Na potvrdenie úrovne treba aspoň ≥ 94% (max. 3 chyby). Ťuknite na slabšiu tému nižšie:',
+    'Za potrditev ravni potrebujete vsaj ≥ 94% (največ 3 napake). Dotaknite se šibke teme spodaj:',
+    'Necesitas al menos ≥ 94% (máximo 3 errores) para certificar este nivel. Toca un tema débil para repasarlo:',
+    'Du behöver minst ≥ 94% (högst 3 fel) för att klara nivån. Tryck på ett svagt ämne nedan:',
+    'ต้องได้คะแนนอย่างน้อย ≥ 94% (ผิดได้ไม่เกิน 3 ข้อ) เพื่อผ่านระดับ แตะหัวข้อที่ยังไม่แม่นด้านล่างเพื่อทบทวน:',
+    'Seviyeyi geçmek için en az ≥ %94 (en fazla 3 hata) gerekir. Çalışmak için zayıf bir konuya dokunun:',
+    'Для підтвердження рівня потрібно щонайменше ≥ 94% (не більше 3 помилок). Натисніть на слабку тему нижче, щоб довчити:',
+    'لیول پاس کرنے کے لیے کم از کم ≥ 94% (زیادہ سے زیادہ 3 غلطیاں) درکار ہیں۔ دہرانے کے لیے نیچے کمزور موضوع پر ٹیپ کریں:',
+    'Cần đạt tối thiểu ≥ 94% (tối đa 3 lỗi) để qua cấp độ. Chạm vào chủ đề yếu bên dưới để ôn tập:',
   ],
   vocabRangeLabel: [
     'الحصيلة اللغوية: {range} كلمة',
@@ -3637,6 +3648,196 @@ export const CEFR_EXTRA_I18N = buildCefrExtraMap({
     'مثالیں',
     'Ví dụ',
   ],
+  examGateLockedBody: [
+    'لفتح الاختبار، أكمل جميع مواضيع المستوى ({topicsDone}/{topicsTotal}) وتعلّم 90% من الكلمات على الأقل ({vocabPct}%).',
+    'পরীক্ষা খুলতে এই স্তরের সব বিষয় ({topicsDone}/{topicsTotal}) শেষ করুন এবং অন্তত ৯০% শব্দ ({vocabPct}%) শিখুন।',
+    'За да отключите теста, завършете всички теми от нивото ({topicsDone}/{topicsTotal}) и научете поне 90% от думите ({vocabPct}%).',
+    '要解锁测试，请完成本级别所有主题（{topicsDone}/{topicsTotal}）并掌握至少 90% 的词汇（{vocabPct}%）。',
+    'Za otključavanje testa dovršite sve teme razine ({topicsDone}/{topicsTotal}) i naučite najmanje 90% riječi ({vocabPct}%).',
+    'Pro odemknutí testu dokončete všechna témata úrovně ({topicsDone}/{topicsTotal}) a naučte se alespoň 90 % slov ({vocabPct}%).',
+    'For at låse testen op skal du fuldføre alle niveauets emner ({topicsDone}/{topicsTotal}) og lære mindst 90% af ordene ({vocabPct}%).',
+    'To unlock the test, finish all level topics ({topicsDone}/{topicsTotal}) and learn at least 90% of words ({vocabPct}%).',
+    'Testi avamiseks läbi kõik taseme teemad ({topicsDone}/{topicsTotal}) ja õpi vähemalt 90% sõnadest ({vocabPct}%).',
+    'Avaa testi suorittamalla kaikki tason aiheet ({topicsDone}/{topicsTotal}) ja oppimalla vähintään 90 % sanoista ({vocabPct}%).',
+    'Pour débloquer le test, terminez tous les thèmes du niveau ({topicsDone}/{topicsTotal}) et apprenez au moins 90 % des mots ({vocabPct}%).',
+    'Schließe alle Themen der Stufe ({topicsDone}/{topicsTotal}) ab und lerne mindestens 90 % der Wörter ({vocabPct}%), um den Test freizuschalten.',
+    'Για να ξεκλειδώσετε το τεστ, ολοκληρώστε όλα τα θέματα του επιπέδου ({topicsDone}/{topicsTotal}) και μάθετε τουλάχιστον το 90% των λέξεων ({vocabPct}%).',
+    'टेस्ट अनलॉक करने के लिए स्तर के सभी विषय ({topicsDone}/{topicsTotal}) पूरे करें और कम से कम 90% शब्द ({vocabPct}%) सीखें।',
+    'A teszt feloldásához teljesítsd a szint összes témáját ({topicsDone}/{topicsTotal}), és tanuld meg a szavak legalább 90%-át ({vocabPct}%).',
+    'Untuk membuka tes, selesaikan semua topik level ini ({topicsDone}/{topicsTotal}) dan pelajari minimal 90% kata ({vocabPct}%).',
+    'Per sbloccare il test, completa tutti gli argomenti del livello ({topicsDone}/{topicsTotal}) e impara almeno il 90% delle parole ({vocabPct}%).',
+    'テストを解放するには、レベルの全トピック（{topicsDone}/{topicsTotal}）を完了し、単語を90%以上（{vocabPct}%）習得してください。',
+    'Тестті ашу үшін деңгейдің барлық тақырыбын ({topicsDone}/{topicsTotal}) аяқтап, сөздердің кемінде 90%-ын ({vocabPct}%) үйреніңіз.',
+    '테스트를 열려면 레벨의 모든 주제({topicsDone}/{topicsTotal})를 완료하고 단어의 90% 이상({vocabPct}%)을 학습하세요.',
+    'Lai atbloķētu testu, pabeidziet visas līmeņa tēmas ({topicsDone}/{topicsTotal}) un apgūstiet vismaz 90% vārdu ({vocabPct}%).',
+    'Norėdami atrakinti testą, užbaikite visas lygio temas ({topicsDone}/{topicsTotal}) ir išmokite bent 90 % žodžių ({vocabPct}%).',
+    'برای باز شدن آزمون، همه موضوعات این سطح ({topicsDone}/{topicsTotal}) را تمام کنید و دست‌کم ۹۰٪ واژگان ({vocabPct}٪) را یاد بگیرید.',
+    'Aby odblokować test, ukończ wszystkie tematy poziomu ({topicsDone}/{topicsTotal}) i opanuj co najmniej 90% słów ({vocabPct}%).',
+    'Para liberar o teste, conclua todos os tópicos do nível ({topicsDone}/{topicsTotal}) e aprenda pelo menos 90% das palavras ({vocabPct}%).',
+    'Pentru a debloca testul, parcurge toate temele nivelului ({topicsDone}/{topicsTotal}) și învață cel puțin 90% dintre cuvinte ({vocabPct}%).',
+    'Чтобы открыть тест, пройдите все темы уровня ({topicsDone}/{topicsTotal}) и выучите не менее 90% слов ({vocabPct}%).',
+    'Pre odomknutie testu dokončite všetky témy úrovne ({topicsDone}/{topicsTotal}) a naučte sa aspoň 90 % slov ({vocabPct}%).',
+    'Za odklep testa zaključite vse teme ravni ({topicsDone}/{topicsTotal}) in se naučite vsaj 90 % besed ({vocabPct}%).',
+    'Para desbloquear el examen, completa todos los temas del nivel ({topicsDone}/{topicsTotal}) y aprende al menos el 90 % de las palabras ({vocabPct}%).',
+    'För att låsa upp testet, slutför alla nivåns ämnen ({topicsDone}/{topicsTotal}) och lär dig minst 90 % av orden ({vocabPct}%).',
+    'หากต้องการปลดล็อกแบบทดสอบ ให้เรียนครบทุกหัวข้อของระดับ ({topicsDone}/{topicsTotal}) และจำคำศัพท์อย่างน้อย 90% ({vocabPct}%)',
+    'Testi açmak için seviyenin tüm konularını ({topicsDone}/{topicsTotal}) tamamlayın ve kelimelerin en az %90’ını ({vocabPct}%) öğrenin.',
+    'Щоб відкрити тест, пройдіть усі теми рівня ({topicsDone}/{topicsTotal}) і вивчіть щонайменше 90% слів ({vocabPct}%).',
+    'ٹیسٹ کھولنے کے لیے لیول کے تمام موضوعات ({topicsDone}/{topicsTotal}) مکمل کریں اور کم از کم 90% الفاظ ({vocabPct}%) سیکھیں۔',
+    'Để mở khóa bài kiểm tra, hãy hoàn thành toàn bộ chủ đề của cấp độ ({topicsDone}/{topicsTotal}) và học ít nhất 90% số từ ({vocabPct}%).',
+  ],
+  examGateProWarnTitle: [
+    'المستوى {level} لم يكتمل بالكامل بعد',
+    '{level} স্তরটি এখনো পুরোপুরি শেষ হয়নি',
+    'Ниво {level} все още не е напълно завършено',
+    '级别 {level} 尚未全部完成',
+    'Razina {level} još nije u potpunosti završena',
+    'Úroveň {level} ještě není zcela dokončena',
+    'Niveau {level} er endnu ikke helt fuldført',
+    'Level {level} is not fully completed yet',
+    'Tase {level} pole veel täielikult läbitud',
+    'Taso {level} ei ole vielä täysin valmis',
+    'Le niveau {level} n’est pas encore entièrement terminé',
+    'Stufe {level} ist noch nicht vollständig abgeschlossen',
+    'Το επίπεδο {level} δεν έχει ολοκληρωθεί πλήρως ακόμη',
+    'स्तर {level} अभी पूरी तरह पूरा नहीं हुआ है',
+    'A(z) {level} szint még nincs teljesen befejezve',
+    'Level {level} belum selesai sepenuhnya',
+    'Il livello {level} non è ancora stato completato del tutto',
+    'レベル {level} はまだ完全には終わっていません',
+    '{level} деңгейі әлі толық аяқталған жоқ',
+    '{level} 레벨이 아직 완전히 끝나지 않았습니다',
+    'Līmenis {level} vēl nav pilnībā pabeigts',
+    '{level} lygis dar nėra visiškai baigtas',
+    'سطح {level} هنوز به‌طور کامل تمام نشده است',
+    'Poziom {level} nie jest jeszcze w pełni ukończony',
+    'O nível {level} ainda não foi totalmente concluído',
+    'Nivelul {level} nu este încă finalizat complet',
+    'Уровень {level} ещё не пройден полностью',
+    'Úroveň {level} ešte nie je úplne dokončená',
+    'Raven {level} še ni v celoti zaključena',
+    'El nivel {level} aún no está completo',
+    'Nivå {level} är inte helt slutförd ännu',
+    'ระดับ {level} ยังเรียนไม่ครบทั้งหมด',
+    '{level} seviyesi henüz tamamen tamamlanmadı',
+    'Рівень {level} ще не пройдено повністю',
+    'لیول {level} ابھی مکمل طور پر ختم نہیں ہوا',
+    'Cấp độ {level} vẫn chưa hoàn thành toàn bộ',
+  ],
+  examGateProWarnBody: [
+    'نوصي بإكمال جميع المواضيع ({topicsDone}/{topicsTotal}) وتعلّم ≥ 90% من الكلمات ({vocabPct}%)، أو التقدم مبكراً (النجاح من 94%، حد أقصى 3 أخطاء).',
+    'সব বিষয় ({topicsDone}/{topicsTotal}) ও ≥ ৯০% শব্দ ({vocabPct}%) শেষ করার পরামর্শ দিচ্ছি, অথবা আগাম পরীক্ষা দিন (পাস ৯৪%, সর্বোচ্চ ৩ ভুল)।',
+    'Препоръчваме да завършите всички теми ({topicsDone}/{topicsTotal}) и ≥ 90% от думите ({vocabPct}%), или да се явите предсрочно (праг 94%, макс. 3 грешки).',
+    '建议先完成所有主题（{topicsDone}/{topicsTotal}）并掌握 ≥ 90% 词汇（{vocabPct}%），也可提前参加考试（及格线 94%，最多错 3 题）。',
+    'Preporučujemo da dovršite sve teme ({topicsDone}/{topicsTotal}) i ≥ 90% riječi ({vocabPct}%) ili polažete ranije (prag 94%, maks. 3 pogreške).',
+    'Doporučujeme dokončit všechna témata ({topicsDone}/{topicsTotal}) a ≥ 90 % slov ({vocabPct}%), nebo test složit předčasně (hranice 94 %, max. 3 chyby).',
+    'Vi anbefaler at fuldføre alle emner ({topicsDone}/{topicsTotal}) og ≥ 90% ord ({vocabPct}%), eller tage testen tidligt (94% krav, maks. 3 fejl).',
+    'We recommend finishing all topics ({topicsDone}/{topicsTotal}) and ≥ 90% of words ({vocabPct}%), or take it early (94% pass, max 3 mistakes).',
+    'Soovitame läbida kõik teemad ({topicsDone}/{topicsTotal}) ja ≥ 90% sõnadest ({vocabPct}%) või sooritada eksam varem (lävend 94%, max 3 viga).',
+    'Suosittelemme suorittamaan kaikki aiheet ({topicsDone}/{topicsTotal}) ja ≥ 90 % sanoista ({vocabPct}%), tai yrittämään koetta etukäteen (raja 94 %, enintään 3 virhettä).',
+    'Nous conseillons de terminer tous les thèmes ({topicsDone}/{topicsTotal}) et ≥ 90 % des mots ({vocabPct}%), ou de passer en anticipé (94 % requis, 3 erreurs max).',
+    'Wir empfehlen, alle Themen ({topicsDone}/{topicsTotal}) und ≥ 90 % der Wörter ({vocabPct}%) abzuschließen – oder vorab anzutreten (94 %, max. 3 Fehler).',
+    'Συνιστούμε να ολοκληρώσετε όλα τα θέματα ({topicsDone}/{topicsTotal}) και ≥ 90% των λέξεων ({vocabPct}%), ή να δώσετε πρόωρα (όριο 94%, έως 3 λάθη).',
+    'सुझाव है कि सभी विषय ({topicsDone}/{topicsTotal}) और ≥ 90% शब्द ({vocabPct}%) पूरे करें, या पहले ही परीक्षा दें (पास 94%, अधिकतम 3 गलतियाँ)।',
+    'Javasoljuk, hogy fejezd be az összes témát ({topicsDone}/{topicsTotal}) és a szavak ≥ 90%-át ({vocabPct}%), vagy tedd le előre (94%, max. 3 hiba).',
+    'Sebaiknya selesaikan semua topik ({topicsDone}/{topicsTotal}) dan ≥ 90% kata ({vocabPct}%), atau ikut tes lebih awal (lulus 94%, maks. 3 salah).',
+    'Ti consigliamo di completare tutti gli argomenti ({topicsDone}/{topicsTotal}) e ≥ 90% delle parole ({vocabPct}%), oppure sostenerlo in anticipo (soglia 94%, max 3 errori).',
+    '全トピック（{topicsDone}/{topicsTotal}）と単語90%以上（{vocabPct}%）の完了をおすすめしますが、飛び級受験も可能です（合格94%、ミス3問まで）。',
+    'Барлық тақырыпты ({topicsDone}/{topicsTotal}) және сөздердің ≥ 90%-ын ({vocabPct}%) аяқтауды ұсынамыз, не экстерн тапсыруға болады (94%, ең көбі 3 қате).',
+    '모든 주제({topicsDone}/{topicsTotal})와 단어 ≥ 90%({vocabPct}%)를 먼저 마치시길 권장하며, 조기 응시도 가능합니다(합격 94%, 오답 최대 3개).',
+    'Iesakām pabeigt visas tēmas ({topicsDone}/{topicsTotal}) un ≥ 90% vārdu ({vocabPct}%), vai kārtot eksternā (slieksnis 94%, maks. 3 kļūdas).',
+    'Rekomenduojame užbaigti visas temas ({topicsDone}/{topicsTotal}) ir ≥ 90 % žodžių ({vocabPct}%) arba laikyti iš anksto (riba 94 %, maks. 3 klaidos).',
+    'توصیه می‌کنیم همه موضوعات ({topicsDone}/{topicsTotal}) و ≥ ۹۰٪ واژگان ({vocabPct}٪) را تمام کنید، یا زودتر امتحان دهید (قبولی ۹۴٪، حداکثر ۳ خطا).',
+    'Zalecamy ukończenie wszystkich tematów ({topicsDone}/{topicsTotal}) i ≥ 90% słów ({vocabPct}%) lub podejście awansem (próg 94%, maks. 3 błędy).',
+    'Recomendamos concluir todos os tópicos ({topicsDone}/{topicsTotal}) e ≥ 90% das palavras ({vocabPct}%), ou fazer antes (94% para passar, máx. 3 erros).',
+    'Îți recomandăm să finalizezi toate temele ({topicsDone}/{topicsTotal}) și ≥ 90% din cuvinte ({vocabPct}%), sau să dai testul în avans (prag 94%, max. 3 greșeli).',
+    'Рекомендуем доучить все темы ({topicsDone}/{topicsTotal}) и ≥ 90% слов ({vocabPct}%), либо сдать экстерном (порог 94%, макс. 3 ошибки).',
+    'Odporúčame dokončiť všetky témy ({topicsDone}/{topicsTotal}) a ≥ 90 % slov ({vocabPct}%), alebo test zložiť predčasne (hranica 94 %, max. 3 chyby).',
+    'Priporočamo dokončanje vseh tem ({topicsDone}/{topicsTotal}) in ≥ 90 % besed ({vocabPct}%), ali predčasno opravljanje (prag 94 %, maks. 3 napake).',
+    'Recomendamos completar todos los temas ({topicsDone}/{topicsTotal}) y ≥ 90 % de palabras ({vocabPct}%), o presentarlo antes (mínimo 94 %, máx. 3 errores).',
+    'Vi rekommenderar att slutföra alla ämnen ({topicsDone}/{topicsTotal}) och ≥ 90 % av orden ({vocabPct}%), eller ta testet i förtid (94 %, max 3 fel).',
+    'แนะนำให้เรียนครบทุกหัวข้อ ({topicsDone}/{topicsTotal}) และคำศัพท์ ≥ 90% ({vocabPct}%) ก่อน หรือลองสอบล่วงหน้า (ผ่าน 94%, ผิดได้ไม่เกิน 3 ข้อ)',
+    'Tüm konuları ({topicsDone}/{topicsTotal}) ve kelimelerin ≥ %90’ını ({vocabPct}%) tamamlamanızı öneririz veya erken sınava girebilirsiniz (%94 geçer, en fazla 3 hata).',
+    'Рекомендуємо довчити всі теми ({topicsDone}/{topicsTotal}) та ≥ 90% слів ({vocabPct}%), або скласти екстерном (поріг 94%, макс. 3 помилки).',
+    'مشورہ ہے کہ تمام موضوعات ({topicsDone}/{topicsTotal}) اور ≥ 90% الفاظ ({vocabPct}%) مکمل کریں، یا قبل از وقت ٹیسٹ دیں (کامیابی 94%، زیادہ سے زیادہ 3 غلطیاں)۔',
+    'Khuyên bạn hoàn thành hết chủ đề ({topicsDone}/{topicsTotal}) và ≥ 90% từ vựng ({vocabPct}%), hoặc thi vượt cấp sớm (đạt 94%, tối đa 3 lỗi).',
+  ],
+  examGateKeepLearningBtn: [
+    'متابعة التعلم',
+    'শেখা চালিয়ে যান',
+    'Продължи ученето',
+    '继续学习',
+    'Nastavi učiti',
+    'Pokračovat v učení',
+    'Fortsæt læring',
+    'Keep learning',
+    'Õpi edasi',
+    'Jatka oppimista',
+    'Continuer à apprendre',
+    'Weiterlernen',
+    'Συνέχεια μελέτης',
+    'सीखना जारी रखें',
+    'Tanulás folytatása',
+    'Lanjut belajar',
+    'Continua a studiare',
+    '学習を続ける',
+    'Оқуды жалғастыру',
+    '계속 학습하기',
+    'Turpināt mācīties',
+    'Tęsti mokymąsi',
+    'ادامه یادگیری',
+    'Ucz się dalej',
+    'Continuar estudando',
+    'Continuă studiul',
+    'Доучить',
+    'Pokračovať v učení',
+    'Uči se naprej',
+    'Seguir estudiando',
+    'Fortsätt lära',
+    'เรียนต่อ',
+    'Öğrenmeye devam et',
+    'Довчити',
+    'سیکھنا جاری رکھیں',
+    'Học tiếp',
+  ],
+  examGateTakeExternalBtn: [
+    'التقدم الآن',
+    'আগেই পরীক্ষা দিন',
+    'Яви се сега',
+    '提前测试',
+    'Polaži sada',
+    'Složit dříve',
+    'Tag tidligt',
+    'Take early',
+    'Soorita varem',
+    'Tee nyt',
+    'Passer maintenant',
+    'Vorab testen',
+    'Πρόωρη εξέταση',
+    'अभी परीक्षा दें',
+    'Előre vizsgázom',
+    'Ikut tes sekarang',
+    'Fai il test ora',
+    '今すぐ受験',
+    'Экстерн тапсыру',
+    '바로 응시',
+    'Kārtot tagad',
+    'Laikyti dabar',
+    'آزمون زودهنگام',
+    'Zdaj awansem',
+    'Fazer agora',
+    'Dă testul acum',
+    'Сдать экстерном',
+    'Zložiť skôr',
+    'Opravi zdaj',
+    'Presentar antes',
+    'Gör test nu',
+    'สอบตอนนี้',
+    'Erken sınava gir',
+    'Скласти екстерном',
+    'ابھی ٹیسٹ دیں',
+    'Thi ngay',
+  ],
 });
 
 for (const [loc, extra] of Object.entries(CEFR_EXTRA_I18N)) {
@@ -3871,7 +4072,7 @@ export const CEFR_LEVEL_BLUEPRINTS = {
   C1: {
     levelId: 'C1',
     collections: [],
-    vocabCategory: { key: 'vocab_adv', category: 'Advanced', icon: '📕', fallbackTarget: 1630 },
+    vocabCategory: { key: 'vocab_adv', category: 'Advanced', icon: '📕', fallbackTarget: 1620 },
     grammarRefAll: true,
     irregularPacksAll: true,
     tenseAll: true,
@@ -4019,9 +4220,11 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
     }
   }
 
-  // 2. Dictionary Vocabulary Milestone
-  const totalMastered = wordsArr.length > 0 ? countMastered(wordsArr, progress) : 0;
-  const vocabTarget = profile.vocabTargetWords || 1000;
+  // 2. Dictionary Vocabulary Milestone (exclude functional grammar tokens never trained in conveyor)
+  const trainableWords = wordsArr.filter((w) => w && !isExcludedFromConveyor(w));
+  const totalMastered = trainableWords.length > 0 ? countMastered(trainableWords, progress) : 0;
+  const rawVocabTarget = profile.vocabTargetWords || 1000;
+  const vocabTarget = trainableWords.length > 0 ? Math.min(rawVocabTarget, trainableWords.length) : rawVocabTarget;
   blocks.push({
     id: `cefr_vocab:${normLevel}`,
     category: 'vocabulary',
@@ -4038,7 +4241,7 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
 
   if (bp.vocabCategory) {
     const vc = bp.vocabCategory;
-    const catWords = wordsArr.filter((w) => w && w.category === vc.category);
+    const catWords = trainableWords.filter((w) => w.category === vc.category);
     const target = catWords.length > 0 ? catWords.length : vc.fallbackTarget;
     const current = countMastered(catWords, progress);
     blocks.push({
@@ -4252,6 +4455,62 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
     vocabTargetWords: profile.vocabTargetWords || 500,
     skills: profile.skills || '',
     blocks,
+  };
+}
+
+export const CEFR_EXAM_VOCAB_MIN_PERCENT = 90;
+
+export function evaluateLevelExamEligibility(levelId, allWords = [], lang = 'ru') {
+  const normLevel = String(levelId || 'A1').toUpperCase().trim();
+  const order = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  const idx = order.indexOf(normLevel);
+  const prevLevelId = idx > 0 ? order[idx - 1] : null;
+  const readiness = computeLevelReadiness(normLevel, allWords, lang);
+
+  let prevLevelCompleted = true;
+  if (prevLevelId) {
+    const prev = computeLevelReadiness(prevLevelId, allWords, lang);
+    prevLevelCompleted = Boolean(
+      prev &&
+      prev.examPassed &&
+      prev.totalBlocks > 0 &&
+      prev.closedBlocks === prev.totalBlocks
+    );
+  }
+
+  const blocks = Array.isArray(readiness?.blocks) ? readiness.blocks : [];
+  const nonVocabBlocks = blocks.filter((b) => b && b.category !== 'vocabulary');
+  const nonVocabTotalCount = nonVocabBlocks.length;
+  const nonVocabDoneCount = nonVocabBlocks.filter((b) => b.done).length;
+  const allNonVocabDone = nonVocabTotalCount > 0 && nonVocabDoneCount === nonVocabTotalCount;
+
+  const vocabBlock =
+    blocks.find((b) => b && b.id === `cefr_vocab:${normLevel}`) ||
+    blocks.find((b) => b && b.category === 'vocabulary');
+  const vocabCurrent = Number(vocabBlock?.current || 0);
+  const vocabTarget = Number(vocabBlock?.target || 0);
+  const vocabPercent = vocabTarget > 0
+    ? Math.min(100, Math.floor((vocabCurrent / vocabTarget) * 100))
+    : 0;
+  const vocabReady = vocabTarget > 0 && vocabPercent >= CEFR_EXAM_VOCAB_MIN_PERCENT;
+
+  const eligibleForExam = allNonVocabDone && vocabReady;
+  const eligibleForNudge = prevLevelCompleted && eligibleForExam && !readiness.examPassed;
+
+  return {
+    levelId: normLevel,
+    readiness,
+    prevLevelId,
+    prevLevelCompleted,
+    allNonVocabDone,
+    nonVocabDoneCount,
+    nonVocabTotalCount,
+    vocabCurrent,
+    vocabTarget,
+    vocabPercent,
+    vocabReady,
+    eligibleForExam,
+    eligibleForNudge,
   };
 }
 

@@ -1,7 +1,12 @@
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=423.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=423.0';
-import { buildSmartPathPlan } from '../../services/smartPathService.js?v=423.0';
-import { AdService } from '../../services/adService.js?v=423.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=424.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=424.0';
+import {
+  buildSmartPathPlan,
+  SMART_PATH_LEVELS,
+  setSelectedSmartPathLevel,
+} from '../../services/smartPathService.js?v=424.0';
+import { AdService } from '../../services/adService.js?v=424.0';
+import { isProActive } from '../../services/proState.js?v=424.0';
 
 export const SMART_PATH_I18N = {
   ar: {
@@ -35,6 +40,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'أكمِل الاختبار الشامل لفتح مستوى {level}',
     allDoneTitle: 'اكتمل المسار حتى C1!',
     allDoneDesc: 'تم اجتياز جميع المستويات والاختبارات.',
+    levelDoneTitle: "اكتمل المستوى {level}!",
+    nextLevelBtn: "الانتقال إلى {level} ←",
+    levelLockedHint: "اجتز الاختبار الشامل لمستوى {prev} لفتح {level}",
   },
   bn: {
     title: "স্মার্ট কোর্স",
@@ -67,6 +75,9 @@ export const SMART_PATH_I18N = {
     examDesc: '{level} নিশ্চিত করতে সম্পূর্ণ পরীক্ষা পাস করুন',
     allDoneTitle: 'C1 পর্যন্ত সব ধাপ সম্পন্ন!',
     allDoneDesc: 'সব লেভেলের পরীক্ষা উত্তীর্ণ হয়েছে।',
+    levelDoneTitle: "লেভেল {level} সম্পন্ন হয়েছে!",
+    nextLevelBtn: "{level}-এ যান →",
+    levelLockedHint: "{level} খুলতে {prev} সামগ্রিক পরীক্ষা পাস করুন",
   },
   bg: {
     title: "Умен курс",
@@ -99,6 +110,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Вземете комплексния тест за потвърждаване на {level}',
     allDoneTitle: 'Курсът до C1 е завършен!',
     allDoneDesc: 'Всички нива и тестове са преминати.',
+    levelDoneTitle: "Ниво {level} е завършено!",
+    nextLevelBtn: "Към {level} →",
+    levelLockedHint: "Издръжте комплексния тест за {prev}, за да отключите {level}",
   },
   zh: {
     title: "智能课程",
@@ -131,6 +145,9 @@ export const SMART_PATH_I18N = {
     examDesc: '通过综合考试以认证 {level} 等级',
     allDoneTitle: '已完成至 C1 的全部课程！',
     allDoneDesc: '所有等级与考试均已通过。',
+    levelDoneTitle: "{level} 等级已完成！",
+    nextLevelBtn: "前往 {level} →",
+    levelLockedHint: "通过 {prev} 综合测试即可解锁 {level}",
   },
   hr: {
     title: "Pametni tečaj",
@@ -163,6 +180,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Položite sveobuhvatni ispit za razinu {level}',
     allDoneTitle: 'Tečaj do C1 je završen!',
     allDoneDesc: 'Sve razine i ispiti su položeni.',
+    levelDoneTitle: "Razina {level} je završena!",
+    nextLevelBtn: "Prijeđi na {level} →",
+    levelLockedHint: "Položite sveobuhvatni test za {prev} da otključate {level}",
   },
   cs: {
     title: "Chytrý kurz",
@@ -195,6 +215,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Složte souhrnný test pro potvrzení {level}',
     allDoneTitle: 'Kurz až po C1 je hotový!',
     allDoneDesc: 'Všechny úrovně a testy jsou splněny.',
+    levelDoneTitle: "Úroveň {level} je dokončena!",
+    nextLevelBtn: "Přejít na {level} →",
+    levelLockedHint: "Pro odemknutí {level} složte souhrnný test {prev}",
   },
   da: {
     title: "Smart kursus",
@@ -227,6 +250,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Bestå den samlede prøve for {level}',
     allDoneTitle: 'Hele ruten op til C1 er fuldført!',
     allDoneDesc: 'Alle niveauer og prøver er bestået.',
+    levelDoneTitle: "Niveau {level} er fuldført!",
+    nextLevelBtn: "Fortsæt til {level} →",
+    levelLockedHint: "Bestå den samlede prøve for {prev} for at låse {level} op",
   },
   en: {
     title: "Smart Course",
@@ -259,6 +285,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Pass the comprehensive test to complete {level}',
     allDoneTitle: 'Full path through C1 completed!',
     allDoneDesc: 'All levels and exams have been passed.',
+    levelDoneTitle: "Level {level} completed!",
+    nextLevelBtn: "Continue to {level} →",
+    levelLockedHint: "Pass the {prev} exam to unlock {level}",
   },
   et: {
     title: "Nutikas kursus",
@@ -291,6 +320,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Läbi koondtest taseme {level} kinnitamiseks',
     allDoneTitle: 'Kogu tee kuni C1 on läbitud!',
     allDoneDesc: 'Kõik tasemed ja testid on sooritatud.',
+    levelDoneTitle: "Tase {level} on läbitud!",
+    nextLevelBtn: "Edasi tasemele {level} →",
+    levelLockedHint: "{level} avamiseks läbi {prev} koondtest",
   },
   fi: {
     title: "Älykäs kurssi",
@@ -323,6 +355,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Suorita tason {level} koontikoe',
     allDoneTitle: 'Koko polku C1-tasolle suoritettu!',
     allDoneDesc: 'Kaikki tasot ja kokeet on läpäisty.',
+    levelDoneTitle: "Taso {level} suoritettu!",
+    nextLevelBtn: "Siirry tasolle {level} →",
+    levelLockedHint: "Läpäise {prev}-tasotesti avataksesi tason {level}",
   },
   fr: {
     title: "Cours intelligent",
@@ -355,6 +390,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Réussir l’examen complet pour valider {level}',
     allDoneTitle: 'Parcours complet jusqu’au C1 terminé !',
     allDoneDesc: 'Tous les niveaux et examens sont validés.',
+    levelDoneTitle: "Niveau {level} terminé !",
+    nextLevelBtn: "Passer au {level} →",
+    levelLockedHint: "Réussissez l’examen {prev} pour débloquer {level}",
   },
   de: {
     title: "Smarter Kurs",
@@ -387,6 +425,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Gesamttest zum Abschluss von {level} bestehen',
     allDoneTitle: 'Der gesamte Weg bis C1 ist geschafft!',
     allDoneDesc: 'Alle Stufen und Prüfungen wurden bestanden.',
+    levelDoneTitle: "Stufe {level} abgeschlossen!",
+    nextLevelBtn: "Weiter zu {level} →",
+    levelLockedHint: "Bestehe den Gesamt-Test {prev}, um {level} freizuschalten",
   },
   el: {
     title: "Έξυπνο μάθημα",
@@ -419,6 +460,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Περάστε το τεστ για ολοκλήρωση του {level}',
     allDoneTitle: 'Η πορεία έως το C1 ολοκληρώθηκε!',
     allDoneDesc: 'Όλα τα επίπεδα και τα τεστ ολοκληρώθηκαν.',
+    levelDoneTitle: "Το επίπεδο {level} ολοκληρώθηκε!",
+    nextLevelBtn: "Συνέχεια στο {level} →",
+    levelLockedHint: "Περάστε το τεστ {prev} για να ξεκλειδώσετε το {level}",
   },
   hi: {
     title: "स्मार्ट कोर्स",
@@ -451,6 +495,9 @@ export const SMART_PATH_I18N = {
     examDesc: '{level} पूरा करने के लिए समग्र परीक्षा पास करें',
     allDoneTitle: 'C1 तक पूरा कोर्स पथ पूरा हुआ!',
     allDoneDesc: 'सभी स्तर और परीक्षाएँ उत्तीर्ण हो गईं।',
+    levelDoneTitle: "स्तर {level} पूरा हुआ!",
+    nextLevelBtn: "{level} पर आगे बढ़ें →",
+    levelLockedHint: "{level} अनलॉक करने के लिए {prev} परीक्षा पास करें",
   },
   hu: {
     title: "Okos kurzus",
@@ -483,6 +530,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Teljesítsd a(z) {level} összefoglaló tesztet',
     allDoneTitle: 'A teljes út C1-ig kész!',
     allDoneDesc: 'Minden szint és teszt sikeresen teljesítve.',
+    levelDoneTitle: "A(z) {level} szint teljesítve!",
+    nextLevelBtn: "Tovább a(z) {level} szintre →",
+    levelLockedHint: "Teljesítsd a(z) {prev} szinttesztet a(z) {level} feloldásához",
   },
   id: {
     title: "Kursus Cerdas",
@@ -515,6 +565,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Lulus ujian menyeluruh untuk menuntaskan {level}',
     allDoneTitle: 'Seluruh jalur hingga C1 selesai!',
     allDoneDesc: 'Semua level dan ujian telah lulus.',
+    levelDoneTitle: "Level {level} selesai!",
+    nextLevelBtn: "Lanjut ke {level} →",
+    levelLockedHint: "Lulus ujian {prev} untuk membuka level {level}",
   },
   it: {
     title: "Corso smart",
@@ -547,6 +600,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Supera il test completo per confermare {level}',
     allDoneTitle: 'Percorso completo fino a C1 completato!',
     allDoneDesc: 'Tutti i livelli ed esami sono stati superati.',
+    levelDoneTitle: "Livello {level} completato!",
+    nextLevelBtn: "Passa a {level} →",
+    levelLockedHint: "Supera il test completo {prev} per sbloccare {level}",
   },
   ja: {
     title: "スマートコース",
@@ -579,6 +635,9 @@ export const SMART_PATH_I18N = {
     examDesc: '総合テストに合格して {level} を完了',
     allDoneTitle: 'C1までの全ルートを完了しました！',
     allDoneDesc: 'すべてのレベルと試験に合格しています。',
+    levelDoneTitle: "レベル {level} 完了！",
+    nextLevelBtn: "{level} へ進む →",
+    levelLockedHint: "{prev} 総合テストに合格すると {level} が解放されます",
   },
   kk: {
     title: "Ақылды курс",
@@ -611,6 +670,9 @@ export const SMART_PATH_I18N = {
     examDesc: '{level} деңгейін бекіту үшін кешенді тест тапсырыңыз',
     allDoneTitle: 'C1 деңгейіне дейінгі жол толық аяқталды!',
     allDoneDesc: 'Барлық деңгейлер мен тесттер сәтті тапсырылды.',
+    levelDoneTitle: "{level} деңгейі аяқталды!",
+    nextLevelBtn: "{level} деңгейіне өту →",
+    levelLockedHint: "{level} деңгейін ашу үшін {prev} кешенді тестін тапсырыңыз",
   },
   ko: {
     title: "스마트 코스",
@@ -643,6 +705,9 @@ export const SMART_PATH_I18N = {
     examDesc: '종합 시험을 통과해 {level} 완료하기',
     allDoneTitle: 'C1까지 모든 코스를 마쳤습니다!',
     allDoneDesc: '모든 레벨과 시험을 통과했습니다.',
+    levelDoneTitle: "{level} 레벨 완료!",
+    nextLevelBtn: "{level}(으)로 이동 →",
+    levelLockedHint: "{level}을(를) 열려면 {prev} 종합 테스트를 통과하세요",
   },
   lv: {
     title: "Viedais kurss",
@@ -675,6 +740,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Nokārtojiet pārbaudes darbu līmenim {level}',
     allDoneTitle: 'Viss ceļš līdz C1 ir pabeigts!',
     allDoneDesc: 'Visi līmeņi un testi ir nokārtoti.',
+    levelDoneTitle: "Līmenis {level} pabeigts!",
+    nextLevelBtn: "Turpināt uz {level} →",
+    levelLockedHint: "Nokārtojiet {prev} līmeņa testu, lai atbloķētu {level}",
   },
   lt: {
     title: "Išmanusis kursas",
@@ -707,6 +775,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Išlaikykite testą ir patvirtinkite {level}',
     allDoneTitle: 'Visas kelias iki C1 užbaigtas!',
     allDoneDesc: 'Visi lygiai ir testai išlaikyti.',
+    levelDoneTitle: "{level} lygis baigtas!",
+    nextLevelBtn: "Pereiti į {level} →",
+    levelLockedHint: "Išlaikykite {prev} lygio testą, kad atrakintumėte {level}",
   },
   fa: {
     title: "دوره هوشمند",
@@ -739,6 +810,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'آزمون جامع سطح {level} را بگذرانید',
     allDoneTitle: 'مسیر کامل تا سطح C1 تکمیل شد!',
     allDoneDesc: 'همه سطوح و آزمون‌ها با موفقیت گذرانده شدند.',
+    levelDoneTitle: "سطح {level} کامل شد!",
+    nextLevelBtn: "ادامه به {level} ←",
+    levelLockedHint: "برای باز کردن {level} آزمون جامع {prev} را بگذرانید",
   },
   pl: {
     title: "Inteligentny kurs",
@@ -771,6 +845,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Zdaj test przekrojowy dla poziomu {level}',
     allDoneTitle: 'Cała ścieżka do C1 ukończona!',
     allDoneDesc: 'Wszystkie poziomy i testy zostały zaliczone.',
+    levelDoneTitle: "Poziom {level} ukończony!",
+    nextLevelBtn: "Przejdź do {level} →",
+    levelLockedHint: "Zdaj test z poziomu {prev}, aby odblokować {level}",
   },
   pt: {
     title: "Curso inteligente",
@@ -803,6 +880,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Conclua o exame geral de nível {level}',
     allDoneTitle: 'Percurso completo até C1 concluído!',
     allDoneDesc: 'Todos os níveis e exames foram aprovados.',
+    levelDoneTitle: "Nível {level} concluído!",
+    nextLevelBtn: "Avançar para {level} →",
+    levelLockedHint: "Passe no exame de {prev} para desbloquear {level}",
   },
   'pt-br': {
     title: "Curso inteligente",
@@ -835,6 +915,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Faça o exame completo para concluir o nível {level}',
     allDoneTitle: 'Trilha completa até C1 concluída!',
     allDoneDesc: 'Todos os níveis e exames foram aprovados.',
+    levelDoneTitle: "Nível {level} concluído!",
+    nextLevelBtn: "Avançar para {level} →",
+    levelLockedHint: "Passe no exame de {prev} para desbloquear {level}",
   },
   ro: {
     title: "Curs inteligent",
@@ -867,6 +950,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Promovează testul complet pentru {level}',
     allDoneTitle: 'Întregul traseu până la C1 este gata!',
     allDoneDesc: 'Toate nivelurile și testele au fost promovate.',
+    levelDoneTitle: "Nivelul {level} finalizat!",
+    nextLevelBtn: "Continuă la {level} →",
+    levelLockedHint: "Treceți testul complet {prev} pentru a debloca {level}",
   },
   ru: {
     title: "Умный курс",
@@ -899,6 +985,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Сдать комплексный тест и закрыть {level}',
     allDoneTitle: 'Весь курс до C1 пройден!',
     allDoneDesc: 'Все уровни и комплексные тесты успешно сданы.',
+    levelDoneTitle: "Уровень {level} завершён!",
+    nextLevelBtn: "Перейти к {level} →",
+    levelLockedHint: "Сдайте комплексный тест {prev}, чтобы открыть {level}",
   },
   sk: {
     title: "Inteligentný kurz",
@@ -931,6 +1020,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Zložte súhrnný test na potvrdenie {level}',
     allDoneTitle: 'Celá cesta až po C1 je hotová!',
     allDoneDesc: 'Všetky úrovne a testy sú splnené.',
+    levelDoneTitle: "Úroveň {level} je dokončená!",
+    nextLevelBtn: "Prejsť na {level} →",
+    levelLockedHint: "Pre odomknutie {level} zložte súhrnný test {prev}",
   },
   sl: {
     title: "Pametni tečaj",
@@ -963,6 +1055,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Opravite celostni izpit za potrditev {level}',
     allDoneTitle: 'Celotna pot do C1 je zaključena!',
     allDoneDesc: 'Vse ravni in izpiti so opravljeni.',
+    levelDoneTitle: "Raven {level} je zaključena!",
+    nextLevelBtn: "Nadaljuj na {level} →",
+    levelLockedHint: "Opravite celostni preizkus {prev}, da odklenete {level}",
   },
   es: {
     title: "Curso inteligente",
@@ -995,6 +1090,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Supera el examen global para completar {level}',
     allDoneTitle: '¡Ruta completa hasta C1 terminada!',
     allDoneDesc: 'Todos los niveles y exámenes están aprobados.',
+    levelDoneTitle: "¡Nivel {level} completado!",
+    nextLevelBtn: "Continuar a {level} →",
+    levelLockedHint: "Aprueba el examen de {prev} para desbloquear {level}",
   },
   'es-mx': {
     title: "Curso inteligente",
@@ -1027,6 +1125,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Aprueba el examen completo para completar {level}',
     allDoneTitle: '¡Ruta completa hasta C1 terminada!',
     allDoneDesc: 'Todos los niveles y exámenes están aprobados.',
+    levelDoneTitle: "¡Nivel {level} completado!",
+    nextLevelBtn: "Continuar a {level} →",
+    levelLockedHint: "Aprueba el examen de {prev} para desbloquear {level}",
   },
   sv: {
     title: "Smart kurs",
@@ -1059,6 +1160,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Klara helhetsprovet för nivå {level}',
     allDoneTitle: 'Hela vägen upp till C1 klar!',
     allDoneDesc: 'Alla nivåer och prov är avklarade.',
+    levelDoneTitle: "Nivå {level} avklarad!",
+    nextLevelBtn: "Fortsätt till {level} →",
+    levelLockedHint: "Klipp slutprovet för {prev} för att låsa upp {level}",
   },
   th: {
     title: "คอร์สอัจฉริยะ",
@@ -1091,6 +1195,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'สอบผ่านข้อสอบรวมเพื่อจบระดับ {level}',
     allDoneTitle: 'ผ่านครบทั้งคอร์สถึงระดับ C1 แล้ว!',
     allDoneDesc: 'ผ่านทุกระดับและข้อสอบเรียบร้อยแล้ว',
+    levelDoneTitle: "จบระดับ {level} แล้ว!",
+    nextLevelBtn: "ไปต่อระดับ {level} →",
+    levelLockedHint: "สอบผ่านระดับ {prev} เพื่อปลดล็อก {level}",
   },
   tr: {
     title: "Akıllı kurs",
@@ -1123,6 +1230,9 @@ export const SMART_PATH_I18N = {
     examDesc: '{level} seviyesini tamamlamak için kapsamlı testi geç',
     allDoneTitle: 'C1’e kadar tüm rota tamamlandı!',
     allDoneDesc: 'Tüm seviyeler ve sınavlar geçildi.',
+    levelDoneTitle: "{level} seviyesi tamamlandı!",
+    nextLevelBtn: "{level} seviyesine geç →",
+    levelLockedHint: "{level} kilidini açmak için {prev} kapsamlı testini geçin",
   },
   uk: {
     title: "Розумний курс",
@@ -1155,6 +1265,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Скласти комплексний тест і закрити {level}',
     allDoneTitle: 'Увесь курс до C1 пройдено!',
     allDoneDesc: 'Усі рівні та іспити успішно складено.',
+    levelDoneTitle: "Рівень {level} завершено!",
+    nextLevelBtn: "Перейти до {level} →",
+    levelLockedHint: "Складіть комплексний тест {prev}, щоб відкрити {level}",
   },
   ur: {
     title: "سمارٹ کورس",
@@ -1187,6 +1300,9 @@ export const SMART_PATH_I18N = {
     examDesc: '{level} مکمل کرنے کے لیے جامع ٹیسٹ پاس کریں',
     allDoneTitle: 'C1 تک پورا راستہ مکمل ہو گیا!',
     allDoneDesc: 'تمام لیولز اور امتحانات پاس ہو چکے ہیں۔',
+    levelDoneTitle: "لیول {level} مکمل ہو گیا!",
+    nextLevelBtn: "{level} پر جائیں ←",
+    levelLockedHint: "{level} کھولنے کے لیے {prev} جامع ٹیسٹ پاس کریں",
   },
   vi: {
     title: "Khóa học thông minh",
@@ -1219,6 +1335,9 @@ export const SMART_PATH_I18N = {
     examDesc: 'Vượt qua bài thi tổng hợp để hoàn thành {level}',
     allDoneTitle: 'Đã hoàn thành trọn vẹn đến C1!',
     allDoneDesc: 'Tất cả trình độ và bài thi đã vượt qua.',
+    levelDoneTitle: "Đã hoàn thành {level}!",
+    nextLevelBtn: "Tiếp tục tới {level} →",
+    levelLockedHint: "Vượt qua bài kiểm tra tổng hợp {prev} để mở khóa {level}",
   },
 };
 
@@ -1279,6 +1398,17 @@ function formatStepGoalTitle(step, plan, s) {
   }
 }
 
+function getSmartLevelAccent(lvl) {
+  switch (String(lvl || '').toUpperCase()) {
+    case 'A1': return '#16a34a';
+    case 'A2': return '#2563eb';
+    case 'B1': return '#d97706';
+    case 'B2': return '#9333ea';
+    case 'C1': return '#dc2626';
+    default: return '#16a34a';
+  }
+}
+
 export function showSmartPathModal(allWords = [], callbacks = {}) {
   if (typeof document === 'undefined') return;
   const existing = document.getElementById('smart-path-modal-overlay');
@@ -1313,6 +1443,17 @@ export function showSmartPathModal(allWords = [], callbacks = {}) {
   function renderModal() {
     const plan = buildSmartPathPlan(allWords, rawLang, { skipOffset });
     const step = plan.currentStep;
+    const passedSet = new Set(Array.isArray(plan.passedLevels) ? plan.passedLevels : []);
+    const proActive = isProActive();
+
+    const levelTabsHtml = SMART_PATH_LEVELS.map((lvl, idx) => {
+      const isAct = lvl === plan.levelId;
+      const isPass = passedSet.has(lvl);
+      const prevLvl = idx > 0 ? SMART_PATH_LEVELS[idx - 1] : '';
+      const isUnlocked = idx === 0 || passedSet.has(prevLvl) || proActive;
+      const activeStyle = isAct ? `background:${getSmartLevelAccent(lvl)};border-color:transparent;color:#ffffff;` : '';
+      return `<button type="button" class="smart-path-level-tab ${isAct ? 'is-active' : ''} ${isUnlocked ? '' : 'is-locked'}" data-smart-level="${lvl}" data-smart-locked="${isUnlocked ? '0' : '1'}" data-smart-prev="${prevLvl}" style="${activeStyle}" role="tab" aria-selected="${isAct ? 'true' : 'false'}"><span dir="ltr">${lvl}</span>${isPass ? '<span>🏆</span>' : (!isUnlocked ? '<span>🔒</span>' : '')}</button>`;
+    }).join('');
 
     const progressText = String(s.progressLabel || '')
       .replace(/\s*\(\{closed\}\/\{total\}\)/g, '')
@@ -1439,6 +1580,56 @@ export function showSmartPathModal(allWords = [], callbacks = {}) {
           display: inline-flex;
           align-items: center;
           justify-content: center;
+        }
+        .smart-path-level-tabs {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 6px;
+          margin-bottom: 12px;
+          flex-shrink: 0;
+        }
+        .smart-path-level-tab {
+          border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.3));
+          background: rgba(148, 163, 184, 0.08);
+          color: var(--text-main, #0f172a);
+          border-radius: 11px;
+          padding: 7px 4px;
+          font-size: 13px;
+          font-weight: 800;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        body.dark-theme .smart-path-level-tab,
+        .dark-theme .smart-path-level-tab,
+        [data-theme="dark"] .smart-path-level-tab {
+          color: #f8fafc;
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(148, 163, 184, 0.25);
+        }
+        .smart-path-level-tab:active {
+          transform: scale(0.96);
+        }
+        .smart-path-level-tab.is-active {
+          box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+        }
+        .smart-path-level-tab.is-locked {
+          opacity: 0.55;
+        }
+        .smart-path-lock-hint {
+          font-size: 12px;
+          font-weight: 700;
+          color: #f59e0b;
+          background: rgba(245, 158, 11, 0.12);
+          border: 1px solid rgba(245, 158, 11, 0.28);
+          border-radius: 10px;
+          padding: 7px 11px;
+          margin: -4px 0 10px;
+          text-align: center;
+          flex-shrink: 0;
         }
         .smart-path-progress-box {
           background: rgba(148, 163, 184, 0.1);
@@ -1665,6 +1856,11 @@ export function showSmartPathModal(allWords = [], callbacks = {}) {
           <button type="button" class="smart-path-close" id="smart-path-close-btn" aria-label="${escapeHtml(s.closeLabel)}">✕</button>
         </div>
 
+        <div class="smart-path-level-tabs" role="tablist">
+          ${levelTabsHtml}
+        </div>
+        <div id="smart-path-lock-hint" class="smart-path-lock-hint" style="display:none;"></div>
+
         <div class="smart-path-progress-box">
           <div class="smart-path-progress-row">
             <span>${escapeHtml(progressText)}</span>
@@ -1727,6 +1923,14 @@ export function showSmartPathModal(allWords = [], callbacks = {}) {
           <div class="smart-path-actions">
             <button type="button" class="smart-path-primary" id="smart-path-start-btn">${step.requiresAdUnlock ? '🎬 ' : ''}${escapeHtml(s.startBtn)}</button>
           </div>
+        ` : plan.nextLevelId ? `
+          <div class="smart-path-step-card">
+            <h4 class="smart-path-step-title">🏆 ${escapeHtml(String(s.levelDoneTitle || 'Level {level} completed!').replace('{level}', plan.levelId))}</h4>
+            <p class="smart-path-step-desc">${escapeHtml(s.allDoneDesc)}</p>
+          </div>
+          <div class="smart-path-actions">
+            <button type="button" class="smart-path-primary" id="smart-path-next-level-btn">${escapeHtml(String(s.nextLevelBtn || 'Continue to {level} →').replace('{level}', plan.nextLevelId))}</button>
+          </div>
         ` : `
           <div class="smart-path-step-card">
             <h4 class="smart-path-step-title">🏆 ${escapeHtml(s.allDoneTitle)}</h4>
@@ -1746,6 +1950,35 @@ export function showSmartPathModal(allWords = [], callbacks = {}) {
     `;
 
     overlay.querySelector('#smart-path-close-btn')?.addEventListener('click', close);
+
+    const lockHintEl = overlay.querySelector('#smart-path-lock-hint');
+    overlay.querySelectorAll('[data-smart-level]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lvl = btn.getAttribute('data-smart-level');
+        if (!lvl) return;
+        if (btn.getAttribute('data-smart-locked') === '1') {
+          const prev = btn.getAttribute('data-smart-prev') || 'A1';
+          if (lockHintEl) {
+            lockHintEl.textContent = String(s.levelLockedHint || 'Pass the {prev} exam to unlock {level}')
+              .replace('{prev}', prev)
+              .replace('{level}', lvl);
+            lockHintEl.style.display = 'block';
+          }
+          return;
+        }
+        if (lockHintEl) lockHintEl.style.display = 'none';
+        setSelectedSmartPathLevel(lvl);
+        skipOffset = 0;
+        renderModal();
+      });
+    });
+
+    overlay.querySelector('#smart-path-next-level-btn')?.addEventListener('click', () => {
+      if (!plan.nextLevelId) return;
+      setSelectedSmartPathLevel(plan.nextLevelId);
+      skipOffset = 0;
+      renderModal();
+    });
 
     overlay.querySelector('#smart-path-start-btn')?.addEventListener('click', async (ev) => {
       if (!step || !step.linkTarget) return;

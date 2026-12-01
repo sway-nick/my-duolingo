@@ -3,16 +3,40 @@ import {
   computeLevelReadiness,
   loadPassedCefrExams,
   getLevelMatrixStrings,
-} from '../components/favorites/levelMatrixData.js?v=423.0';
-import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=423.0';
-import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=423.0';
-import { getUserProgress, isWordMastered } from './api.js?v=423.0';
-import { isProActive, getTestLearnedCount, PRO_LIMITS, getMicroRuleQuota } from './proState.js?v=423.0';
+} from '../components/favorites/levelMatrixData.js?v=424.0';
+import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=424.0';
+import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=424.0';
+import { getUserProgress, isWordMastered, isExcludedFromConveyor } from './api.js?v=424.0';
+import { isProActive, getTestLearnedCount, PRO_LIMITS, getMicroRuleQuota } from './proState.js?v=424.0';
 
 const STORAGE_KEY_MICRORULES_DONE = 'myduo_microrules_done';
 const STORAGE_KEY_MICRORULES_UNLOCKED = 'myduo_microrules_unlocked';
 const STORAGE_KEY_TENSES_DONE = 'myduo_tenses_done';
 const STORAGE_KEY_TENSES_UNLOCKED = 'myduo_tenses_unlocked';
+const STORAGE_KEY_SMART_PATH_LEVEL = 'myduo_smart_path_level';
+
+export const SMART_PATH_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+
+export function getSelectedSmartPathLevel() {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const saved = String(localStorage.getItem(STORAGE_KEY_SMART_PATH_LEVEL) || '').toUpperCase().trim();
+      if (SMART_PATH_LEVELS.includes(saved)) return saved;
+    }
+  } catch (_) {}
+  return 'A1';
+}
+
+export function setSelectedSmartPathLevel(level) {
+  const norm = String(level || '').toUpperCase().trim();
+  if (!SMART_PATH_LEVELS.includes(norm)) return null;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY_SMART_PATH_LEVEL, norm);
+    }
+  } catch (_) {}
+  return norm;
+}
 
 function buildEvenWaves(prevEnd, end, count = 50) {
   const out = [];
@@ -70,9 +94,10 @@ export function buildSmartPathPlan(allWords = [], lang = 'ru', options = {}) {
   const skipOffset = Math.max(0, Number(options.skipOffset) || 0);
   const passedExams = loadPassedCefrExams();
 
-  const levelId = options.forceLevel
-    ? String(options.forceLevel).toUpperCase().trim()
-    : (LEVEL_ORDER.find((lvl) => !passedExams.has(lvl)) || 'C1');
+  const forced = options.forceLevel ? String(options.forceLevel).toUpperCase().trim() : '';
+  const levelId = LEVEL_ORDER.includes(forced) ? forced : getSelectedSmartPathLevel();
+  const levelIdx = LEVEL_ORDER.indexOf(levelId);
+  const nextLevelId = levelIdx >= 0 && levelIdx < LEVEL_ORDER.length - 1 ? LEVEL_ORDER[levelIdx + 1] : null;
 
   const waveTargets = SMART_PATH_WAVE_TARGETS[levelId] || SMART_PATH_WAVE_TARGETS.A1;
   const totalWaves = waveTargets.length;
@@ -85,10 +110,13 @@ export function buildSmartPathPlan(allWords = [], lang = 'ru', options = {}) {
   } catch (_) {}
 
   const wordsArr = Array.isArray(allWords) ? allWords : [];
+  const trainableWords = wordsArr.filter((w) => w && !isExcludedFromConveyor(w));
+  const effectiveWaveTargets = trainableWords.length > 0
+    ? waveTargets.map((t) => Math.min(t, trainableWords.length))
+    : waveTargets;
   let totalMastered = 0;
-  for (let i = 0; i < wordsArr.length; i++) {
-    const w = wordsArr[i];
-    if (!w) continue;
+  for (let i = 0; i < trainableWords.length; i++) {
+    const w = trainableWords[i];
     const p = progress[w.id] ?? progress[String(w.id)];
     if (isWordMastered(p)) totalMastered++;
   }
@@ -213,7 +241,24 @@ export function buildSmartPathPlan(allWords = [], lang = 'ru', options = {}) {
   const irrBuckets = distributeIntoWaves(allIrregular, totalWaves, 4);
   const spokenBuckets = distributeIntoWaves(allSpoken, totalWaves, 5);
 
-  const vocabCategory = bp.vocabCategory?.category || defaultVocabCategoryForLevel(levelId);
+  const preferredVocabCategory = bp.vocabCategory?.category || defaultVocabCategoryForLevel(levelId);
+  const pickAvailableVocabCategory = () => {
+    if (trainableWords.length === 0) return preferredVocabCategory;
+    const candidates = [
+      preferredVocabCategory,
+      ...['Elementary', 'Intermediate', 'Advanced'].filter((c) => c !== preferredVocabCategory),
+    ];
+    for (const cat of candidates) {
+      const hasUnmastered = trainableWords.some((w) => {
+        if (w.category !== cat) return false;
+        const p = progress[w.id] ?? progress[String(w.id)];
+        return !isWordMastered(p);
+      });
+      if (hasUnmastered) return cat;
+    }
+    return preferredVocabCategory;
+  };
+  const vocabCategory = pickAvailableVocabCategory();
   const vocabBlock = (readiness.blocks || []).find((b) => b.category === 'vocabulary' && !b.done)
     || (readiness.blocks || []).find((b) => b.category === 'vocabulary');
 
@@ -223,7 +268,7 @@ export function buildSmartPathPlan(allWords = [], lang = 'ru', options = {}) {
   let completedSteps = 0;
 
   for (let w = 0; w < totalWaves; w++) {
-    const waveTarget = waveTargets[w];
+    const waveTarget = effectiveWaveTargets[w];
     const waveSteps = [];
 
     // Round-robin interleave across topic types so no two micro-rules stack back-to-back
@@ -338,7 +383,7 @@ export function buildSmartPathPlan(allWords = [], lang = 'ru', options = {}) {
 
   const currentWave = currentStep?.wave || Math.min(totalWaves, Math.max(1, firstPendingWave));
 
-  const levelVocabTarget = waveTargets[waveTargets.length - 1] || 1000;
+  const levelVocabTarget = effectiveWaveTargets[effectiveWaveTargets.length - 1] || 1000;
   const vocabPct = Math.min(100, Math.round((totalMastered / Math.max(1, levelVocabTarget)) * 100));
   const doneRulesCount = allLevelRules.filter((r) => r.done).length;
   const microRulesPct = allLevelRules.length > 0 ? Math.round((doneRulesCount / allLevelRules.length) * 100) : 100;
@@ -355,6 +400,8 @@ export function buildSmartPathPlan(allWords = [], lang = 'ru', options = {}) {
 
   return {
     levelId,
+    nextLevelId,
+    passedLevels: [...passedExams],
     readinessPercent: parallelPercent,
     closedBlocks: readiness.closedBlocks,
     totalBlocks: readiness.totalBlocks,

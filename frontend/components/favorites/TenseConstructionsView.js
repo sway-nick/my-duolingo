@@ -2,11 +2,11 @@ import {
   getTenseConstructionsStrings,
   getMicroRulesStrings,
   TENSE_CONSTRUCTIONS_I18N,
-} from './grammarUiTranslations.js?v=423.0';
+} from './grammarUiTranslations.js?v=424.0';
 import {
   TENSE_CONSTRUCTIONS,
   getLocalizedTenseConstruction,
-} from './tenseConstructionsData.js?v=423.0';
+} from './tenseConstructionsData.js?v=424.0';
 import {
   speakTextInLangAsync,
   stopAllAudio,
@@ -14,24 +14,24 @@ import {
   triggerHaptic,
   playSuccessSound,
   playErrorSound,
-} from '../../services/audioService.js?v=423.0';
-import { addWeeklyXP, getUserProgress } from '../../services/api.js?v=423.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=423.0';
-import AdService from '../../services/adService.js?v=423.0';
-import { isProActive, getTestLearnedCount, PRO_LIMITS } from '../../services/proState.js?v=423.0';
-import { ProService } from '../../services/proService.js?v=423.0';
-import { getProStrings } from '../../services/proI18n.js?v=423.0';
-import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=423.0';
-import { getTenseAuxGuide, getPresentPerfectBeenToNote, getContinuousStativeNote } from './tenseAuxGuideData.js?v=423.0';
-import { getRelatedMicroRulesForTense, getCrossLinkStrings } from './crossLinksMap.js?v=423.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=423.0';
+} from '../../services/audioService.js?v=424.0';
+import { addWeeklyXP, getUserProgress } from '../../services/api.js?v=424.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=424.0';
+import AdService from '../../services/adService.js?v=424.0';
+import { isProActive, getTestLearnedCount, PRO_LIMITS } from '../../services/proState.js?v=424.0';
+import { ProService } from '../../services/proService.js?v=424.0';
+import { getProStrings } from '../../services/proI18n.js?v=424.0';
+import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=424.0';
+import { getTenseAuxGuide, getPresentPerfectBeenToNote, getContinuousStativeNote } from './tenseAuxGuideData.js?v=424.0';
+import { getRelatedMicroRulesForTense, getCrossLinkStrings } from './crossLinksMap.js?v=424.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=424.0';
 import {
   getPassiveMatrixStrings,
   PASSIVE_ASPECT_HEADERS,
   PASSIVE_ROW_BADGES,
   PASSIVE_MATRIX_CELLS,
   PASSIVE_EXTRAS,
-} from './passiveMatrixData.js?v=423.0';
+} from './passiveMatrixData.js?v=424.0';
 
 export { TENSE_CONSTRUCTIONS_I18N, getTenseConstructionsStrings };
 
@@ -642,15 +642,24 @@ function getStylesHtml() {
       .tc-matrix-table {
         width: max-content;
         min-width: 1280px;
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         font-size: 12.5px;
       }
       .tc-matrix-table th,
       .tc-matrix-table td {
-        border: 1px solid var(--border-color, rgba(148, 163, 184, 0.18));
+        border-right: 1px solid var(--border-color, rgba(148, 163, 184, 0.18));
+        border-bottom: 1px solid var(--border-color, rgba(148, 163, 184, 0.18));
         padding: 10px 12px;
         vertical-align: top;
         text-align: left;
+      }
+      .tc-matrix-table th:last-child,
+      .tc-matrix-table td:last-child {
+        border-right: none;
+      }
+      .tc-matrix-table tbody tr:last-child td {
+        border-bottom: none;
       }
       .tc-matrix-table th:not(:first-child),
       .tc-matrix-table td:not(.tc-matrix-rowhead) {
@@ -664,6 +673,14 @@ function getStylesHtml() {
         background: rgba(37, 99, 235, 0.12);
         color: var(--text-main);
         font-weight: 800;
+      }
+      .tc-matrix-table th:first-child {
+        position: sticky;
+        left: 0;
+        inset-inline-start: 0;
+        z-index: 3;
+        background: #e8f0fe;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
       }
       .tc-matrix-th-sub {
         display: block;
@@ -688,11 +705,34 @@ function getStylesHtml() {
         white-space: nowrap;
       }
       .tc-matrix-rowhead {
+        position: sticky;
+        left: 0;
+        inset-inline-start: 0;
+        z-index: 2;
         font-weight: 800;
         color: var(--text-main);
-        background: rgba(148, 163, 184, 0.08);
+        background: #f1f5f9;
         width: 132px;
         min-width: 132px;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+      }
+      body.dark-theme .tc-matrix-table th:first-child,
+      .dark-theme .tc-matrix-table th:first-child,
+      [data-theme="dark"] .tc-matrix-table th:first-child {
+        background: #1e293b;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+      }
+      body.dark-theme .tc-matrix-rowhead,
+      .dark-theme .tc-matrix-rowhead,
+      [data-theme="dark"] .tc-matrix-rowhead {
+        background: #172033;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+      }
+      [dir="rtl"] .tc-matrix-table th:first-child,
+      [dir="rtl"] .tc-matrix-rowhead {
+        left: auto;
+        right: 0;
+        box-shadow: -2px 0 6px rgba(15, 23, 42, 0.08);
       }
       .tc-matrix-row-badges {
         margin-top: 5px;

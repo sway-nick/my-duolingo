@@ -1,25 +1,27 @@
 import {
   getLevelMatrixStrings,
   computeLevelReadiness,
+  evaluateLevelExamEligibility,
   buildLevelExamQuestions,
   computeExamTopicStats,
   savePassedCefrExam,
   loadPassedCefrExams,
-} from './levelMatrixData.js?v=423.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=423.0';
-import { addWeeklyXP } from '../../services/api.js?v=423.0';
+  isCefrExamPassed,
+} from './levelMatrixData.js?v=424.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=424.0';
+import { addWeeklyXP } from '../../services/api.js?v=424.0';
 import {
   playSuccessSound,
   playErrorSound,
   triggerHaptic,
-} from '../../services/audioService.js?v=423.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=423.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=423.0';
-import { isProActive } from '../../services/proState.js?v=423.0';
-import { ProService } from '../../services/proService.js?v=423.0';
-import { MICRO_RULES, getLocalizedMicroRule } from './microRulesData.js?v=423.0';
-import { MISTAKE_CARD_LABELS_I18N, RULE_MISTAKE_CARDS } from './ruleMistakeCardsData.js?v=423.0';
-import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=423.0';
+} from '../../services/audioService.js?v=424.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=424.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=424.0';
+import { isProActive } from '../../services/proState.js?v=424.0';
+import { ProService } from '../../services/proService.js?v=424.0';
+import { MICRO_RULES, getLocalizedMicroRule } from './microRulesData.js?v=424.0';
+import { MISTAKE_CARD_LABELS_I18N, RULE_MISTAKE_CARDS } from './ruleMistakeCardsData.js?v=424.0';
+import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=424.0';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
@@ -952,7 +954,7 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
     window.trackScreen('cefr_level_matrix', 'LevelMatrixView');
   }
 
-  function showExamGateModal(level, percent, isLocked) {
+  function showExamGateModal(level, elig, gateMode = 'locked') {
     if (typeof document === 'undefined') return;
     const prev = document.getElementById('lm-exam-gate-modal');
     if (prev) prev.remove();
@@ -972,24 +974,39 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
     const textMuted = isDark ? '#94a3b8' : '#475569';
     const borderCol = isDark ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.32)';
 
-    const bodyText = isLocked
-      ? String(s.examGateLockedBody || '').replaceAll('{percent}', String(percent))
-      : String(s.examGateConfirmBody || '').replaceAll('{percent}', String(percent));
+    const percent = Number(elig?.readiness?.percent || 0);
+    const topicsDone = Number(elig?.nonVocabDoneCount || 0);
+    const topicsTotal = Number(elig?.nonVocabTotalCount || 0);
+    const vocabPct = Number(elig?.vocabPercent || 0);
+    const formatVars = (tmpl) => String(tmpl || '')
+      .replaceAll('{level}', String(level))
+      .replaceAll('{percent}', String(percent))
+      .replaceAll('{topicsDone}', String(topicsDone))
+      .replaceAll('{topicsTotal}', String(topicsTotal))
+      .replaceAll('{vocabPct}', String(vocabPct));
+
+    const isProWarn = gateMode === 'pro_warn';
+    const titleText = isProWarn
+      ? formatVars(s.examGateProWarnTitle || 'Level {level} is not fully completed yet')
+      : formatVars(s.examGateLockedTitle || 'Test not available yet');
+    const bodyText = isProWarn
+      ? formatVars(s.examGateProWarnBody || '')
+      : formatVars(s.examGateLockedBody || '');
 
     overlay.innerHTML = `
       <div dir="${isRtl ? 'rtl' : 'ltr'}" role="dialog" aria-modal="true" style="width:100%;max-width:360px;background:${cardBg};color:${textMain};border:1.5px solid ${borderCol};border-radius:20px;padding:20px 18px;box-shadow:0 20px 44px rgba(0,0,0,0.38);box-sizing:border-box;text-align:center;">
-        <div style="font-size:32px;margin-bottom:8px;">${isLocked ? '🔒' : '📝'}</div>
-        ${isLocked ? `<h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">${escapeHtml(s.examGateLockedTitle || 'Test not available yet')}</h3>` : ''}
+        <div style="font-size:32px;margin-bottom:8px;">${isProWarn ? '⚠️' : '🔒'}</div>
+        <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">${escapeHtml(titleText)}</h3>
         <p style="margin:0 0 18px;font-size:14px;line-height:1.45;color:${textMuted};">${escapeHtml(bodyText)}</p>
-        ${isLocked ? `
+        ${isProWarn ? `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="lm-gate-close-btn" style="width:100%;border:none;border-radius:13px;padding:12px 14px;font-size:14.5px;font-weight:800;color:#ffffff;background:linear-gradient(135deg,#22c55e,#16a34a);cursor:pointer;box-shadow:0 4px 14px rgba(22,163,74,0.32);">${escapeHtml(s.examGateKeepLearningBtn || 'Keep learning')}</button>
+            <button type="button" id="lm-gate-yes-btn" style="width:100%;border:1.5px solid ${borderCol};border-radius:13px;padding:11px 14px;font-size:14px;font-weight:700;background:transparent;color:${textMain};cursor:pointer;">${escapeHtml(s.examGateTakeExternalBtn || 'Take early')}</button>
+          </div>
+        ` : `
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button type="button" id="lm-gate-pro-btn" style="width:100%;border:none;border-radius:13px;padding:12px 14px;font-size:14px;font-weight:800;color:#ffffff;background:linear-gradient(135deg,#f59e0b,#ea580c);cursor:pointer;box-shadow:0 4px 14px rgba(234,88,12,0.32);">${escapeHtml(s.examGateProBtn || '⭐ PRO')}</button>
             <button type="button" id="lm-gate-close-btn" style="width:100%;border:1.5px solid ${borderCol};border-radius:13px;padding:10px 14px;font-size:13.5px;font-weight:700;background:transparent;color:${textMain};cursor:pointer;">${escapeHtml(s.examGateOk || 'OK')}</button>
-          </div>
-        ` : `
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" id="lm-gate-yes-btn" style="width:100%;border:none;border-radius:13px;padding:11px 14px;font-size:14.5px;font-weight:800;color:#ffffff;background:linear-gradient(135deg,#22c55e,#16a34a);cursor:pointer;">${escapeHtml(s.examGateYes || 'Yes')}</button>
-            <button type="button" id="lm-gate-close-btn" style="width:100%;border:1.5px solid ${borderCol};border-radius:13px;padding:11px 14px;font-size:14px;font-weight:700;background:transparent;color:${textMain};cursor:pointer;">${escapeHtml(s.examGateNo || 'No')}</button>
           </div>
         `}
       </div>
@@ -1009,20 +1026,16 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
   }
 
   function requestStartExamForLevel(level) {
-    if (isProActive()) {
+    const elig = evaluateLevelExamEligibility(level, allWords, normLang);
+    if (elig.eligibleForExam) {
       startExamForLevel(level);
       return;
     }
-    const r = computeLevelReadiness(level, allWords, normLang);
-    if (r.percent < 50) {
-      showExamGateModal(level, r.percent, true);
+    if (isProActive()) {
+      showExamGateModal(level, elig, 'pro_warn');
       return;
     }
-    if (r.percent < 100) {
-      showExamGateModal(level, r.percent, false);
-      return;
-    }
-    startExamForLevel(level);
+    showExamGateModal(level, elig, 'locked');
   }
 
   function startExamForLevel(level) {
@@ -1244,7 +1257,7 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
     if (examFinished) {
       const total = examQuestions.length;
       const pct = total > 0 ? Math.round((examScore / total) * 100) : 0;
-      const passed = total > 0 && pct >= 80;
+      const passed = isCefrExamPassed(examScore, total);
       const accent = passed ? '#16a34a' : '#d97706';
       const title = passed
         ? s.examPassTitle.replace('{level}', activeLevel)
@@ -1590,7 +1603,7 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
       });
       container.querySelector('#lm-back-matrix-btn')?.addEventListener('click', () => {
         const total = examQuestions.length;
-        const passed = total > 0 && Math.round((examScore / total) * 100) >= 80;
+        const passed = isCefrExamPassed(examScore, total);
         if (passed && typeof window !== 'undefined' && window._returnToSmartPath && typeof window._completeSmartPathStep === 'function') {
           window._completeSmartPathStep({ delayMs: 0 });
           return;
@@ -1717,7 +1730,7 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
         } else {
           examFinished = true;
           const total = examQuestions.length;
-          const passed = total > 0 && Math.round((examScore / total) * 100) >= 80;
+          const passed = isCefrExamPassed(examScore, total);
           if (passed) {
             const newlyPassed = savePassedCefrExam(activeLevel);
             if (newlyPassed) {

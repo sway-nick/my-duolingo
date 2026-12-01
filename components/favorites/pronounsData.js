@@ -1048,14 +1048,6 @@ export const PRONOUNS_GROUPS = [
         'quem quer que / qualquer um que', 'oricine', 'кто бы ни / всякий, кто', 'ktokoľvek', 'kdorkoli', 'quienquiera que',
         'vem som helst som', 'ใครก็ตามที่', 'her kim / kim olursa olsun', 'хто б не / кожен, хто', 'جو کوئی بھی', 'bất cứ ai mà',
       ], 'Whoever finishes first gets a bonus.'),
-      item('whomever', [
-        'أيّ شخص (مفعول - رسمي)', 'যাকেই (আনুষ্ঠানিক)', 'когото и да (офиц.)', '无论谁（作宾语，正式）', 'koga god (formalno)', 'kohokoli (formálně)',
-        'hvem end (objekt, formelt)', 'any person whom (formal object)', 'keda iganes (ametlik)', 'kenet tahansa (muodollinen)', 'quiconque (complément)', 'wen auch immer (formell)',
-        'όποιον κι αν', 'जिसे भी (औपचारिक)', 'bárkit, akit', 'siapa pun yang (objek, resmi)', 'chiunque (oggetto, formale)', '〜する誰をでも（硬め）',
-        'кімді болса да (ресми)', '누구에게든 / 누구를 (격식)', 'ikvienu, kuru (formāli)', 'ką tik (formalu)', 'هر کسی را که (رسمی)', 'kogokolwiek (oficj.)',
-        'quem quer que (objeto, formal)', 'pe oricine (formal)', 'кого бы ни (офиц.)', 'kohokoľvek (form.)', 'kogarkoli (uradno)', 'a quienquiera que (formal)',
-        'vem än (objekt, formellt)', 'ใครก็ตามที่ (กรรม - ทางการ)', 'kimi olursa olsun (resmi)', 'кого б не (офіц.)', 'جس کسی کو بھی (رسمی)', 'bất cứ ai (tân ngữ, trang trọng)',
-      ], 'Invite whomever you trust most.'),
       item('whichever', [
         'أيّاً كان (من الخيارات)', 'যেকোনোটি (বিকল্পগুলোর মধ্যে)', 'който и да е (от избор)', '无论哪一个（从选项中）', 'koji god', 'kterýkoli',
         'hvilken som helst (af dem)', 'any one of the choices', 'ükskõik milline', 'kumpi / mikä tahansa (näistä)', 'lequel que ce soit / celui que', 'welcher auch immer',

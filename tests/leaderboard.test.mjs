@@ -408,6 +408,8 @@ test('9. Monthly reset: beginning of month resets Общий зачет for all 
 
 test('10. Monthly score accumulates during current month after reset', () => {
   storage.clear();
+  const curMonth = getIsoMonthKey();
+  const curWeek = getIsoWeekKey();
   const testUid = 'UserMonthlyGainTest123456';
   localStorage.setItem('myduo_current_user', JSON.stringify({
     id: testUid,
@@ -416,18 +418,18 @@ test('10. Monthly score accumulates during current month after reset', () => {
   }));
 
   // Perform reset for active month
-  resetMonthlyLeaderboard('2026-11');
-  assert.equal(getUserMonthlyXP(testUid, '2026-11'), 0);
+  resetMonthlyLeaderboard(curMonth);
+  assert.equal(getUserMonthlyXP(testUid, curMonth), 0);
 
   // User completes rounds and earns +25 XP
-  addWeeklyXP(25, testUid, '2026-W45');
-  assert.equal(getUserMonthlyXP(testUid, '2026-11'), 25, 'Monthly XP must increase by 25');
+  addWeeklyXP(25, testUid, curWeek);
+  assert.equal(getUserMonthlyXP(testUid, curMonth), 25, 'Monthly XP must increase by 25');
 
   // Add another +15 XP
-  addWeeklyXP(15, testUid, '2026-W45');
-  assert.equal(getUserMonthlyXP(testUid, '2026-11'), 40, 'Monthly XP must reach 40');
+  addWeeklyXP(15, testUid, curWeek);
+  assert.equal(getUserMonthlyXP(testUid, curMonth), 40, 'Monthly XP must reach 40');
 
-  const board = getCachedLeaderboard('2026-W45', 'all');
+  const board = getCachedLeaderboard(curWeek, 'all');
   const me = board.data.find(p => p.isCurrentUser);
   assert.equal(me.xp, 40, 'Общий зачет must reflect current month accumulated XP');
 });

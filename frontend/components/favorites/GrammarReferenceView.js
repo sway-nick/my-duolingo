@@ -1,13 +1,13 @@
-import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from './prepositionsData.js?v=423.0';
-import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from './pronounsData.js?v=423.0';
-import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=423.0';
-import { speakWord } from '../../services/audioService.js?v=423.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=423.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=423.0';
-import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=423.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=423.0';
-import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=423.0';
-import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=423.0';
+import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from './prepositionsData.js?v=424.0';
+import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from './pronounsData.js?v=424.0';
+import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=424.0';
+import { speakWord } from '../../services/audioService.js?v=424.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=424.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=424.0';
+import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=424.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=424.0';
+import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=424.0';
+import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=424.0';
 
 const STORAGE_KEY_DONE = 'myduo_grammar_ref_done';
 
@@ -1523,7 +1523,8 @@ function getStylesHtml() {
       }
       .gref-matrix-table {
         width: 100%;
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         min-width: 560px;
         font-size: 12.5px;
       }
@@ -1535,17 +1536,55 @@ function getStylesHtml() {
         text-align: left;
         vertical-align: top;
       }
+      .gref-matrix-table th:last-child,
+      .gref-matrix-table td:last-child {
+        border-right: none;
+      }
+      .gref-matrix-table tbody tr:last-child td {
+        border-bottom: none;
+      }
       .gref-matrix-table th {
         background: var(--gref-surface-muted);
         font-weight: 800;
         color: var(--text-main, #0f172a);
         font-size: 11.5px;
       }
+      .gref-matrix-table th:first-child {
+        position: sticky;
+        left: 0;
+        inset-inline-start: 0;
+        z-index: 3;
+        background: #f1f5f9;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+      }
       .gref-matrix-rowhead {
+        position: sticky;
+        left: 0;
+        inset-inline-start: 0;
+        z-index: 2;
         font-weight: 700;
         color: var(--text-muted, #64748b);
         white-space: nowrap;
-        background: var(--gref-surface-muted);
+        background: #f1f5f9;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+      }
+      body.dark-theme .gref-matrix-table th:first-child,
+      .dark-theme .gref-matrix-table th:first-child,
+      [data-theme="dark"] .gref-matrix-table th:first-child {
+        background: #1e293b;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+      }
+      body.dark-theme .gref-matrix-rowhead,
+      .dark-theme .gref-matrix-rowhead,
+      [data-theme="dark"] .gref-matrix-rowhead {
+        background: #172033;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+      }
+      [dir="rtl"] .gref-matrix-table th:first-child,
+      [dir="rtl"] .gref-matrix-rowhead {
+        left: auto;
+        right: 0;
+        box-shadow: -2px 0 6px rgba(15, 23, 42, 0.08);
       }
       .gref-matrix-cell-btn {
         background: none;

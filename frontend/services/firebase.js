@@ -1,8 +1,8 @@
 // Firebase Integration for English Breakfast (Universal Web & Android Capacitor)
 // Uses direct native Google Identity & Firestore REST APIs (100% reliable in all WebViews with zero CDN dependency)
 
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs } from './weekKey.js?v=423.0';
-import { isProActive } from './proState.js?v=423.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs } from './weekKey.js?v=424.0';
+import { isProActive } from './proState.js?v=424.0';
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyD_-Zrs0NEhIerHyg3S6jlNsXVt5RevABc",
@@ -2564,7 +2564,7 @@ export async function getSiteStatsSummaryFirestore() {
 
   try {
     const statsUrl = getFirestoreUrl('/site_stats/global');
-    const statsRes = await firestoreFetch(statsUrl, { method: 'GET' });
+    const statsRes = await firestoreFetch(statsUrl, { method: 'GET', cache: 'no-store' });
     if (statsRes.ok) {
       const doc = await statsRes.json();
       const f = doc?.fields || {};
@@ -2582,7 +2582,7 @@ export async function getSiteStatsSummaryFirestore() {
     for (let page = 0; page < 15; page++) {
       const q = `?pageSize=120${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
       const url = getFirestoreUrl(`/leaderboard_alltime${q}`);
-      const res = await firestoreFetch(url, { method: 'GET' });
+      const res = await firestoreFetch(url, { method: 'GET', cache: 'no-store' });
       if (!res.ok) break;
       const data = await res.json();
       const docs = data?.documents || [];
@@ -2605,7 +2605,7 @@ export async function getSiteStatsSummaryFirestore() {
   try {
     const wk = result.weekKey;
     const wkUrl = getFirestoreUrl(`/leaderboards/${encodeURIComponent(wk)}/players?pageSize=120`);
-    const wkRes = await firestoreFetch(wkUrl, { method: 'GET' });
+    const wkRes = await firestoreFetch(wkUrl, { method: 'GET', cache: 'no-store' });
     if (wkRes.ok) {
       const wkData = await wkRes.json();
       result.weeklyPlayers = (wkData?.documents || []).length;
@@ -2618,7 +2618,7 @@ export async function getSiteStatsSummaryFirestore() {
 export async function getGa4CountryReportFirestore() {
   try {
     const url = getFirestoreUrl('/site_stats/ga4_report');
-    const res = await firestoreFetch(url, { method: 'GET' });
+    const res = await firestoreFetch(url, { method: 'GET', cache: 'no-store' });
     if (!res.ok) return null;
     const doc = await res.json();
     const f = doc?.fields || {};

@@ -132,7 +132,9 @@ export const STORY_TRANSLATIONS = {
       "— Да. Где примерочные?",
       "— Вон там, рядом с зеркалом.",
       "— Хорошо сидит. Сколько стоит?",
-      "— Двадцать пять. Я возьму."
+      "— Двадцать пять.",
+
+      "— Я возьму."
     ],
     "badge250": "🏆 Рубеж: 250 слов",
     "storyTitle250": "На улице",
@@ -669,7 +671,9 @@ export const STORY_TRANSLATIONS = {
       "— Так. Де примірочні?",
       "— Он там, біля дзеркала.",
       "— Добре сидить. Скільки коштує?",
-      "— Двадцять п’ять. Я беру."
+      "— Двадцять п’ять.",
+
+      "— Я беру."
     ],
     "badge250": "🏆 Рубіж: 250 слів",
     "storyTitle250": "На вулиці",
@@ -1206,7 +1210,9 @@ export const STORY_TRANSLATIONS = {
       "— Yes. Where are the fitting rooms?",
       "— Over there, next to the mirror.",
       "— It fits well. How much is it?",
-      "— It's twenty-five. I'll take it."
+      "— It's twenty-five.",
+
+      "— I'll take it."
     ],
     "badge250": "🏆 Milestone: 250 Words",
     "storyTitle250": "On the Street",
@@ -1743,7 +1749,9 @@ export const STORY_TRANSLATIONS = {
       "— Ja. Wo sind die Umkleidekabinen?",
       "— Dort drüben, neben dem Spiegel.",
       "— Es sitzt gut. Wie viel kostet es?",
-      "— Fünfundzwanzig. Ich nehme es."
+      "— Fünfundzwanzig.",
+
+      "— Ich nehme es."
     ],
     "badge250": "🏆 Meilenstein: 250 Wörter",
     "storyTitle250": "Auf der Straße",
@@ -2280,7 +2288,9 @@ export const STORY_TRANSLATIONS = {
       "— Sí. ¿Dónde están los probadores?",
       "— Allí, al lado del espejo.",
       "— Me queda bien. ¿Cuánto cuesta?",
-      "— Veinticinco. Me la llevo."
+      "— Veinticinco.",
+
+      "— Me la llevo."
     ],
     "badge250": "🏆 Hito: 250 palabras",
     "storyTitle250": "En la calle",
@@ -2817,7 +2827,9 @@ export const STORY_TRANSLATIONS = {
       "— Oui. Où sont les cabines ?",
       "— Là-bas, à côté du miroir.",
       "— Elle me va bien. Elle coûte combien ?",
-      "— Vingt-cinq. Je la prends."
+      "— Vingt-cinq.",
+
+      "— Je la prends."
     ],
     "badge250": "🏆 Étape : 250 mots",
     "storyTitle250": "Dans la rue",
@@ -3354,7 +3366,9 @@ export const STORY_TRANSLATIONS = {
       "— Tak. Gdzie są przymierzalnie?",
       "— Tam, obok lustra.",
       "— Dobrze leży. Ile kosztuje?",
-      "— Dwadzieścia pięć. Biorę ją."
+      "— Dwadzieścia pięć.",
+
+      "— Biorę ją."
     ],
     "badge250": "🏆 Kamień milowy: 250 słów",
     "storyTitle250": "Na ulicy",
@@ -3891,7 +3905,9 @@ export const STORY_TRANSLATIONS = {
       "— Evet. Deneme kabinleri nerede?",
       "— Şurada, aynanın yanında.",
       "— Üzerime iyi oldu. Fiyatı ne kadar?",
-      "— Yirmi beş. Bunu alıyorum."
+      "— Yirmi beş.",
+
+      "— Bunu alıyorum."
     ],
     "badge250": "🏆 Hedef: 250 Kelime",
     "storyTitle250": "Sokakta",
@@ -4428,7 +4444,9 @@ export const STORY_TRANSLATIONS = {
       "— Sì. Dove sono i camerini?",
       "— Laggiù, accanto allo specchio.",
       "— Mi sta bene. Quanto costa?",
-      "— Venticinque. La prendo."
+      "— Venticinque.",
+
+      "— La prendo."
     ],
     "badge250": "🏆 Traguardo: 250 parole",
     "storyTitle250": "Per strada",
@@ -4965,7 +4983,9 @@ export const STORY_TRANSLATIONS = {
       "— Da. Unde sunt cabinele de probă?",
       "— Acolo, lângă oglindă.",
       "— Îmi vine bine. Cât costă?",
-      "— Douăzeci și cinci. O cumpăr."
+      "— Douăzeci și cinci.",
+
+      "— O cumpăr."
     ],
     "badge250": "🏆 Etapă: 250 cuvinte",
     "storyTitle250": "Pe stradă",
@@ -5502,7 +5522,9 @@ export const STORY_TRANSLATIONS = {
       "— Да. Къде са пробните?",
       "— Там, до огледалото.",
       "— Стои ми добре. Колко струва?",
-      "— Двадесет и пет. Ще я взема."
+      "— Двадесет и пет.",
+
+      "— Ще я взема."
     ],
     "badge250": "🏆 Рубеж: 250 думи",
     "storyTitle250": "На улицата",
@@ -6039,7 +6061,9 @@ export const STORY_TRANSLATIONS = {
       "— Igen. Hol vannak a próbafülkék?",
       "— Ott, a tükör mellett.",
       "— Jól áll. Mennyibe kerül?",
-      "— Huszonöt. Ezt kérem."
+      "— Huszonöt.",
+
+      "— Ezt kérem."
     ],
     "badge250": "🏆 Mérföldkő: 250 szó",
     "storyTitle250": "Az utcán",
@@ -6576,7 +6600,9 @@ export const STORY_TRANSLATIONS = {
       "— Ναι. Πού είναι τα δοκιμαστήρια;",
       "— Εκεί, δίπλα στον καθρέφτη.",
       "— Μου κάνει καλά. Πόσο κοστίζει;",
-      "— Είκοσι πέντε. Θα το πάρω."
+      "— Είκοσι πέντε.",
+
+      "— Θα το πάρω."
     ],
     "badge250": "🏆 Ορόσημο: 250 λέξεις",
     "storyTitle250": "Στον δρόμο",
@@ -7113,7 +7139,9 @@ export const STORY_TRANSLATIONS = {
       "— Ja. Hvor er prøverummene?",
       "— Derovre ved siden af spejlet.",
       "— Den passer godt. Hvad koster den?",
-      "— Femogtyve. Jeg tager den."
+      "— Femogtyve.",
+
+      "— Jeg tager den."
     ],
     "badge250": "🏆 Milepæl: 250 ord",
     "storyTitle250": "På gaden",
@@ -7650,7 +7678,9 @@ export const STORY_TRANSLATIONS = {
       "— Jā. Kur ir pielaikošanas kabīnes?",
       "— Tur, blakus spogulim.",
       "— Tas labi der. Cik tas maksā?",
-      "— Divdesmit pieci. Es to ņemšu."
+      "— Divdesmit pieci.",
+
+      "— Es to ņemšu."
     ],
     "badge250": "🏆 Pavērsiens: 250 vārdu",
     "storyTitle250": "Uz ielas",
@@ -8187,7 +8217,9 @@ export const STORY_TRANSLATIONS = {
       "— Taip. Kur yra matavimosi kabinos?",
       "— Ten, šalia veidrodžio.",
       "— Gerai tinka. Kiek kainuoja?",
-      "— Dvidešimt penki. Imu."
+      "— Dvidešimt penki.",
+
+      "— Imu."
     ],
     "badge250": "🏆 Gairė: 250 žodžių",
     "storyTitle250": "Gatvėje",
@@ -8724,7 +8756,9 @@ export const STORY_TRANSLATIONS = {
       "— Yes. Where are the fitting rooms?",
       "— Over there, next to the mirror.",
       "— It fits well. How much is it?",
-      "— It's twenty-five. I'll take it."
+      "— Vinte e cinco.",
+
+      "— Eu levo."
     ],
     "badge250": "🏆 Marco: 250 palavras",
     "storyTitle250": "On the Street",
@@ -9261,7 +9295,9 @@ export const STORY_TRANSLATIONS = {
       "— Áno. Kde sú skúšobné kabínky?",
       "— Tam, vedľa zrkadla.",
       "— Dobre mi sedí. Koľko stojí?",
-      "— Dvadsaťpäť. Beriem ju."
+      "— Dvadsaťpäť.",
+
+      "— Beriem ju."
     ],
     "badge250": "🏆 Míľnik: 250 slov",
     "storyTitle250": "Na ulici",
@@ -9798,7 +9834,9 @@ export const STORY_TRANSLATIONS = {
       "— Da. Kje so garderobe?",
       "— Tam, poleg ogledala.",
       "— Dobro mi pristaja. Koliko stane?",
-      "— Petindvajset. Vzel jo bom."
+      "— Petindvajset.",
+
+      "— Vzel jo bom."
     ],
     "badge250": "🏆 Mejnik: 250 besed",
     "storyTitle250": "Na ulici",
@@ -10335,7 +10373,9 @@ export const STORY_TRANSLATIONS = {
       "— Kyllä. Missä sovituskopit ovat?",
       "— Tuolla, peilin vieressä.",
       "— Se sopii hyvin. Paljonko se maksaa?",
-      "— Kaksikymmentäviisi. Otan sen."
+      "— Kaksikymmentäviisi.",
+
+      "— Otan sen."
     ],
     "badge250": "🏆 Virstanpylväs: 250 sanaa",
     "storyTitle250": "Kadulla",
@@ -10872,7 +10912,9 @@ export const STORY_TRANSLATIONS = {
       "— Da. Gdje su kabine za presvlačenje?",
       "— Tamo, pokraj ogledala.",
       "— Dobro mi pristaje. Koliko košta?",
-      "— Dvadeset pet. Uzet ću je."
+      "— Dvadeset pet.",
+
+      "— Uzet ću je."
     ],
     "badge250": "🏆 Prekretnica: 250 riječi",
     "storyTitle250": "Na ulici",
@@ -11409,7 +11451,9 @@ export const STORY_TRANSLATIONS = {
       "— Ano. Kde jsou kabinky?",
       "— Tamhle vedle zrcadla.",
       "— Sedí mi dobře. Kolik stojí?",
-      "— Dvacet pět. Vezmu si ji."
+      "— Dvacet pět.",
+
+      "— Vezmu si ji."
     ],
     "badge250": "🏆 Milník: 250 slov",
     "storyTitle250": "Na ulici",
@@ -11946,7 +11990,9 @@ export const STORY_TRANSLATIONS = {
       "— Ja. Var finns provrummen?",
       "— Där borta, bredvid spegeln.",
       "— Den passar bra. Vad kostar den?",
-      "— Tjugofem. Jag tar den."
+      "— Tjugofem.",
+
+      "— Jag tar den."
     ],
     "badge250": "🏆 Milstolpe: 250 ord",
     "storyTitle250": "På gatan",
@@ -12483,7 +12529,9 @@ export const STORY_TRANSLATIONS = {
       "— Jah. Kus proovikabiinid asuvad?",
       "— Seal, peegli kõrval.",
       "— See sobib hästi. Kui palju see maksab?",
-      "— Kakskümmend viis. Võtan selle."
+      "— Kakskümmend viis.",
+
+      "— Võtan selle."
     ],
     "badge250": "🏆 Teetähis: 250 sõna",
     "storyTitle250": "Tänaval",
@@ -13020,7 +13068,9 @@ export const STORY_TRANSLATIONS = {
       "— हाँ। ट्रायल रूम कहाँ हैं?",
       "— वहाँ, आईने के पास।",
       "— यह अच्छी फिट है। इसकी कीमत कितनी है?",
-      "— पच्चीस। मैं इसे ले लूँगा।"
+      "— पच्चीस।",
+
+      "— मैं इसे ले लूँगा।"
     ],
     "badge250": "🏆 मील का पत्थर: 250 शब्द",
     "storyTitle250": "सड़क पर",
@@ -13557,7 +13607,9 @@ export const STORY_TRANSLATIONS = {
       "— হ্যাঁ। ট্রায়াল রুম কোথায়?",
       "— ওখানে, আয়নার পাশে।",
       "— এটি ভালো মানিয়েছে। দাম কত?",
-      "— পঁচিশ। আমি এটি নেব।"
+      "— পঁচিশ।",
+
+      "— আমি এটি নেব।"
     ],
     "badge250": "🏆 মাইলফলক: 250 শব্দ",
     "storyTitle250": "রাস্তায়",
@@ -14094,7 +14146,9 @@ export const STORY_TRANSLATIONS = {
       "— نعم. أين غرف القياس؟",
       "— هناك، بجانب المرآة.",
       "— مقاسه مناسب. كم سعره؟",
-      "— خمسة وعشرون. سأشتريه."
+      "— خمسة وعشرون.",
+
+      "— سأشتريه."
     ],
     "badge250": "🏆 إنجاز: 250 كلمة",
     "storyTitle250": "في الشارع",
@@ -14631,7 +14685,9 @@ export const STORY_TRANSLATIONS = {
       "— بله. اتاق‌های پرو کجاست؟",
       "— آنجا، کنار آینه.",
       "— اندازه‌اش خوب است. قیمتش چقدر است؟",
-      "— بیست و پنج. آن را می‌خرم."
+      "— بیست و پنج.",
+
+      "— آن را می‌خرم."
     ],
     "badge250": "🏆 نقطه عطف: 250 کلمه",
     "storyTitle250": "در خیابان",
@@ -15168,7 +15224,9 @@ export const STORY_TRANSLATIONS = {
       "— جی ہاں۔ ٹرائل روم کہاں ہیں؟",
       "— وہاں، آئینے کے پاس۔",
       "— یہ اچھی طرح فٹ ہے۔ اس کی قیمت کیا ہے؟",
-      "— پچیس۔ میں یہ لے لوں گا۔"
+      "— پچیس۔",
+
+      "— میں یہ لے لوں گا۔"
     ],
     "badge250": "🏆 سنگ میل: 250 الفاظ",
     "storyTitle250": "سڑک پر",
@@ -15705,7 +15763,9 @@ export const STORY_TRANSLATIONS = {
       "— Ya. Ruang gantinya di mana?",
       "— Di sana, di sebelah cermin.",
       "— Pas sekali. Harganya berapa?",
-      "— Dua puluh lima. Saya ambil."
+      "— Dua puluh lima.",
+
+      "— Saya ambil."
     ],
     "badge250": "🏆 Pencapaian: 250 Kata",
     "storyTitle250": "Di Jalan",
@@ -16242,7 +16302,9 @@ export const STORY_TRANSLATIONS = {
       "— Có. Phòng thử đồ ở đâu?",
       "— Ở đằng kia, cạnh gương.",
       "— Áo vừa lắm. Giá bao nhiêu?",
-      "— Hai mươi lăm. Tôi lấy chiếc này."
+      "— Hai mươi lăm.",
+
+      "— Tôi lấy chiếc này."
     ],
     "badge250": "🏆 Cột mốc: 250 từ",
     "storyTitle250": "Trên phố",
@@ -16779,7 +16841,9 @@ export const STORY_TRANSLATIONS = {
       "— ค่ะ ห้องลองเสื้ออยู่ที่ไหนคะ?",
       "— อยู่ตรงนั้น ข้างกระจกค่ะ",
       "— ใส่พอดีเลย ราคาเท่าไหร่คะ?",
-      "— ยี่สิบห้าค่ะ ฉันเอาตัวนี้ค่ะ"
+      "— ยี่สิบห้าค่ะ",
+
+      "— ฉันเอาตัวนี้ค่ะ"
     ],
     "badge250": "🏆 ก้าวสำคัญ: 250 คำ",
     "storyTitle250": "บนถนน",
@@ -17316,7 +17380,9 @@ export const STORY_TRANSLATIONS = {
       "— 네. 탈의실은 어디에 있나요?",
       "— 저쪽 거울 옆에 있어요.",
       "— 잘 맞네요. 얼마인가요?",
-      "— 25입니다. 이걸로 할게요."
+      "— 25입니다.",
+
+      "— 이걸로 할게요."
     ],
     "badge250": "🏆 이정표: 250단어",
     "storyTitle250": "거리에서",
@@ -17853,7 +17919,9 @@ export const STORY_TRANSLATIONS = {
       "— はい。試着室はどこですか？",
       "— あちらの鏡の隣です。",
       "— サイズがぴったりです。いくらですか？",
-      "— 25です。これを買います。"
+      "— 25です。",
+
+      "— これを買います。"
     ],
     "badge250": "🏆 マイルストーン：250単語",
     "storyTitle250": "道で",
@@ -18390,7 +18458,9 @@ export const STORY_TRANSLATIONS = {
       "— 好的。试衣间在哪里？",
       "— 在那边，镜子旁边。",
       "— 很合身。多少钱？",
-      "— 二十五。我买了。"
+      "— 二十五。",
+
+      "— 我买了。"
     ],
     "badge250": "🏆 里程碑：250个单词",
     "storyTitle250": "在街上",
@@ -18927,7 +18997,9 @@ export const STORY_TRANSLATIONS = {
       "— Иә. Киім өлшейтін бөлме қайда?",
       "— Ана жақта, айнаның жанында.",
       "— Жақсы жарасып тұр. Қанша тұрады?",
-      "— Жиырма бес. Осыны аламын."
+      "— Жиырма бес.",
+
+      "— Осыны аламын."
     ],
     "badge250": "🏆 Меже: 250 сөз",
     "storyTitle250": "Көшеде",

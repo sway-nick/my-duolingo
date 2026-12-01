@@ -1,7 +1,7 @@
-import { speakWord, triggerHaptic } from '../../services/audioService.js?v=423.0';
-import { toggleFavoriteApi, getUserFavorites, getUserProgress, isWordMastered, addCustomWord, suggestTranslations, batchAddCustomWords, scanDocumentImage, getUserSettings, saveUserSettings, saveUserWordOverride, getLoadedWordsSnapshot } from '../../services/api.js?v=423.0';
-import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getUserWordOverride } from '../../services/i18n.js?v=423.0';
-import { AdService } from '../../services/adService.js?v=423.0';
+import { speakWord, triggerHaptic } from '../../services/audioService.js?v=424.0';
+import { toggleFavoriteApi, getUserFavorites, getUserProgress, isWordMastered, addCustomWord, suggestTranslations, batchAddCustomWords, scanDocumentImage, getUserSettings, saveUserSettings, saveUserWordOverride, getLoadedWordsSnapshot } from '../../services/api.js?v=424.0';
+import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getUserWordOverride } from '../../services/i18n.js?v=424.0';
+import { AdService } from '../../services/adService.js?v=424.0';
 
 function compressImageFile(file, maxDimension = 2048, quality = 0.88) {
   return new Promise((resolve, reject) => {
@@ -1820,10 +1820,10 @@ function openAddWordModal(words = [], initialWord = '', onWordSaved = () => {}, 
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 8px;">
-          <button type="button" id="add-word-cancel-btn" class="primary-button" style="flex: 1; min-height: 42px; background: rgba(255,255,255,0.08); color: var(--text-main); border-radius: 8px; font-size: 14px; font-weight: 600; padding: 6px 8px; box-sizing: border-box;">
+          <button type="button" id="add-word-cancel-btn" class="primary-button" style="flex: 1; min-height: 42px; background: rgba(255,255,255,0.08); color: var(--text-main); border-radius: 18px; font-size: 14px; font-weight: 600; padding: 6px 8px; box-sizing: border-box;">
             ${cancelBtnText}
           </button>
-          <button type="submit" id="add-word-submit-btn" class="primary-button btn-green" style="flex: 1; min-height: 42px; border-radius: 8px; font-weight: 700; font-size: 13.5px; padding: 6px 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2;">
+          <button type="submit" id="add-word-submit-btn" class="primary-button btn-green" style="flex: 1; min-height: 42px; border-radius: 18px; font-weight: 700; font-size: 13.5px; padding: 6px 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2;">
             ${saveBtnText}
           </button>
         </div>

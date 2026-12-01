@@ -1,5 +1,5 @@
-﻿import { StorageService } from '../services/storageService.js?v=423.0';
-import { ACHIEVEMENTS } from '../services/initialData.js?v=423.0';
+﻿import { StorageService } from '../services/storageService.js?v=424.0';
+import { ACHIEVEMENTS } from '../services/initialData.js?v=424.0';
 
 export function renderStats(container) {
     if (!container) return;

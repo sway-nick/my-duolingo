@@ -1,9 +1,10 @@
 import {
   getLevelMatrixStrings,
   computeLevelReadiness,
-} from '../favorites/levelMatrixData.js?v=423.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=423.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=423.0';
+  evaluateLevelExamEligibility,
+} from '../favorites/levelMatrixData.js?v=424.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=424.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=424.0';
 
 export const STORAGE_KEY_CEFR_NUDGE = 'myduo_cefr_nudge_milestones';
 
@@ -91,27 +92,18 @@ function formatTemplate(template, vars) {
 }
 
 /**
- * Evaluates whether a CEFR level has reached a nudge milestone ('first' or 'ready')
- * that has not been shown yet.
+ * Evaluates whether a CEFR level has reached a nudge milestone ('ready')
+ * only after completing the previous level, 100% of current-level topics,
+ * and at least 90% of target words.
  */
 export function evaluateCefrNudgeCandidate(allWords = [], lang = 'ru') {
   const saved = readNudgeMilestones();
 
   for (const lvl of CEFR_LEVELS_ORDER) {
-    const readiness = computeLevelReadiness(lvl, allWords, lang);
-    if (!readiness || readiness.examPassed) continue;
-
-    if (
-      readiness.totalBlocks > 0 &&
-      readiness.closedBlocks === readiness.totalBlocks &&
-      saved[lvl] !== 'ready'
-    ) {
-      return { levelId: lvl, triggerType: 'ready', readiness };
-    }
-
-    if (readiness.closedBlocks >= 1 && !saved[lvl]) {
-      return { levelId: lvl, triggerType: 'first', readiness };
-    }
+    const elig = evaluateLevelExamEligibility(lvl, allWords, lang);
+    if (!elig || !elig.eligibleForNudge) continue;
+    if (saved[lvl] === 'ready') continue;
+    return { levelId: lvl, triggerType: 'ready', readiness: elig.readiness, eligibility: elig };
   }
 
   return null;

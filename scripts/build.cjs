@@ -144,7 +144,22 @@ function copyRecursiveSync(src, dest) {
         return;
       }
     }
-    fs.copyFileSync(src, dest);
+    try {
+      fs.copyFileSync(src, dest);
+    } catch (err) {
+      if (err && (err.code === 'UNKNOWN' || err.code === 'EBUSY' || err.code === 'EPERM')) {
+        const buf = fs.readFileSync(src);
+        try {
+          fs.writeFileSync(dest, buf);
+        } catch (writeErr) {
+          const tmpDest = `${dest}.tmp_${process.pid}_${Date.now()}`;
+          fs.writeFileSync(tmpDest, buf);
+          fs.renameSync(tmpDest, dest);
+        }
+      } else {
+        throw err;
+      }
+    }
   }
 }
 
@@ -250,7 +265,7 @@ function build() {
   }
 
   // 0.2. Align all ?v= import query versions across frontend to a single APP_BUILD_VERSION
-  const APP_BUILD_VERSION = '423.0';
+  const APP_BUILD_VERSION = '424.0';
   function normalizeVersionsInDir(dir) {
     fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
       const fullPath = path.join(dir, entry.name);

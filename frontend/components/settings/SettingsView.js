@@ -1,17 +1,17 @@
-import { getUserSettings, saveUserSettings, getWords, getIsoWeekKey } from '../../services/api.js?v=423.0';
-import { getCurrentUser, logoutUser, getUserAvatar, saveUserAvatar, removeUserAvatar, compressAndCropAvatar, getEffectiveUserId } from '../../services/authService.js?v=423.0';
-import { renderAuthModal } from '../auth/AuthModal.js?v=423.0';
-import { applyTheme, getSavedTheme, showToast } from '../layout/AppLayout.js?v=423.0';
-import { speakWord, setSavedVoiceAccent, getSavedVoiceAccent, isAudioMuted, setSavedSilentMode, playSuccessSound, isSfxMuted, setSavedSfxMuted, isCategoryAudioDownloaded, isVoicePackDownloaded } from '../../services/audioService.js?v=423.0';
-import { renderAvatarPickerModal } from './AvatarPickerModal.js?v=423.0';
-import { t, getInterfaceLanguage, setInterfaceLanguage, ensureLocaleLoaded } from '../../services/i18n.js?v=423.0';
-import { SUPPORTED_LOCALES, getLocaleDisplayName } from '../../config/locales.js?v=423.0';
-import { deleteCurrentUserAccount, getSiteStatsSummaryFirestore, getGa4CountryReportFirestore } from '../../services/firebase.js?v=423.0';
-import { openPrivacyModal } from '../modals/PrivacyModal.js?v=423.0';
-import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=423.0';
-import { ProService } from '../../services/proService.js?v=423.0';
-import { getProStrings } from '../../services/proI18n.js?v=423.0';
-import { getFreeShieldsLeft, isProActive, isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=423.0';
+import { getUserSettings, saveUserSettings, getWords, getIsoWeekKey } from '../../services/api.js?v=424.0';
+import { getCurrentUser, logoutUser, getUserAvatar, saveUserAvatar, removeUserAvatar, compressAndCropAvatar, getEffectiveUserId } from '../../services/authService.js?v=424.0';
+import { renderAuthModal } from '../auth/AuthModal.js?v=424.0';
+import { applyTheme, getSavedTheme, showToast } from '../layout/AppLayout.js?v=424.0';
+import { speakWord, setSavedVoiceAccent, getSavedVoiceAccent, isAudioMuted, setSavedSilentMode, playSuccessSound, isSfxMuted, setSavedSfxMuted, isCategoryAudioDownloaded, isVoicePackDownloaded } from '../../services/audioService.js?v=424.0';
+import { renderAvatarPickerModal } from './AvatarPickerModal.js?v=424.0';
+import { t, getInterfaceLanguage, setInterfaceLanguage, ensureLocaleLoaded } from '../../services/i18n.js?v=424.0';
+import { SUPPORTED_LOCALES, getLocaleDisplayName } from '../../config/locales.js?v=424.0';
+import { deleteCurrentUserAccount, getSiteStatsSummaryFirestore, getGa4CountryReportFirestore } from '../../services/firebase.js?v=424.0';
+import { openPrivacyModal } from '../modals/PrivacyModal.js?v=424.0';
+import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=424.0';
+import { ProService } from '../../services/proService.js?v=424.0';
+import { getProStrings } from '../../services/proI18n.js?v=424.0';
+import { getFreeShieldsLeft, isProActive, isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=424.0';
 
 if (typeof window !== 'undefined') {
   window.openWidgetConfigBottomSheet = openWidgetConfigBottomSheet;
@@ -740,10 +740,24 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         .eb-ga4-table td:last-child, .eb-ga4-table th:last-child { padding-right:9px; }
       </style>
       <div class="modal-content" style="max-width: 560px; width: 96%; padding: 18px 14px; border-radius: 18px; box-sizing: border-box; text-align: left;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--text-main);">📊 Статистика по странам (GA4)</h3>
-          <button type="button" id="eb-site-stats-close-x" style="background:none;border:none;font-size:20px;line-height:1;color:var(--text-muted);cursor:pointer;padding:2px 6px;">✕</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px;">
+          <h3 style="margin:0;font-size:16.5px;font-weight:800;color:var(--text-main);">📊 Статистика по странам (GA4)</h3>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button type="button" id="eb-site-stats-refresh-btn" title="Обновить данные сейчас" style="background:var(--bg-secondary, rgba(148,163,184,0.14));border:1px solid var(--border-color, rgba(148,163,184,0.28));border-radius:10px;font-size:14px;line-height:1;color:var(--text-main);cursor:pointer;padding:6px 8px;">🔄</button>
+            <button type="button" id="eb-site-stats-gh-cfg-btn" title="Настроить live-запрос GA4/AdMob (GitHub Token)" style="background:var(--bg-secondary, rgba(148,163,184,0.14));border:1px solid var(--border-color, rgba(148,163,184,0.28));border-radius:10px;font-size:14px;line-height:1;color:var(--text-main);cursor:pointer;padding:6px 8px;">⚙️</button>
+            <button type="button" id="eb-site-stats-close-x" style="background:none;border:none;font-size:20px;line-height:1;color:var(--text-muted);cursor:pointer;padding:2px 6px;">✕</button>
+          </div>
         </div>
+        <div id="eb-site-stats-gh-panel" style="display:none;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:var(--bg-secondary, rgba(148,163,184,0.1));border:1px solid var(--border-color, rgba(148,163,184,0.24));font-size:12px;">
+          <div style="font-weight:700;margin-bottom:6px;color:var(--text-main);">GitHub PAT для live-запроса GA4/AdMob (хранится только на этом устройстве)</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.35;">Fine-grained token репозитория <code>sway-nick/my-duolingo</code> с правом <code>Actions: Read and write</code>.</div>
+          <input type="password" id="eb-site-stats-gh-input" placeholder="github_pat_..." style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:10px;border:1px solid var(--border-color, rgba(148,163,184,0.35));background:var(--card-bg, #ffffff);color:var(--text-main);font-size:12px;margin-bottom:8px;" />
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="eb-site-stats-gh-save" style="flex:1;padding:7px 10px;border-radius:10px;border:none;background:var(--primary-color, #2563eb);color:#fff;font-weight:700;font-size:12px;cursor:pointer;">Сохранить</button>
+            <button type="button" id="eb-site-stats-gh-clear" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border-color, rgba(148,163,184,0.3));background:transparent;color:var(--text-muted);font-weight:700;font-size:12px;cursor:pointer;">Удалить</button>
+          </div>
+        </div>
+        <div id="eb-site-stats-sync-status" style="display:none;font-size:11.5px;font-weight:600;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:7px 10px;margin-bottom:8px;line-height:1.35;"></div>
         <div id="eb-site-stats-body" style="font-size:13px;color:var(--text-main);display:flex;flex-direction:column;gap:10px;">
           <div style="text-align:center;padding:22px 0;color:var(--text-muted);">Загрузка аналитики...</div>
         </div>
@@ -754,135 +768,307 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     `;
     document.body.appendChild(modal);
 
-    const close = () => modal.remove();
+    const STORAGE_KEY_ADMIN_GH_PAT = 'myduo_admin_gh_pat';
+    const GA4_STALE_MS = 10 * 60 * 1000;
+    let isClosed = false;
+    let isSyncing = false;
+    let activePeriod = 'yesterday';
+    let lastLoadedUpdatedAt = null;
+
+    const close = () => {
+      isClosed = true;
+      modal.remove();
+    };
     modal.addEventListener('click', (e) => {
       if (e.target === modal) close();
     });
     modal.querySelector('#eb-site-stats-close-x')?.addEventListener('click', close);
     modal.querySelector('#eb-site-stats-close-btn')?.addEventListener('click', close);
 
-    Promise.allSettled([getGa4CountryReportFirestore(), getSiteStatsSummaryFirestore()]).then(([ga4Res, siteRes]) => {
-      const bodyEl = modal.querySelector('#eb-site-stats-body');
-      if (!bodyEl) return;
+    const statusEl = modal.querySelector('#eb-site-stats-sync-status');
+    const refreshBtn = modal.querySelector('#eb-site-stats-refresh-btn');
+    const cfgBtn = modal.querySelector('#eb-site-stats-gh-cfg-btn');
+    const cfgPanel = modal.querySelector('#eb-site-stats-gh-panel');
+    const ghInput = modal.querySelector('#eb-site-stats-gh-input');
+    const ghSaveBtn = modal.querySelector('#eb-site-stats-gh-save');
+    const ghClearBtn = modal.querySelector('#eb-site-stats-gh-clear');
 
-      const ga4 = ga4Res.status === 'fulfilled' ? ga4Res.value : null;
-      const s = siteRes.status === 'fulfilled' ? siteRes.value : null;
+    const getStoredPat = () => {
+      try {
+        return String(localStorage.getItem(STORAGE_KEY_ADMIN_GH_PAT) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    };
 
-      const renderFallbackSummary = () => {
-        if (!s) return '';
-        return `
-          <div style="padding:10px 12px;border-radius:12px;background:var(--bg-secondary, rgba(148,163,184,0.1));border:1px solid var(--border-color, rgba(148,163,184,0.2));font-size:12px;">
-            <div style="font-weight:800;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.3px;">🏆 Игроки в Firestore</div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;">
-              <span>Всего: <strong>${s.totalPlayers}</strong></span>
-              <span>24ч: <strong style="color:#22c55e;">${s.active24h}</strong></span>
-              <span>7д: <strong>${s.active7d}</strong></span>
-              <span>30д: <strong>${s.active30d}</strong></span>
-              <span>${escapeHtml(s.weekKey)}: <strong>${s.weeklyPlayers}</strong></span>
+    const setSyncStatus = (text, tone = 'info') => {
+      if (!statusEl) return;
+      if (!text) {
+        statusEl.style.display = 'none';
+        statusEl.textContent = '';
+        return;
+      }
+      statusEl.style.display = 'block';
+      statusEl.textContent = text;
+      if (tone === 'ok') {
+        statusEl.style.color = '#22c55e';
+        statusEl.style.background = 'rgba(34,197,94,0.1)';
+        statusEl.style.borderColor = 'rgba(34,197,94,0.3)';
+      } else if (tone === 'warn') {
+        statusEl.style.color = '#f59e0b';
+        statusEl.style.background = 'rgba(245,158,11,0.1)';
+        statusEl.style.borderColor = 'rgba(245,158,11,0.3)';
+      } else {
+        statusEl.style.color = '#38bdf8';
+        statusEl.style.background = 'rgba(56,189,248,0.1)';
+        statusEl.style.borderColor = 'rgba(56,189,248,0.25)';
+      }
+    };
+
+    if (ghInput) ghInput.value = getStoredPat();
+
+    cfgBtn?.addEventListener('click', () => {
+      if (!cfgPanel) return;
+      const open = cfgPanel.style.display === 'block';
+      cfgPanel.style.display = open ? 'none' : 'block';
+      if (!open && ghInput) ghInput.value = getStoredPat();
+    });
+
+    ghSaveBtn?.addEventListener('click', () => {
+      const val = String(ghInput?.value || '').trim();
+      try {
+        if (val) localStorage.setItem(STORAGE_KEY_ADMIN_GH_PAT, val);
+        else localStorage.removeItem(STORAGE_KEY_ADMIN_GH_PAT);
+      } catch (_) {}
+      if (cfgPanel) cfgPanel.style.display = 'none';
+      if (val) {
+        setSyncStatus('Токен сохранён — запускаю свежий запрос GA4/AdMob...');
+        triggerOnDemandSync(lastLoadedUpdatedAt, { manual: true });
+      } else {
+        setSyncStatus('');
+      }
+    });
+
+    ghClearBtn?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY_ADMIN_GH_PAT);
+      } catch (_) {}
+      if (ghInput) ghInput.value = '';
+      if (cfgPanel) cfgPanel.style.display = 'none';
+      setSyncStatus('Токен удалён с устройства', 'warn');
+    });
+
+    async function loadAndRenderStats() {
+      try {
+        const [ga4Res, siteRes] = await Promise.allSettled([
+          getGa4CountryReportFirestore(),
+          getSiteStatsSummaryFirestore(),
+        ]);
+        if (isClosed) return null;
+        const bodyEl = modal.querySelector('#eb-site-stats-body');
+        if (!bodyEl) return null;
+
+        const ga4 = ga4Res.status === 'fulfilled' ? ga4Res.value : null;
+        const s = siteRes.status === 'fulfilled' ? siteRes.value : null;
+        lastLoadedUpdatedAt = ga4?.updatedAt || null;
+
+        const renderFallbackSummary = () => {
+          if (!s) return '';
+          return `
+            <div style="padding:10px 12px;border-radius:12px;background:var(--bg-secondary, rgba(148,163,184,0.1));border:1px solid var(--border-color, rgba(148,163,184,0.2));font-size:12px;">
+              <div style="font-weight:800;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.3px;">🏆 Игроки в Firestore</div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;">
+                <span>Всего: <strong>${s.totalPlayers}</strong></span>
+                <span>24ч: <strong style="color:#22c55e;">${s.active24h}</strong></span>
+                <span>7д: <strong>${s.active7d}</strong></span>
+                <span>30д: <strong>${s.active30d}</strong></span>
+                <span>${escapeHtml(s.weekKey)}: <strong>${s.weeklyPlayers}</strong></span>
+              </div>
             </div>
-          </div>
-        `;
-      };
+          `;
+        };
 
-      if (!ga4 || !ga4.periods) {
-        bodyEl.innerHTML = `
-          <div style="padding:12px 13px;border-radius:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);line-height:1.45;font-size:12.5px;">
-            <div style="font-weight:800;margin-bottom:6px;">⏳ Отчёт GA4 ещё не синхронизирован</div>
-            <div style="color:var(--text-muted);">
-              Добавь в GitHub Secrets репозитория <code>GA4_PROPERTY_ID</code> и <code>GA4_SERVICE_ACCOUNT_JSON</code>, затем запусти workflow <strong>Sync GA4 Country Stats to Firestore</strong> во вкладке Actions.
+        if (!ga4 || !ga4.periods) {
+          bodyEl.innerHTML = `
+            <div style="padding:12px 13px;border-radius:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);line-height:1.45;font-size:12.5px;">
+              <div style="font-weight:800;margin-bottom:6px;">⏳ Отчёт GA4 ещё не синхронизирован</div>
+              <div style="color:var(--text-muted);">
+                Добавь в GitHub Secrets репозитория <code>GA4_PROPERTY_ID</code> и <code>GA4_SERVICE_ACCOUNT_JSON</code>, затем запусти workflow <strong>Sync GA4 Country Stats to Firestore</strong> во вкладке Actions (или вставь GitHub PAT через ⚙️ для запуска прямо отсюда).
+              </div>
             </div>
-          </div>
-          ${renderFallbackSummary()}
-        `;
+            ${renderFallbackSummary()}
+          `;
+          return ga4;
+        }
+
+        const updatedStr = ga4.updatedAt
+          ? new Date(ga4.updatedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : '—';
+
+        const renderPeriod = () => {
+          const p = ga4.periods[activePeriod] || ga4.periods.yesterday || ga4.periods.today;
+          const tot = p?.totals || {};
+          const rows = Array.isArray(p?.countries) ? p.countries : [];
+
+          const rowsHtml = rows.map((r) => {
+            const countryLabel = getCountryLabel(r.code, r.name);
+            return `
+            <tr>
+              <td title="${escapeHtml(countryLabel)}">${countryCodeToFlag(r.code)} <strong>${escapeHtml(countryLabel)}</strong></td>
+              <td>${Number(r.totalUsers || 0)}</td>
+              <td style="color:#38bdf8;">${Number(r.newPaid || 0)}</td>
+              <td style="color:#22c55e;">${Number(r.newOrganic || 0)}</td>
+              <td style="${Number(r.uninstalls || 0) > 0 ? 'color:#f87171;' : 'color:var(--text-muted);'}">${Number(r.uninstalls || 0)}</td>
+              <td><strong>${Number(r.activeUsers || 0)}</strong></td>
+              <td style="${Number(r.proPurchases || 0) > 0 ? 'color:#f59e0b;font-weight:700;' : 'color:var(--text-muted);'}">${Number(r.proPurchases || 0)}</td>
+              <td>${escapeHtml(formatUsd(r.adRevenue))}</td>
+            </tr>
+          `;
+          }).join('');
+
+          bodyEl.innerHTML = `
+            <div class="eb-ga4-tabs">
+              <button type="button" class="eb-ga4-tab ${activePeriod === 'today' ? 'is-active' : ''}" data-ga4-period="today">Сегодня</button>
+              <button type="button" class="eb-ga4-tab ${activePeriod === 'yesterday' ? 'is-active' : ''}" data-ga4-period="yesterday">Вчера</button>
+              <button type="button" class="eb-ga4-tab ${activePeriod === 'last7d' ? 'is-active' : ''}" data-ga4-period="last7d">7 дней</button>
+              <button type="button" class="eb-ga4-tab ${activePeriod === 'allTime' ? 'is-active' : ''}" data-ga4-period="allTime">Всё время</button>
+            </div>
+
+            <div class="eb-ga4-table-wrap">
+              <table class="eb-ga4-table">
+                <thead>
+                  <tr>
+                    <th>Страна</th>
+                    <th>Всего</th>
+                    <th title="Новые с рекламы">+Рекл</th>
+                    <th title="Новые органика">+Орг</th>
+                    <th title="Удалили приложение (app_remove)">Удал.</th>
+                    <th title="Активные пользователи">Актив.</th>
+                    <th title="Покупки PRO">PRO</th>
+                    <th title="Доход от рекламы (USD)">Рекл.$</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-total-row">
+                    <td>Итого</td>
+                    <td>${Number(tot.totalUsers || 0)}</td>
+                    <td style="color:#38bdf8;">${Number(tot.newPaid || 0)}</td>
+                    <td style="color:#22c55e;">${Number(tot.newOrganic || 0)}</td>
+                    <td style="color:#f87171;">${Number(tot.uninstalls || 0)}</td>
+                    <td>${Number(tot.activeUsers || 0)}</td>
+                    <td style="color:#f59e0b;">${Number(tot.proPurchases || 0)}</td>
+                    <td>${escapeHtml(formatUsd(tot.adRevenue))}</td>
+                  </tr>
+                  ${rowsHtml || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:14px;">Нет данных за период</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+
+            ${renderFallbackSummary()}
+
+            <div style="font-size:11px;color:var(--text-muted);text-align:center;">
+              Обновлено: ${escapeHtml(updatedStr)} · Доход: ${ga4.revenueSource === 'admob' ? 'AdMob + Unity' : 'GA4'}
+            </div>
+          `;
+
+          bodyEl.querySelectorAll('[data-ga4-period]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const next = btn.getAttribute('data-ga4-period');
+              if (next && next !== activePeriod) {
+                activePeriod = next;
+                renderPeriod();
+              }
+            });
+          });
+        };
+
+        renderPeriod();
+        return ga4;
+      } catch (_) {
+        const bodyEl = modal.querySelector('#eb-site-stats-body');
+        if (bodyEl && !isClosed) {
+          bodyEl.innerHTML = `<div style="text-align:center;color:#ef4444;padding:12px 0;">Не удалось загрузить статистику</div>`;
+        }
+        return null;
+      }
+    }
+
+    async function triggerOnDemandSync(prevUpdatedAt, { manual = false } = {}) {
+      if (isSyncing || isClosed) return;
+      const pat = getStoredPat();
+
+      if (!pat) {
+        if (manual) {
+          setSyncStatus('🔄 Данные Firestore перезагружены без кэша. Для живого обновления отчёта GA4/AdMob по запросу вставьте GitHub PAT в ⚙️');
+          await loadAndRenderStats();
+        }
         return;
       }
 
-      let activePeriod = 'yesterday';
-      const updatedStr = ga4.updatedAt
-        ? new Date(ga4.updatedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-        : '—';
+      isSyncing = true;
+      if (refreshBtn) refreshBtn.disabled = true;
+      setSyncStatus('⏳ Запускаю свежий сбор GA4 и AdMob (~25 сек)...');
 
-      const renderPeriod = () => {
-        const p = ga4.periods[activePeriod] || ga4.periods.yesterday || ga4.periods.today;
-        const tot = p?.totals || {};
-        const rows = Array.isArray(p?.countries) ? p.countries : [];
+      try {
+        const dispatchRes = await fetch(
+          'https://api.github.com/repos/sway-nick/my-duolingo/actions/workflows/sync_ga4_stats.yml/dispatches',
+          {
+            method: 'POST',
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${pat}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ ref: 'main' }),
+          }
+        );
 
-        const rowsHtml = rows.map((r) => {
-          const countryLabel = getCountryLabel(r.code, r.name);
-          return `
-          <tr>
-            <td title="${escapeHtml(countryLabel)}">${countryCodeToFlag(r.code)} <strong>${escapeHtml(countryLabel)}</strong></td>
-            <td>${Number(r.totalUsers || 0)}</td>
-            <td style="color:#38bdf8;">${Number(r.newPaid || 0)}</td>
-            <td style="color:#22c55e;">${Number(r.newOrganic || 0)}</td>
-            <td style="${Number(r.uninstalls || 0) > 0 ? 'color:#f87171;' : 'color:var(--text-muted);'}">${Number(r.uninstalls || 0)}</td>
-            <td><strong>${Number(r.activeUsers || 0)}</strong></td>
-            <td style="${Number(r.proPurchases || 0) > 0 ? 'color:#f59e0b;font-weight:700;' : 'color:var(--text-muted);'}">${Number(r.proPurchases || 0)}</td>
-            <td>${escapeHtml(formatUsd(r.adRevenue))}</td>
-          </tr>
-        `;
-        }).join('');
+        if (!dispatchRes.ok) {
+          if (dispatchRes.status === 401 || dispatchRes.status === 403) {
+            setSyncStatus('⚠️ GitHub PAT отклонён (проверьте Actions: Read and write в ⚙️)', 'warn');
+          } else {
+            setSyncStatus(`⚠️ Ошибка запуска workflow (HTTP ${dispatchRes.status})`, 'warn');
+          }
+          await loadAndRenderStats();
+          return;
+        }
 
-        bodyEl.innerHTML = `
-          <div class="eb-ga4-tabs">
-            <button type="button" class="eb-ga4-tab ${activePeriod === 'today' ? 'is-active' : ''}" data-ga4-period="today">Сегодня</button>
-            <button type="button" class="eb-ga4-tab ${activePeriod === 'yesterday' ? 'is-active' : ''}" data-ga4-period="yesterday">Вчера</button>
-            <button type="button" class="eb-ga4-tab ${activePeriod === 'last7d' ? 'is-active' : ''}" data-ga4-period="last7d">7 дней</button>
-            <button type="button" class="eb-ga4-tab ${activePeriod === 'allTime' ? 'is-active' : ''}" data-ga4-period="allTime">Всё время</button>
-          </div>
+        let refreshed = false;
+        for (let attempt = 0; attempt < 16; attempt++) {
+          await new Promise((r) => setTimeout(r, 4000));
+          if (isClosed) return;
+          const fresh = await getGa4CountryReportFirestore();
+          if (fresh && fresh.updatedAt && fresh.updatedAt !== prevUpdatedAt) {
+            await loadAndRenderStats();
+            if (!isClosed) setSyncStatus('✅ Свежая статистика GA4 и AdMob загружена!', 'ok');
+            refreshed = true;
+            break;
+          }
+        }
+        if (!refreshed && !isClosed) {
+          await loadAndRenderStats();
+          setSyncStatus('⏳ Сбор ещё выполняется в GitHub Actions — нажмите 🔄 через несколько секунд.', 'warn');
+        }
+      } catch (_) {
+        if (!isClosed) setSyncStatus('⚠️ Не удалось связаться с GitHub API — показаны данные из Firestore.', 'warn');
+      } finally {
+        isSyncing = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
 
-          <div class="eb-ga4-table-wrap">
-            <table class="eb-ga4-table">
-              <thead>
-                <tr>
-                  <th>Страна</th>
-                  <th>Всего</th>
-                  <th title="Новые с рекламы">+Рекл</th>
-                  <th title="Новые органика">+Орг</th>
-                  <th title="Удалили приложение (app_remove)">Удал.</th>
-                  <th title="Активные пользователи">Актив.</th>
-                  <th title="Покупки PRO">PRO</th>
-                  <th title="Доход от рекламы (USD)">Рекл.$</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="is-total-row">
-                  <td>Итого</td>
-                  <td>${Number(tot.totalUsers || 0)}</td>
-                  <td style="color:#38bdf8;">${Number(tot.newPaid || 0)}</td>
-                  <td style="color:#22c55e;">${Number(tot.newOrganic || 0)}</td>
-                  <td style="color:#f87171;">${Number(tot.uninstalls || 0)}</td>
-                  <td>${Number(tot.activeUsers || 0)}</td>
-                  <td style="color:#f59e0b;">${Number(tot.proPurchases || 0)}</td>
-                  <td>${escapeHtml(formatUsd(tot.adRevenue))}</td>
-                </tr>
-                ${rowsHtml || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:14px;">Нет данных за период</td></tr>`}
-              </tbody>
-            </table>
-          </div>
+    refreshBtn?.addEventListener('click', () => {
+      triggerOnDemandSync(lastLoadedUpdatedAt, { manual: true });
+    });
 
-          ${renderFallbackSummary()}
-
-          <div style="font-size:11px;color:var(--text-muted);text-align:center;">
-            Обновлено: ${escapeHtml(updatedStr)} · Доход: ${ga4.revenueSource === 'admob' ? 'AdMob + Unity' : 'GA4'}
-          </div>
-        `;
-
-        bodyEl.querySelectorAll('[data-ga4-period]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const next = btn.getAttribute('data-ga4-period');
-            if (next && next !== activePeriod) {
-              activePeriod = next;
-              renderPeriod();
-            }
-          });
-        });
-      };
-
-      renderPeriod();
-    }).catch(() => {
-      const bodyEl = modal.querySelector('#eb-site-stats-body');
-      if (bodyEl) bodyEl.innerHTML = `<div style="text-align:center;color:#ef4444;padding:12px 0;">Не удалось загрузить статистику</div>`;
+    loadAndRenderStats().then((ga4) => {
+      if (isClosed) return;
+      const pat = getStoredPat();
+      if (!pat) return;
+      const updatedMs = ga4?.updatedAt ? Date.parse(ga4.updatedAt) : 0;
+      if (!updatedMs || Date.now() - updatedMs > GA4_STALE_MS) {
+        triggerOnDemandSync(ga4?.updatedAt || null, { manual: false });
+      }
     });
   }
 

@@ -757,7 +757,7 @@ export const CONJUNCTIONS_SECTIONS = [
         'nem ... nem ...', 'nici ..., nici ...', 'ни ..., ни ...', 'ani ..., ani ...', 'niti ... niti ...', 'ni ... ni ...',
         'varken ... eller ...', 'ไม่ทั้ง ... และไม่ ...', 'ne ... ne de ...', 'ні ..., ні ... / ані ..., ані ...', 'نہ تو ... اور نہ ہی ...', 'không ... cũng không ...',
       ], 'Neither Tim nor Maya could attend.'),
-      item('not only ... but (also)', [
+      item('not only ... but also', [
         'ليس فقط ... بل أيضاً ...', 'শুধু ... নয়, বরং ...ও', 'не само ..., но и ...', '不仅……而且……', 'ne samo ... nego i ...', 'nejen ..., ale i ...',
         'ikke blot ... men også ...', 'adding an even stronger second point', 'mitte ainult ..., vaid ka ...', 'ei ainoastaan ..., vaan myös ...', 'non seulement ... mais aussi ...', 'nicht nur ..., sondern auch ...',
         'όχι μόνο ... αλλά και ...', 'न केवल ... बल्कि ... भी', 'nemcsak ..., hanem ... is', 'tidak hanya ..., tetapi juga ...', 'non solo ... ma anche ...', '〜だけでなく〜もまた',
@@ -829,7 +829,7 @@ export const CONJUNCTIONS_SECTIONS = [
         'mal ... quando ...', 'abia ... când ...', 'едва ..., как / когда ...', 'sotva ..., keď ...', 'komaj ..., ko ...', 'apenas ... cuando ...',
         'knappt ... när / förrän ...', 'แทบจะไม่ทัน ... ก็ ...', 'tam ... ki ...', 'ледве ..., коли / як ...', 'بمشکل ... ہی تھا کہ ...', 'vừa mới ... thì ...',
       ], 'Hardly had I arrived when the phone rang.'),
-      item('the (more) ... the (more)', [
+      item('the more ... the more', [
         'كلما ... كلما ...', 'যত ... তত ...', 'колкото повече ..., толкова повече ...', '越……越……', 'što više ..., to više ...', 'čím ..., tím ...',
         'jo mere ... desto mere ...', 'proportional change between two things', 'mida rohkem ..., seda rohkem ...', 'mitä enemmän ..., sitä enemmän ...', 'plus ..., plus ...', 'je mehr ..., desto mehr ...',
         'όσο πιο ... τόσο πιο ...', 'जितना ... उतना ...', 'minél ..., annál ...', 'semakin ..., semakin ...', 'più ..., più ...', '〜すればするほど、ますます…',
@@ -954,7 +954,7 @@ export const CONJUNCTIONS_SECTIONS = [
             'depois que', 'după ce', 'после того как', 'potom, čo', 'potem ko', 'después de que',
             'efter att', 'หลังจากที่', '-dikten sonra', 'після того як', 'اس کے بعد کہ', 'sau khi',
           ], 'We went out after the rain stopped.'),
-          item('until (till)', [
+          item('until', [
             'حتى / إلى أن', 'যতক্ষণ না পর্যন্ত', 'докато (не)', '直到……为止', 'dok ne', 'dokud ne / než',
             'indtil', 'up to the point when', 'kuni', 'kunnes', 'jusqu’à ce que', 'bis',
             'μέχρι να / ώσπου να', 'जब तक न', 'amíg ... nem', 'sampai / hingga', 'finché non', '〜するまで（ずっと）',
@@ -1018,7 +1018,7 @@ export const CONJUNCTIONS_SECTIONS = [
             'agora que', 'acum că', 'теперь, когда', 'teraz, keď', 'zdaj ko', 'ahora que',
             'nu när', 'ในตอนนี้ที่', 'artık ...-dığına göre', 'тепер, коли', 'اب جبکہ', 'bây giờ khi mà',
           ], 'Now that finals are over, we can relax.'),
-          item('the moment (that)', [
+          item('the moment', [
             'في اللحظة التي', 'যেই মুহূর্তে', 'в момента, в който', '一……就……（就在那一刻）', 'onog trena kad', 'v okamžiku, kdy',
             'i det øjeblik', 'immediately at the instant when', 'hetkel, mil', 'sillä hetkellä kun', 'au moment même où', 'in dem Augenblick, als',
             'τη στιγμή που', 'जिस क्षण', 'abban a pillanatban, amikor', 'tepat saat / begitu', 'nel momento in cui', '〜した瞬間に',
@@ -1076,14 +1076,6 @@ export const CONJUNCTIONS_SECTIONS = [
             'como (no início da frase)', 'întrucât / deoarece', 'так как / поскольку (часто в начале)', 'keďže / keď', 'ker (na začetku)', 'como / ya que (al inicio)',
             'eftersom / då', 'เนื่องจาก (มักขึ้นต้นประโยค)', '-diği için / madem', 'оскільки (часто на початку)', 'چونکہ (جملے کے شروع میں)', 'vì / do (thường ở đầu câu)',
           ], 'As it was late, we took the express bus.'),
-          item('for', [
-            'إذ / لأن (مكتوب)', 'কারণ (সাহিত্যিক)', 'защото / понеже (книжн.)', '因为（书面语，置句中）', 'jer (knjiški)', 'neboť',
-            'for / thi', 'because (formal, joins independent clauses)', 'sest', 'sillä', 'car', 'denn',
-            'διότι (λόγιο)', 'क्योंकि (साहित्यिक)', 'mert / ugyanis', 'sebab / karena (sastra)', 'poiché / infatti', 'というのも〜だから（文語）',
-            'себебі / өйткені (кітаби)', '왜냐하면 (문어)', 'jo', 'nes', 'زیرا (ادبی)', 'albowiem / gdyż',
-            'pois (formal)', 'căci', 'ибо (книжн.)', 'lebo / veď', 'kajti', 'pues (formal)',
-            'ty', 'เพราะว่า (ภาษาเขียน)', 'zira (yazı dili)', 'бо / адже (книжн.)', 'کیونکہ (ادبی)', 'bởi chưng (trang trọng)',
-          ], 'They hurried, for night was falling fast.'),
           item('now that', [
             'الآن وبعد أن', 'এখন যেহেতু', 'сега след като', '既然现在……', 'sada kad', 'teď když',
             'nu da', 'because of the current new fact', 'nüüd kui', 'nyt kun', 'maintenant que', 'jetzt, da',
@@ -1100,14 +1092,6 @@ export const CONJUNCTIONS_SECTIONS = [
             'visto que / já que', 'având în vedere că', 'учитывая, что / раз уж', 'vzhľadom na to, že', 'glede na to, da', 'visto que / dado que',
             'med tanke på att', 'เมื่อพิจารณาว่า', 'görüldüğü üzere / mademki', 'зважаючи на те, що', 'یہ دیکھتے ہوئے کہ', 'xét thấy rằng / bởi vì',
           ], 'Seeing that nobody objected, the plan passed.'),
-          item('inasmuch as', [
-            'نظراً لأن / بقدر ما (رسمي)', 'যেহেতু / যতদূর (আনুষ্ঠানিক)', 'доколкото / тъй като (офиц.)', '鉴于 / 因为（正式书面）', 'ukoliko / budući da (formalno)', 'jelikož / pokud (formálně)',
-            'for så vidt som / eftersom (formelt)', 'because / to the extent that (formal)', 'niivõrd kui / kuna (ametlik)', 'siltä osin kuin / koska (virallinen)', 'dans la mesure où / attendu que', 'insofern als / da (formell)',
-            'εφόσον / καθόσον (επίσημο)', 'चूँकि / जहाँ तक (औपचारिक)', 'amennyiben / mivel (hivatalos)', 'sejauh / karena (resmi)', 'in quanto che / dal momento che (formale)', '〜という点において／〜なので（硬め）',
-            'сол себепті / қаншалықты (ресми)', '~인 한에 있어서 / ~이므로 (격식)', 'ciktāl / tā kā (formāli)', 'kadangi / kiek (formalu)', 'از آن حیث که (رسمی)', 'o ile / ponieważ (oficj.)',
-            'na medida em que / visto que (formal)', 'întrucât / în măsura în care (formal)', 'поскольку / постольку поскольку (офиц.)', 'nakoľko / keďže (formálne)', 'kolikor / ker (uradno)', 'en la medida en que / puesto que (formal)',
-            'såtillvida att / eftersom (formellt)', 'เท่าที่ / เนื่องจาก (ทางการ)', 'şu bakımdan ki / -dığı ölçüde (resmi)', 'оскільки / тією мірою, як (офіц.)', 'اس حد تک کہ / چونکہ (رسمی)', 'bởi vì / xét về mặt (trang trọng)',
-          ], 'The rule applies inasmuch as it protects safety.'),
         ],
       },
       {
@@ -1150,7 +1134,7 @@ export const CONJUNCTIONS_SECTIONS = [
             'a menos que / a não ser que', 'dacă nu / cu excepția cazului în care', 'если не / пока не', 'pokiaľ nie / ibaže by', 'razen če / če ne', 'a menos que / a no ser que',
             'om inte / såvida inte', 'เว้นแต่ว่า / ถ้าไม่', '-medikçe / eğer ... olmazsa', 'якщо не / хіба що', 'جب تک کہ نہ / ورنہ', 'trừ phi / nếu không',
           ], 'Do not open the box unless I call.'),
-          item('provided (that)', [
+          item('provided', [
             'بشرط أن', 'এই শর্তে যে', 'при условие че', '只要 / 倘若（正式条件）', 'pod uvjetom da', 'za předpokladu, že',
             'forudsat at', 'on the strict condition that', 'tingimusel et', 'edellyttäen että', 'pourvu que / à condition que', 'vorausgesetzt, dass',
             'υπό την προϋπόθεση ότι', 'बशर्ते कि', 'feltéve, hogy', 'asalkan / dengan syarat', 'a condizione che / purché', '〜という条件で（硬め）',
@@ -1158,7 +1142,7 @@ export const CONJUNCTIONS_SECTIONS = [
             'contanto que / desde que', 'cu condiția ca', 'при условии, что', 'za predpokladu, že', 'pod pogojem, da', 'siempre que / con tal de que',
             'förutsatt att', 'โดยมีเงื่อนไขว่า', 'şartıyla / koşuluyla', 'за умови, що', 'اس شرط پر کہ', 'với điều kiện là',
           ], 'You may borrow it, provided that you return it Monday.'),
-          item('providing (that)', [
+          item('providing', [
             'بشرط أن / شريطة أن', 'শর্তসাপেক্ষে যে', 'стига да / при условие че', '只要 / 以……为条件', 'uz uvjet da', 'pokud / za předpokladu, že',
             'såfremt', 'provided that (condition)', 'eeldusel et', 'kunhan / edellyttäen että', 'à condition que', 'sofern / vorausgesetzt, dass',
             'με την προϋπόθεση ότι', 'इस शর্ত पर कि', 'amennyiben / feltéve hogy', 'asalkan', 'purché / a patto che', '〜する限りにおいて',
@@ -1206,7 +1190,7 @@ export const CONJUNCTIONS_SECTIONS = [
             'mesmo se / ainda que', 'chiar dacă', 'даже если', 'aj keby / aj keď', 'tudi če', 'incluso si / aunque',
             'även om', 'แม้ว่า (สมมติ)', 'olsa bile / -se bile', 'навіть якщо', 'چاہے / بھلے ہی', 'ngay cả nếu',
           ], 'I will go tomorrow even if it snows.'),
-          item('supposing (that)', [
+          item('supposing', [
             'افترض أن / لنفترض أن', 'ধরা যাক যদি', 'да предположим, че', '假定 / 万一（假设情形）', 'pretpostavimo da', 'za předpokladu, že / co kdyby',
             'antaget at / sæt nu at', 'assuming for the moment that', 'oletades, et', 'olettaen että / entä jos', 'en supposant que / à supposer que', 'angenommen, dass',
             'υποθέτοντας ότι / ας πούμε ότι', 'मान लो कि', 'feltételezve, hogy / tegyük fel', 'seandainya / misalkan', 'supponendo che', 'もし〜と仮定したら',
@@ -1365,14 +1349,6 @@ export const CONJUNCTIONS_SECTIONS = [
             'a fim de que (formal)', 'în scopul de a / pentru ca să', 'с тем, чтобы (офиц.)', 's cieľom, aby', 'z namenom, da', 'con el fin de que / a fin de que',
             'för att (formellt)', 'เพื่อที่จะ (ทางการ)', '-mesi amacıyla (resmi)', 'з тим, щоб (офіц.)', 'اس غرض سے کہ (رسمی)', 'nhằm mục đích là (trang trọng)',
           ], 'We kept records in order that nothing was lost.'),
-          item('lest', [
-            'لئلا / خشية أن (أدبي)', 'পাছে / ভয়ে যে (সাহিত্যিক)', 'да не би да (книжн.)', '唯恐 / 免得（文言）', 'da ne bi (knjiški)', 'aby ne / ze strachu, aby ne (kniž.)',
-            'for at ikke / af frygt for at', 'for fear that / to avoid (formal)', 'et mitte / kartuses et', 'ettei / jottei (kirj.)', 'de peur que / de crainte que', 'damit nicht / aus Furcht, dass',
-            'μήπως / μην τυχόν (λόγιο)', 'कहीं ऐसा न हो कि (साहित्यिक)', 'nehogy', 'jangan sampai / kalau-kalau (sastra)', 'per tema che / affinché non', '〜しないように／〜するといけないから（文語）',
-            '...-мауы үшін / қауіптеніп (кітаби)', '~하지 않도록 / ~할까 봐 (문어)', 'lai ne / baidoties, ka', 'kad ne / iš baimės, kad (knyg.)', 'مبادا که (ادبی)', 'żeby nie / z obawy że (książk.)',
-            'para que não / com medo de que (literário)', 'ca să nu / de teamă să nu', 'дабы не / как бы не (книжн.)', 'aby ne / z obavy, že (kniž.)', 'da ne bi (knjižno)', 'no sea que / para que no (literario)',
-            'för att inte / av rädsla att', 'เกรงว่าจะ / เพื่อไม่ให้ (ภาษาเขียน)', '-mesin diye / korkusuyla (edebi)', 'щоб не / аби не (книжн.)', 'ایسا نہ ہو کہ / مبادا (ادبی)', 'kẻo / vì sợ rằng (văn chương)',
-          ], 'Speak softly lest you wake the baby.'),
           item('for fear that', [
             'خشية أن / خوفاً من أن', 'পাছে এই ভয়ে যে', 'от страх да не', '唯恐 / 生怕', 'iz straha da ne', 'ze strachu, že / aby ne',
             'af frygt for at', 'because of worrying that', 'kartuses, et', 'peläten että', 'de peur que / de crainte que', 'aus Angst, dass',
@@ -2179,7 +2155,7 @@ export const CONJUNCTIONS_SECTIONS = [
             'em outras palavras', 'cu alte cuvinte', 'другими словами / иными словами', 'inými slovami', 'z drugimi besedami', 'en otras palabras',
             'med andra ord', 'พูดอีกอย่างก็คือ', 'başka bir deyişle', 'іншими словами', 'دوسرے لفظوں میں', 'nói cách khác',
           ], 'The system is offline; in other words, wait a bit.'),
-          item('that is (i.e.)', [
+          item('that is', [
             'أي / يعني ذلك', 'অর্থাৎ / মানে হলো', 'тоест (т.е.)', '也就是说 / 即 (i.e.)', 'to jest (tj.)', 'to jest (tj.) / tedy',
             'det vil sige (dvs.)', 'meaning specifically (Latin id est)', 'see tähendab (st)', 'toisin sanoen / eli', 'c’est-à-dire', 'das heißt (d. h.)',
             'δηλαδή', 'अर्थात् / यानी', 'vagyis / azaz', 'yaitu / yakni', 'cioè / vale a dire', 'すなわち／つまり',

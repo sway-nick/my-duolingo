@@ -1,12 +1,12 @@
-import { isProActive } from '../../services/proState.js?v=423.0';
-import { ProService } from '../../services/proService.js?v=423.0';
-import { getStoryStrings } from './storyTranslations.js?v=423.0';
-import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=423.0';
-import { speakWord } from '../../services/audioService.js?v=423.0';
-import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=423.0';
-import { AdService } from '../../services/adService.js?v=423.0';
-import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=423.0';
-import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=423.0';
+import { isProActive } from '../../services/proState.js?v=424.0';
+import { ProService } from '../../services/proService.js?v=424.0';
+import { getStoryStrings } from './storyTranslations.js?v=424.0';
+import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=424.0';
+import { speakWord } from '../../services/audioService.js?v=424.0';
+import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=424.0';
+import { AdService } from '../../services/adService.js?v=424.0';
+import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=424.0';
+import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=424.0';
 
 export const MILESTONE_STORIES = {
   "0": {
@@ -489,7 +489,8 @@ export const MILESTONE_STORIES = {
       "— Yes. Where are the fitting rooms?",
       "— Over there, next to the mirror.",
       "— It fits well. How much is it?",
-      "— It's twenty-five. I'll take it."
+      "— It's twenty-five.",
+      "— I'll take it."
     ]
   },
   "250": {
@@ -1512,42 +1513,42 @@ export function showStoryToast(message) {
 }
 
 export const UNLOCKED_STORY_MODAL_I18N = {
-  ru: { msg: 'Вы открыли новый текст «{title}» в Избранном' },
-  uk: { msg: 'Ви відкрили новий текст «{title}» в Обраному' },
-  en: { msg: 'You unlocked a new story "{title}" in Favorites' },
-  de: { msg: 'Du hast einen neuen Text „{title}“ unter Favoriten freigeschaltet' },
-  es: { msg: 'Has desbloqueado un nuevo texto «{title}» en Favoritos' },
-  fr: { msg: 'Vous avez débloqué un nouveau texte « {title} » dans les Favoris' },
-  pl: { msg: 'Odblokowano nowy tekst „{title}” w Ulubionych' },
-  tr: { msg: 'Favoriler\'de yeni bir metin açtınız: "{title}"' },
-  it: { msg: 'Hai sbloccato un nuovo testo «{title}» nei Preferiti' },
-  ro: { msg: 'Ai deblocat un text nou „{title}” în Favorite' },
-  bg: { msg: 'Отключихте нов текст „{title}“ в Любими' },
-  hu: { msg: 'Új szöveget oldottál fel a Kedvencek között: „{title}”' },
-  el: { msg: 'Ξεκλειδώσατε ένα νέο κείμενο «{title}» στα Αγαπημένα' },
-  da: { msg: 'Du har låst op for en ny tekst "{title}" i Favoritter' },
-  lv: { msg: 'Jūs atbloķējāt jaunu tekstu “{title}” sadaļā Izlase' },
-  lt: { msg: 'Atrakinote naują tekstą „{title}“ skiltyje Mėgstamiausi' },
-  pt: { msg: 'Você desbloqueou um novo texto "{title}" nos Favoritos' },
-  sk: { msg: 'Odomkli ste nový text „{title}“ v Obľúbených' },
-  sl: { msg: 'Odklenili ste novo besedilo »{title}« med Priljubljenimi' },
-  fi: { msg: 'Avasit uuden tekstin ”{title}” Suosikeissa' },
-  hr: { msg: 'Otključali ste novi tekst „{title}” u Favoritima' },
-  cs: { msg: 'Odemkli jste nový text „{title}“ v Oblíbených' },
-  sv: { msg: 'Du har låst upp en ny text "{title}" i Favoriter' },
-  et: { msg: 'Avasite uue teksti „{title}” Lemmikutes' },
-  hi: { msg: 'आपने पसंदीदा में नया पाठ "{title}" अनलॉक किया है' },
-  bn: { msg: 'আপনি পছন্দের তালিকায় নতুন পাঠ "{title}" আনলক করেছেন' },
-  ar: { msg: 'لقد فتحت نصًا جديدًا "{title}" في المفضلة' },
-  fa: { msg: 'شما متن جدید «{title}» را در بخش علاقه‌مندی‌ها باز کردید' },
-  ur: { msg: 'آپ نے پسندیدہ میں نیا متن "{title}" ان لاک کر لیا ہے' },
-  id: { msg: 'Anda membuka teks baru "{title}" di Favorit' },
-  vi: { msg: 'Bạn đã mở khóa bài đọc mới "{title}" trong mục Yêu thích' },
-  th: { msg: 'คุณปลดล็อกบทอ่านใหม่ "{title}" ในรายการโปรดแล้ว' },
-  ko: { msg: '즐겨찾기에서 새 텍스트 "{title}"을(를) 잠금 해제했습니다' },
-  ja: { msg: 'お気に入りで新しいテキスト「{title}」が解放されました' },
-  zh: { msg: '您已在收藏夹中解锁新文章《{title}》' },
-  kk: { msg: 'Сіз Таңдаулыларда жаңа «{title}» мәтінін аштыңыз' }
+  ru: { msg: 'Вы открыли новый текст «{title}»' },
+  uk: { msg: 'Ви відкрили новий текст «{title}»' },
+  en: { msg: 'You unlocked a new story "{title}"' },
+  de: { msg: 'Du hast einen neuen Text „{title}“ freigeschaltet' },
+  es: { msg: 'Has desbloqueado un nuevo texto «{title}»' },
+  fr: { msg: 'Vous avez débloqué un nouveau texte « {title} »' },
+  pl: { msg: 'Odblokowano nowy tekst „{title}”' },
+  tr: { msg: 'Yeni bir metin açtınız: "{title}"' },
+  it: { msg: 'Hai sbloccato un nuovo testo «{title}»' },
+  ro: { msg: 'Ai deblocat un text nou „{title}”' },
+  bg: { msg: 'Отключихте нов текст „{title}“' },
+  hu: { msg: 'Új szöveget oldottál fel: „{title}”' },
+  el: { msg: 'Ξεκλειδώσατε ένα νέο κείμενο «{title}»' },
+  da: { msg: 'Du har låst op for en ny tekst "{title}"' },
+  lv: { msg: 'Jūs atbloķējāt jaunu tekstu “{title}”' },
+  lt: { msg: 'Atrakinote naują tekstą „{title}“' },
+  pt: { msg: 'Você desbloqueou um novo texto "{title}"' },
+  sk: { msg: 'Odomkli ste nový text „{title}“' },
+  sl: { msg: 'Odklenili ste novo besedilo »{title}«' },
+  fi: { msg: 'Avasit uuden tekstin ”{title}”' },
+  hr: { msg: 'Otključali ste novi tekst „{title}”' },
+  cs: { msg: 'Odemkli jste nový text „{title}“' },
+  sv: { msg: 'Du har låst upp en ny text "{title}"' },
+  et: { msg: 'Avasite uue teksti „{title}”' },
+  hi: { msg: 'आपने नया पाठ "{title}" अनलॉक किया है' },
+  bn: { msg: 'আপনি নতুন পাঠ "{title}" আনলক করেছেন' },
+  ar: { msg: 'لقد فتحت نصًا جديدًا "{title}"' },
+  fa: { msg: 'شما متن جدید «{title}» را باز کردید' },
+  ur: { msg: 'آپ نے نیا متن "{title}" ان لاک کر لیا ہے' },
+  id: { msg: 'Anda membuka teks baru "{title}"' },
+  vi: { msg: 'Bạn đã mở khóa bài đọc mới "{title}"' },
+  th: { msg: 'คุณปลดล็อกบทอ่านใหม่ "{title}" แล้ว' },
+  ko: { msg: '새 텍스트 "{title}"을(를) 잠금 해제했습니다' },
+  ja: { msg: '新しいテキスト「{title}」が解放されました' },
+  zh: { msg: '您已解锁新文章《{title}》' },
+  kk: { msg: 'Сіз жаңа «{title}» мәтінін аштыңыз' }
 };
 
 export function showMilestoneUnlockedModal(milestone = 50) {

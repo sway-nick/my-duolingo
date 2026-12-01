@@ -64,13 +64,13 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
   assert.equal(PREPOSITIONS_GROUPS.length, 9);
   const expectedCounts = {
     time: 27,
-    place: 35,
+    place: 33,
     direction: 24,
     cause: 15,
     manner: 14,
-    topic: 16,
-    concession: 12,
-    exception: 17,
+    topic: 15,
+    concession: 10,
+    exception: 16,
     measure: 15,
   };
   let total = 0;
@@ -84,7 +84,7 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
       assertAll36Locales(it.tr, `prep "${grp.id}:${it.word}"`, SUPPORTED_LOCALE_CODES);
     }
   }
-  assert.equal(total, 175);
+  assert.equal(total, 169);
 });
 
 test('Item 2: Pronouns matrix (8x5) and 7 groups (59 items) cover all 36 locales', async () => {
@@ -111,7 +111,7 @@ test('Item 2: Pronouns matrix (8x5) and 7 groups (59 items) cover all 36 locales
   const expectedCounts = {
     demonstrative: 6,
     interrogative: 5,
-    relative: 9,
+    relative: 8,
     indefinite: 22,
     negative: 6,
     universal: 9,
@@ -127,7 +127,7 @@ test('Item 2: Pronouns matrix (8x5) and 7 groups (59 items) cover all 36 locales
       assertAll36Locales(it.tr, `pronoun "${grp.id}:${it.word}"`, SUPPORTED_LOCALE_CODES);
     }
   }
-  assert.equal(total, 59);
+  assert.equal(total, 58);
 });
 
 test('Items 3 & 4: Conjunctions (FANBOYS, Correlative, Subordinating) & Conjunctive Adverbs cover all 36 locales', async () => {
@@ -534,26 +534,98 @@ test('Item 16: CEFR Level Readiness Matrix, 2-3 Q/Topic Exams, Topic %, PRO Gati
   assert.equal(LEVEL_MATRIX_I18N.ru.hubTitle, 'Обязательные темы для каждого уровня согласно CEFR');
   for (const loc of SUPPORTED_LOCALE_CODES) {
     const lmLoc = LEVEL_MATRIX_I18N[loc];
-    for (const k of ['matrixTab', 'hubTitle', 'examGateLockedTitle', 'examGateLockedBody', 'examGateConfirmBody', 'examGateYes', 'examGateNo', 'examGateOk', 'examGateProBtn']) {
+    for (const k of [
+      'matrixTab', 'hubTitle', 'examGateLockedTitle', 'examGateLockedBody', 'examGateConfirmBody',
+      'examGateYes', 'examGateNo', 'examGateOk', 'examGateProBtn',
+      'examGateProWarnTitle', 'examGateProWarnBody', 'examGateKeepLearningBtn', 'examGateTakeExternalBtn',
+    ]) {
       assert.ok(typeof lmLoc?.[k] === 'string' && lmLoc[k].trim().length > 0, `LEVEL_MATRIX_I18N.${loc}.${k} missing`);
+      assert.equal(lmLoc[k].includes('\uFFFD'), false, `LEVEL_MATRIX_I18N.${loc}.${k} has U+FFFD`);
     }
+    assert.equal(lmLoc.examGateLockedBody.includes('50%'), false, `LEVEL_MATRIX_I18N.${loc}.examGateLockedBody must not reference 50%`);
   }
   for (const loc of [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx']) {
-    const t = LEVEL_MATRIX_I18N[loc].hubTitle;
+    const lmLoc = LEVEL_MATRIX_I18N[loc];
+    const t = lmLoc.hubTitle;
     assert.equal(/CEFR/i.test(t), true, `hubTitle for "${loc}" must reference CEFR (got "${t}")`);
+    assert.ok(lmLoc.examGateProWarnTitle && lmLoc.examGateKeepLearningBtn && lmLoc.examGateTakeExternalBtn, `Option A PRO warning keys present for "${loc}"`);
   }
 
   // Verify split numbers + ordinal_numbers in A1 blueprint
   const a1Cols = CEFR_LEVEL_BLUEPRINTS.A1.collections;
   assert.ok(a1Cols.some((c) => c.id === 'numbers') && a1Cols.some((c) => c.id === 'ordinal_numbers'), 'A1 collections splits numbers and ordinal_numbers');
 
-  // Verify Nudge triggers when at least 1 A1 requirement is closed, and suppresses once recorded
+  // Verify Option A Nudge & Eligibility: no premature nudge on 1 closed block or unfinished A1 -> A2
   global.localStorage.setItem('myduo_microrules_done', JSON.stringify([1]));
   global.localStorage.setItem('myduo_grammar_ref_done', JSON.stringify(['prepositions:time']));
+  assert.equal(evaluateCefrNudgeCandidate(wordsData, 'ru'), null, 'No premature A1 nudge when only 1 block is closed');
+
+  const { evaluateLevelExamEligibility } = await import('../frontend/components/favorites/levelMatrixData.js');
+  const { isExcludedFromConveyor, getEffectiveUserId } = await import('../frontend/services/api.js');
+  const { getCollectionWords } = await import('../frontend/services/collectionsService.js');
+  const { groupIrregularVerbsByPack } = await import('../frontend/components/favorites/irregularVerbsPacksData.js');
+
+  // Close all A1 non-vocab blocks
+  const a1ColsIds = [];
+  const a1Prog = {};
+  for (const col of CEFR_LEVEL_BLUEPRINTS.A1.collections) {
+    if (col.type === 'numbers_hub') {
+      for (const nw of [...getCollectionWords('numbers', wordsData), ...getCollectionWords('ordinal_numbers', wordsData)]) {
+        a1Prog[nw.id] = { mastered: true };
+      }
+    } else {
+      a1ColsIds.push(col.id);
+      for (const cw of getCollectionWords(col.id, wordsData)) a1Prog[cw.id] = { mastered: true };
+    }
+  }
+  for (const p of groupIrregularVerbsByPack(wordsData).filter((pk) => CEFR_LEVEL_BLUEPRINTS.A1.irregularPacks.includes(pk.id))) {
+    for (const iw of p.words) a1Prog[iw.id] = { mastered: true };
+  }
+  // Helper to pad mastered words up to desired total without exceeding target
+  const trainable = wordsData.filter((w) => !isExcludedFromConveyor(w));
+  const fillMasteredTo = (targetCount) => {
+    const cur = trainable.filter((w) => a1Prog[w.id]?.mastered).length;
+    if (cur < targetCount) {
+      let need = targetCount - cur;
+      for (const w of trainable) {
+        if (!a1Prog[w.id]?.mastered) {
+          a1Prog[w.id] = { mastered: true };
+          if (--need === 0) break;
+        }
+      }
+    }
+  };
+  const progStorageKey = `progress_${getEffectiveUserId()}`;
+  global.localStorage.setItem('myduo_completed_collections', JSON.stringify(a1ColsIds));
+  global.localStorage.setItem('myduo_grammar_ref_done', JSON.stringify(CEFR_LEVEL_BLUEPRINTS.A1.grammarRef));
+  global.localStorage.setItem('myduo_tenses_done', JSON.stringify(TENSE_CONSTRUCTIONS.filter((t) => t.level === 'A1').map((t) => t.id)));
+  global.localStorage.setItem('myduo_microrules_done', JSON.stringify(MICRO_RULES.filter((r) => r.level === 'A1').map((r) => r.id)));
+
+  // With 89% (1112 / 1250) A1 words -> ineligible
+  fillMasteredTo(1112);
+  global.localStorage.setItem(progStorageKey, JSON.stringify(a1Prog));
+  const elig89 = evaluateLevelExamEligibility('A1', wordsData, 'ru');
+  assert.equal(elig89.allNonVocabDone, true, 'All A1 non-vocab topics closed');
+  assert.equal(elig89.vocabReady, false, '89% A1 vocab must NOT satisfy >= 90% threshold');
+  assert.equal(elig89.eligibleForExam, false);
+  assert.equal(evaluateCefrNudgeCandidate(wordsData, 'ru'), null, 'No nudge at 89% words');
+
+  // With 90% (1125 / 1250) A1 words -> eligible + ready nudge fires and suppresses after recording
+  fillMasteredTo(1125);
+  global.localStorage.setItem(progStorageKey, JSON.stringify(a1Prog));
+  const elig90 = evaluateLevelExamEligibility('A1', wordsData, 'ru');
+  assert.equal(elig90.vocabReady, true, '90% A1 vocab satisfies >= 90% threshold');
+  assert.equal(elig90.eligibleForExam, true);
+  assert.equal(elig90.eligibleForNudge, true);
   const cand = evaluateCefrNudgeCandidate(wordsData, 'ru');
-  assert.ok(cand && cand.levelId === 'A1' && cand.triggerType === 'first', 'Nudge triggers for A1 when >= 1 block closed');
-  global.localStorage.setItem(STORAGE_KEY_CEFR_NUDGE, JSON.stringify({ A1: 'first' }));
-  assert.equal(evaluateCefrNudgeCandidate(wordsData, 'ru'), null, 'Nudge does not repeat for same A1 first milestone');
+  assert.ok(cand && cand.levelId === 'A1' && cand.triggerType === 'ready', 'Ready nudge triggers for A1 at 100% topics + 90% words');
+  global.localStorage.setItem(STORAGE_KEY_CEFR_NUDGE, JSON.stringify({ A1: 'ready' }));
+  assert.equal(evaluateCefrNudgeCandidate(wordsData, 'ru'), null, 'Nudge does not repeat for same A1 ready milestone');
+
+  // Even after passing A1 exam (before 100% A1 words done) and closing 1 A2 block, A2 nudge must NOT trigger
+  savePassedCefrExam('A1');
+  global.localStorage.setItem('myduo_grammar_ref_done', JSON.stringify([...CEFR_LEVEL_BLUEPRINTS.A1.grammarRef, 'prepositions:cause']));
+  assert.equal(evaluateCefrNudgeCandidate(wordsData, 'ru'), null, 'A2 nudge must stay blocked while A1 is incomplete');
 
   // Verify UI contracts across LevelMatrixView, GrammarReferenceView, Favorites 4-stage & green completion borders
   const lmViewSrc = fs.readFileSync(path.resolve('frontend/components/favorites/LevelMatrixView.js'), 'utf8');
@@ -1078,4 +1150,265 @@ test('Irregular verbs cleanup & small-card layout + Quiz audio overlap protectio
   // Word Blocks: one tile per unique letter; repeated letters keep their tile until the last occurrence
   const wbSrc = fs.readFileSync(path.resolve('frontend/components/exercises/WordBlocksExercise.js'), 'utf8');
   assert.ok(wbSrc.includes('uniqueLetterChars') && wbSrc.includes('settleTileAfterCorrect'), 'Word Blocks builds unique tiles and keeps repeated-letter tiles in pool');
+});
+
+test('UX & Content Fixes (1-8): exam threshold, smart level selector, days/months audio test, button radius, numeric distractors, eggs cleanup, collection batch loop, bookish/parenthetical removal', async () => {
+  const { SUPPORTED_LOCALE_CODES } = await import('../frontend/config/locales.js');
+
+  // 1. CEFR exam threshold: >= 94% and <= 3 errors
+  const { isCefrExamPassed, CEFR_EXTRA_I18N } = await import('../frontend/components/favorites/levelMatrixData.js');
+  assert.equal(isCefrExamPassed(47, 50), true, '47/50 (94%, 3 mistakes) must pass');
+  assert.equal(isCefrExamPassed(46, 50), false, '46/50 (92%, 4 mistakes) must fail');
+  assert.equal(isCefrExamPassed(44, 50), false, '44/50 (88%) must fail');
+  for (const loc of [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx']) {
+    const desc = CEFR_EXTRA_I18N[loc]?.examFailDesc || '';
+    assert.ok(desc.includes('94'), `CEFR_EXTRA_I18N.${loc}.examFailDesc must reference 94%`);
+    assert.equal(desc.includes('80'), false, `CEFR_EXTRA_I18N.${loc}.examFailDesc must not reference 80%`);
+  }
+
+  // 2. Smart Course level selector & no auto-switch after passing A1 exam
+  global.localStorage.clear();
+  const { savePassedCefrExam } = await import('../frontend/components/favorites/levelMatrixData.js');
+  const { buildSmartPathPlan, setSelectedSmartPathLevel } = await import('../frontend/services/smartPathService.js');
+  const { SMART_PATH_I18N } = await import('../frontend/components/modals/SmartPathModal.js');
+  savePassedCefrExam('A1');
+  const planAfterA1Pass = buildSmartPathPlan(wordsData, 'ru');
+  assert.equal(planAfterA1Pass.levelId, 'A1', 'Smart Course must stay on A1 after passing A1 exam unless user switches');
+  setSelectedSmartPathLevel('A2');
+  assert.equal(buildSmartPathPlan(wordsData, 'ru').levelId, 'A2');
+  setSelectedSmartPathLevel('A1');
+  assert.equal(buildSmartPathPlan(wordsData, 'ru').levelId, 'A1');
+  for (const loc of [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx']) {
+    assert.ok(SMART_PATH_I18N[loc]?.levelDoneTitle, `SMART_PATH_I18N.${loc}.levelDoneTitle missing`);
+    assert.ok(SMART_PATH_I18N[loc]?.nextLevelBtn, `SMART_PATH_I18N.${loc}.nextLevelBtn missing`);
+    assert.equal(SMART_PATH_I18N[loc].levelDoneTitle.includes('\uFFFD'), false);
+    assert.equal(SMART_PATH_I18N[loc].nextLevelBtn.includes('\uFFFD'), false);
+  }
+  const smartModalSrc = fs.readFileSync(path.resolve('frontend/components/modals/SmartPathModal.js'), 'utf8');
+  assert.ok(smartModalSrc.includes('data-smart-level'), 'SmartPathModal renders level selector buttons');
+
+  // 3. Days & Months audio listening test + 36-locale strings + button wiring
+  const {
+    NUMBER_AUDIO_TRAINER_I18N,
+    DAYS_OF_WEEK_LABELS_I18N,
+    MONTHS_LABELS_I18N,
+    buildNumberAudioQuestions,
+  } = await import('../frontend/components/favorites/NumberAudioTrainerView.js');
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    const s = NUMBER_AUDIO_TRAINER_I18N[loc];
+    for (const k of ['daysTitle', 'monthsTitle', 'listenDayPrompt', 'listenMonthPrompt', 'audioTestBtn']) {
+      assert.ok(typeof s?.[k] === 'string' && s[k].trim().length > 0, `NUMBER_AUDIO_TRAINER_I18N.${loc}.${k} missing`);
+      assert.equal(s[k].includes('\uFFFD'), false);
+    }
+    assert.equal(DAYS_OF_WEEK_LABELS_I18N[loc]?.length, 7, `DAYS_OF_WEEK_LABELS_I18N.${loc} must have 7 items`);
+    assert.equal(MONTHS_LABELS_I18N[loc]?.length, 12, `MONTHS_LABELS_I18N.${loc} must have 12 items`);
+  }
+  const dayQs = buildNumberAudioQuestions('days_of_week', null, 'ru');
+  assert.equal(dayQs.length, 7);
+  for (const q of dayQs) assert.equal(new Set(q.choices).size, 4);
+  const monthQs = buildNumberAudioQuestions('months', null, 'ru');
+  assert.equal(monthQs.length, 12);
+  assert.ok(monthQs.some((q) => q.spoken === 'may' && q.display === 'Май'), 'May in Months test must display Май, not мочь');
+  for (const q of monthQs) assert.equal(new Set(q.choices).size, 4);
+  const favViewSrc = fs.readFileSync(path.resolve('frontend/components/favorites/FavoritesView.js'), 'utf8');
+  const indexHtmlSrc = fs.readFileSync(path.resolve('frontend/index.html'), 'utf8');
+  assert.ok(favViewSrc.includes('start-fav-audio-test-btn') && indexHtmlSrc.includes('onStartAudioTest'), 'FavoritesView and index.html wire days/months audio test');
+
+  // 4. Add Word modal bottom buttons have identical border-radius: 18px
+  const dictViewSrc = fs.readFileSync(path.resolve('frontend/components/dictionary/DictionaryView.js'), 'utf8');
+  assert.ok(
+    dictViewSrc.includes('id="add-word-cancel-btn"') &&
+    /id="add-word-cancel-btn"[^>]*border-radius:\s*18px/.test(dictViewSrc) &&
+    /id="add-word-submit-btn"[^>]*border-radius:\s*18px/.test(dictViewSrc),
+    'Add word modal cancel and submit buttons share border-radius: 18px'
+  );
+
+  // 5. Numeric words excluded as distractors in non-numeric quiz rounds
+  const { isNumericQuizWord, BUILTIN_COLLECTIONS_DEF } = await import('../frontend/services/collectionsService.js');
+  assert.equal(isNumericQuizWord({ word: 'thirty', translation: 'Тридцать, 30' }), true);
+  assert.equal(isNumericQuizWord({ word: 'first', translation: 'Первый, 1-й' }), true);
+  assert.equal(isNumericQuizWord({ word: 'hundred', translation: 'Сто, 100' }), true);
+  assert.equal(isNumericQuizWord({ word: 'apple', translation: 'яблоко' }), false);
+  assert.equal(isNumericQuizWord({ word: 'sprint', translation: 'спринт (короткий рабочий цикл в Agile обычно 1-2 недели)' }), false);
+  const tcSrc = fs.readFileSync(path.resolve('frontend/components/training/TrainingCard.js'), 'utf8');
+  const leSrc = fs.readFileSync(path.resolve('frontend/components/LessonEngine.js'), 'utf8');
+  assert.ok(tcSrc.includes('isNumericQuizWord') && leSrc.includes('isNumericQuizWord'), 'Both TrainingCard and LessonEngine guard against numeric distractors');
+
+  // 6. Remove plural 'eggs', keep singular 'egg'
+  assert.equal(wordsData.some((w) => w.id === 6874 || /^eggs$/i.test(w.word)), false, 'words.json must not contain plural eggs');
+  assert.equal(wordsData.some((w) => w.id === 1408 && /^egg$/i.test(w.word)), true, 'words.json must keep singular egg');
+  const foodDef = BUILTIN_COLLECTIONS_DEF.find((c) => c.id === 'food');
+  assert.ok(foodDef && foodDef.wordKeys.includes('egg') && !foodDef.wordKeys.includes('eggs'), 'food collection includes egg and not eggs');
+
+  // 7. Continuous 10-word batch loop in collections before returning to origin
+  assert.ok(
+    indexHtmlSrc.includes('remainingInCollection') &&
+    /remainingInCollection\.length > 0[\s\S]{0,1600}favoritePracticeMethod = 'cards'/.test(indexHtmlSrc),
+    'Collection practice continues next 10-word batch in cards mode until all collection words are mastered'
+  );
+
+  // 8. Bookish and parenthetical forms removed from dictionary & grammar reference
+  assert.equal(wordsData.some((w) => w.id === 2263 || /^beneath$/i.test(w.word)), false, 'beneath removed from words.json');
+  const { PREPOSITIONS_GROUPS } = await import('../frontend/components/favorites/prepositionsData.js');
+  const { PRONOUNS_GROUPS } = await import('../frontend/components/favorites/pronounsData.js');
+  const { CONJUNCTIONS_SECTIONS } = await import('../frontend/components/favorites/conjunctionsData.js');
+  const allGrammarItems = [
+    ...PREPOSITIONS_GROUPS.flatMap((g) => g.items || []),
+    ...PRONOUNS_GROUPS.flatMap((g) => g.items || []),
+    ...CONJUNCTIONS_SECTIONS.flatMap((s) => s.items || (s.groups || []).flatMap((g) => g.items || [])),
+  ];
+  assert.equal(allGrammarItems.some((it) => /\(|\)/.test(it.word)), false, 'No grammar item heading contains parentheses');
+  for (const removed of ['beneath', 'upon', 'vis-à-vis', 'notwithstanding', 'save', 'in lieu of', 'whomever', 'inasmuch as', 'lest']) {
+    assert.equal(allGrammarItems.some((it) => it.word === removed), false, `Bookish item "${removed}" removed from grammar reference`);
+  }
+  const prepSrc = fs.readFileSync(path.resolve('frontend/components/favorites/prepositionsData.js'), 'utf8');
+  assert.equal(/amongst/i.test(prepSrc), false, 'prepositionsData.js must not mention amongst');
+});
+
+test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, sticky matrix column, trainable vocab caps, and on-demand site stats', async () => {
+  const { SUPPORTED_LOCALE_CODES } = await import('../frontend/config/locales.js');
+  // 1. At the Store (milestone 200 / storyFull200) split across English & all 36 locales
+  const storyModalSrc = fs.readFileSync(path.resolve('frontend/components/modals/MilestoneStoryModal.js'), 'utf8');
+  assert.ok(
+    storyModalSrc.includes('"— It\'s twenty-five."') &&
+    storyModalSrc.includes('"— I\'ll take it."') &&
+    !storyModalSrc.includes("It's twenty-five. I'll take it."),
+    'MilestoneStoryModal splits price and buyer reply into separate lines'
+  );
+  const { STORY_TRANSLATIONS } = await import('../frontend/components/modals/storyTranslations.js');
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    const arr = STORY_TRANSLATIONS[loc]?.storyFull200;
+    assert.ok(Array.isArray(arr) && arr.length === 9, `STORY_TRANSLATIONS.${loc}.storyFull200 must have 9 lines`);
+    for (const line of arr) {
+      assert.equal(String(line).includes('\uFFFD'), false, `STORY_TRANSLATIONS.${loc}.storyFull200 has replacement char`);
+    }
+  }
+  assert.deepEqual(STORY_TRANSLATIONS.ru.storyFull200.slice(-2), ['— Двадцать пять.', '— Я возьму.']);
+  assert.deepEqual(STORY_TRANSLATIONS.pt.storyFull200.slice(-2), ['— Vinte e cinco.', '— Eu levo.']);
+
+  // 2. Multi-word phrases always become 'Pattern' (frontend + backend)
+  const dailyNewsSrc = fs.readFileSync(path.resolve('frontend/components/favorites/DailyNewsView.js'), 'utf8');
+  assert.ok(dailyNewsSrc.includes("isMultiWord ? 'Pattern' : 'News'"), 'DailyNewsView classifies multi-word phrases as Pattern');
+
+  const backendWordsSrc = fs.readFileSync(path.resolve('backend/src/api/words.js'), 'utf8');
+  assert.equal(backendWordsSrc.includes("if (wordsCount === 3 || w.includes('/'))"), false, 'Backend must not classify 3-word phrases as Irregular verbs');
+  const normMatch = backendWordsSrc.match(/function normalizeVocabularyCategory\([\s\S]*?\n\}/);
+  assert.ok(normMatch, 'normalizeVocabularyCategory exists in backend/src/api/words.js');
+  const normalizeVocabularyCategory = new Function(`${normMatch[0]}; return normalizeVocabularyCategory;`)();
+  assert.equal(normalizeVocabularyCategory('middle of nowhere', 'B2', 'News'), 'Pattern');
+  assert.equal(normalizeVocabularyCategory('middle of nowhere', 'B2', 'Irregular verbs'), 'Pattern');
+  assert.equal(normalizeVocabularyCategory('serendipity', 'C1', 'Advanced'), 'Advanced');
+
+  const { setEntitlement, clearEntitlement } = await import('../frontend/services/proState.js');
+  const { addCustomWord } = await import('../frontend/services/api.js');
+  const origLs = globalThis.localStorage;
+  const origFetch = globalThis.fetch;
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    clear: () => store.clear(),
+  };
+  try {
+    setEntitlement({ active: true, source: 'play', verifiedAt: Date.now() });
+    globalThis.fetch = async () => ({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: {
+          word: {
+            id: 'custom_test_1',
+            word: 'middle of nowhere',
+            translation: 'в глуши',
+            category: 'Irregular verbs',
+            level: 'B2',
+            transcription: '/fake/',
+          },
+        },
+      }),
+    });
+    const res = await addCustomWord({ word: 'middle of nowhere', translation: 'в глуши', category: 'News', notes: 'News' });
+    assert.equal(res?.word?.category, 'Pattern', 'addCustomWord enforces Pattern for multi-word phrase even if server returns Irregular verbs');
+    assert.equal(res?.word?.level, '', 'Pattern custom word has empty level');
+  } finally {
+    globalThis.fetch = origFetch;
+    clearEntitlement();
+    globalThis.localStorage = origLs;
+  }
+
+  // 3. Sticky first column in Pronouns Matrix and Tense Matrix
+  const grefSrc = fs.readFileSync(path.resolve('frontend/components/favorites/GrammarReferenceView.js'), 'utf8');
+  const tenseSrc = fs.readFileSync(path.resolve('frontend/components/favorites/TenseConstructionsView.js'), 'utf8');
+  assert.ok(
+    /\.gref-matrix-table\s*\{[\s\S]*border-collapse:\s*separate/.test(grefSrc) &&
+    /\.gref-matrix-rowhead\s*\{[\s\S]*position:\s*sticky/.test(grefSrc),
+    'GrammarReferenceView Pronouns matrix pins first column with sticky positioning'
+  );
+  assert.ok(
+    /\.tc-matrix-table\s*\{[\s\S]*border-collapse:\s*separate/.test(tenseSrc) &&
+    /\.tc-matrix-rowhead\s*\{[\s\S]*position:\s*sticky/.test(tenseSrc),
+    'TenseConstructionsView Tense matrix pins first column with sticky positioning'
+  );
+
+  // 4. Trainable vocabulary exclusions (Advanced excludes 19 FUNCTIONAL_GRAMMAR_WORDS -> 1620 trainable)
+  const wordsData = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/words.json'), 'utf8'));
+  const { isExcludedFromConveyor } = await import('../frontend/services/api.js');
+  const { computeLevelReadiness } = await import('../frontend/components/favorites/levelMatrixData.js');
+  const { buildSmartPathPlan } = await import('../frontend/services/smartPathService.js');
+  const trainableAdvCount = wordsData.filter((w) => w.category === 'Advanced' && !isExcludedFromConveyor(w)).length;
+  const c1Readiness = computeLevelReadiness('C1', wordsData, 'ru');
+  const c1AdvBlock = c1Readiness.blocks.find((b) => b.id === 'vocab:Advanced');
+  assert.ok(c1AdvBlock, 'C1 readiness includes vocab:Advanced block');
+  assert.equal(c1AdvBlock.target, trainableAdvCount, 'vocab:Advanced target matches trainable Advanced count (excludes functional words)');
+  assert.equal(trainableAdvCount, 1620, 'Trainable Advanced words count equals 1620');
+  const tinyWords = wordsData.slice(0, 50);
+  const tinyPlan = buildSmartPathPlan(tinyWords, 'ru', { forceLevel: 'A1' });
+  const tinySteps = [tinyPlan.currentStep, ...(tinyPlan.upcomingSteps || [])].filter(Boolean);
+  const tinyFirstVocab = tinySteps.find((s) => s.stepType === 'vocab');
+  assert.ok(!tinyFirstVocab || tinyFirstVocab.targetWords <= 50, 'Smart Path clamps vocab target to available trainable words');
+
+  // 6. On-demand site stats refresh & no-store Firestore fetch
+  const firebaseSrc = fs.readFileSync(path.resolve('frontend/services/firebase.js'), 'utf8');
+  const settingsSrc = fs.readFileSync(path.resolve('frontend/components/settings/SettingsView.js'), 'utf8');
+  assert.ok(
+    /getSiteStatsSummaryFirestore[\s\S]*cache:\s*'no-store'[\s\S]*getGa4CountryReportFirestore[\s\S]*cache:\s*'no-store'/.test(firebaseSrc),
+    'firebase.js disables HTTP caching when fetching site statistics'
+  );
+  assert.ok(
+    settingsSrc.includes('eb-site-stats-refresh-btn') &&
+    settingsSrc.includes('eb-site-stats-gh-cfg-btn') &&
+    settingsSrc.includes('sync_ga4_stats.yml/dispatches'),
+    'SettingsView site stats modal exposes manual refresh and on-demand workflow dispatch'
+  );
+
+  // 7. Option A UI & SmartPathModal progressive level lock across 36 locales
+  const lmViewSrc = fs.readFileSync(path.resolve('frontend/components/favorites/LevelMatrixView.js'), 'utf8');
+  assert.ok(
+    lmViewSrc.includes('evaluateLevelExamEligibility') &&
+    lmViewSrc.includes("'pro_warn'") &&
+    lmViewSrc.includes("'locked'"),
+    'LevelMatrixView implements Option A hybrid gating (locked for Free, pro_warn for PRO)'
+  );
+  const { SMART_PATH_I18N } = await import('../frontend/components/modals/SmartPathModal.js');
+  for (const loc of [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx']) {
+    const hint = SMART_PATH_I18N[loc]?.levelLockedHint;
+    assert.ok(typeof hint === 'string' && hint.trim().length > 0, `SMART_PATH_I18N.${loc}.levelLockedHint missing`);
+    assert.equal(hint.includes('\uFFFD'), false);
+  }
+  const smartModalSrc = fs.readFileSync(path.resolve('frontend/components/modals/SmartPathModal.js'), 'utf8');
+  assert.ok(
+    smartModalSrc.includes('data-smart-locked') &&
+    smartModalSrc.includes('smart-path-lock-hint'),
+    'SmartPathModal locks unreached CEFR level tabs until prior exam is passed or PRO is active'
+  );
+
+  // 8. Unlocked story modal omits "in Favorites" / "в Избранном" across all 36 locales
+  const { UNLOCKED_STORY_MODAL_I18N } = await import('../frontend/components/modals/MilestoneStoryModal.js');
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    const msg = UNLOCKED_STORY_MODAL_I18N[loc]?.msg;
+    assert.ok(typeof msg === 'string' && msg.includes('{title}'), `UNLOCKED_STORY_MODAL_I18N.${loc}.msg must include {title}`);
+    assert.equal(msg.includes('\uFFFD'), false);
+    assert.equal(/в Избранном|in Favorites/i.test(msg), false, `UNLOCKED_STORY_MODAL_I18N.${loc}.msg must not reference Favorites`);
+  }
 });

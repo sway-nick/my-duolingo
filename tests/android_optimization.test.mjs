@@ -256,8 +256,11 @@ test('Phase 2 Optimization: Android esbuild-minified JS files are valid ESM and 
   assert.ok(andTotal < srcTotal, `Minified Android JS (${andTotal}) must be smaller than source JS (${srcTotal})`);
   assert.ok(andTotal < 11.5 * 1024 * 1024, `Minified Android JS (${(andTotal / 1048576).toFixed(2)} MB) must be < 11.5 MB`);
 
+  const buildCjsSrc = fs.readFileSync(path.resolve('scripts/build.cjs'), 'utf8');
+  const verMatch = buildCjsSrc.match(/const APP_BUILD_VERSION = '([^']+)'/);
+  const expectedVer = verMatch ? verMatch[1] : '424.0';
   const andApi = fs.readFileSync(path.join(androidFrontend, 'services', 'api.js'), 'utf8');
-  assert.ok(andApi.includes('?v=423.0'), 'Minified Android api.js must preserve ?v=423.0 module tags');
+  assert.ok(andApi.includes(`?v=${expectedVer}`), `Minified Android api.js must preserve ?v=${expectedVer} module tags`);
   const andI18n = fs.readFileSync(path.join(androidFrontend, 'services', 'i18n.js'), 'utf8');
   assert.ok(andI18n.includes('ensureLocaleLoaded'), 'Minified Android i18n.js must export ensureLocaleLoaded');
 

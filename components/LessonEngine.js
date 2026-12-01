@@ -1,14 +1,15 @@
-import { renderMultipleChoice, destroyMultipleChoice } from './exercises/MultipleChoice.js?v=423.0';
-import { renderSentenceBuilder, destroySentenceBuilder } from './exercises/SentenceBuilder.js?v=423.0';
-import { renderListeningExercise, destroyListeningExercise } from './exercises/ListeningExercise.js?v=423.0';
-import { renderMatchingPairs, destroyMatchingPairs } from './exercises/MatchingPairs.js?v=423.0';
-import { renderFlashcardMode, destroyFlashcardMode } from './exercises/FlashcardMode.js?v=423.0';
-import { renderIrregularVerbs, destroyIrregularVerbs } from './exercises/IrregularVerbs.js?v=423.0';
+import { renderMultipleChoice, destroyMultipleChoice } from './exercises/MultipleChoice.js?v=424.0';
+import { renderSentenceBuilder, destroySentenceBuilder } from './exercises/SentenceBuilder.js?v=424.0';
+import { renderListeningExercise, destroyListeningExercise } from './exercises/ListeningExercise.js?v=424.0';
+import { renderMatchingPairs, destroyMatchingPairs } from './exercises/MatchingPairs.js?v=424.0';
+import { renderFlashcardMode, destroyFlashcardMode } from './exercises/FlashcardMode.js?v=424.0';
+import { renderIrregularVerbs, destroyIrregularVerbs } from './exercises/IrregularVerbs.js?v=424.0';
 
-import AudioService from '../services/audioService.js?v=423.0';
-import StorageService from '../services/storageService.js?v=423.0';
-import { WORDS, IRREGULAR_VERBS, LESSONS } from '../services/initialData.js?v=423.0';
-import { t, getWordTranslation } from '../services/i18n.js?v=423.0';
+import AudioService from '../services/audioService.js?v=424.0';
+import StorageService from '../services/storageService.js?v=424.0';
+import { WORDS, IRREGULAR_VERBS, LESSONS } from '../services/initialData.js?v=424.0';
+import { t, getWordTranslation } from '../services/i18n.js?v=424.0';
+import { isNumericQuizWord } from '../services/collectionsService.js?v=424.0';
 
 let currentExerciseIndex = 0;
 let exerciseQueue = [];
@@ -273,18 +274,21 @@ function generateMultipleChoiceData(targetWord, allWords, direction) {
     const isEnRu = direction === 'en-ru';
     const targetTrans = getWordTranslation(targetWord) || targetWord.translation;
     const correctAnswer = isEnRu ? targetTrans : targetWord.word;
+    const targetIsNumeric = isNumericQuizWord(targetWord, targetTrans);
     
     // Pick 3 random wrong options in O(1) without cloning and shuffling the full WORDS array
     const wrongOptions = [];
     const usedIds = new Set([targetWord.id]);
     const sourcePool = Array.isArray(WORDS) && WORDS.length > 4 ? WORDS : (allWords || []);
     let attempts = 0;
-    while (wrongOptions.length < 3 && attempts < 30 && sourcePool.length > 1) {
+    while (wrongOptions.length < 3 && attempts < 60 && sourcePool.length > 1) {
         attempts++;
         const candidate = sourcePool[Math.floor(Math.random() * sourcePool.length)];
         if (candidate && !usedIds.has(candidate.id)) {
+            const candTrans = getWordTranslation(candidate) || candidate.translation;
+            if (!targetIsNumeric && isNumericQuizWord(candidate, candTrans)) continue;
             usedIds.add(candidate.id);
-            wrongOptions.push(isEnRu ? (getWordTranslation(candidate) || candidate.translation) : candidate.word);
+            wrongOptions.push(isEnRu ? candTrans : candidate.word);
         }
     }
 

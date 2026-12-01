@@ -1,11 +1,11 @@
-import { speakWord } from '../../services/audioService.js?v=423.0';
-import { toggleFavoriteApi, clearAllFavoritesApi, getUserFavorites } from '../../services/api.js?v=423.0';
-import { t, getWordTranslation, getWordNotes, getInterfaceLanguage } from '../../services/i18n.js?v=423.0';
-import { ProService } from '../../services/proService.js?v=423.0';
-import { getProStrings } from '../../services/proI18n.js?v=423.0';
-import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=423.0';
-import { getMicroRulesStrings } from './grammarUiTranslations.js?v=423.0';
-import { isPairCollection } from '../../services/confusablePairsData.js?v=423.0';
+import { speakWord } from '../../services/audioService.js?v=424.0';
+import { toggleFavoriteApi, clearAllFavoritesApi, getUserFavorites } from '../../services/api.js?v=424.0';
+import { t, getWordTranslation, getWordNotes, getInterfaceLanguage } from '../../services/i18n.js?v=424.0';
+import { ProService } from '../../services/proService.js?v=424.0';
+import { getProStrings } from '../../services/proI18n.js?v=424.0';
+import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=424.0';
+import { getMicroRulesStrings } from './grammarUiTranslations.js?v=424.0';
+import { isPairCollection } from '../../services/confusablePairsData.js?v=424.0';
 import {
   removeWordFromCollection,
   syncCollectionToAndroidWidget,
@@ -22,14 +22,15 @@ import {
   unlockMoreCollectionItems,
   STATIVE_VERBS_SET,
   getVerbFilterStrings,
-} from '../../services/collectionsService.js?v=423.0';
-import { AdService } from '../../services/adService.js?v=423.0';
-import { isProActive } from '../../services/proState.js?v=423.0';
-import { openAddWordsToCollectionModal } from '../modals/AddWordsToCollectionModal.js?v=423.0';
-import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=423.0';
-import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=423.0';
-import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=423.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=423.0';
+} from '../../services/collectionsService.js?v=424.0';
+import { AdService } from '../../services/adService.js?v=424.0';
+import { isProActive } from '../../services/proState.js?v=424.0';
+import { openAddWordsToCollectionModal } from '../modals/AddWordsToCollectionModal.js?v=424.0';
+import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=424.0';
+import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=424.0';
+import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=424.0';
+import { getNumberAudioTrainerStrings } from './NumberAudioTrainerView.js?v=424.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=424.0';
 
 export const PAGINATED_COLLECTIONS = new Set([
   'it_terms',
@@ -81,6 +82,7 @@ function renderFavoritesView(favoriteWords = [], containerSelector = '#app-conte
 
   const {
     onStartFavoritePractice = () => {},
+    onStartAudioTest = null,
     onRemoveFavorite = () => {},
     onClearAllFavorites = () => {},
     onFavoriteToggle = () => {},
@@ -91,6 +93,8 @@ function renderFavoritesView(favoriteWords = [], containerSelector = '#app-conte
     favoriteIds = null,
     onRefresh = null,
   } = options;
+  const hasAudioTestBtn = (collectionId === 'days_of_week' || collectionId === 'months') && typeof onStartAudioTest === 'function';
+  const audioTestLabel = hasAudioTestBtn ? (getNumberAudioTrainerStrings(getInterfaceLanguage()).audioTestBtn || 'Audio test') : '';
 
   const displayTitle = collectionTitle || t('fav_title');
   const isMyFavorites = collectionId === 'my_favorites';
@@ -682,11 +686,21 @@ function renderFavoritesView(favoriteWords = [], containerSelector = '#app-conte
 
       <!-- Sticky Repeat & Clear Buttons -->
       <div class="fav-sticky-controls">
-        <div style="display: grid; grid-template-columns: ${isMyFavorites ? '1fr 1fr' : '1fr'}; gap: 8px; width: 100%;">
+        <div style="display: grid; grid-template-columns: ${(isMyFavorites || hasAudioTestBtn) ? '1fr 1fr' : '1fr'}; gap: 8px; width: 100%;">
           <button class="primary-button btn-green" id="start-fav-practice-btn" style="width: 100%; min-width: 0; min-height: 44px; height: 44px; font-size: clamp(12.5px, 3.4vw, 14.5px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;">
             ${heartIconSvg}
             <span>${repeatBtnText}</span>
           </button>
+          ${
+            hasAudioTestBtn
+              ? `
+            <button type="button" class="primary-button btn-blue" id="start-fav-audio-test-btn" style="width: 100%; min-width: 0; min-height: 44px; height: 44px; font-size: clamp(12.5px, 3.4vw, 14.5px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-sizing: border-box;">
+              <span>🎧</span>
+              <span>${escapeHtml(audioTestLabel)}</span>
+            </button>
+          `
+              : ''
+          }
           ${
             isMyFavorites
               ? `
@@ -886,6 +900,12 @@ function renderFavoritesView(favoriteWords = [], containerSelector = '#app-conte
         : getCollectionWords(collectionId, allWords));
     onStartFavoritePractice(currentWords);
   });
+
+  if (hasAudioTestBtn) {
+    container.querySelector('#start-fav-audio-test-btn')?.addEventListener('click', () => {
+      onStartAudioTest(collectionId);
+    });
+  }
 
   if (hasMoreToUnlock) {
     const moreBtn = container.querySelector('#unlock-more-idioms-btn');

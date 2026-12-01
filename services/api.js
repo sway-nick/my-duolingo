@@ -1,5 +1,5 @@
-import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=423.0';
-import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=423.0';
+import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=424.0';
+import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=424.0';
 import { 
   syncLeaderboardScoreFirestore, 
   commitXpDeltaFirestore,
@@ -27,10 +27,10 @@ import {
   updateUserSessionSummaryFirestore,
   loadFullUserDataFirestore,
   mergeWordProgressEntry
-} from './firebase.js?v=423.0';
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=423.0';
-import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=423.0';
-import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=423.0';
+} from './firebase.js?v=424.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=424.0';
+import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=424.0';
+import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=424.0';
 
 async function getHealth() {
   return { success: true, status: 'ok', engine: 'firebase' };
@@ -4586,7 +4586,8 @@ async function addCustomWord({ word, translation, category, notes }) {
     return { blocked: 'custom_pattern' };
   }
   let cleanTrans = String(translation || '').replace(/[\u00ad\u200b\ufeff]/g, '').trim();
-  const cleanCat = String(category || 'Общие').trim();
+  const isMultiWord = cleanW.split(/\s+/).filter(Boolean).length >= 2;
+  const cleanCat = isMultiWord ? 'Pattern' : String(category || 'Общие').trim();
   const cleanNotes = String(notes || '').trim();
 
   // If translation was left empty or equals the word itself, auto-resolve with suggestTranslations
@@ -4658,6 +4659,10 @@ async function addCustomWord({ word, translation, category, notes }) {
     console.warn('Network error during addCustomWord, saving locally:', netErr);
   }
 
+  if (isMultiWord) {
+    savedWord = { ...savedWord, category: 'Pattern', level: '', transcription: '' };
+  }
+
   if (!cachedWordsList || !Array.isArray(cachedWordsList)) {
     try {
       cachedWordsList = JSON.parse(localStorage.getItem('myduo_cached_words') || '[]');
@@ -4701,18 +4706,23 @@ async function batchAddCustomWords(words = []) {
     batchLang = getInterfaceLanguage() || 'en';
   } catch (e) {}
 
-  const formattedWords = words.map((w, idx) => ({
-    id: w.id || `custom_${Date.now()}_${idx}`,
-    word: String(w.word || '').trim().toLowerCase(),
-    translation: String(w.translation || '').trim().toLowerCase(),
-    translations: { ...(w.translations || {}), [batchLang]: String(w.translation || '').trim().toLowerCase() },
-    category: String(w.category || 'Общие').trim(),
-    level: (w.category === 'Pattern' || w.category === 'Irregular verbs') ? '' : String(w.level || 'A2').trim(),
-    transcription: w.category === 'Pattern' ? '' : String(w.transcription || '').trim(),
-    context: String(w.context || w.original || '').trim(),
-    notes: String(w.notes || '').trim(),
-    zipf: parseFloat(w.zipf) || 0,
-  }));
+  const formattedWords = words.map((w, idx) => {
+    const cleanWord = String(w.word || '').trim().toLowerCase();
+    const isMultiWord = cleanWord.split(/\s+/).filter(Boolean).length >= 2;
+    const finalCat = isMultiWord ? 'Pattern' : String(w.category || 'Общие').trim();
+    return {
+      id: w.id || `custom_${Date.now()}_${idx}`,
+      word: cleanWord,
+      translation: String(w.translation || '').trim().toLowerCase(),
+      translations: { ...(w.translations || {}), [batchLang]: String(w.translation || '').trim().toLowerCase() },
+      category: finalCat,
+      level: (finalCat === 'Pattern' || finalCat === 'Irregular verbs') ? '' : String(w.level || 'A2').trim(),
+      transcription: finalCat === 'Pattern' ? '' : String(w.transcription || '').trim(),
+      context: String(w.context || w.original || '').trim(),
+      notes: String(w.notes || '').trim(),
+      zipf: parseFloat(w.zipf) || 0,
+    };
+  });
 
   const payload = {
     action: 'batchadd',
@@ -4740,7 +4750,10 @@ async function batchAddCustomWords(words = []) {
 
     const json = await response.json();
     if (json && json.success && json.data && Array.isArray(json.data.words)) {
-      savedWords = json.data.words;
+      savedWords = json.data.words.map((w) => {
+        const isMulti = String(w && w.word || '').trim().split(/\s+/).filter(Boolean).length >= 2;
+        return isMulti ? { ...w, category: 'Pattern', level: '', transcription: '' } : w;
+      });
     }
   } catch (err) {
     console.warn('Network error during batchAddCustomWords, saving locally:', err);
@@ -5589,4 +5602,4 @@ export {
   FUNCTIONAL_GRAMMAR_WORDS,
 };
 
-export { getWordTranslation, getWordNotes } from './i18n.js?v=423.0';
+export { getWordTranslation, getWordNotes } from './i18n.js?v=424.0';

@@ -1,7 +1,7 @@
-import { getUserFavorites, toggleFavoriteApi } from './api.js?v=423.0';
-import { getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=423.0';
-import { isProActive } from './proState.js?v=423.0';
-import { getPairWordKeys } from './confusablePairsData.js?v=423.0';
+import { getUserFavorites, toggleFavoriteApi } from './api.js?v=424.0';
+import { getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=424.0';
+import { isProActive } from './proState.js?v=424.0';
+import { getPairWordKeys } from './confusablePairsData.js?v=424.0';
 
 const STORAGE_KEY_CUSTOM_COLLECTIONS = 'myduo_custom_collections';
 const STORAGE_KEY_ACTIVE_COLLECTION = 'myduo_active_collection_id';
@@ -1053,10 +1053,10 @@ export const BUILTIN_COLLECTIONS_DEF = [
     },
     wordKeys: [
       'bread', 'water', 'tea', 'coffee', 'milk', 'meat', 'cheese', 'pizza', 'fish', 'sugar',
-      'egg', 'eggs', 'fruit', 'vegetable', 'soup', 'rice', 'apple', 'banana', 'orange',
+      'egg', 'fruit', 'vegetable', 'soup', 'rice', 'apple', 'banana', 'orange',
       'chicken', 'butter', 'cake', 'salt', 'juice', 'beer', 'wine', 'potato', 'tomato',
       'meal', 'lunch', 'dinner', 'breakfast', 'snack', 'restaurant',
-      'beef', 'pork', 'salad', 'sandwich', 'pasta', 'sauce', 'oil', 'pepper', 'onion',
+      'beef', 'pork', 'steak', 'salad', 'sandwich', 'pasta', 'sauce', 'oil', 'pepper', 'onion',
       'garlic', 'carrot', 'lemon', 'grape', 'pear', 'honey', 'chocolate'
     ],
   },
@@ -2555,5 +2555,23 @@ export function syncCollectionToAndroidWidget(collectionId = null, allWords = []
       console.warn('Failed to sync collection to widget:', err);
     }
   }
+}
+
+export const NUMERIC_QUIZ_WORD_SET = new Set([
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+  'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'million', 'billion', 'trillion',
+  'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+  'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth',
+  'thirtieth', 'fortieth', 'fiftieth', 'sixtieth', 'seventieth', 'eightieth', 'ninetieth', 'hundredth',
+]);
+
+export function isNumericQuizWord(wordObj, resolvedTranslation = '') {
+  if (!wordObj) return false;
+  const normWord = String(wordObj.word || '').toLowerCase().trim();
+  if (!normWord) return false;
+  if (NUMERIC_QUIZ_WORD_SET.has(normWord) || /^\d/.test(normWord)) return true;
+  const tr = String(resolvedTranslation || wordObj.translation || '').trim();
+  return /,\s*[\d\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF]+/.test(tr);
 }
 
