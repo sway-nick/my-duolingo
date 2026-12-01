@@ -5,9 +5,11 @@ on:
     # Primary daily run at 04:17 UTC (:17 bypasses top-of-the-hour GitHub queue delays)
     # (06:17 AM Kyiv / 07:17 AM Moscow / 09:17 AM Almaty)
     - cron: '17 4 * * *'
-    # Backup/recovery run at 05:17 UTC in case GitHub delayed or dropped the 04:17 run.
-    # If today's edition is already generated, it exits cleanly in 2 seconds without spending API calls.
+    # Backup/recovery runs at off-peak minutes in case GitHub delays or drops earlier runs.
+    # If today's edition is already generated, the script exits cleanly without spending Gemini API calls.
     - cron: '17 5 * * *'
+    - cron: '37 8 * * *'
+    - cron: '43 12 * * *'
   workflow_dispatch:
     inputs:
       force_countries:
