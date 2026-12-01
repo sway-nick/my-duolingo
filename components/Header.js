@@ -1,4 +1,4 @@
-﻿import { StorageService } from '../services/storageService.js?v=426.0';
+﻿import { StorageService } from '../services/storageService.js?v=427.0';
 
 export function renderHeader() {
     const container = document.getElementById('app-header');

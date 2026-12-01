@@ -38,11 +38,10 @@ export class WordChallengeSystem {
       const tierMatches = candidates.filter((c) => c.tier === tier && !excludeIds.has(c.id));
       if (tierMatches.length === 0) return null;
 
-      // Strictly preserve priority order: favorite_mastered > mastered > learning > fallback
+      // Strictly preserve priority order: favorite_mastered > mastered > fallback
       const priorityGroups: IndexedGameWord[][] = [
         tierMatches.filter((c) => c.sourceTier === 'favorite_mastered'),
         tierMatches.filter((c) => c.sourceTier === 'mastered'),
-        tierMatches.filter((c) => c.sourceTier === 'learning'),
         tierMatches.filter((c) => c.sourceTier === 'elementary_fallback'),
       ];
       for (const grp of priorityGroups) {
@@ -71,7 +70,6 @@ export class WordChallengeSystem {
       const favFirst = [
         ...shuffleInPlace(remaining.filter((c) => c.sourceTier === 'favorite_mastered')),
         ...shuffleInPlace(remaining.filter((c) => c.sourceTier === 'mastered')),
-        ...shuffleInPlace(remaining.filter((c) => c.sourceTier === 'learning')),
         ...shuffleInPlace(remaining.filter((c) => c.sourceTier === 'elementary_fallback')),
       ];
       for (const item of favFirst) {

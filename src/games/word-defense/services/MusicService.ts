@@ -3,9 +3,9 @@ import { HostBridge, MapId } from '../types/game.types';
 export const BASE_MUSIC_GAIN = 0.16;
 const DUCK_MULTIPLIER = 0.25;
 
-type LeadInstrument = 'flute' | 'ocarina' | 'oud' | 'celesta' | 'accordion' | 'marimba';
-type ArpInstrument = 'lute' | 'harp' | 'oud_arp' | 'chime' | 'oompah' | 'banjo_chop';
-type DrumType = 'folk' | 'water' | 'darbuka' | 'snow' | 'polka' | 'western';
+type LeadInstrument = 'flute' | 'ocarina' | 'oud' | 'accordion' | 'marimba';
+type ArpInstrument = 'lute' | 'harp' | 'oud_arp' | 'oompah' | 'banjo_chop';
+type DrumType = 'folk' | 'water' | 'darbuka' | 'polka' | 'western';
 type VoiceKind = LeadInstrument | 'lute' | 'harp' | 'pad' | 'banjo';
 
 export type MusicTrackId = 'meadow' | 'river' | 'canyon' | 'frost';
@@ -66,6 +66,33 @@ const N = {
   E6: 88,
 } as const;
 
+const CANYON_TRACK: Omit<MusicTrackSpec, 'id'> = {
+  bpm: 142,
+  leadInst: 'marimba',
+  arpInst: 'banjo_chop',
+  drumType: 'western',
+  chords: [
+    [N.G3, N.D4, N.G4, N.B4, N.D5],
+    [N.C4, N.G3, N.E4, N.G4, N.C5],
+    [N.G3, N.D4, N.G4, N.B4, N.D5],
+    [N.D4, N.A3, N.Fs4, N.A4, N.D5],
+    [N.G3, N.D4, N.G4, N.B4, N.D5],
+    [N.C4, N.G3, N.E4, N.G4, N.C5],
+    [N.D4, N.A3, N.Fs4, N.A4, N.D5],
+    [N.G3, N.D4, N.G4, N.B4, N.D5],
+  ],
+  lead: [
+    [0, N.B4, 1], [1, N.D5, 1], [2, N.G5, 2], [4, N.E5, 1], [5, N.D5, 1], [6, N.B4, 2],
+    [8, N.C5, 1], [9, N.E5, 1], [10, N.G5, 2], [12, N.E5, 2], [14, N.C5, 2],
+    [16, N.D5, 1], [17, N.B4, 1], [18, N.G4, 2], [20, N.B4, 1], [21, N.D5, 1], [22, N.G5, 2],
+    [24, N.Fs5, 2], [26, N.E5, 1], [27, N.D5, 1], [28, N.A4, 2], [30, N.D5, 2],
+    [32, N.G5, 2], [34, N.G5, 1], [35, N.A5, 1], [36, N.B5, 2], [38, N.G5, 2],
+    [40, N.E5, 1], [41, N.G5, 1], [42, N.C6, 2], [44, N.A5, 2], [46, N.G5, 2],
+    [48, N.Fs5, 1], [49, N.G5, 1], [50, N.A5, 2], [52, N.Fs5, 1], [53, N.E5, 1], [54, N.D5, 2],
+    [56, N.G5, 2], [58, N.D5, 1], [59, N.B4, 1], [60, N.G5, 3], [63, N.D5, 1],
+  ],
+};
+
 export const MAP_MUSIC_TRACKS: Record<MusicTrackId, MusicTrackSpec> = {
   meadow: {
     id: 'meadow',
@@ -121,60 +148,8 @@ export const MAP_MUSIC_TRACKS: Record<MusicTrackId, MusicTrackSpec> = {
       [56, N.E5, 4], [60, N.D5, 4],
     ],
   },
-  canyon: {
-    id: 'canyon',
-    bpm: 142,
-    leadInst: 'marimba',
-    arpInst: 'banjo_chop',
-    drumType: 'western',
-    chords: [
-      [N.G3, N.D4, N.G4, N.B4, N.D5],
-      [N.C4, N.G3, N.E4, N.G4, N.C5],
-      [N.G3, N.D4, N.G4, N.B4, N.D5],
-      [N.D4, N.A3, N.Fs4, N.A4, N.D5],
-      [N.G3, N.D4, N.G4, N.B4, N.D5],
-      [N.C4, N.G3, N.E4, N.G4, N.C5],
-      [N.D4, N.A3, N.Fs4, N.A4, N.D5],
-      [N.G3, N.D4, N.G4, N.B4, N.D5],
-    ],
-    lead: [
-      [0, N.B4, 1], [1, N.D5, 1], [2, N.G5, 2], [4, N.E5, 1], [5, N.D5, 1], [6, N.B4, 2],
-      [8, N.C5, 1], [9, N.E5, 1], [10, N.G5, 2], [12, N.E5, 2], [14, N.C5, 2],
-      [16, N.D5, 1], [17, N.B4, 1], [18, N.G4, 2], [20, N.B4, 1], [21, N.D5, 1], [22, N.G5, 2],
-      [24, N.Fs5, 2], [26, N.E5, 1], [27, N.D5, 1], [28, N.A4, 2], [30, N.D5, 2],
-      [32, N.G5, 2], [34, N.G5, 1], [35, N.A5, 1], [36, N.B5, 2], [38, N.G5, 2],
-      [40, N.E5, 1], [41, N.G5, 1], [42, N.C6, 2], [44, N.A5, 2], [46, N.G5, 2],
-      [48, N.Fs5, 1], [49, N.G5, 1], [50, N.A5, 2], [52, N.Fs5, 1], [53, N.E5, 1], [54, N.D5, 2],
-      [56, N.G5, 2], [58, N.D5, 1], [59, N.B4, 1], [60, N.G5, 3], [63, N.D5, 1],
-    ],
-  },
-  frost: {
-    id: 'frost',
-    bpm: 88,
-    leadInst: 'celesta',
-    arpInst: 'chime',
-    drumType: 'snow',
-    chords: [
-      [N.A3, N.C4, N.E4, N.B4],
-      [N.F3, N.A3, N.C4, N.E4],
-      [N.D3, N.F3, N.A3, N.E4],
-      [N.E3, N.B3, N.E4, N.Gs4],
-      [N.A3, N.C4, N.E4, N.B4],
-      [N.G3, N.B3, N.D4, N.E4],
-      [N.F3, N.A3, N.C4, N.G4],
-      [N.E3, N.B3, N.D4, N.Gs4],
-    ],
-    lead: [
-      [0, N.A5, 2], [2, N.E5, 2], [4, N.B5, 2], [6, N.E5, 2],
-      [8, N.C6, 3], [11, N.B5, 1], [12, N.A5, 2], [14, N.F5, 2],
-      [16, N.D5, 2], [18, N.E5, 2], [20, N.F5, 2], [22, N.A5, 2],
-      [24, N.Gs5, 4], [28, N.E5, 4],
-      [32, N.A5, 2], [34, N.C6, 2], [36, N.E6, 3], [39, N.D6, 1],
-      [40, N.B5, 2], [42, N.G5, 2], [44, N.D5, 4],
-      [48, N.F5, 2], [50, N.G5, 2], [52, N.A5, 2], [54, N.C6, 2],
-      [56, N.B5, 4], [60, N.E5, 4],
-    ],
-  },
+  canyon: { id: 'canyon', ...CANYON_TRACK },
+  frost: { id: 'frost', ...CANYON_TRACK },
 };
 
 export class MusicService {
@@ -490,15 +465,6 @@ export class MusicService {
           this.playVoice('accordion', midi(c), t, stepDur * 0.72, 0.055);
         }
       }
-    } else if (track.arpInst === 'chime') {
-      if (stepInBar === 0) {
-        for (const c of chord) {
-          this.playVoice('pad', midi(c), t, stepDur * 7.8, 0.055);
-        }
-      }
-      if (stepInBar === 4 || stepInBar === 6) {
-        this.playVoice('celesta', midi(chord[(stepInBar / 2) % chord.length] + 12), t, stepDur * 2.2, 0.08);
-      }
     }
 
     // 3. Warm Bass
@@ -678,34 +644,6 @@ export class MusicService {
       osc2.start(t);
       osc1.stop(t + Math.max(0.09, dur + 0.03));
       osc2.stop(t + Math.max(0.09, dur + 0.03));
-    } else if (kind === 'celesta') {
-      const vol = gainOverride ?? 0.18;
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const g1 = ctx.createGain();
-      const g2 = ctx.createGain();
-
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, t);
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(freq * 3, t);
-
-      g1.gain.setValueAtTime(0.0001, t);
-      g1.gain.linearRampToValueAtTime(vol, t + 0.01);
-      g1.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.55, dur * 1.6));
-
-      g2.gain.setValueAtTime(0.0001, t);
-      g2.gain.linearRampToValueAtTime(vol * 0.22, t + 0.008);
-      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-
-      osc1.connect(g1);
-      g1.connect(dest);
-      osc2.connect(g2);
-      g2.connect(dest);
-      osc1.start(t);
-      osc2.start(t);
-      osc1.stop(t + Math.max(0.6, dur * 1.7));
-      osc2.stop(t + 0.26);
     } else if (kind === 'pad') {
       const vol = gainOverride ?? 0.08;
       const osc1 = ctx.createOscillator();
@@ -765,9 +703,6 @@ export class MusicService {
       if (stepInBar === 2 || stepInBar === 4 || stepInBar === 6 || stepInBar === 7) {
         this.kick(t, 340, 140, 0.09, 0.07);
       }
-    } else if (type === 'snow') {
-      if (stepInBar === 0) this.kick(t, 95, 42, 0.12);
-      if (stepInBar === 4) this.shaker(t, 0.018);
     } else if (type === 'western') {
       if (stepInBar === 0 || stepInBar === 4) this.kick(t, 145, 52, 0.16, 0.11);
       if (stepInBar === 2 || stepInBar === 6) this.shaker(t, 0.065, 2900);

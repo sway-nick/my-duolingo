@@ -27,6 +27,7 @@ async function loadGameEngineTestBundle() {
     export { SaveService, sanitizeSaveData } from './src/games/word-defense/services/SaveService';
     export { ProgressSystem } from './src/games/word-defense/systems/ProgressSystem';
     export { WORD_DEFENSE_I18N, ALL_36_GAME_LOCALES, getGameStrings } from './src/games/word-defense/i18n/wordDefenseI18n';
+    export { MAP_MUSIC_TRACKS } from './src/games/word-defense/services/MusicService';
   `;
   const result = await esbuild.build({
     stdin: {
@@ -418,15 +419,37 @@ test('Word Defense: Real words_base.json + words_lang/ru.json integration, Favor
     return { id: b.i, word: b.w, translation: trans, transcription: b.p || '', category: b.c || '' };
   });
 
-  // Case 1: Beginner with 0 learned words -> soft Elementary fallback
+  // Case 1: Beginner with 0 mastered words -> soft curated Elementary fallback (<= 7 letters, no numerals/special categories)
   const beginnerHost = makeMockHost({ getWords: () => realWords });
   const beginnerPool = new wd.WordService(beginnerHost).buildAvailablePool();
   assert.equal(beginnerPool.isUsingFallback, true);
-  assert.ok(beginnerPool.items.length >= 50, 'Beginner fallback must provide ample Elementary words');
+  assert.ok(beginnerPool.items.length >= 100, 'Beginner fallback must provide ample everyday Elementary words');
+  assert.ok(
+    beginnerPool.items.every((x) => x.category === 'Elementary' && x.length <= 7),
+    'Beginner fallback must contain only simple <=7-letter Elementary words'
+  );
 
-  // Case 2: Experienced user with mastered & favorite words
+  // Case 2: Experienced user with mastered & favorite words; special categories, numerals, prepositions, spoken English & learning-only words must be excluded
+  const allowedCategories = new Set(['Elementary', 'Intermediate', 'Advanced']);
+  const numeralTestWords = new Set(['zero', 'one', 'two', 'twenty', 'first', 'thousand', 'twelfth']);
+  const prepositionTestWords = new Set([
+    'about', 'between', 'through', 'under', 'without', 'during', 'despite', 'before', 'after', 'near',
+  ]);
+  const spokenTestWords = new Set(['gonna', 'wanna', 'gotta', 'kinda', 'sorta', 'yeah', 'yep', 'okay']);
+  const excludedCatWords = realWords.filter((w) => !allowedCategories.has(w.category));
+  const numeralEntries = realWords.filter((w) => numeralTestWords.has(String(w.word).toLowerCase()));
+  const prepositionEntries = realWords.filter((w) => prepositionTestWords.has(String(w.word).toLowerCase()));
+  const spokenEntries = realWords.filter((w) => spokenTestWords.has(String(w.word).toLowerCase()));
+  const learningOnlyWords = realWords.filter((w) => w.category === 'Elementary' && Number(w.id) > 100 && Number(w.id) <= 130);
+
   const prog = {};
   for (let i = 1; i <= 40; i++) prog[String(i)] = { mastered: true };
+  for (const w of excludedCatWords) prog[String(w.id)] = { mastered: true };
+  for (const w of numeralEntries) prog[String(w.id)] = { mastered: true };
+  for (const w of prepositionEntries) prog[String(w.id)] = { mastered: true };
+  for (const w of spokenEntries) prog[String(w.id)] = { mastered: true };
+  for (const w of learningOnlyWords) prog[String(w.id)] = { seenInCards: true };
+
   const expHost = makeMockHost({
     getWords: () => realWords,
     getFavorites: () => ['3', '7', '10', '12'],
@@ -435,7 +458,28 @@ test('Word Defense: Real words_base.json + words_lang/ru.json integration, Favor
   const expPool = new wd.WordService(expHost).buildAvailablePool();
   assert.equal(expPool.isUsingFallback, false);
   assert.ok(expPool.items.some((x) => x.sourceTier === 'favorite_mastered'), 'Favorites must be prioritized');
-  assert.ok(expPool.items.every((x) => x.sourceTier !== 'elementary_fallback'));
+  assert.ok(
+    expPool.items.every((x) => x.sourceTier === 'favorite_mastered' || x.sourceTier === 'mastered'),
+    'Only mastered words (never learning-only or fallback) may appear when learnedCount >= 10'
+  );
+  assert.ok(
+    expPool.items.every((x) => allowedCategories.has(x.category)),
+    'Pattern, Irregular verbs, Finance, IT, and Idioms must be excluded'
+  );
+  assert.ok(
+    expPool.items.every((x) => !numeralTestWords.has(x.englishLower)),
+    'Cardinal and ordinal numerals must be excluded'
+  );
+  assert.ok(
+    expPool.items.every((x) => !prepositionTestWords.has(x.englishLower)) &&
+      beginnerPool.items.every((x) => !prepositionTestWords.has(x.englishLower)),
+    'Prepositions must be excluded from both pools'
+  );
+  assert.ok(
+    expPool.items.every((x) => !spokenTestWords.has(x.englishLower)) &&
+      beginnerPool.items.every((x) => !spokenTestWords.has(x.englishLower)),
+    'Spoken English contractions/slang must be excluded from both pools'
+  );
 });
 
 test('Word Defense: SaveService recovery & isolation from learning progress', async () => {
@@ -559,6 +603,15 @@ test('Word Defense: Critical Rule #1 — EXACTLY 36 locales in game i18n and hos
   for (const mapTrack of ['meadow', 'river', 'canyon', 'frost']) {
     assert.ok(wdMusicSrc.includes(`${mapTrack}:`), `MusicService must define melody track '${mapTrack}'`);
   }
+  assert.equal(wdMusicSrc.includes('celesta'), false, 'Old frost celesta instrument must be removed');
+  assert.equal(wdMusicSrc.includes('chime'), false, 'Old frost chime arp must be removed');
+  const { MAP_MUSIC_TRACKS } = wd;
+  assert.equal(MAP_MUSIC_TRACKS.frost.bpm, MAP_MUSIC_TRACKS.canyon.bpm);
+  assert.equal(MAP_MUSIC_TRACKS.frost.leadInst, MAP_MUSIC_TRACKS.canyon.leadInst);
+  assert.equal(MAP_MUSIC_TRACKS.frost.arpInst, MAP_MUSIC_TRACKS.canyon.arpInst);
+  assert.equal(MAP_MUSIC_TRACKS.frost.drumType, MAP_MUSIC_TRACKS.canyon.drumType);
+  assert.deepEqual(MAP_MUSIC_TRACKS.frost.chords, MAP_MUSIC_TRACKS.canyon.chords);
+  assert.deepEqual(MAP_MUSIC_TRACKS.frost.lead, MAP_MUSIC_TRACKS.canyon.lead);
   const gainMatch = wdMusicSrc.match(/BASE_MUSIC_GAIN\s*=\s*([0-9.]+)/);
   assert.ok(gainMatch && Number(gainMatch[1]) > 0 && Number(gainMatch[1]) <= 0.25, 'MusicService BASE_MUSIC_GAIN must be gentle background volume (<= 0.25)');
 

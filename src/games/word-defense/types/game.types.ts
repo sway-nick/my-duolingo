@@ -253,7 +253,7 @@ export interface WaveDef {
 }
 
 export type WordTier = 'short' | 'medium' | 'long';
-export type WordSourceTier = 'favorite_mastered' | 'mastered' | 'learning' | 'elementary_fallback';
+export type WordSourceTier = 'favorite_mastered' | 'mastered' | 'elementary_fallback';
 
 export interface WordRecord {
   id: string | number;

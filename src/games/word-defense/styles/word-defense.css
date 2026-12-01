@@ -751,6 +751,32 @@ body.wd-battle-active .safe-area-top-fill {
   cursor: pointer;
 }
 
+.wd-back-battle-btn {
+  box-sizing: border-box;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: none;
+  border-bottom: 3px solid #15803d;
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.32);
+  touch-action: manipulation;
+}
+
+.wd-back-battle-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
 .wd-overlay-modal {
   position: fixed;
   inset: 0;

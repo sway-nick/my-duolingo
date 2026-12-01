@@ -1,5 +1,5 @@
-import AudioService from '../../services/audioService.js?v=426.0';
-import { t } from '../../services/i18n.js?v=426.0';
+import AudioService from '../../services/audioService.js?v=427.0';
+import { t } from '../../services/i18n.js?v=427.0';
 
 /**
  * Shuffles an array in place with Fisher-Yates algorithm.

@@ -15,6 +15,56 @@ export interface IndexedGameWord {
 
 const VALID_SINGLE_WORD_RE = /^[a-zA-Z]{2,18}$/;
 
+const ALLOWED_REGULAR_CATEGORIES = new Set(['elementary', 'intermediate', 'advanced']);
+
+const EXCLUDED_NUMERAL_WORDS = new Set([
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+  'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'million', 'billion', 'trillion',
+  'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+  'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth',
+  'thirtieth', 'fortieth', 'fiftieth', 'sixtieth', 'seventieth', 'eightieth', 'ninetieth',
+  'hundredth', 'thousandth', 'millionth', 'billionth',
+]);
+
+const EXCLUDED_PREPOSITION_WORDS = new Set([
+  'about', 'above', 'across', 'after', 'against', 'along', 'amid', 'amidst', 'among', 'amongst',
+  'around', 'as', 'at', 'before', 'behind', 'below', 'beneath', 'beside', 'besides', 'between',
+  'beyond', 'but', 'by', 'concerning', 'considering', 'despite', 'down', 'during', 'except', 'for',
+  'from', 'in', 'inside', 'into', 'like', 'minus', 'near', 'of', 'off', 'on', 'onto', 'opposite',
+  'out', 'outside', 'over', 'past', 'per', 'plus', 'regarding', 'since', 'than', 'through',
+  'throughout', 'till', 'to', 'toward', 'towards', 'under', 'underneath', 'unlike', 'until', 'unto',
+  'up', 'upon', 'versus', 'via', 'with', 'within', 'without',
+]);
+
+const EXCLUDED_SPOKEN_ENGLISH_WORDS = new Set([
+  'gonna', 'wanna', 'gotta', 'hafta', 'dunno', 'gimme', 'lemme', 'kinda', 'sorta', 'outta', 'tryna',
+  'prolly', 'coulda', 'shoulda', 'woulda', 'musta', 'mighta', 'oughta', 'betcha', 'gotcha', 'whatcha',
+  'whaddaya', 'didja', 'dontcha', 'wontcha', 'wouldja', 'needta', 'sposta', 'usta', 'hasta', 'frunna',
+  'finna', 'boutta', 'buncha', 'coupla', 'cuppa', 'typa', 'innit', 'tho', 'lowkey', 'yeah', 'yep',
+  'yup', 'nope', 'nah', 'okay', 'ok', 'abt', 'asap', 'bc', 'brb', 'btw', 'dm', 'eod', 'eta', 'fomo',
+  'fr', 'fyi', 'gm', 'gn', 'icymi', 'idk', 'iirc', 'ikr', 'ily', 'imo', 'imho', 'jk', 'lmk', 'ngl',
+  'np', 'nvm', 'omw', 'ooo', 'rn', 'smh', 'tbf', 'tbh', 'tmi', 'tmrw', 'ttyl', 'wth', 'yw',
+]);
+
+const BASIC_FALLBACK_WORDS = new Set([
+  'cat', 'dog', 'sun', 'red', 'blue', 'green', 'black', 'white', 'big', 'small', 'good', 'bad',
+  'hot', 'cold', 'day', 'night', 'woman', 'boy', 'girl', 'book', 'pen', 'car', 'bus', 'home',
+  'house', 'room', 'door', 'bed', 'table', 'chair', 'water', 'milk', 'tea', 'food', 'bread',
+  'apple', 'egg', 'fish', 'meat', 'cake', 'hand', 'head', 'eye', 'ear', 'nose', 'face', 'hair',
+  'tree', 'sky', 'star', 'moon', 'rain', 'snow', 'wind', 'fire', 'time', 'year', 'week', 'work',
+  'play', 'read', 'run', 'jump', 'walk', 'drink', 'sleep', 'love', 'help', 'open',
+  'close', 'stop', 'city', 'road', 'park', 'shop', 'school', 'friend', 'family', 'mother',
+  'father', 'sister', 'brother', 'happy', 'sad', 'fast', 'slow', 'new', 'old', 'warm', 'cool',
+  'bird', 'bear', 'wolf', 'lion', 'duck', 'frog', 'soup', 'salt', 'sugar', 'music', 'movie',
+  'phone', 'clock', 'watch', 'shirt', 'shoes', 'hat', 'bag', 'cup', 'box', 'key', 'map', 'ship',
+  'boat', 'train', 'plane', 'river', 'lake', 'hill', 'rock', 'sand', 'gold', 'king', 'queen',
+  'hero', 'magic', 'sword', 'arrow', 'tower', 'wall', 'gate', 'flag', 'tent', 'lamp', 'wood',
+  'stone', 'garden', 'flower', 'grass', 'orange', 'banana', 'summer', 'winter', 'spring',
+  'autumn', 'coffee', 'butter', 'cheese', 'window', 'bridge', 'forest', 'island', 'silver',
+  'animal', 'planet',
+]);
+
 export function classifyWordLength(len: number): WordTier {
   if (len <= 5) return 'short';
   if (len <= 8) return 'medium';
@@ -40,18 +90,24 @@ export class WordService {
 
     const favMastered: IndexedGameWord[] = [];
     const mastered: IndexedGameWord[] = [];
-    const learning: IndexedGameWord[] = [];
-    const elementaryFallback: IndexedGameWord[] = [];
+    const basicElementaryFallback: IndexedGameWord[] = [];
+    const extraElementaryFallback: IndexedGameWord[] = [];
     const seenEnglish = new Set<string>();
 
     for (const w of rawWords) {
       if (!w || typeof w.word !== 'string') continue;
       if (this.host.isExcludedFromConveyor?.(w)) continue;
 
+      const catLower = String(w.category || '').toLowerCase().trim();
+      if (!ALLOWED_REGULAR_CATEGORIES.has(catLower)) continue;
+
       const english = w.word.trim();
       if (!VALID_SINGLE_WORD_RE.test(english)) continue;
 
       const englishLower = english.toLowerCase();
+      if (EXCLUDED_NUMERAL_WORDS.has(englishLower)) continue;
+      if (EXCLUDED_PREPOSITION_WORDS.has(englishLower)) continue;
+      if (EXCLUDED_SPOKEN_ENGLISH_WORDS.has(englishLower)) continue;
       if (seenEnglish.has(englishLower)) continue;
 
       const prompt = (this.host.getWordTranslation(w, lang) || w.translation || '').trim();
@@ -64,7 +120,6 @@ export class WordService {
       const prog = progressMap[idStr] ?? progressMap[w.id] ?? progressMap[englishLower];
       const isFav = favoritesSet.has(idStr) || favoritesSet.has(englishLower);
       const isMastered = Boolean(prog && this.host.isWordMastered(prog));
-      const isLearning = Boolean(prog && !isMastered && this.host.isWordLearning(prog));
 
       const baseItem: Omit<IndexedGameWord, 'sourceTier'> = {
         id: idStr,
@@ -82,14 +137,16 @@ export class WordService {
         favMastered.push({ ...baseItem, sourceTier: 'favorite_mastered' });
       } else if (isMastered) {
         mastered.push({ ...baseItem, sourceTier: 'mastered' });
-      } else if (isLearning) {
-        learning.push({ ...baseItem, sourceTier: 'learning' });
-      } else if (String(w.category || '').toLowerCase().includes('elementary')) {
-        elementaryFallback.push({ ...baseItem, sourceTier: 'elementary_fallback' });
+      } else if (catLower === 'elementary') {
+        if (BASIC_FALLBACK_WORDS.has(englishLower)) {
+          basicElementaryFallback.push({ ...baseItem, sourceTier: 'elementary_fallback' });
+        } else {
+          extraElementaryFallback.push({ ...baseItem, sourceTier: 'elementary_fallback' });
+        }
       }
     }
 
-    const learnedItems = [...favMastered, ...mastered, ...learning];
+    const learnedItems = [...favMastered, ...mastered];
     const learnedCount = learnedItems.length;
 
     if (learnedCount >= 10) {
@@ -100,11 +157,15 @@ export class WordService {
       };
     }
 
-    // Soft fallback for beginners with < 10 learned/mastered words:
-    // keep any learned/favorite words first and top up with Elementary words.
-    const combined = [...learnedItems, ...elementaryFallback.slice(0, 120)];
+    // Soft fallback for beginners with < 10 mastered words:
+    // prioritize curated everyday <=7-letter Elementary words.
+    const fallbackPool = basicElementaryFallback.slice(0, 120);
+    if (fallbackPool.length < 120 && extraElementaryFallback.length > 0) {
+      const shortestExtra = [...extraElementaryFallback].sort((a, b) => a.length - b.length);
+      fallbackPool.push(...shortestExtra.slice(0, 120 - fallbackPool.length));
+    }
     return {
-      items: combined,
+      items: [...learnedItems, ...fallbackPool],
       learnedCount,
       isUsingFallback: true,
     };

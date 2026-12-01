@@ -146,7 +146,7 @@ export class WordChallengePanel {
 
         <div id="wd-kb-mount"></div>
 
-        <button type="button" id="wd-word-close-btn" class="wd-back-app-btn" style="width:100%; justify-content:center;">
+        <button type="button" id="wd-word-close-btn" class="wd-back-battle-btn">
           ⚔️ ${str.backToBattle}
         </button>
       </div>

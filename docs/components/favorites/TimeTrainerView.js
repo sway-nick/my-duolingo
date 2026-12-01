@@ -6,8 +6,8 @@ import {
   playFanfareSound,
   getSavedVoiceAccent,
   triggerHaptic,
-} from '../../services/audioService.js?v=426.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=426.0';
+} from '../../services/audioService.js?v=427.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=427.0';
 
 export const TIME_TRAINER_TRANSLATIONS = {
   ru: {
