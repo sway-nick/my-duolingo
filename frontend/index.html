@@ -126,7 +126,7 @@
         }, 4000);
         if ('serviceWorker' in navigator && !document.documentElement.classList.contains('is-android-app')) {
           window.addEventListener('load', function() {
-            navigator.serviceWorker.register('./sw.js?v=425.0').catch(function() {});
+            navigator.serviceWorker.register('./sw.js?v=426.0').catch(function() {});
           });
         }
       })();
@@ -147,7 +147,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" /></noscript>
-    <link rel="stylesheet" href="./assets/css/main.css?v=425.0" />
+    <link rel="stylesheet" href="./assets/css/main.css?v=426.0" />
     <script>
       if (!document.documentElement.classList.contains('is-android-app')) {
         var gsi = document.createElement('script');
@@ -223,21 +223,21 @@
     </style>
 
     <script type="module">
-      import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=425.0';
-      import { getRecentWeekKeys } from './services/weekKey.js?v=425.0';
-      import { speakWord, preloadWordAudio, playFanfareSound, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=425.0';
-      import { getCurrentUser, isGuestLimitReached, incrementGuestTrainingCount, GUEST_WORD_LIMIT, getEffectiveUserId } from './services/authService.js?v=425.0';
-      import { renderAppLayout, updateHeaderUser, updateMondayTickerTabVisibility } from './components/layout/AppLayout.js?v=425.0';
-      import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getCategoryDetails, getCategoryVoiceModalStrings, ensureLocaleLoaded } from './services/i18n.js?v=425.0';
-      import { renderTrainingCard } from './components/training/TrainingCard.js?v=425.0';
-      import { pushNavReturn, popNavReturn, hasNavReturn, clearNavReturn } from './services/navigationStack.js?v=425.0';
-      import { getCollectionTitle, getActiveCollectionId, syncCollectionToAndroidWidget, getCollectionWords } from './services/collectionsService.js?v=425.0';
-      import { StorageService } from './services/storageService.js?v=425.0';
-      import { AdService } from './services/adService.js?v=425.0';
-      import { ProService } from './services/proService.js?v=425.0';
-      import { resolveVideoUrl, syncRemoteVideos } from './services/videoService.js?v=425.0';
-      import { recordSiteVisitFirestore, saveUserGameDataFirestore, loadUserGameDataFirestore } from './services/firebase.js?v=425.0';
-      import { isWeb100WordsLimitReached, showWebPlayStoreFunnelModal, renderWebLimitCard, incrementWebTrainedCount } from './components/modals/WebPlayStoreFunnelModal.js?v=425.0';
+      import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isIrregularVerbWord, isPatternWord, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=426.0';
+      import { getRecentWeekKeys } from './services/weekKey.js?v=426.0';
+      import { speakWord, preloadWordAudio, playFanfareSound, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=426.0';
+      import { getCurrentUser, isGuestLimitReached, incrementGuestTrainingCount, GUEST_WORD_LIMIT, getEffectiveUserId } from './services/authService.js?v=426.0';
+      import { renderAppLayout, updateHeaderUser, updateMondayTickerTabVisibility } from './components/layout/AppLayout.js?v=426.0';
+      import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getCategoryDetails, getCategoryVoiceModalStrings, ensureLocaleLoaded } from './services/i18n.js?v=426.0';
+      import { renderTrainingCard } from './components/training/TrainingCard.js?v=426.0';
+      import { pushNavReturn, popNavReturn, hasNavReturn, clearNavReturn } from './services/navigationStack.js?v=426.0';
+      import { getCollectionTitle, getActiveCollectionId, syncCollectionToAndroidWidget, getCollectionWords } from './services/collectionsService.js?v=426.0';
+      import { StorageService } from './services/storageService.js?v=426.0';
+      import { AdService } from './services/adService.js?v=426.0';
+      import { ProService } from './services/proService.js?v=426.0';
+      import { resolveVideoUrl, syncRemoteVideos } from './services/videoService.js?v=426.0';
+      import { recordSiteVisitFirestore, saveUserGameDataFirestore, loadUserGameDataFirestore } from './services/firebase.js?v=426.0';
+      import { isWeb100WordsLimitReached, showWebPlayStoreFunnelModal, renderWebLimitCard, incrementWebTrainedCount } from './components/modals/WebPlayStoreFunnelModal.js?v=426.0';
 
       const _lazyCache = new Map();
       function lazyMod(p) {
@@ -247,7 +247,7 @@
 
       let _dailyNewsMod = null;
       async function loadDailyNewsMod() {
-        const m = await lazyMod('./components/favorites/DailyNewsView.js?v=425.0');
+        const m = await lazyMod('./components/favorites/DailyNewsView.js?v=426.0');
         _dailyNewsMod = m;
         return m;
       }
@@ -263,11 +263,11 @@
       }
 
       window.showMilestoneStoryModal = async (...args) => {
-        const { showMilestoneStoryModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=425.0');
+        const { showMilestoneStoryModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=426.0');
         return showMilestoneStoryModal(...args);
       };
       window.showMilestoneUnlockedModal = async (...args) => {
-        const { showMilestoneUnlockedModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=425.0');
+        const { showMilestoneUnlockedModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=426.0');
         return showMilestoneUnlockedModal(...args);
       };
       window.StorageService = StorageService;
@@ -283,7 +283,7 @@
         AdService.init().catch(() => {});
         ProService.init().catch(() => {});
         window.addEventListener('eb:pro-paywall', (ev) => {
-          lazyMod('./components/pro/ProPaywallModal.js?v=425.0')
+          lazyMod('./components/pro/ProPaywallModal.js?v=426.0')
             .then(({ showProPaywall }) => showProPaywall({
               reason: ev?.detail?.reason || 'settings',
               wordsNeeded: ev?.detail?.wordsNeeded || 0,
@@ -754,7 +754,7 @@
           const signupBtn = content.querySelector('#guest-signup-btn');
           if (signupBtn) {
             signupBtn.addEventListener('click', async () => {
-              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=425.0');
+              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=426.0');
               renderAuthModal(async () => {
                 updateHeaderUser();
                 await loadData();
@@ -766,7 +766,7 @@
           const loginBtn = content.querySelector('#guest-login-btn');
           if (loginBtn) {
             loginBtn.addEventListener('click', async () => {
-              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=425.0');
+              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=426.0');
               renderAuthModal(async () => {
                 updateHeaderUser();
                 await loadData();
@@ -845,15 +845,13 @@
           return 'Elementary';
         }
 
-        const CANONICAL_CATEGORY_ORDER = ['Elementary', 'Irregular verb', 'Pattern', 'Intermediate', 'Advanced'];
+        const CANONICAL_CATEGORY_ORDER = ['Elementary', 'Intermediate', 'Advanced'];
 
         function getCategoryOrderIndex(catName) {
           const clean = String(catName || '').toLowerCase().trim();
           if (clean.includes('elementary')) return 0;
-          if (clean.includes('irregular')) return 1;
-          if (clean.includes('pattern')) return 2;
-          if (clean.includes('intermediate')) return 3;
-          if (clean.includes('advanced')) return 4;
+          if (clean.includes('intermediate')) return 1;
+          if (clean.includes('advanced')) return 2;
           return 999;
         }
 
@@ -868,22 +866,30 @@
         }
 
         const categories = Array.from(new Set(allWords.map((w) => sanitizeCategory(w.category)).filter(Boolean)))
+          .filter((c) => !String(c).toLowerCase().includes('irregular'))
           .sort((a, b) => {
             const diff = getCategoryOrderIndex(a) - getCategoryOrderIndex(b);
             if (diff !== 0) return diff;
             return a.localeCompare(b);
           });
         let selectedCategory = userSettings.category || 'Elementary';
-        if (selectedCategory === 'All' || selectedCategory === 'Все категории') {
+        if (
+          selectedCategory === 'All' ||
+          selectedCategory === 'Все категории' ||
+          String(selectedCategory).toLowerCase().includes('irregular')
+        ) {
           selectedCategory = 'Elementary';
           userSettings.category = 'Elementary';
           saveUserSettings(userSettings);
         }
 
-        let categoryWords = allWords;
+        const isExplicitPatternCategory = sanitizeCategory(selectedCategory) === 'Pattern';
+        let categoryWords = allWords.filter(
+          (w) => !isIrregularVerbWord(w) && (isExplicitPatternCategory ? isPatternWord(w) : !isPatternWord(w))
+        );
         if (selectedCategory && selectedCategory !== 'All' && selectedCategory !== 'Все категории') {
           const filtered = allWords.filter(
-            (w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory)
+            (w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory) && !isIrregularVerbWord(w)
           );
           if (filtered.length > 0) {
             categoryWords = filtered;
@@ -1268,7 +1274,7 @@
             getLeaderboard(completedWeekKey, 'week', true).then(async () => {
               const cCut = document.getElementById('wotd-top4-cut');
               if (cCut) {
-                const { renderMondayMemeTop4Cut } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=425.0');
+                const { renderMondayMemeTop4Cut } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=426.0');
                 renderMondayMemeTop4Cut(cCut, completedWeekKey);
               }
             }).catch(() => {});
@@ -1404,7 +1410,7 @@
                           <video id="wotd-card-video" playsinline preload="auto" muted src="assets/video/${currentWotdVideo}" style="width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit;"></video>
                           <video id="wotd-card-video-what" playsinline preload="auto" muted src="assets/video/meme_monday_what.mp4" style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: inherit;"></video>
                           <div id="wotd-top4-cut" style="display: none; pointer-events: none;">
-                            ${isMemeActive ? (await lazyMod('./components/leaderboard/LeaderboardView.js?v=425.0')).getMondayMemeTop4CutHtml(completedWeekKey) : ''}
+                            ${isMemeActive ? (await lazyMod('./components/leaderboard/LeaderboardView.js?v=426.0')).getMondayMemeTop4CutHtml(completedWeekKey) : ''}
                           </div>
                         </div>
 
@@ -1702,7 +1708,7 @@
               return true;
             };
             window._openSmartPathModal = async () => {
-              const { showSmartPathModal } = await lazyMod('./components/modals/SmartPathModal.js?v=425.0');
+              const { showSmartPathModal } = await lazyMod('./components/modals/SmartPathModal.js?v=426.0');
               showSmartPathModal(allWords, {
                 onStartVocab: (targetCategory) => {
                   removeHubFloatingFabs();
@@ -1711,12 +1717,19 @@
                   favoritePracticeMethod = 'cards';
                   window._activePracticeCollectionId = null;
                   window._activePracticeCollectionTitle = null;
-                  const chosenCat = targetCategory || userSettings.category || 'Elementary';
+                  const rawChosenCat = targetCategory || userSettings.category || 'Elementary';
+                  const chosenCat = String(rawChosenCat).toLowerCase().includes('irregular') ? 'Elementary' : rawChosenCat;
                   if (chosenCat && chosenCat !== userSettings.category) {
                     userSettings.category = chosenCat;
                   }
-                  const catWords = allWords.filter((w) => sanitizeCategory(w.category) === sanitizeCategory(chosenCat));
-                  const pool = catWords.length > 0 ? catWords : allWords;
+                  const isPatCat = sanitizeCategory(chosenCat) === 'Pattern';
+                  const catWords = allWords.filter(
+                    (w) => sanitizeCategory(w.category) === sanitizeCategory(chosenCat) && !isIrregularVerbWord(w)
+                  );
+                  const pool =
+                    catWords.length > 0
+                      ? catWords
+                      : allWords.filter((w) => !isIrregularVerbWord(w) && (isPatCat ? isPatternWord(w) : !isPatternWord(w)));
                   const progMap = getUserProgress();
                   const favList = Array.from(favoriteIds);
                   getActiveConveyorBatch(pool, progMap, favList);
@@ -1780,7 +1793,7 @@
                   window._returnToSmartPath = false;
                   window._isCategorySelectOpen = true;
                   window._currentGrammarSection = null;
-                  const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=425.0');
+                  const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=426.0');
                   renderLevelMatrixView(allWords, '#app-content', {
                     initialLevel: levelId || 'A1',
                     initialMode: 'matrix',
@@ -1801,7 +1814,7 @@
             cefrBtn.type = 'button';
             cefrBtn.id = 'hub-cefr-test-fab';
             cefrBtn.className = 'hub-dock-btn';
-            const { getLevelMatrixStrings } = await lazyMod('./components/favorites/levelMatrixData.js?v=425.0');
+            const { getLevelMatrixStrings } = await lazyMod('./components/favorites/levelMatrixData.js?v=426.0');
             const cefrTitle = getLevelMatrixStrings(getInterfaceLanguage())?.hubTitle || 'CEFR';
             cefrBtn.setAttribute('aria-label', cefrTitle);
             cefrBtn.innerHTML = '<svg class="hub-dock-icon-img" viewBox="0 2 24 19" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v7M2 10l10-5.5 10 5.5-10 5.5z"/><path d="M6 12.5v5.5c3 3.5 9 3.5 12 0v-5.5"/></svg>';
@@ -1812,7 +1825,7 @@
               }
               window._isCategorySelectOpen = true;
               window._currentGrammarSection = null;
-              const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=425.0');
+              const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=426.0');
               renderLevelMatrixView(allWords, '#app-content', {
                 onBack: backToMainHub,
                 onNavigateLink: window._navigateToTopicLink,
@@ -2013,7 +2026,7 @@
 
                     const top4Cut = document.getElementById('wotd-top4-cut');
                     if (isMemeActive && top4Cut) {
-                      lazyMod('./components/leaderboard/LeaderboardView.js?v=425.0')
+                      lazyMod('./components/leaderboard/LeaderboardView.js?v=426.0')
                         .then(({ renderMondayMemeTop4Cut }) => renderMondayMemeTop4Cut(top4Cut, completedWeekKey))
                         .catch(() => {});
                     }
@@ -2032,7 +2045,7 @@
                         // STEP 2: Show Top 4 Leaders screen cut for 1.8 seconds
                         cardVideo.style.display = 'none';
                         if (top4Cut) {
-                          lazyMod('./components/leaderboard/LeaderboardView.js?v=425.0')
+                          lazyMod('./components/leaderboard/LeaderboardView.js?v=426.0')
                             .then(({ renderMondayMemeTop4Cut }) => renderMondayMemeTop4Cut(top4Cut, completedWeekKey))
                             .catch(() => {});
                           top4Cut.style.display = 'flex';
@@ -2617,6 +2630,10 @@
             renderTrainingTab();
           },
           onCategoryChange: (newCategory) => {
+            if (String(newCategory || '').toLowerCase().includes('irregular')) {
+              openCollectionCardsHandler('irregular_verbs_packs');
+              return;
+            }
             try { pushUserDataToCloud(null, null, true); } catch (e) {}
             window.__favsAutoplayRunning = false;
             releaseScreenWakeLock();
@@ -2703,6 +2720,10 @@
       async function selectCategoryWithVoiceCheck(chosenCat, onSelected) {
         if (!chosenCat) return;
         const normCat = String(chosenCat || '').toLowerCase().trim();
+        if (normCat.includes('irregular')) {
+          openCollectionCardsHandler('irregular_verbs_packs');
+          return;
+        }
         const currentAccent = getSavedVoiceAccent ? getSavedVoiceAccent() : 'us';
         const isBundled = normCat.includes('elementary') && !['uk', 'gb', 'male'].includes(currentAccent);
 
@@ -2948,7 +2969,7 @@
         if (colId === 'numbers_hub') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=425.0');
+          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=426.0');
           renderNumbersFolderView(allWords, '#app-content', {
             onBack: backToFavOrStack,
             onOpenCollection: (subId) => openCollectionCardsHandler(subId),
@@ -2959,7 +2980,7 @@
         if (colId === 'grammar_prepositions') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=425.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=426.0');
           renderGrammarReferenceView('prepositions', '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -2971,7 +2992,7 @@
         if (colId === 'grammar_pronouns') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=425.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=426.0');
           renderGrammarReferenceView('pronouns', '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -2983,7 +3004,7 @@
         if (colId === 'grammar_conjunctions') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=425.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=426.0');
           renderGrammarReferenceView('conjunctions', '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -2996,7 +3017,7 @@
         if (colId === 'irregular_verbs_packs') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=425.0');
+          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=426.0');
           renderIrregularVerbsPacksView(allWords, '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3011,7 +3032,7 @@
         if (colId === 'level_matrix_exams') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=425.0');
+          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=426.0');
           renderLevelMatrixView(allWords, '#app-content', {
             onBack: backToFavOrStack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3022,21 +3043,21 @@
         if (colId === 'milestone_stories') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=425.0');
+          const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=426.0');
           renderStoriesView('#app-content', { onBack: backToFavOrStack });
           return;
         }
         if (colId === 'time_trainer') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderTimeTrainerView } = await lazyMod('./components/favorites/TimeTrainerView.js?v=425.0');
+          const { renderTimeTrainerView } = await lazyMod('./components/favorites/TimeTrainerView.js?v=426.0');
           renderTimeTrainerView('#app-content', { onBack: backToFavOrStack });
           return;
         }
         if (colId === 'grammar_microrules') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=425.0');
+          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=426.0');
           renderMicroRulesView('#app-content', {
             onBack: backToFavOrStack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3048,7 +3069,7 @@
         if (colId === 'tense_constructions') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=425.0');
+          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=426.0');
           renderTenseConstructionsView('#app-content', {
             onBack: backToFavOrStack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3069,7 +3090,7 @@
         if (window.trackEvent) {
           window.trackEvent('collection_view', { collection_id: colId, words_count: words.length });
         }
-        const { renderFavoritesView } = await lazyMod('./components/favorites/FavoritesView.js?v=425.0');
+        const { renderFavoritesView } = await lazyMod('./components/favorites/FavoritesView.js?v=426.0');
         renderFavoritesView(words, '#app-content', {
           collectionId: colId,
           collectionTitle: title,
@@ -3084,7 +3105,7 @@
           },
           onStartAudioTest: (colId === 'days_of_week' || colId === 'months')
             ? async () => {
-                const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=425.0');
+                const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=426.0');
                 renderNumberAudioTrainerView('#app-content', {
                   mode: colId,
                   allWords,
@@ -3100,7 +3121,7 @@
             : null,
           onStartFavoritePractice: async (practiceSet) => {
             if (colId === 'numbers' || colId === 'ordinal_numbers') {
-              const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=425.0');
+              const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=426.0');
               renderNumberAudioTrainerView('#app-content', {
                 mode: colId === 'ordinal_numbers' ? 'ordinals' : 'cardinals',
                 allWords,
@@ -3137,14 +3158,14 @@
         };
         const type = target.targetType;
         if (type === 'numbers_hub') {
-          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=425.0');
+          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=426.0');
           renderNumbersFolderView(allWords, '#app-content', {
             onBack: goBack,
             onOpenCollection: (subId) => openCollectionCardsHandler(subId),
             onNavigateLink: window._navigateToTopicLink,
           });
         } else if (type === 'grammar_prepositions') {
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=425.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=426.0');
           renderGrammarReferenceView('prepositions', '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3152,7 +3173,7 @@
             initialGroup: target.targetGroup || 'all',
           });
         } else if (type === 'grammar_pronouns') {
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=425.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=426.0');
           renderGrammarReferenceView('pronouns', '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3167,7 +3188,7 @@
             : grp.startsWith('adv_') ? 'conjunctive_adverbs'
             : grp.startsWith('sub_') || grp === 'subordinating' ? 'subordinating'
             : 'all';
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=425.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=426.0');
           renderGrammarReferenceView('conjunctions', '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3176,7 +3197,7 @@
             initialSection: secHint,
           });
         } else if (type === 'irregular_verbs_packs') {
-          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=425.0');
+          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=426.0');
           renderIrregularVerbsPacksView(allWords, '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3189,7 +3210,7 @@
         } else if (type === 'collection') {
           await openCollectionCardsHandler(target.targetId);
         } else if (type === 'grammar_microrules' || type === 'micro_rule') {
-          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=425.0');
+          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=426.0');
           renderMicroRulesView('#app-content', {
             onBack: goBack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3197,7 +3218,7 @@
             initialLevel: target.level,
           });
         } else if (type === 'tense_construction') {
-          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=425.0');
+          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=426.0');
           renderTenseConstructionsView('#app-content', {
             onBack: goBack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3205,14 +3226,14 @@
             initialTab: target.tab || (target.targetId ? 'list' : 'matrix'),
           });
         } else if (type === 'spoken_english') {
-          const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=425.0');
+          const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=426.0');
           renderSpokenEnglishView('#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
             initialCategory: target.category || 'reductions',
           });
         } else if (type === 'level_matrix_exams') {
-          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=425.0');
+          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=426.0');
           renderLevelMatrixView(allWords, '#app-content', {
             onBack: goBack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3223,7 +3244,7 @@
           if (target.category) {
             try { localStorage.setItem('myduo_dict_category', target.category); } catch (_) {}
           }
-          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=425.0');
+          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=426.0');
           renderDictionaryView(allWords, '#app-content', {
             favoriteIds: Array.from(favoriteIds),
             onFavoriteToggle: handleFavoriteToggle,
@@ -3238,7 +3259,7 @@
           label: 'stats_level_matrix',
           restore: () => renderTab(prevTab || 'stats', true),
         });
-        const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=425.0');
+        const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=426.0');
         renderLevelMatrixView(allWords, '#app-content', {
           initialLevel,
           initialMode,
@@ -3258,7 +3279,7 @@
           if (window._returnToSmartPath || document.getElementById('smart-path-modal-overlay')) {
             return false;
           }
-          const { maybeShowLevelMatrixNudge } = await lazyMod('./components/modals/LevelMatrixNudgeModal.js?v=425.0');
+          const { maybeShowLevelMatrixNudge } = await lazyMod('./components/modals/LevelMatrixNudgeModal.js?v=426.0');
           return maybeShowLevelMatrixNudge(allWords, {
             onOpenMatrix: (lvl) => window._openLevelMatrixScreen(lvl, 'matrix'),
             onStartExam: (lvl) => window._openLevelMatrixScreen(lvl, 'exam'),
@@ -3286,23 +3307,23 @@
             openGrammarHubScreen();
           };
           if (sectionId === 'milestone_stories') {
-            const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=425.0');
+            const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=426.0');
             renderStoriesView('#app-content', { onBack: backToHub });
           } else if (sectionId === 'grammar_microrules') {
-            const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=425.0');
+            const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=426.0');
             renderMicroRulesView('#app-content', { onBack: backToHub, onNavigateLink: window._navigateToTopicLink });
           } else if (sectionId === 'tense_constructions') {
-            const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=425.0');
+            const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=426.0');
             renderTenseConstructionsView('#app-content', { onBack: backToHub, onNavigateLink: window._navigateToTopicLink });
           } else if (sectionId === 'spoken_english') {
-            const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=425.0');
+            const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=426.0');
             renderSpokenEnglishView('#app-content', { onBack: backToHub, onStartPractice: window._startOpenRoundPractice });
           } else if (sectionId === 'level_matrix_exams') {
-            const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=425.0');
+            const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=426.0');
             renderLevelMatrixView(allWords, '#app-content', { onBack: backToHub, onNavigateLink: window._navigateToTopicLink });
           }
         };
-        const { renderGrammarHubView } = await lazyMod('./components/favorites/GrammarHubView.js?v=425.0');
+        const { renderGrammarHubView } = await lazyMod('./components/favorites/GrammarHubView.js?v=426.0');
         renderGrammarHubView('#app-content', {
           onBack: () => {
             window._isCategorySelectOpen = false;
@@ -3388,7 +3409,7 @@
           window._currentGrammarSection = null;
           await renderTrainingTab();
         } else if (tabName === 'stats') {
-          const { renderStatsView } = await lazyMod('./components/stats/StatsView.js?v=425.0');
+          const { renderStatsView } = await lazyMod('./components/stats/StatsView.js?v=426.0');
           const renderLevelTab = async () => {
             await renderStatsView(allWords, '#app-content', {
               currentCategory: userSettings.category || 'Elementary',
@@ -3408,14 +3429,14 @@
 
           window._isInsideCollectionCards = false;
           window._currentOpenCollectionId = null;
-          const { renderCollectionsHubView } = await lazyMod('./components/favorites/CollectionsHubView.js?v=425.0');
+          const { renderCollectionsHubView } = await lazyMod('./components/favorites/CollectionsHubView.js?v=426.0');
           renderCollectionsHubView(allWords, '#app-content', {
             onStartPractice: startPracticeHandler,
             onOpenCardsView: openCollectionCardsHandler,
           });
         } else if (tabName === 'leaderboard') {
           try {
-            const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=425.0');
+            const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=426.0');
             await renderLeaderboardView('#app-content', {
               onUserChange: async () => {
                 updateHeaderUser();
@@ -3426,15 +3447,15 @@
             console.error('Failed to render leaderboard:', leadErr);
           }
         } else if (tabName === 'dictionary') {
-          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=425.0');
+          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=426.0');
           renderDictionaryView(allWords, '#app-content', {
             favoriteIds: Array.from(favoriteIds),
             onFavoriteToggle: handleFavoriteToggle,
           });
         } else if (tabName === 'games') {
           const [gamesMod, kbMod] = await Promise.all([
-            lazyMod('./games/index.js?v=425.0'),
-            lazyMod('./components/training/EnglishKeyboard.js?v=425.0'),
+            lazyMod('./games/index.js?v=426.0'),
+            lazyMod('./components/training/EnglishKeyboard.js?v=426.0'),
           ]);
           window._unmountGamesTab = gamesMod.unmountGamesTab;
           window._handleGamesBackButton = gamesMod.handleGamesBackButton;
@@ -3477,7 +3498,7 @@
           };
           await gamesMod.mountGamesTab(content, hostBridge);
         } else if (tabName === 'settings') {
-          const { renderSettingsView } = await lazyMod('./components/settings/SettingsView.js?v=425.0');
+          const { renderSettingsView } = await lazyMod('./components/settings/SettingsView.js?v=426.0');
           await renderSettingsView(
             '#app-content',
             async () => {
@@ -3503,7 +3524,7 @@
 
       window._renderLeaderboardDrawerContent = async () => {
         try {
-          const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=425.0');
+          const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=426.0');
           await renderLeaderboardView('#leaderboard-drawer-content', {
             onUserChange: async () => {
               updateHeaderUser();
@@ -3521,7 +3542,7 @@
         window._explicitCardsOpened = false;
         window._trainingRoundJustCompleted = false;
         setTimeout(() => {
-          lazyMod('./components/modals/PrizePodiumModal.js?v=425.0')
+          lazyMod('./components/modals/PrizePodiumModal.js?v=426.0')
             .then((m) => m.initPrizePodiumListener())
             .catch(() => {});
         }, 1500);

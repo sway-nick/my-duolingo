@@ -2,11 +2,11 @@ import {
   getTenseConstructionsStrings,
   getMicroRulesStrings,
   TENSE_CONSTRUCTIONS_I18N,
-} from './grammarUiTranslations.js?v=425.0';
+} from './grammarUiTranslations.js?v=426.0';
 import {
   TENSE_CONSTRUCTIONS,
   getLocalizedTenseConstruction,
-} from './tenseConstructionsData.js?v=425.0';
+} from './tenseConstructionsData.js?v=426.0';
 import {
   speakTextInLangAsync,
   stopAllAudio,
@@ -14,24 +14,24 @@ import {
   triggerHaptic,
   playSuccessSound,
   playErrorSound,
-} from '../../services/audioService.js?v=425.0';
-import { addWeeklyXP, getUserProgress } from '../../services/api.js?v=425.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=425.0';
-import AdService from '../../services/adService.js?v=425.0';
-import { isProActive, getTestLearnedCount, PRO_LIMITS } from '../../services/proState.js?v=425.0';
-import { ProService } from '../../services/proService.js?v=425.0';
-import { getProStrings } from '../../services/proI18n.js?v=425.0';
-import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=425.0';
-import { getTenseAuxGuide, getPresentPerfectBeenToNote, getContinuousStativeNote } from './tenseAuxGuideData.js?v=425.0';
-import { getRelatedMicroRulesForTense, getCrossLinkStrings } from './crossLinksMap.js?v=425.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=425.0';
+} from '../../services/audioService.js?v=426.0';
+import { addWeeklyXP, getUserProgress } from '../../services/api.js?v=426.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=426.0';
+import AdService from '../../services/adService.js?v=426.0';
+import { isProActive, getTestLearnedCount, PRO_LIMITS } from '../../services/proState.js?v=426.0';
+import { ProService } from '../../services/proService.js?v=426.0';
+import { getProStrings } from '../../services/proI18n.js?v=426.0';
+import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=426.0';
+import { getTenseAuxGuide, getPresentPerfectBeenToNote, getContinuousStativeNote } from './tenseAuxGuideData.js?v=426.0';
+import { getRelatedMicroRulesForTense, getCrossLinkStrings } from './crossLinksMap.js?v=426.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=426.0';
 import {
   getPassiveMatrixStrings,
   PASSIVE_ASPECT_HEADERS,
   PASSIVE_ROW_BADGES,
   PASSIVE_MATRIX_CELLS,
   PASSIVE_EXTRAS,
-} from './passiveMatrixData.js?v=425.0';
+} from './passiveMatrixData.js?v=426.0';
 
 export { TENSE_CONSTRUCTIONS_I18N, getTenseConstructionsStrings };
 

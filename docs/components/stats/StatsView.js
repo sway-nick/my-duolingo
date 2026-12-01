@@ -1,8 +1,8 @@
-import { getUserStats, toggleFavoriteApi, getUserFavorites, isWordMastered, getUserProgress } from '../../services/api.js?v=425.0';
-import { getCurrentUser } from '../../services/authService.js?v=425.0';
-import { speakWord, preloadWordAudio } from '../../services/audioService.js?v=425.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=425.0';
-import { getLevelMatrixStrings, loadPassedCefrExams } from '../favorites/levelMatrixData.js?v=425.0';
+import { getUserStats, toggleFavoriteApi, getUserFavorites, isWordMastered, getUserProgress } from '../../services/api.js?v=426.0';
+import { getCurrentUser } from '../../services/authService.js?v=426.0';
+import { speakWord, preloadWordAudio } from '../../services/audioService.js?v=426.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=426.0';
+import { getLevelMatrixStrings, loadPassedCefrExams } from '../favorites/levelMatrixData.js?v=426.0';
 
 function getCategoryMeta(catName) {
   const name = String(catName || '').toLowerCase().trim();

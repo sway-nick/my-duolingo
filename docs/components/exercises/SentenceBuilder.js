@@ -1,5 +1,5 @@
-import AudioService from '../../services/audioService.js?v=425.0';
-import { t } from '../../services/i18n.js?v=425.0';
+import AudioService from '../../services/audioService.js?v=426.0';
+import { t } from '../../services/i18n.js?v=426.0';
 
 export function renderSentenceBuilder(container, exerciseData, onComplete) {
     container.innerHTML = '';

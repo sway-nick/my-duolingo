@@ -1,7 +1,7 @@
-import { getUserFavorites, toggleFavoriteApi } from './api.js?v=425.0';
-import { getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=425.0';
-import { isProActive } from './proState.js?v=425.0';
-import { getPairWordKeys } from './confusablePairsData.js?v=425.0';
+import { getUserFavorites, toggleFavoriteApi } from './api.js?v=426.0';
+import { getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=426.0';
+import { isProActive } from './proState.js?v=426.0';
+import { getPairWordKeys } from './confusablePairsData.js?v=426.0';
 
 const STORAGE_KEY_CUSTOM_COLLECTIONS = 'myduo_custom_collections';
 const STORAGE_KEY_ACTIVE_COLLECTION = 'myduo_active_collection_id';

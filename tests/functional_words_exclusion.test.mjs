@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // Mock localStorage for Node test runner
 const storage = new Map();
@@ -11,6 +13,8 @@ global.localStorage = {
 };
 
 import {
+  isIrregularVerbWord,
+  isPatternWord,
   isExcludedFromConveyor,
   FUNCTIONAL_GRAMMAR_WORDS,
   getQueueForCards,
@@ -149,4 +153,94 @@ test('Conveyor batch composition: 5 new words + 3 oldest favorites + 2 oldest ma
   };
   const remainingCardsQueue = getQueueForCards(categoryWords, cardsProgress, favorites);
   assert.strictEqual(remainingCardsQueue.length, 0, 'Cards queue should close once 5 new words are picked');
+});
+
+test('Irregular verbs exclusion: never enter regular conveyor queues, Quiz distractors, Pairs padding, or regular category progression', () => {
+  const irrGo = { id: 1952, word: 'go went gone', category: 'Irregular verbs', zipf: 7.0 };
+  const irrFreeze = { id: 741, word: 'freeze froze frozen', category: 'Irregular verbs', zipf: 5.5 };
+  const regWord1 = { id: 100, word: 'bread', category: 'Elementary', zipf: 6.0 };
+  const regWord2 = { id: 101, word: 'water', category: 'Elementary', zipf: 6.1 };
+
+  assert.strictEqual(isIrregularVerbWord(irrGo), true);
+  assert.strictEqual(isIrregularVerbWord(irrFreeze), true);
+  assert.strictEqual(isIrregularVerbWord(regWord1), false);
+
+  assert.strictEqual(isExcludedFromConveyor(irrGo), true, 'go went gone must be excluded from regular conveyor');
+  assert.strictEqual(isExcludedFromConveyor(irrFreeze), true, 'freeze froze frozen must be excluded from regular conveyor');
+  assert.strictEqual(isExcludedFromConveyor(regWord1), false);
+
+  const mixedWords = [irrGo, irrFreeze, regWord1, regWord2];
+  const progress = {
+    1952: { mastered: true, lastReviewedAt: 100 },
+    741: { mastered: false, lastReviewedAt: 50 },
+  };
+  const favorites = ['741', '1952'];
+
+  const cardsQ = getQueueForCards(mixedWords, {}, favorites);
+  assert.deepStrictEqual(cardsQ.map((w) => w.id), [101, 100], 'getQueueForCards must exclude irregular verbs');
+
+  const batch = prepareTrainingBatch(mixedWords, progress, favorites);
+  assert.strictEqual(batch.some((w) => w.id === 1952 || w.id === 741), false, 'prepareTrainingBatch must never include irregular verbs even when favorited or mastered');
+  assert.deepStrictEqual(batch.map((w) => w.id), [101, 100]);
+
+  const trainingCardSrc = fs.readFileSync(path.resolve('frontend/components/training/TrainingCard.js'), 'utf8');
+  assert.ok(
+    trainingCardSrc.includes('isIrregularVerbWord') &&
+    trainingCardSrc.includes('!isIrregularPractice && isIrregularVerbWord(w)') &&
+    trainingCardSrc.includes('isIrregularPairs'),
+    'TrainingCard must isolate irregular verbs in Quiz distractors and Pairs padding'
+  );
+
+  const indexHtmlSrc = fs.readFileSync(path.resolve('frontend/index.html'), 'utf8');
+  assert.ok(
+    indexHtmlSrc.includes("const CANONICAL_CATEGORY_ORDER = ['Elementary', 'Intermediate', 'Advanced']") &&
+    indexHtmlSrc.includes("openCollectionCardsHandler('irregular_verbs_packs')") &&
+    indexHtmlSrc.includes('allWords.filter((w) => !isIrregularVerbWord(w) &&'),
+    'index.html must exclude irregular verbs from regular category sequence and redirect irregular category selection to irregular_verbs_packs'
+  );
+
+  const levelMatrixSrc = fs.readFileSync(path.resolve('frontend/components/favorites/levelMatrixData.js'), 'utf8');
+  assert.ok(
+    levelMatrixSrc.includes("otherCat.includes('irregular') || otherCat.includes('pattern')"),
+    'levelMatrixData.js buildVocabQuestion must skip irregular verbs and patterns when sampling distractors'
+  );
+});
+
+test('Pattern isolation: excluded from regular/mixed conveyor rounds, Quiz distractors, Pairs padding & auto progression, while explicit Pattern course works', () => {
+  const pat1 = { id: 1, word: 'interested in', category: 'Pattern', zipf: 6.5 };
+  const pat2 = { id: 2, word: 'good at', category: 'Pattern', zipf: 6.4 };
+  const reg1 = { id: 100, word: 'bread', category: 'Elementary', zipf: 6.0 };
+  const reg2 = { id: 101, word: 'water', category: 'Elementary', zipf: 6.1 };
+
+  assert.strictEqual(isPatternWord(pat1), true);
+  assert.strictEqual(isPatternWord(pat2), true);
+  assert.strictEqual(isPatternWord(reg1), false);
+
+  const mixed = [pat1, pat2, reg1, reg2];
+  const progress = {
+    1: { mastered: true, lastReviewedAt: 100 },
+    2: { mastered: false, lastReviewedAt: 50 },
+  };
+  const favorites = ['1', '2'];
+
+  const cardsMixed = getQueueForCards(mixed, {}, favorites);
+  assert.deepStrictEqual(cardsMixed.map((w) => w.id), [101, 100], 'Mixed getQueueForCards must exclude Pattern entries');
+
+  const batchMixed = prepareTrainingBatch(mixed, progress, favorites);
+  assert.strictEqual(batchMixed.some((w) => w.id === 1 || w.id === 2), false, 'Mixed prepareTrainingBatch must never include Pattern entries');
+  assert.deepStrictEqual(batchMixed.map((w) => w.id), [101, 100]);
+
+  const purePatternPool = [pat1, pat2];
+  const cardsPat = getQueueForCards(purePatternPool, {}, []);
+  assert.deepStrictEqual(cardsPat.map((w) => w.id), [1, 2], 'Pure Pattern course must still queue Pattern entries in Cards');
+  const batchPat = prepareTrainingBatch(purePatternPool, {}, []);
+  assert.deepStrictEqual(batchPat.map((w) => w.id), [1, 2], 'Pure Pattern course must still train Pattern entries');
+
+  const trainingCardSrc = fs.readFileSync(path.resolve('frontend/components/training/TrainingCard.js'), 'utf8');
+  assert.ok(
+    trainingCardSrc.includes('isPatternWord') &&
+    trainingCardSrc.includes('!isPatternPractice && isPatternWord(w)') &&
+    trainingCardSrc.includes('isPatternPairs'),
+    'TrainingCard must isolate Pattern entries in Quiz distractors and Pairs padding'
+  );
 });

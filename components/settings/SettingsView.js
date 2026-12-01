@@ -1,17 +1,17 @@
-import { getUserSettings, saveUserSettings, getWords, getIsoWeekKey } from '../../services/api.js?v=425.0';
-import { getCurrentUser, logoutUser, getUserAvatar, saveUserAvatar, removeUserAvatar, compressAndCropAvatar, getEffectiveUserId } from '../../services/authService.js?v=425.0';
-import { renderAuthModal } from '../auth/AuthModal.js?v=425.0';
-import { applyTheme, getSavedTheme, showToast } from '../layout/AppLayout.js?v=425.0';
-import { speakWord, setSavedVoiceAccent, getSavedVoiceAccent, isAudioMuted, setSavedSilentMode, playSuccessSound, isSfxMuted, setSavedSfxMuted, isCategoryAudioDownloaded, isVoicePackDownloaded } from '../../services/audioService.js?v=425.0';
-import { renderAvatarPickerModal } from './AvatarPickerModal.js?v=425.0';
-import { t, getInterfaceLanguage, setInterfaceLanguage, ensureLocaleLoaded } from '../../services/i18n.js?v=425.0';
-import { SUPPORTED_LOCALES, getLocaleDisplayName } from '../../config/locales.js?v=425.0';
-import { deleteCurrentUserAccount, getSiteStatsSummaryFirestore, getGa4CountryReportFirestore } from '../../services/firebase.js?v=425.0';
-import { openPrivacyModal } from '../modals/PrivacyModal.js?v=425.0';
-import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=425.0';
-import { ProService } from '../../services/proService.js?v=425.0';
-import { getProStrings } from '../../services/proI18n.js?v=425.0';
-import { getFreeShieldsLeft, isProActive, isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=425.0';
+import { getUserSettings, saveUserSettings, getWords, getIsoWeekKey } from '../../services/api.js?v=426.0';
+import { getCurrentUser, logoutUser, getUserAvatar, saveUserAvatar, removeUserAvatar, compressAndCropAvatar, getEffectiveUserId } from '../../services/authService.js?v=426.0';
+import { renderAuthModal } from '../auth/AuthModal.js?v=426.0';
+import { applyTheme, getSavedTheme, showToast } from '../layout/AppLayout.js?v=426.0';
+import { speakWord, setSavedVoiceAccent, getSavedVoiceAccent, isAudioMuted, setSavedSilentMode, playSuccessSound, isSfxMuted, setSavedSfxMuted, isCategoryAudioDownloaded, isVoicePackDownloaded } from '../../services/audioService.js?v=426.0';
+import { renderAvatarPickerModal } from './AvatarPickerModal.js?v=426.0';
+import { t, getInterfaceLanguage, setInterfaceLanguage, ensureLocaleLoaded } from '../../services/i18n.js?v=426.0';
+import { SUPPORTED_LOCALES, getLocaleDisplayName } from '../../config/locales.js?v=426.0';
+import { deleteCurrentUserAccount, getSiteStatsSummaryFirestore, getGa4CountryReportFirestore } from '../../services/firebase.js?v=426.0';
+import { openPrivacyModal } from '../modals/PrivacyModal.js?v=426.0';
+import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=426.0';
+import { ProService } from '../../services/proService.js?v=426.0';
+import { getProStrings } from '../../services/proI18n.js?v=426.0';
+import { getFreeShieldsLeft, isProActive, isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=426.0';
 
 if (typeof window !== 'undefined') {
   window.openWidgetConfigBottomSheet = openWidgetConfigBottomSheet;

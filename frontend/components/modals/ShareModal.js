@@ -1,4 +1,4 @@
-import { t } from '../../services/i18n.js?v=425.0';
+import { t } from '../../services/i18n.js?v=426.0';
 
 /**
  * Show a quick toast notification

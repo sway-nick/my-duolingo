@@ -1,5 +1,5 @@
-import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=425.0';
-import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=425.0';
+import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=426.0';
+import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=426.0';
 import { 
   syncLeaderboardScoreFirestore, 
   commitXpDeltaFirestore,
@@ -27,10 +27,10 @@ import {
   updateUserSessionSummaryFirestore,
   loadFullUserDataFirestore,
   mergeWordProgressEntry
-} from './firebase.js?v=425.0';
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=425.0';
-import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=425.0';
-import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=425.0';
+} from './firebase.js?v=426.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=426.0';
+import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=426.0';
+import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=426.0';
 
 async function getHealth() {
   return { success: true, status: 'ok', engine: 'firebase' };
@@ -3365,9 +3365,22 @@ const FUNCTIONAL_GRAMMAR_WORDS = new Set([
   'in', 'at', 'into', 'on', 'upon', 'of', 'from', 'for', 'with', 'by', 'than', 'as'
 ]);
 
+function isIrregularVerbWord(w) {
+  if (!w) return false;
+  const cat = String(w.category || '').toLowerCase().trim();
+  return cat.includes('irregular');
+}
+
+function isPatternWord(w) {
+  if (!w) return false;
+  const cat = String(w.category || '').toLowerCase().trim();
+  return cat.includes('pattern');
+}
+
 function isExcludedFromConveyor(w) {
   if (!w) return true;
   if (w.excludeFromTraining === true) return true;
+  if (isIrregularVerbWord(w)) return true;
   const cleanWord = String(w.word || '').toLowerCase().trim();
   return FUNCTIONAL_GRAMMAR_WORDS.has(cleanWord);
 }
@@ -3376,16 +3389,19 @@ function getQueueForCards(words, progress, favorites = null) {
   if (!words || words.length === 0) return [];
   const favs = favorites !== null ? favorites : (typeof getUserFavorites === 'function' ? getUserFavorites() : []);
   const favSet = new Set((favs || []).map(String));
+  const allowPattern = words.every((w) => isPatternWord(w));
 
   // Count unmastered words already accepted into the learning batch this round
   const pickedInRound = words.filter((w) => {
     if (isExcludedFromConveyor(w)) return false;
+    if (!allowPattern && isPatternWord(w)) return false;
     const p = progress[w.id] || progress[String(w.id)];
     return !favSet.has(String(w.id)) && p && p.roundCardsDone === true && !isWordMastered(p);
   });
 
   const totalUnmastered = words.filter((w) => {
     if (isExcludedFromConveyor(w)) return false;
+    if (!allowPattern && isPatternWord(w)) return false;
     const p = progress[w.id] || progress[String(w.id)];
     return !favSet.has(String(w.id)) && (!p || !isWordMastered(p));
   });
@@ -3400,6 +3416,7 @@ function getQueueForCards(words, progress, favorites = null) {
   // Candidate unmastered words that have NOT yet been accepted
   const candidates = words.filter((w) => {
     if (isExcludedFromConveyor(w)) return false;
+    if (!allowPattern && isPatternWord(w)) return false;
     const p = progress[w.id] || progress[String(w.id)];
     if (favSet.has(String(w.id))) return false;
     if (p && isWordMastered(p)) return false;
@@ -3416,6 +3433,7 @@ function prepareTrainingBatch(categoryWords, userProgress, favorites = [], picke
   if (!categoryWords || categoryWords.length === 0) return [];
 
   const favSet = new Set((favorites || []).map(String));
+  const allowPattern = categoryWords.every((w) => isPatternWord(w));
 
   // 1. Gather up to 5 base words (ONLY NEW / UNMASTERED words, NEVER Favorites!):
   let baseWords = [];
@@ -3425,6 +3443,7 @@ function prepareTrainingBatch(categoryWords, userProgress, favorites = [], picke
     // Filter out any word that is in favorites or already mastered
     const candidateNewWords = categoryWords.filter((w) => {
       if (isExcludedFromConveyor(w)) return false;
+      if (!allowPattern && isPatternWord(w)) return false;
       const p = userProgress[w.id] || userProgress[String(w.id)];
       return !favSet.has(String(w.id)) && (!p || !isWordMastered(p));
     });
@@ -3467,7 +3486,7 @@ function prepareTrainingBatch(categoryWords, userProgress, favorites = [], picke
 
   // Word pool for review words (favorites and mastered):
   // STRICTLY within categoryWords! Words from other categories must NEVER be mixed into the conveyor.
-  const reviewWordPool = categoryWords.filter((w) => !isExcludedFromConveyor(w));
+  const reviewWordPool = categoryWords.filter((w) => !isExcludedFromConveyor(w) && (allowPattern || !isPatternWord(w)));
 
   // 2. Pick up to 3 oldest Favorites (LRU by lastReviewedAt / lastPracticed ascending)
   let injectedFavs = [];
@@ -5629,9 +5648,11 @@ export {
   saveUserNote,
   submitSurveyFeedbackApi,
   syncProToLeaderboard,
+  isIrregularVerbWord,
+  isPatternWord,
   isExcludedFromConveyor,
   applyRemoteVocabularyUpdates,
   FUNCTIONAL_GRAMMAR_WORDS,
 };
 
-export { getWordTranslation, getWordNotes } from './i18n.js?v=425.0';
+export { getWordTranslation, getWordNotes } from './i18n.js?v=426.0';

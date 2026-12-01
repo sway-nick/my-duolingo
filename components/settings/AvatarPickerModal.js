@@ -1,5 +1,5 @@
-﻿import { VECTOR_AVATARS, saveUserAvatar, getUserAvatar, getEffectiveUserId, compressAndCropAvatar } from '../../services/authService.js?v=425.0';
-import { t } from '../../services/i18n.js?v=425.0';
+﻿import { VECTOR_AVATARS, saveUserAvatar, getUserAvatar, getEffectiveUserId, compressAndCropAvatar } from '../../services/authService.js?v=426.0';
+import { t } from '../../services/i18n.js?v=426.0';
 
 function renderAvatarPickerModal(onAvatarSelected = () => {}) {
   // Remove existing modal if any

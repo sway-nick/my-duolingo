@@ -22,13 +22,13 @@ import {
   updateMediaSessionStatus,
   primeAudioForAutoplay,
   triggerHaptic,
-} from '../../services/audioService.js?v=425.0';
-import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=425.0';
-import { getProStrings } from '../../services/proI18n.js?v=425.0';
+} from '../../services/audioService.js?v=426.0';
+import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=426.0';
+import { getProStrings } from '../../services/proI18n.js?v=426.0';
 import {
   isCustomKeyboardEnabled,
   renderEnglishKeyboard,
-} from './EnglishKeyboard.js?v=425.0';
+} from './EnglishKeyboard.js?v=426.0';
 import {
   saveProgress,
   toggleFavoriteApi,
@@ -41,13 +41,16 @@ import {
   transcribeAudio,
   transcribePingAudio,
   getLoadedWordsSnapshot,
-} from '../../services/api.js?v=425.0';
-import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=425.0';
-import { AdService } from '../../services/adService.js?v=425.0';
-import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=425.0';
+  isExcludedFromConveyor,
+  isIrregularVerbWord,
+  isPatternWord,
+} from '../../services/api.js?v=426.0';
+import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=426.0';
+import { AdService } from '../../services/adService.js?v=426.0';
+import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=426.0';
 export { isNumericQuizWord };
-import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=425.0';
-import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=425.0';
+import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=426.0';
+import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=426.0';
 
 const _sanitizedCategoryCache = new Map();
 function sanitizeCategory(cat) {
@@ -520,9 +523,11 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
 
   let cardsBadgeText = '';
   if (isCardsMode && !isFavPractice) {
-    const catWords = (selectedCategory === 'All' || !selectedCategory)
-      ? (allWords || [])
-      : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory));
+    const catWords = (
+      selectedCategory === 'All' || !selectedCategory
+        ? (allWords || [])
+        : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory))
+    ).filter((w) => !isExcludedFromConveyor(w));
     const favList = getUserFavorites() || [];
     const favSet = new Set(favList.map(String));
 
@@ -905,6 +910,14 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
         (window._activePracticeCollectionId === 'numbers' || window._activePracticeCollectionId === 'ordinal_numbers')
       );
       const currentIsNumeric = isNumericQuizWord(currentWord, currentTransText);
+      const isIrregularPractice = Boolean(
+        isIrregularVerbWord(currentWord) ||
+        (isFavPractice && typeof window !== 'undefined' && /^(irregular_|pack_)/.test(String(window._activePracticeCollectionId || '')))
+      );
+      const isPatternPractice = Boolean(
+        isPatternWord(currentWord) ||
+        (!isFavPractice && sanitizeCategory(selectedCategory).toLowerCase().includes('pattern'))
+      );
 
       const seenIds = new Set([currentIdStr]);
       const seenWords = new Set([currentWordText]);
@@ -913,6 +926,10 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
 
       function isValidCandidate(w) {
         if (!w) return false;
+        if (!isIrregularPractice && isIrregularVerbWord(w)) return false;
+        if (isIrregularPractice && !isIrregularVerbWord(w)) return false;
+        if (!isPatternPractice && isPatternWord(w)) return false;
+        if (isPatternPractice && !isPatternWord(w)) return false;
         const idStr = String(w.id);
         if (seenIds.has(idStr)) return false;
         const wText = String(w.word || '').toLowerCase().trim();
@@ -1481,10 +1498,29 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       const favList = getUserFavorites() || [];
       const favSet = new Set(favList.map(String));
       const userProgress = getUserProgress() || {};
+      const isIrregularPairs = Boolean(
+        roundWords.some((w) => isIrregularVerbWord(w)) ||
+        (isFavPractice && typeof window !== 'undefined' && /^(irregular_|pack_)/.test(String(window._activePracticeCollectionId || '')))
+      );
+      const isPatternPairs = Boolean(
+        roundWords.some((w) => isPatternWord(w)) ||
+        (!isFavPractice && sanitizeCategory(selectedCategory).toLowerCase().includes('pattern'))
+      );
 
-      const categoryWords = (selectedCategory === 'All' || !selectedCategory)
-        ? (allWords || [])
-        : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory));
+      const useAllRegularFallback =
+        selectedCategory === 'All' ||
+        !selectedCategory ||
+        (isFavPractice && sanitizeCategory(selectedCategory).toLowerCase().includes('pattern'));
+
+      const categoryWords = isIrregularPairs
+        ? (allWords || []).filter((w) => isIrregularVerbWord(w))
+        : isPatternPairs
+          ? (allWords || []).filter((w) => isPatternWord(w))
+          : (
+              useAllRegularFallback
+                ? (allWords || [])
+                : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory))
+            ).filter((w) => !isExcludedFromConveyor(w) && !isIrregularVerbWord(w) && !isPatternWord(w));
 
       // A) Избранные слова категории, которых еще нет в раунде (от самых старых к новым)
       const candidateFavs = categoryWords.filter((w) => favSet.has(String(w.id)) && !usedIds.has(String(w.id)));
@@ -2654,9 +2690,11 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       await saveProgress(currentWord.id, true, 'cards_learn', { isFavPractice });
       if (!isFavPractice) {
         const freshProg = getUserProgress();
-        const catWords = (selectedCategory === 'All' || !selectedCategory)
-          ? (allWords || [])
-          : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory));
+        const catWords = (
+          selectedCategory === 'All' || !selectedCategory
+            ? (allWords || [])
+            : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory))
+        ).filter((w) => !isExcludedFromConveyor(w));
         const favList = getUserFavorites();
         const favSet = new Set(favList.map(String));
         const totalUnmastered = catWords.filter((w) => {
@@ -2687,9 +2725,11 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       setTimeout(() => {
         if (!isFavPractice) {
           const freshProg = getUserProgress();
-          const catWords = (selectedCategory === 'All' || !selectedCategory)
-            ? (allWords || [])
-            : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory));
+          const catWords = (
+            selectedCategory === 'All' || !selectedCategory
+              ? (allWords || [])
+              : (allWords || []).filter((w) => sanitizeCategory(w.category) === sanitizeCategory(selectedCategory))
+          ).filter((w) => !isExcludedFromConveyor(w));
           const favList = getUserFavorites();
           const favSet = new Set(favList.map(String));
           const remainingCandidates = catWords.filter((w) => {

@@ -3,10 +3,10 @@ import { HostBridge, MapId } from '../types/game.types';
 export const BASE_MUSIC_GAIN = 0.16;
 const DUCK_MULTIPLIER = 0.25;
 
-type LeadInstrument = 'flute' | 'ocarina' | 'oud' | 'celesta';
-type ArpInstrument = 'lute' | 'harp' | 'oud_arp' | 'chime';
-type DrumType = 'folk' | 'water' | 'darbuka' | 'snow';
-type VoiceKind = LeadInstrument | 'lute' | 'harp' | 'pad';
+type LeadInstrument = 'flute' | 'ocarina' | 'oud' | 'celesta' | 'accordion' | 'marimba';
+type ArpInstrument = 'lute' | 'harp' | 'oud_arp' | 'chime' | 'oompah' | 'banjo_chop';
+type DrumType = 'folk' | 'water' | 'darbuka' | 'snow' | 'polka' | 'western';
+type VoiceKind = LeadInstrument | 'lute' | 'harp' | 'pad' | 'banjo';
 
 export type MusicTrackId = 'meadow' | 'river' | 'canyon' | 'frost';
 
@@ -25,6 +25,7 @@ function midi(n: number): number {
 }
 
 const N = {
+  A2: 45,
   Bb2: 46,
   C3: 48,
   D3: 50,
@@ -122,29 +123,29 @@ export const MAP_MUSIC_TRACKS: Record<MusicTrackId, MusicTrackSpec> = {
   },
   canyon: {
     id: 'canyon',
-    bpm: 118,
-    leadInst: 'oud',
-    arpInst: 'oud_arp',
-    drumType: 'darbuka',
+    bpm: 142,
+    leadInst: 'marimba',
+    arpInst: 'banjo_chop',
+    drumType: 'western',
     chords: [
-      [N.D3, N.A3, N.D4, N.Fs4],
-      [N.Eb3, N.Bb3, N.Eb4, N.G4],
-      [N.D3, N.A3, N.D4, N.Fs4],
-      [N.C3, N.G3, N.C4, N.Eb4],
-      [N.D3, N.A3, N.D4, N.Fs4],
-      [N.Bb2, N.F3, N.Bb3, N.D4],
-      [N.Eb3, N.Bb3, N.Eb4, N.G4],
-      [N.D3, N.A3, N.D4, N.Fs4],
+      [N.G3, N.D4, N.G4, N.B4, N.D5],
+      [N.C4, N.G3, N.E4, N.G4, N.C5],
+      [N.G3, N.D4, N.G4, N.B4, N.D5],
+      [N.D4, N.A3, N.Fs4, N.A4, N.D5],
+      [N.G3, N.D4, N.G4, N.B4, N.D5],
+      [N.C4, N.G3, N.E4, N.G4, N.C5],
+      [N.D4, N.A3, N.Fs4, N.A4, N.D5],
+      [N.G3, N.D4, N.G4, N.B4, N.D5],
     ],
     lead: [
-      [0, N.D5, 2], [2, N.Fs5, 1], [3, N.G5, 2], [5, N.Fs5, 1], [6, N.Eb5, 2],
-      [8, N.G5, 2], [10, N.Eb5, 2], [12, N.D5, 2], [14, N.Bb4, 2],
-      [16, N.D5, 2], [18, N.Eb5, 1], [19, N.Fs5, 2], [21, N.A5, 3],
-      [24, N.G5, 2], [26, N.Eb5, 2], [28, N.C5, 2], [30, N.D5, 2],
-      [32, N.Fs5, 2], [34, N.G5, 1], [35, N.A5, 2], [37, N.Bb5, 2], [39, N.A5, 1],
-      [40, N.G5, 2], [42, N.Fs5, 2], [44, N.D5, 4],
-      [48, N.Eb5, 2], [50, N.G5, 2], [52, N.Fs5, 2], [54, N.Eb5, 2],
-      [56, N.D5, 3], [59, N.Eb5, 1], [60, N.D5, 4],
+      [0, N.B4, 1], [1, N.D5, 1], [2, N.G5, 2], [4, N.E5, 1], [5, N.D5, 1], [6, N.B4, 2],
+      [8, N.C5, 1], [9, N.E5, 1], [10, N.G5, 2], [12, N.E5, 2], [14, N.C5, 2],
+      [16, N.D5, 1], [17, N.B4, 1], [18, N.G4, 2], [20, N.B4, 1], [21, N.D5, 1], [22, N.G5, 2],
+      [24, N.Fs5, 2], [26, N.E5, 1], [27, N.D5, 1], [28, N.A4, 2], [30, N.D5, 2],
+      [32, N.G5, 2], [34, N.G5, 1], [35, N.A5, 1], [36, N.B5, 2], [38, N.G5, 2],
+      [40, N.E5, 1], [41, N.G5, 1], [42, N.C6, 2], [44, N.A5, 2], [46, N.G5, 2],
+      [48, N.Fs5, 1], [49, N.G5, 1], [50, N.A5, 2], [52, N.Fs5, 1], [53, N.E5, 1], [54, N.D5, 2],
+      [56, N.G5, 2], [58, N.D5, 1], [59, N.B4, 1], [60, N.G5, 3], [63, N.D5, 1],
     ],
   },
   frost: {
@@ -453,9 +454,10 @@ export class MusicService {
     const chord = track.chords[bar];
 
     // 1. Lead voice
+    const leadGate = track.leadInst === 'marimba' ? 0.8 : track.leadInst === 'accordion' ? 0.82 : 0.94;
     for (const [noteStep, nMidi, lenSteps] of track.lead) {
       if (noteStep === s) {
-        this.playVoice(track.leadInst, midi(nMidi), t, lenSteps * stepDur * 0.94);
+        this.playVoice(track.leadInst, midi(nMidi), t, lenSteps * stepDur * leadGate);
       }
     }
 
@@ -476,6 +478,18 @@ export class MusicService {
         const idx = stepInBar === 0 ? 1 : stepInBar === 3 ? 2 : 3;
         this.playVoice('lute', midi(chord[idx % chord.length]), t, stepDur * 1.3, 0.14);
       }
+    } else if (track.arpInst === 'banjo_chop') {
+      if (stepInBar === 2 || stepInBar === 6) {
+        for (const c of chord.slice(2)) {
+          this.playVoice('banjo', midi(c), t, stepDur * 0.68, 0.065);
+        }
+      }
+    } else if (track.arpInst === 'oompah') {
+      if (stepInBar === 2 || stepInBar === 6) {
+        for (const c of chord.slice(2)) {
+          this.playVoice('accordion', midi(c), t, stepDur * 0.72, 0.055);
+        }
+      }
     } else if (track.arpInst === 'chime') {
       if (stepInBar === 0) {
         for (const c of chord) {
@@ -488,7 +502,24 @@ export class MusicService {
     }
 
     // 3. Warm Bass
-    if (track.drumType === 'darbuka') {
+    if (track.drumType === 'western') {
+      if (stepInBar === 0 || stepInBar === 4 || stepInBar === 7) {
+        const raw =
+          stepInBar === 4
+            ? chord[1] - 12
+            : stepInBar === 7
+              ? chord[0] - 5
+              : chord[0] - 12;
+        const bNote = raw < 43 ? raw + 12 : raw;
+        this.playBass(midi(bNote), t, stepDur * (stepInBar === 7 ? 0.75 : 1.45), 0.2);
+      }
+    } else if (track.drumType === 'polka') {
+      if (stepInBar === 0 || stepInBar === 4) {
+        const raw = (stepInBar === 0 ? chord[0] : chord[1]) - 12;
+        const bNote = raw < 43 ? raw + 12 : raw;
+        this.playBass(midi(bNote), t, stepDur * 1.45, 0.2);
+      }
+    } else if (track.drumType === 'darbuka') {
       if (stepInBar === 0 || stepInBar === 3 || stepInBar === 4 || stepInBar === 6) {
         this.playBass(midi(chord[0] - 12), t, stepDur * (stepInBar === 4 ? 1.5 : 1.1), 0.18);
       }
@@ -569,6 +600,84 @@ export class MusicService {
       g.connect(dest);
       osc.start(t);
       osc.stop(t + Math.max(0.22, dur + 0.04));
+    } else if (kind === 'marimba') {
+      const vol = gainOverride ?? 0.22;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      const g2 = ctx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, t);
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 4, t);
+
+      g1.gain.setValueAtTime(0.0001, t);
+      g1.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.14, dur * 1.15));
+
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(vol * 0.35, t + 0.005);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+
+      osc1.connect(g1);
+      g1.connect(dest);
+      osc2.connect(g2);
+      g2.connect(dest);
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + Math.max(0.18, dur * 1.25));
+      osc2.stop(t + 0.12);
+    } else if (kind === 'banjo') {
+      const vol = gainOverride ?? 0.08;
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(2800, t);
+      flt.frequency.exponentialRampToValueAtTime(650, t + Math.max(0.06, dur));
+
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.06, dur));
+
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(dest);
+      osc.start(t);
+      osc.stop(t + Math.max(0.09, dur + 0.02));
+    } else if (kind === 'accordion') {
+      const vol = gainOverride ?? 0.17;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(freq, t);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 1.004, t);
+
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(2400, t);
+      flt.Q.value = 1.2;
+
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.setValueAtTime(vol * 0.85, t + Math.max(0.02, dur * 0.72));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.06, dur));
+
+      osc1.connect(flt);
+      osc2.connect(flt);
+      flt.connect(g);
+      g.connect(dest);
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + Math.max(0.09, dur + 0.03));
+      osc2.stop(t + Math.max(0.09, dur + 0.03));
     } else if (kind === 'celesta') {
       const vol = gainOverride ?? 0.18;
       const osc1 = ctx.createOscillator();
@@ -659,6 +768,19 @@ export class MusicService {
     } else if (type === 'snow') {
       if (stepInBar === 0) this.kick(t, 95, 42, 0.12);
       if (stepInBar === 4) this.shaker(t, 0.018);
+    } else if (type === 'western') {
+      if (stepInBar === 0 || stepInBar === 4) this.kick(t, 145, 52, 0.16, 0.11);
+      if (stepInBar === 2 || stepInBar === 6) this.shaker(t, 0.065, 2900);
+      if (stepInBar === 1 || stepInBar === 3 || stepInBar === 5 || stepInBar === 7) {
+        this.kick(t, 920, 760, 0.045, 0.03);
+      }
+    } else if (type === 'polka') {
+      if (stepInBar === 0 || stepInBar === 4) this.kick(t, 155, 55, 0.17, 0.12);
+      if (stepInBar === 2 || stepInBar === 6) {
+        this.kick(t, 280, 130, 0.07, 0.06);
+        this.shaker(t, 0.055);
+      }
+      if (stepInBar % 2 === 1) this.shaker(t, 0.024);
     }
   }
 
@@ -680,7 +802,7 @@ export class MusicService {
     osc.stop(t + len + 0.03);
   }
 
-  private shaker(t: number, vol: number): void {
+  private shaker(t: number, vol: number, freq = 6200): void {
     const ctx = this.ctx;
     const dest = this.dryBus;
     if (!ctx || !dest || !this.noiseBuf) return;
@@ -688,7 +810,7 @@ export class MusicService {
     src.buffer = this.noiseBuf;
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.value = 6200;
+    bp.frequency.value = freq;
     bp.Q.value = 2.0;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);

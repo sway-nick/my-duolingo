@@ -594,7 +594,7 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
 
   // Verify 4th bottom dock button & drawer tab
   assert.ok(indexHtml.includes('id = \'hub-games-fab\'') || indexHtml.includes("id = 'hub-games-fab'") || indexHtml.includes("gamesBtn.id = 'hub-games-fab'"), 'Bottom dock must include #hub-games-fab');
-  assert.ok(indexHtml.includes("tabName === 'games'") && indexHtml.includes("lazyMod('./games/index.js?v=425.0')"), 'index.html must lazy load games/index.js on Games tab');
+  assert.ok(indexHtml.includes("tabName === 'games'") && indexHtml.includes("lazyMod('./games/index.js?v="), 'index.html must lazy load games/index.js on Games tab');
   assert.ok(
     indexHtml.includes('awardGlobalXp:') && indexHtml.includes('addWeeklyXP(safeDelta') && indexHtml.includes('updateHeaderUser()'),
     'hostBridge must expose awardGlobalXp wired to addWeeklyXP & updateHeaderUser with positive guard'

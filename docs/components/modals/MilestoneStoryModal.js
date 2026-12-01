@@ -1,12 +1,12 @@
-import { isProActive } from '../../services/proState.js?v=425.0';
-import { ProService } from '../../services/proService.js?v=425.0';
-import { getStoryStrings } from './storyTranslations.js?v=425.0';
-import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=425.0';
-import { speakWord } from '../../services/audioService.js?v=425.0';
-import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=425.0';
-import { AdService } from '../../services/adService.js?v=425.0';
-import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=425.0';
-import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=425.0';
+import { isProActive } from '../../services/proState.js?v=426.0';
+import { ProService } from '../../services/proService.js?v=426.0';
+import { getStoryStrings } from './storyTranslations.js?v=426.0';
+import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=426.0';
+import { speakWord } from '../../services/audioService.js?v=426.0';
+import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=426.0';
+import { AdService } from '../../services/adService.js?v=426.0';
+import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=426.0';
+import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=426.0';
 
 export const MILESTONE_STORIES = {
   "0": {

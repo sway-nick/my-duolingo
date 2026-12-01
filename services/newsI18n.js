@@ -1,7 +1,7 @@
 // Daily News UI translations for ALL 36 supported locales in English Breakfast.
 // Note: News article body itself is always in English (LTR); UI chrome and word translations use the user's locale.
 
-import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=425.0';
+import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=426.0';
 
 const DEFAULT_EN = {
   tileTitle: 'Daily News',

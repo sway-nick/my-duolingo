@@ -1,24 +1,24 @@
 // CEFR Level Readiness Matrix (A1–C1) & Comprehensive Certification Exams
 // Covers all 36 supported locales (+ pt-br and es-mx regional aliases).
 
-import { PREPOSITIONS_GROUPS } from './prepositionsData.js?v=425.0';
-import { PRONOUNS_GROUPS, PRONOUNS_MATRIX } from './pronounsData.js?v=425.0';
-import { getPronounMatrixLabel } from './GrammarReferenceView.js?v=425.0';
-import { CONJUNCTIONS_SECTIONS } from './conjunctionsData.js?v=425.0';
-import { IRREGULAR_VERB_PACKS, groupIrregularVerbsByPack } from './irregularVerbsPacksData.js?v=425.0';
-import { TENSE_CONSTRUCTIONS } from './tenseConstructionsData.js?v=425.0';
-import { MICRO_RULES } from './microRulesData.js?v=425.0';
-import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=425.0';
-import { WORD_ORDER_TILES_BY_RULE_ID, CEFR_WORD_ORDER_TILES_BY_LEVEL } from './wordOrderTilesData.js?v=425.0';
-import { getRelatedMicroRulesForTense } from './crossLinksMap.js?v=425.0';
-import { getCollectionWords, getCollectionTitle } from '../../services/collectionsService.js?v=425.0';
-import { getUserProgress, isWordMastered, isExcludedFromConveyor } from '../../services/api.js?v=425.0';
-import { getWordTranslation } from '../../services/i18n.js?v=425.0';
+import { PREPOSITIONS_GROUPS } from './prepositionsData.js?v=426.0';
+import { PRONOUNS_GROUPS, PRONOUNS_MATRIX } from './pronounsData.js?v=426.0';
+import { getPronounMatrixLabel } from './GrammarReferenceView.js?v=426.0';
+import { CONJUNCTIONS_SECTIONS } from './conjunctionsData.js?v=426.0';
+import { IRREGULAR_VERB_PACKS, groupIrregularVerbsByPack } from './irregularVerbsPacksData.js?v=426.0';
+import { TENSE_CONSTRUCTIONS } from './tenseConstructionsData.js?v=426.0';
+import { MICRO_RULES } from './microRulesData.js?v=426.0';
+import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=426.0';
+import { WORD_ORDER_TILES_BY_RULE_ID, CEFR_WORD_ORDER_TILES_BY_LEVEL } from './wordOrderTilesData.js?v=426.0';
+import { getRelatedMicroRulesForTense } from './crossLinksMap.js?v=426.0';
+import { getCollectionWords, getCollectionTitle } from '../../services/collectionsService.js?v=426.0';
+import { getUserProgress, isWordMastered, isExcludedFromConveyor } from '../../services/api.js?v=426.0';
+import { getWordTranslation } from '../../services/i18n.js?v=426.0';
 import {
   CEFR_LEVEL_PROFILE_I18N,
   getCefrLevelProfile,
   CEFR_EXAM_TOPICS,
-} from './cefrExamBankData.js?v=425.0';
+} from './cefrExamBankData.js?v=426.0';
 
 const STORAGE_KEY_CEFR_PASSED = 'myduo_cefr_exams_passed';
 const STORAGE_KEY_MICRORULES_DONE = 'myduo_microrules_done';
@@ -4690,6 +4690,8 @@ function buildVocabQuestion(wordsPool, allPool, lang, s, block, idx) {
     const seen = new Set([ans.toLowerCase()]);
     const distractors = [];
     for (const other of shuffleArray(allPool)) {
+      const otherCat = String(other?.category || '').toLowerCase();
+      if (otherCat.includes('irregular') || otherCat.includes('pattern')) continue;
       const tr = String(getWordTranslation(other, lang) || other.translation || '').trim();
       if (!tr || seen.has(tr.toLowerCase())) continue;
       seen.add(tr.toLowerCase());

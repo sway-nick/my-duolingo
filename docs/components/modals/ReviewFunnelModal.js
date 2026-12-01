@@ -1,5 +1,5 @@
-import { handleFeedbackClick } from '../layout/AppLayout.js?v=425.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=425.0';
+import { handleFeedbackClick } from '../layout/AppLayout.js?v=426.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=426.0';
 
 export const REVIEW_TRANSLATIONS = {
   en: {

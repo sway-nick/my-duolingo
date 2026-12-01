@@ -1,4 +1,4 @@
-﻿import { StorageService } from '../services/storageService.js?v=425.0';
+﻿import { StorageService } from '../services/storageService.js?v=426.0';
 
 export function renderSettings(container) {
     if (!container) return;
