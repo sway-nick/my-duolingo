@@ -1,0 +1,1 @@
+var e=null;async function r(n,o){t(),e=(await import("./dist/word-defense.bundle.js")).mountWordDefense(n,o)}function u(){return e&&typeof e.handleBackButton=="function"?e.handleBackButton():!1}function t(){if(e){try{e.unmount()}catch(n){console.error("[Games] Failed to unmount cleanly:",n)}e=null}}export{u as handleGamesBackButton,r as mountGamesTab,t as unmountGamesTab};

@@ -196,8 +196,14 @@ function build() {
     if (fs.existsSync(p)) fs.unlinkSync(p);
   });
 
-  // 0.05. Validate JavaScript syntax of all frontend JS files and inline <script> tags in frontend/index.html
+  // 0.03. Build isolated Games module (TypeScript + PixiJS v8 -> frontend/games/)
   const { execSync } = require('child_process');
+  const buildGamesScript = path.join(__dirname, 'build_games.mjs');
+  if (fs.existsSync(buildGamesScript)) {
+    execSync(`node "${buildGamesScript}"`, { stdio: 'inherit' });
+  }
+
+  // 0.05. Validate JavaScript syntax of all frontend JS files and inline <script> tags in frontend/index.html
   function validateAllJsSyntax(dir) {
     for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, f.name);
@@ -270,6 +276,7 @@ function build() {
     fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
+        if (entry.name === 'dist' || entry.name === 'node_modules') return;
         normalizeVersionsInDir(fullPath);
       } else if (/\.(js|html)$/.test(entry.name)) {
         let content = fs.readFileSync(fullPath, 'utf8');
@@ -329,6 +336,9 @@ function build() {
   copyRecursiveSync('./frontend/components', './components');
   copyRecursiveSync('./frontend/services', './services');
   copyRecursiveSync('./frontend/config', './config');
+  if (fs.existsSync('./frontend/games')) {
+    copyRecursiveSync('./frontend/games', './games');
+  }
   copyRecursiveSync('./frontend/assets', './assets');
   cleanStaleAssetsInRoot('./assets');
   if (fs.existsSync('./assets/css/main.css')) {

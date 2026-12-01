@@ -236,6 +236,16 @@ export function prepareAndroidAssets() {
         walkAndMinifyJs(fullPath);
       } else if (entry.isFile() && entry.name.endsWith('.js')) {
         expectedJsRels.add(rel);
+        const destPath = path.join(androidFrontendDir, rel);
+        fs.mkdirSync(path.dirname(destPath), { recursive: true });
+        if (rel.startsWith('games/dist/')) {
+          fs.copyFileSync(fullPath, destPath);
+          const sz = fs.statSync(fullPath).size;
+          jsFileCount++;
+          jsRawBytes += sz;
+          jsMinBytes += sz;
+          continue;
+        }
         const rawCode = fs.readFileSync(fullPath, 'utf8');
         const result = esbuild.transformSync(rawCode, {
           loader: 'js',
@@ -247,8 +257,6 @@ export function prepareAndroidAssets() {
           minifyIdentifiers: true,
           legalComments: 'none',
         });
-        const destPath = path.join(androidFrontendDir, rel);
-        fs.mkdirSync(path.dirname(destPath), { recursive: true });
         fs.writeFileSync(destPath, result.code, 'utf8');
         jsFileCount++;
         jsRawBytes += Buffer.byteLength(rawCode, 'utf8');

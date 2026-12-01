@@ -223,9 +223,9 @@
     </style>
 
     <script type="module">
-      import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=425.0';
+      import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=425.0';
       import { getRecentWeekKeys } from './services/weekKey.js?v=425.0';
-      import { speakWord, preloadWordAudio, playFanfareSound, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted } from './services/audioService.js?v=425.0';
+      import { speakWord, preloadWordAudio, playFanfareSound, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=425.0';
       import { getCurrentUser, isGuestLimitReached, incrementGuestTrainingCount, GUEST_WORD_LIMIT, getEffectiveUserId } from './services/authService.js?v=425.0';
       import { renderAppLayout, updateHeaderUser, updateMondayTickerTabVisibility } from './components/layout/AppLayout.js?v=425.0';
       import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getCategoryDetails, getCategoryVoiceModalStrings, ensureLocaleLoaded } from './services/i18n.js?v=425.0';
@@ -236,7 +236,7 @@
       import { AdService } from './services/adService.js?v=425.0';
       import { ProService } from './services/proService.js?v=425.0';
       import { resolveVideoUrl, syncRemoteVideos } from './services/videoService.js?v=425.0';
-      import { recordSiteVisitFirestore } from './services/firebase.js?v=425.0';
+      import { recordSiteVisitFirestore, saveUserGameDataFirestore, loadUserGameDataFirestore } from './services/firebase.js?v=425.0';
       import { isWeb100WordsLimitReached, showWebPlayStoreFunnelModal, renderWebLimitCard, incrementWebTrainedCount } from './components/modals/WebPlayStoreFunnelModal.js?v=425.0';
 
       const _lazyCache = new Map();
@@ -1850,10 +1850,31 @@
               });
             });
 
+            const gamesBtn = document.createElement('button');
+            gamesBtn.type = 'button';
+            gamesBtn.id = 'hub-games-fab';
+            gamesBtn.className = 'hub-dock-btn';
+            const gamesLabel = t('games') || 'Games';
+            gamesBtn.setAttribute('aria-label', gamesLabel);
+            gamesBtn.title = gamesLabel;
+            gamesBtn.innerHTML = '<svg class="hub-dock-icon-img" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v4h3V3h2v4h4V3h2v4h3V3h2v7l-2 2v9H5v-9l-2-2V3z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>';
+            gamesBtn.addEventListener('click', () => {
+              removeHubFloatingFabs();
+              if (window.trackEvent) {
+                window.trackEvent('hub_games_fab_click', { locale: getInterfaceLanguage() });
+              }
+              if (typeof window.setActiveTab === 'function') {
+                window.setActiveTab('games');
+              } else {
+                renderTab('games');
+              }
+            });
+
             removeHubFloatingFabs();
             fabsWrap.appendChild(smartBtn);
             fabsWrap.appendChild(cefrBtn);
             fabsWrap.appendChild(fabBtn);
+            fabsWrap.appendChild(gamesBtn);
             document.body.appendChild(fabsWrap);
           }
 
@@ -3314,6 +3335,10 @@
           window._activePracticeCollectionId = null;
           window._activePracticeCollectionTitle = null;
         }
+        if (activeTab === 'games' && tabName !== 'games') {
+          try { window._unmountGamesTab?.(); } catch (_) {}
+        }
+
         activeTab = tabName;
         window._activeTab = tabName;
         if (window.trackScreen) {
@@ -3406,6 +3431,51 @@
             favoriteIds: Array.from(favoriteIds),
             onFavoriteToggle: handleFavoriteToggle,
           });
+        } else if (tabName === 'games') {
+          const [gamesMod, kbMod] = await Promise.all([
+            lazyMod('./games/index.js?v=425.0'),
+            lazyMod('./components/training/EnglishKeyboard.js?v=425.0'),
+          ]);
+          window._unmountGamesTab = gamesMod.unmountGamesTab;
+          window._handleGamesBackButton = gamesMod.handleGamesBackButton;
+          const hostBridge = {
+            getWords: () => allWords || [],
+            getFavorites: () => Array.from(favoriteIds || []),
+            getUserProgress,
+            isWordMastered,
+            isWordLearning,
+            isExcludedFromConveyor,
+            getUserSettings: () => userSettings,
+            getInterfaceLanguage,
+            getWordTranslation,
+            isSfxMuted,
+            triggerHaptic,
+            speakWord: (w) => { try { speakWord(w); } catch (_) {} },
+            getEffectiveUserId,
+            getCurrentUser,
+            saveCloudGameData: saveUserGameDataFirestore,
+            loadCloudGameData: loadUserGameDataFirestore,
+            renderEnglishKeyboard: kbMod.renderEnglishKeyboard,
+            isCustomKeyboardEnabled: kbMod.isCustomKeyboardEnabled,
+            trackScreen: window.trackScreen,
+            trackEvent: window.trackEvent,
+            awardGlobalXp: (delta) => {
+              const safeDelta = Math.max(0, Math.floor(Number(delta) || 0));
+              if (safeDelta <= 0) return;
+              try {
+                addWeeklyXP(safeDelta, getEffectiveUserId());
+                updateHeaderUser();
+              } catch (_) {}
+            },
+            onExitToApp: () => {
+              if (typeof window.setActiveTab === 'function') {
+                window.setActiveTab('training');
+              } else {
+                renderTab('training');
+              }
+            },
+          };
+          await gamesMod.mountGamesTab(content, hostBridge);
         } else if (tabName === 'settings') {
           const { renderSettingsView } = await lazyMod('./components/settings/SettingsView.js?v=425.0');
           await renderSettingsView(
@@ -3631,6 +3701,7 @@
               { tab: 'dictionary', key: 'dictionary' },
               { tab: 'favorites', key: 'favorites' },
               { tab: 'stats', key: 'stats' },
+              { tab: 'games', key: 'games' },
               { tab: 'settings', key: 'settings' }
             ];
             tabsDef.forEach(({ tab, key }) => {
@@ -3820,6 +3891,13 @@
               if (lbDrawer) lbDrawer.classList.remove('open');
               if (drawerOverlay) drawerOverlay.classList.remove('open');
               return true;
+            }
+
+            // Priority 1.5: If inside Games tab, let active game handle Pause / Word Modal / Menu Back
+            if (activeTab === 'games' && typeof window._handleGamesBackButton === 'function') {
+              if (window._handleGamesBackButton()) {
+                return true;
+              }
             }
 
             // Priority 2: Close any open modal dialogs or overlays
@@ -4036,6 +4114,8 @@
           }
           return;
         }
+
+        if (activeTab === 'games') return;
 
         const hubCard = document.querySelector('.empty-state-card');
         if (!hubCard) return;

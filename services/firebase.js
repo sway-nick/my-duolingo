@@ -1889,6 +1889,58 @@ export async function saveUserAchievementsFirestore(userId, achievementsObj) {
   }
 }
 
+/**
+ * Persists isolated mini-game progress under /users/{uid}/data/{docId}
+ * (strictly separated from learning progress and XP).
+ */
+export async function saveUserGameDataFirestore(userId, docId, payloadObj) {
+  if (!userId || !docId || !payloadObj || typeof payloadObj !== 'object') return false;
+  const uid = getEffectiveFirestoreUid(userId);
+  if (!uid) return false;
+  const safeDoc = String(docId).replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeDoc) return false;
+  try {
+    const headers = getAuthHeaders();
+    const jsonStr = JSON.stringify(payloadObj);
+    if (jsonStr.length > 850000) return false;
+    const url = getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data/${encodeURIComponent(safeDoc)}?updateMask.fieldPaths=progressJson&updateMask.fieldPaths=updatedAt`);
+    const body = {
+      fields: {
+        progressJson: { stringValue: jsonStr },
+        updatedAt: { integerValue: String(Date.now()) }
+      }
+    };
+    const res = await firestoreFetch(url, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(body)
+    });
+    return Boolean(res && res.ok !== false);
+  } catch {
+    return false;
+  }
+}
+
+export async function loadUserGameDataFirestore(userId, docId) {
+  if (!userId || !docId) return null;
+  const uid = getEffectiveFirestoreUid(userId);
+  if (!uid) return null;
+  const safeDoc = String(docId).replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeDoc) return null;
+  try {
+    const headers = getAuthHeaders();
+    const url = getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data/${encodeURIComponent(safeDoc)}`);
+    const res = await firestoreFetch(url, { headers });
+    if (!res || !res.ok) return null;
+    const doc = await res.json().catch(() => null);
+    const jsonStr = doc?.fields?.progressJson?.stringValue;
+    if (!jsonStr || typeof jsonStr !== 'string') return null;
+    return JSON.parse(jsonStr);
+  } catch {
+    return null;
+  }
+}
+
 export async function saveUserCustomWordsFirestore(userId, wordsArray) {
   if (!userId) return;
   const uid = getEffectiveFirestoreUid(userId);

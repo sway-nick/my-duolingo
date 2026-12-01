@@ -338,6 +338,15 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
             </span>
             <span class="drawer-item-text">${t('stats')}</span>
           </button>
+          <button class="nav-tab" data-tab="games" title="${t('games') || 'Games'}">
+            <span class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 3v4h3V3h2v4h4V3h2v4h3V3h2v7l-2 2v9H5v-9l-2-2V3z"></path>
+                <path d="M10 21v-5a2 2 0 0 1 4 0v5"></path>
+              </svg>
+            </span>
+            <span class="drawer-item-text">${t('games') || 'Games'}</span>
+          </button>
           <button type="button" class="drawer-share-action-btn" id="drawer-challenge-btn" title="${t('challenge_menu_item') || 'CHALLENGE'}">
             <span class="tab-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -764,6 +773,7 @@ export function updateDrawerTranslations() {
     { tab: 'dictionary', key: 'dictionary' },
     { tab: 'favorites', key: 'favorites' },
     { tab: 'stats', key: 'stats' },
+    { tab: 'games', key: 'games' },
     { tab: 'settings', key: 'settings' }
   ];
   tabsDef.forEach(({ tab, key }) => {
