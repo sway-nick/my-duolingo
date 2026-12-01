@@ -368,22 +368,33 @@ function getAuthToken() {
   return localStorage.getItem(STORAGE_KEY_TOKEN) || null;
 }
 
+function normalizeAvatarAssetUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  return url.replace(/(assets\/avatars\/avatar_\d+)\.png(\?[^#\s]*)?$/i, '$1.webp$2');
+}
+
 function getUserAvatar(targetUserId) {
   const userId = targetUserId || getEffectiveUserId();
 
   // 1. Direct key for this user
   let saved = localStorage.getItem(`avatar_${userId}`);
   if (saved) {
-    if (saved.startsWith('./assets/avatars/avatar_') && !saved.includes('?v=')) {
-      return `${saved}?v=426.0`;
+    const normalized = normalizeAvatarAssetUrl(saved);
+    if (normalized !== saved) {
+      try {
+        localStorage.setItem(`avatar_${userId}`, normalized);
+      } catch (e) {}
     }
-    return saved;
+    if (normalized.startsWith('./assets/avatars/avatar_') && !normalized.includes('?v=')) {
+      return `${normalized}?v=426.0`;
+    }
+    return normalized;
   }
 
   // 2. Current user session
   const user = getCurrentUser();
   if (user && (user.picture || user.avatar)) {
-    return user.picture || user.avatar;
+    return normalizeAvatarAssetUrl(user.picture || user.avatar);
   }
 
   // 3. Scan any avatar keys in localStorage (e.g. from guest or prior logins)
@@ -393,8 +404,9 @@ function getUserAvatar(targetUserId) {
       if (k && k.startsWith('avatar_')) {
         const val = localStorage.getItem(k);
         if (val && val.length > 5) {
-          localStorage.setItem(`avatar_${userId}`, val);
-          return val;
+          const normalized = normalizeAvatarAssetUrl(val);
+          localStorage.setItem(`avatar_${userId}`, normalized);
+          return normalized;
         }
       }
     }
@@ -410,8 +422,9 @@ function getUserAvatar(targetUserId) {
           const list = JSON.parse(raw);
           const me = list.find((item) => String(item.userId) === String(userId) || (user && item.name === user.name));
           if (me && me.avatar) {
-            localStorage.setItem(`avatar_${userId}`, me.avatar);
-            return me.avatar;
+            const normalized = normalizeAvatarAssetUrl(me.avatar);
+            localStorage.setItem(`avatar_${userId}`, normalized);
+            return normalized;
           }
         }
       }
@@ -423,20 +436,21 @@ function getUserAvatar(targetUserId) {
 
 function saveUserAvatar(userId, base64Data) {
   const id = userId || getEffectiveUserId();
-  if (!base64Data) {
+  const normalized = normalizeAvatarAssetUrl(base64Data);
+  if (!normalized) {
     localStorage.removeItem(`avatar_${id}`);
   } else {
-    localStorage.setItem(`avatar_${id}`, base64Data);
+    localStorage.setItem(`avatar_${id}`, normalized);
   }
   if (currentUser && String(currentUser.id) === String(id)) {
-    currentUser.avatar = base64Data || '';
+    currentUser.avatar = normalized || '';
     try {
       localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
     } catch (e) {}
   }
 
   try {
-    window.dispatchEvent(new CustomEvent('myduo:avatar_changed', { detail: { userId: id, avatar: base64Data } }));
+    window.dispatchEvent(new CustomEvent('myduo:avatar_changed', { detail: { userId: id, avatar: normalized } }));
   } catch (e) {}
 
   // Direct Firestore cloud sync: strictly for authenticated users only
@@ -451,8 +465,8 @@ function saveUserAvatar(userId, base64Data) {
     const xp = Number(localStorage.getItem(`xp_${id}_${wKey}`) || 0);
 
     const fsUid = (user.firebaseUid && !user.firebaseUid.includes('_')) ? user.firebaseUid : user.id;
-    saveUserProfileFirestore(fsUid, { avatar: base64Data || '', name: userName }).catch(() => {});
-    syncLeaderboardScoreFirestore(fsUid, wKey, xp, userName, base64Data || '').catch(() => {});
+    saveUserProfileFirestore(fsUid, { avatar: normalized || '', name: userName }).catch(() => {});
+    syncLeaderboardScoreFirestore(fsUid, wKey, xp, userName, normalized || '').catch(() => {});
   } catch (err) {}
 }
 
@@ -499,7 +513,7 @@ function compressAndCropAvatar(file, size = 128) {
   });
 }
 
-const VECTOR_AVATARS = Array.from({ length: 16 }, (_, i) => `./assets/avatars/avatar_${i + 1}.png?v=426.0`);
+const VECTOR_AVATARS = Array.from({ length: 16 }, (_, i) => `./assets/avatars/avatar_${i + 1}.webp?v=426.0`);
 
 export {
   getCurrentUser,
@@ -518,5 +532,6 @@ export {
   removeUserAvatar,
   compressAndCropAvatar,
   getDeterministicUserId,
+  normalizeAvatarAssetUrl,
   VECTOR_AVATARS,
 };

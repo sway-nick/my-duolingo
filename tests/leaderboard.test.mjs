@@ -448,3 +448,39 @@ test('11. getTimeUntilMonthEnd calculates accurate countdown to 1st of next mont
   assert.equal(tEnd.hours, 1);
 });
 
+test('12. Built-in avatars use existing .webp assets and auto-heal legacy .png URLs', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { VECTOR_AVATARS, normalizeAvatarAssetUrl, getUserAvatar } = await import('../frontend/services/authService.js');
+
+  assert.equal(VECTOR_AVATARS.length, 16);
+  for (const avPath of VECTOR_AVATARS) {
+    assert.ok(avPath.includes('.webp'), `Avatar must use .webp: ${avPath}`);
+    assert.equal(avPath.includes('.png'), false, `Avatar must not reference deleted .png: ${avPath}`);
+    const rel = avPath.split('?')[0].replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.resolve('frontend', rel)), `Missing avatar file frontend/${rel}`);
+  }
+
+  assert.equal(
+    normalizeAvatarAssetUrl('./assets/avatars/avatar_5.png?v=425.0'),
+    './assets/avatars/avatar_5.webp?v=425.0'
+  );
+  assert.equal(
+    normalizeAvatarAssetUrl('https://example.com/photo.png'),
+    'https://example.com/photo.png'
+  );
+
+  // Saved legacy .png avatar auto-heals on read and persists .webp back to localStorage
+  storage.clear();
+  localStorage.setItem('avatar_guest', './assets/avatars/avatar_7.png?v=410.0');
+  const healed = getUserAvatar('guest');
+  assert.equal(healed, './assets/avatars/avatar_7.webp?v=410.0');
+  assert.equal(localStorage.getItem('avatar_guest'), './assets/avatars/avatar_7.webp?v=410.0');
+
+  const lbSrc = fs.readFileSync(path.resolve('frontend/components/leaderboard/LeaderboardView.js'), 'utf8');
+  assert.ok(
+    lbSrc.includes('normalizeAvatarAssetUrl(url.trim())'),
+    'LeaderboardView sanitizeAvatarUrl must normalize legacy .png avatar URLs'
+  );
+});
+

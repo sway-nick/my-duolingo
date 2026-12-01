@@ -199,8 +199,18 @@ function build() {
   // 0.03. Build isolated Games module (TypeScript + PixiJS v8 -> frontend/games/)
   const { execSync } = require('child_process');
   const buildGamesScript = path.join(__dirname, 'build_games.mjs');
+  const hasEsbuild = fs.existsSync(path.join(__dirname, '../node_modules/esbuild'));
   if (fs.existsSync(buildGamesScript)) {
-    execSync(`node "${buildGamesScript}"`, { stdio: 'inherit' });
+    if (hasEsbuild) {
+      execSync(`node "${buildGamesScript}"`, { stdio: 'inherit' });
+    } else if (
+      fs.existsSync(path.join(__dirname, '../frontend/games/dist/word-defense.bundle.js')) &&
+      fs.existsSync(path.join(__dirname, '../frontend/games/index.js'))
+    ) {
+      console.log('ℹ️ Skipping build_games.mjs (esbuild not installed; reusing prebuilt frontend/games/).');
+    } else {
+      throw new Error('❌ BUILD FAILED: esbuild is not installed and prebuilt frontend/games/ bundles are missing!');
+    }
   }
 
   // 0.05. Validate JavaScript syntax of all frontend JS files and inline <script> tags in frontend/index.html

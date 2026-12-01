@@ -1,4 +1,4 @@
-import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken } from './authService.js?v=426.0';
+import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken, normalizeAvatarAssetUrl } from './authService.js?v=426.0';
 import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=426.0';
 import { 
   syncLeaderboardScoreFirestore, 
@@ -1390,7 +1390,7 @@ function addWeeklyXP(delta, userId = null, weekKey = null) {
   // Sync to backend asynchronously via atomic commit increment
   const user = getCurrentUser();
   const userName = user && user.name ? user.name : (t('lead_guest_name') || 'Guest');
-  const avatar = localStorage.getItem(`avatar_${uId}`) || (user && user.avatar) || '';
+  const avatar = normalizeAvatarAssetUrl(localStorage.getItem(`avatar_${uId}`) || (user && user.avatar) || '');
 
   if (effectiveDelta !== 0) {
     commitXpDeltaFirestore(getFirestoreUserId(uId), wKey, effectiveDelta, userName, avatar).catch(() => {});

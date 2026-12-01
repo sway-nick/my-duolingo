@@ -1,6 +1,6 @@
 import { getLeaderboard, getCachedLeaderboard, getIsoWeekKey, formatCompactXp } from '../../services/api.js?v=426.0';
 import { getRecentWeekKeys, getTimeUntilMonthEnd } from '../../services/weekKey.js?v=426.0';
-import { getCurrentUser, getUserAvatar } from '../../services/authService.js?v=426.0';
+import { getCurrentUser, getUserAvatar, normalizeAvatarAssetUrl } from '../../services/authService.js?v=426.0';
 import { renderAuthModal } from '../auth/AuthModal.js?v=426.0';
 import { t, getInterfaceLanguage } from '../../services/i18n.js?v=426.0';
 import { isEmailVerified, sendEmailVerification, checkAndRefreshEmailVerification } from '../../services/firebase.js?v=426.0';
@@ -96,7 +96,7 @@ function escapeHtml(str) {
 
 function sanitizeAvatarUrl(url) {
   if (!url || typeof url !== 'string') return '';
-  const trimmed = url.trim();
+  const trimmed = normalizeAvatarAssetUrl(url.trim());
   // Only allow valid safe URL protocols and relative asset paths
   if (/^(https?:\/\/|\.\/|\/|assets\/|data:image\/)/i.test(trimmed)) {
     return escapeHtml(trimmed);
