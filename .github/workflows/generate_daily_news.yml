@@ -10,6 +10,8 @@ on:
     - cron: '17 5 * * *'
     - cron: '37 8 * * *'
     - cron: '43 12 * * *'
+    # Western-hemisphere slot (15:31 UTC = 09:31 MX, 10:31 US/CO/PE, 12:31 AR/CL/BR) for same-day editions
+    - cron: '31 15 * * *'
   workflow_dispatch:
     inputs:
       force_countries:

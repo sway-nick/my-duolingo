@@ -11,6 +11,7 @@ import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -41,6 +42,14 @@ import android.net.Uri;
 import android.provider.Settings;
 import android.webkit.WebView;
 import com.getcapacitor.WebViewListener;
+import com.google.android.play.core.appupdate.AppUpdateInfo;
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
+import com.google.android.play.core.install.InstallStateUpdatedListener;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.InstallStatus;
+import com.google.android.play.core.install.model.UpdateAvailability;
 import com.google.firebase.analytics.FirebaseAnalytics;
 
 public class MainActivity extends BridgeActivity {
@@ -50,6 +59,9 @@ public class MainActivity extends BridgeActivity {
     private long lastBackPressTime = 0;
     private GoogleSignInClient googleSignInClient;
     private ActivityResultLauncher<Intent> googleSignInLauncher;
+    private AppUpdateManager appUpdateManager;
+    private ActivityResultLauncher<IntentSenderRequest> appUpdateLauncher;
+    private InstallStateUpdatedListener appUpdateInstallListener;
     private TextToSpeech tts;
     private boolean ttsInitialized = false;
     private Runnable pendingTtsAction;
@@ -129,6 +141,7 @@ public class MainActivity extends BridgeActivity {
         setupAnalyticsBridge();
         setupOcrBridge();
         lockWebViewTextZoom();
+        setupInAppUpdates();
 
         if (bridge != null) {
             bridge.addWebViewListener(new WebViewListener() {
@@ -298,9 +311,68 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void setupInAppUpdates() {
+        try {
+            appUpdateLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartIntentSenderForResult(),
+                result -> {}
+            );
+            appUpdateManager = AppUpdateManagerFactory.create(this);
+            appUpdateInstallListener = state -> {
+                try {
+                    if (state != null && state.installStatus() == InstallStatus.DOWNLOADED && appUpdateManager != null) {
+                        appUpdateManager.completeUpdate();
+                    }
+                } catch (Exception ignored) {}
+            };
+            appUpdateManager.registerListener(appUpdateInstallListener);
+            appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+                try {
+                    if (isFinishing() || isDestroyed() || info == null) return;
+                    if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                        if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
+                            appUpdateManager.startUpdateFlowForResult(
+                                info,
+                                appUpdateLauncher,
+                                AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                            );
+                        } else if (info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                            appUpdateManager.startUpdateFlowForResult(
+                                info,
+                                appUpdateLauncher,
+                                AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                            );
+                        }
+                    }
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
+
+    private void resumeInAppUpdateIfNeeded() {
+        try {
+            if (appUpdateManager == null || appUpdateLauncher == null) return;
+            appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+                try {
+                    if (isFinishing() || isDestroyed() || info == null) return;
+                    if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                        appUpdateManager.completeUpdate();
+                    } else if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                        appUpdateManager.startUpdateFlowForResult(
+                            info,
+                            appUpdateLauncher,
+                            AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                        );
+                    }
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        resumeInAppUpdateIfNeeded();
         WidgetDataManager.setAppInForeground(true);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         lockWebViewTextZoom();
@@ -539,6 +611,12 @@ public class MainActivity extends BridgeActivity {
                 tts.shutdown();
             } catch (Exception ignored) {}
             tts = null;
+        }
+        if (appUpdateManager != null && appUpdateInstallListener != null) {
+            try {
+                appUpdateManager.unregisterListener(appUpdateInstallListener);
+            } catch (Exception ignored) {}
+            appUpdateInstallListener = null;
         }
         super.onDestroy();
     }

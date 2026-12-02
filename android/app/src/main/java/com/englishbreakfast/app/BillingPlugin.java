@@ -1,0 +1,623 @@
+package com.englishbreakfast.app;
+
+import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.android.billingclient.api.AcknowledgePurchaseParams;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.PurchasesUpdatedListener;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import com.android.billingclient.api.QueryPurchasesParams;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+@CapacitorPlugin(name = "Billing")
+public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
+
+    private BillingClient billingClient;
+    private boolean isConnecting = false;
+    private final List<Runnable> pendingReadyCallbacks = new ArrayList<>();
+    private final List<Runnable> pendingErrorCallbacks = new ArrayList<>();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private volatile int lastSetupResponseCode = BillingClient.BillingResponseCode.OK;
+    private volatile String lastSetupDebugMessage = "";
+    private static final long PENDING_PURCHASE_STALE_MS = 90_000L;
+    private PluginCall pendingPurchaseCall = null;
+    private volatile long pendingPurchaseStartedAtMs = 0L;
+    private ProductDetails cachedProductDetails = null;
+    private String cachedProductId = null;
+
+    private interface ProductDetailsSuccessCallback {
+        void onLoaded(ProductDetails pd);
+    }
+
+    private interface ProductDetailsErrorCallback {
+        void onError(int code, String debugMessage);
+    }
+
+    private synchronized void ensureClient() {
+        if (billingClient == null) {
+            billingClient = BillingClient.newBuilder(getContext())
+                .setListener(this)
+                .enableAutoServiceReconnection()
+                .enablePendingPurchases(
+                    PendingPurchasesParams.newBuilder()
+                        .enableOneTimeProducts()
+                        .build()
+                )
+                .build();
+        }
+    }
+
+    private synchronized void resetClient() {
+        if (pendingPurchaseCall != null) {
+            return;
+        }
+        if (billingClient != null) {
+            try {
+                billingClient.endConnection();
+            } catch (Exception ignored) {}
+            billingClient = null;
+        }
+        isConnecting = false;
+        cachedProductDetails = null;
+        cachedProductId = null;
+    }
+
+    private boolean isRetryableBillingCode(int code) {
+        return code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
+            || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE
+            || code == BillingClient.BillingResponseCode.ERROR
+            || code == BillingClient.BillingResponseCode.NETWORK_ERROR;
+    }
+
+    private void withConnectedClient(Runnable onReady, Runnable onError) {
+        withConnectedClientWithRetry(0, onReady, onError);
+    }
+
+    private void withConnectedClientWithRetry(int attempt, Runnable onReady, Runnable onError) {
+        connectOnce(
+            onReady,
+            () -> {
+                int code = lastSetupResponseCode;
+                if (attempt < 2 && isRetryableBillingCode(code)) {
+                    resetClient();
+                    long delayMs = attempt == 0 ? 400L : 900L;
+                    mainHandler.postDelayed(
+                        () -> withConnectedClientWithRetry(attempt + 1, onReady, onError),
+                        delayMs
+                    );
+                    return;
+                }
+                if (onError != null) {
+                    onError.run();
+                }
+            }
+        );
+    }
+
+    private void connectOnce(Runnable onReady, Runnable onError) {
+        BillingClient client;
+        synchronized (this) {
+            ensureClient();
+            client = billingClient;
+            if (client != null && client.isReady()) {
+                lastSetupResponseCode = BillingClient.BillingResponseCode.OK;
+                lastSetupDebugMessage = "";
+                onReady.run();
+                return;
+            }
+            pendingReadyCallbacks.add(onReady);
+            pendingErrorCallbacks.add(onError);
+            if (isConnecting) {
+                return;
+            }
+            isConnecting = true;
+        }
+
+        if (client == null) {
+            synchronized (this) {
+                isConnecting = false;
+            }
+            if (onError != null) {
+                onError.run();
+            }
+            return;
+        }
+
+        client.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(@NonNull BillingResult billingResult) {
+                List<Runnable> callbacksToRun;
+                int code = billingResult.getResponseCode();
+                boolean ok = code == BillingClient.BillingResponseCode.OK;
+                lastSetupResponseCode = code;
+                lastSetupDebugMessage = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
+                synchronized (BillingPlugin.this) {
+                    isConnecting = false;
+                    callbacksToRun = new ArrayList<>(ok ? pendingReadyCallbacks : pendingErrorCallbacks);
+                    pendingReadyCallbacks.clear();
+                    pendingErrorCallbacks.clear();
+                }
+                for (Runnable r : callbacksToRun) {
+                    try {
+                        r.run();
+                    } catch (Exception ignored) {}
+                }
+            }
+
+            @Override
+            public void onBillingServiceDisconnected() {
+                List<Runnable> callbacksToRun;
+                lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_DISCONNECTED;
+                lastSetupDebugMessage = "Billing service disconnected";
+                synchronized (BillingPlugin.this) {
+                    isConnecting = false;
+                    callbacksToRun = new ArrayList<>(pendingErrorCallbacks);
+                    pendingReadyCallbacks.clear();
+                    pendingErrorCallbacks.clear();
+                }
+                for (Runnable r : callbacksToRun) {
+                    try {
+                        r.run();
+                    } catch (Exception ignored) {}
+                }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void init(PluginCall call) {
+        withConnectedClient(
+            () -> {
+                JSObject ret = new JSObject();
+                ret.put("ready", true);
+                ret.put("responseCode", BillingClient.BillingResponseCode.OK);
+                ret.put("debugMessage", "");
+                ret.put("billingUnavailable", false);
+                call.resolve(ret);
+            },
+            () -> {
+                JSObject ret = new JSObject();
+                ret.put("ready", false);
+                ret.put("responseCode", lastSetupResponseCode);
+                ret.put("debugMessage", lastSetupDebugMessage);
+                ret.put("billingUnavailable", lastSetupResponseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE);
+                call.resolve(ret);
+            }
+        );
+    }
+
+    private void queryProductDetailsWithRetry(
+        String productId,
+        int attempt,
+        ProductDetailsSuccessCallback onSuccess,
+        ProductDetailsErrorCallback onError
+    ) {
+        withConnectedClient(
+            () -> {
+                BillingClient client = billingClient;
+                if (client == null || !client.isReady()) {
+                    if (attempt < 2) {
+                        resetClient();
+                        long delayMs = attempt == 0 ? 450L : 1000L;
+                        mainHandler.postDelayed(
+                            () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
+                            delayMs
+                        );
+                        return;
+                    }
+                    onError.onError(BillingClient.BillingResponseCode.SERVICE_DISCONNECTED, "Billing client not ready");
+                    return;
+                }
+
+                QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(productId)
+                    .setProductType(BillingClient.ProductType.INAPP)
+                    .build();
+                QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+                    .setProductList(Collections.singletonList(product))
+                    .build();
+
+                client.queryProductDetailsAsync(params, (billingResult, productDetailsResult) -> {
+                    List<ProductDetails> productDetailsList = productDetailsResult != null
+                        ? productDetailsResult.getProductDetailsList()
+                        : null;
+                    int code = billingResult.getResponseCode();
+                    String msg = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
+                    if (code == BillingClient.BillingResponseCode.OK
+                        && productDetailsList != null && !productDetailsList.isEmpty()) {
+                        ProductDetails pd = productDetailsList.get(0);
+                        cachedProductDetails = pd;
+                        cachedProductId = productId;
+                        onSuccess.onLoaded(pd);
+                        return;
+                    }
+
+                    if (code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                        onError.onError(code, msg.isEmpty() ? "Billing unavailable" : msg);
+                        return;
+                    }
+
+                    boolean shouldRetry = isRetryableBillingCode(code)
+                        || (code == BillingClient.BillingResponseCode.OK
+                            && (productDetailsList == null || productDetailsList.isEmpty()));
+                    if (attempt < 2 && shouldRetry) {
+                        resetClient();
+                        long delayMs = attempt == 0 ? 450L : 1000L;
+                        mainHandler.postDelayed(
+                            () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
+                            delayMs
+                        );
+                        return;
+                    }
+
+                    onError.onError(code, msg.isEmpty() ? "Empty product details" : msg);
+                });
+            },
+            () -> onError.onError(
+                lastSetupResponseCode,
+                lastSetupDebugMessage.isEmpty() ? "Billing service unavailable" : lastSetupDebugMessage
+            )
+        );
+    }
+
+    @PluginMethod
+    public void getProductDetails(PluginCall call) {
+        String productId = call.getString("productId", "eb_pro_lifetime");
+        queryProductDetailsWithRetry(
+            productId,
+            0,
+            pd -> {
+                JSObject ret = new JSObject();
+                ret.put("productId", pd.getProductId());
+
+                List<ProductDetails.OneTimePurchaseOfferDetails> offerList = pd.getOneTimePurchaseOfferDetailsList();
+                if (offerList == null || offerList.isEmpty()) {
+                    ProductDetails.OneTimePurchaseOfferDetails single = pd.getOneTimePurchaseOfferDetails();
+                    if (single != null) {
+                        offerList = Collections.singletonList(single);
+                    }
+                }
+
+                JSArray offersArr = new JSArray();
+                ProductDetails.OneTimePurchaseOfferDetails primaryOffer = null;
+                if (offerList != null) {
+                    for (ProductDetails.OneTimePurchaseOfferDetails offer : offerList) {
+                        if (offer == null) continue;
+                        if (primaryOffer == null) {
+                            primaryOffer = offer;
+                        }
+                        long priceMicros = offer.getPriceAmountMicros();
+                        Long fullPriceObj = offer.getFullPriceMicros();
+                        long fullPriceMicros = fullPriceObj != null && fullPriceObj > 0 ? fullPriceObj : priceMicros;
+                        int discountPercent = 0;
+                        if (fullPriceMicros > priceMicros && fullPriceMicros > 0) {
+                            discountPercent = (int) Math.round(((double) (fullPriceMicros - priceMicros) / (double) fullPriceMicros) * 100.0);
+                        }
+
+                        JSObject offerObj = new JSObject();
+                        offerObj.put("offerId", offer.getOfferId() != null ? offer.getOfferId() : "");
+                        offerObj.put("offerToken", offer.getOfferToken() != null ? offer.getOfferToken() : "");
+                        offerObj.put("formattedPrice", offer.getFormattedPrice());
+                        offerObj.put("priceMicros", priceMicros);
+                        offerObj.put("fullPriceMicros", fullPriceMicros);
+                        offerObj.put("discountPercent", discountPercent);
+                        offersArr.put(offerObj);
+                    }
+                }
+                if (primaryOffer != null) {
+                    ret.put("formattedPrice", primaryOffer.getFormattedPrice());
+                    ret.put("priceMicros", primaryOffer.getPriceAmountMicros());
+                    ret.put("currency", primaryOffer.getPriceCurrencyCode());
+                    if (primaryOffer.getOfferToken() != null) {
+                        ret.put("offerToken", primaryOffer.getOfferToken());
+                    }
+                }
+                ret.put("offers", offersArr);
+                call.resolve(ret);
+            },
+            (code, msg) -> call.reject("Product details unavailable: " + msg, String.valueOf(code))
+        );
+    }
+
+    @PluginMethod
+    public void purchase(PluginCall call) {
+        String productId = call.getString("productId", "eb_pro_lifetime");
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity unavailable");
+            return;
+        }
+        if (pendingPurchaseCall != null) {
+            long elapsed = System.currentTimeMillis() - pendingPurchaseStartedAtMs;
+            if (elapsed < PENDING_PURCHASE_STALE_MS) {
+                call.reject("Purchase already in progress");
+                return;
+            }
+            PluginCall stale = pendingPurchaseCall;
+            pendingPurchaseCall = null;
+            pendingPurchaseStartedAtMs = 0L;
+            try {
+                JSObject staleRet = new JSObject();
+                staleRet.put("status", "cancelled");
+                staleRet.put("responseCode", BillingClient.BillingResponseCode.USER_CANCELED);
+                staleRet.put("debugMessage", "Previous purchase timed out");
+                stale.resolve(staleRet);
+            } catch (Exception ignored) {}
+        }
+
+        if (cachedProductDetails != null && productId.equals(cachedProductId)) {
+            withConnectedClient(
+                () -> launchFlow(activity, cachedProductDetails, call),
+                () -> {
+                    JSObject ret = new JSObject();
+                    ret.put("status", "error");
+                    ret.put("responseCode", lastSetupResponseCode);
+                    ret.put("debugMessage", lastSetupDebugMessage.isEmpty() ? "Billing service unavailable" : lastSetupDebugMessage);
+                    call.resolve(ret);
+                }
+            );
+            return;
+        }
+
+        queryProductDetailsWithRetry(
+            productId,
+            0,
+            pd -> launchFlow(activity, pd, call),
+            (code, msg) -> {
+                JSObject ret = new JSObject();
+                ret.put("status", "error");
+                ret.put("responseCode", code);
+                ret.put("debugMessage", "Product details unavailable: " + msg);
+                call.resolve(ret);
+            }
+        );
+    }
+
+    private void launchFlow(Activity activity, ProductDetails pd, PluginCall call) {
+        activity.runOnUiThread(() -> {
+            try {
+                BillingClient client = billingClient;
+                if (client == null || !client.isReady()) {
+                    cachedProductDetails = null;
+                    cachedProductId = null;
+                    JSObject ret = new JSObject();
+                    ret.put("status", "error");
+                    ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
+                    ret.put("debugMessage", "Billing client not ready");
+                    call.resolve(ret);
+                    return;
+                }
+
+                BillingFlowParams.ProductDetailsParams.Builder pdParams =
+                    BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd);
+
+                String offerToken = call.getString("offerToken", null);
+                if (offerToken == null || offerToken.isEmpty()) {
+                    List<ProductDetails.OneTimePurchaseOfferDetails> offerList = pd.getOneTimePurchaseOfferDetailsList();
+                    if (offerList != null && !offerList.isEmpty()) {
+                        for (ProductDetails.OneTimePurchaseOfferDetails o : offerList) {
+                            if (o != null && o.getOfferToken() != null && !o.getOfferToken().isEmpty()) {
+                                offerToken = o.getOfferToken();
+                                break;
+                            }
+                        }
+                    }
+                    if ((offerToken == null || offerToken.isEmpty()) && pd.getOneTimePurchaseOfferDetails() != null) {
+                        offerToken = pd.getOneTimePurchaseOfferDetails().getOfferToken();
+                    }
+                }
+                if (offerToken != null && !offerToken.isEmpty()) {
+                    pdParams.setOfferToken(offerToken);
+                }
+
+                BillingFlowParams flowParams = BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(Collections.singletonList(pdParams.build()))
+                    .build();
+
+                pendingPurchaseCall = call;
+                pendingPurchaseStartedAtMs = System.currentTimeMillis();
+                BillingResult result = client.launchBillingFlow(activity, flowParams);
+                int responseCode = result.getResponseCode();
+                if (responseCode != BillingClient.BillingResponseCode.OK) {
+                    pendingPurchaseCall = null;
+                    pendingPurchaseStartedAtMs = 0L;
+                    if (isRetryableBillingCode(responseCode)) {
+                        cachedProductDetails = null;
+                        cachedProductId = null;
+                    }
+                    JSObject ret = new JSObject();
+                    if (responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
+                        ret.put("status", "cancelled");
+                    } else if (responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                        ret.put("status", "already_owned");
+                    } else {
+                        ret.put("status", "error");
+                    }
+                    ret.put("responseCode", responseCode);
+                    ret.put("debugMessage", result.getDebugMessage());
+                    call.resolve(ret);
+                }
+            } catch (Exception e) {
+                pendingPurchaseCall = null;
+                pendingPurchaseStartedAtMs = 0L;
+                JSObject ret = new JSObject();
+                ret.put("status", "error");
+                ret.put("responseCode", -1);
+                ret.put("debugMessage", e.getMessage() != null ? e.getMessage() : "launchBillingFlow exception");
+                call.resolve(ret);
+            }
+        });
+    }
+
+    @Override
+    public void onPurchasesUpdated(@NonNull BillingResult billingResult, @Nullable List<Purchase> purchases) {
+        int code = billingResult.getResponseCode();
+
+        if (code == BillingClient.BillingResponseCode.OK && purchases != null && !purchases.isEmpty()) {
+            JSArray list = new JSArray();
+            JSObject firstRet = null;
+            for (Purchase p : purchases) {
+                JSObject obj = purchaseToJS(p);
+                list.put(obj);
+                if (firstRet == null) {
+                    firstRet = obj;
+                }
+            }
+
+            JSObject eventPayload = new JSObject();
+            eventPayload.put("purchases", list);
+            notifyListeners("purchaseUpdated", eventPayload);
+
+            if (pendingPurchaseCall != null) {
+                PluginCall call = pendingPurchaseCall;
+                pendingPurchaseCall = null;
+                pendingPurchaseStartedAtMs = 0L;
+                JSObject ret = firstRet != null ? firstRet : new JSObject();
+                String state = ret.optString("state", "ERROR");
+                if ("PURCHASED".equals(state)) {
+                    ret.put("status", "purchased");
+                } else if ("PENDING".equals(state)) {
+                    ret.put("status", "pending");
+                } else {
+                    ret.put("status", "error");
+                }
+                ret.put("responseCode", code);
+                call.resolve(ret);
+            }
+            return;
+        }
+
+        if (pendingPurchaseCall != null) {
+            PluginCall call = pendingPurchaseCall;
+            pendingPurchaseCall = null;
+            pendingPurchaseStartedAtMs = 0L;
+            JSObject ret = new JSObject();
+            if (code == BillingClient.BillingResponseCode.USER_CANCELED) {
+                ret.put("status", "cancelled");
+            } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                ret.put("status", "already_owned");
+            } else {
+                ret.put("status", "error");
+            }
+            ret.put("responseCode", code);
+            ret.put("debugMessage", billingResult.getDebugMessage());
+            call.resolve(ret);
+        }
+    }
+
+    @PluginMethod
+    public void queryPurchases(PluginCall call) {
+        withConnectedClient(
+            () -> {
+                BillingClient client = billingClient;
+                if (client == null || !client.isReady()) {
+                    JSObject ret = new JSObject();
+                    ret.put("ok", false);
+                    ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
+                    ret.put("purchases", new JSArray());
+                    call.resolve(ret);
+                    return;
+                }
+                QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
+                    .setProductType(BillingClient.ProductType.INAPP)
+                    .build();
+                client.queryPurchasesAsync(params, (billingResult, purchases) -> {
+                    int code = billingResult.getResponseCode();
+                    boolean ok = code == BillingClient.BillingResponseCode.OK;
+                    JSArray arr = new JSArray();
+                    if (ok && purchases != null) {
+                        for (Purchase p : purchases) {
+                            arr.put(purchaseToJS(p));
+                        }
+                    }
+                    JSObject ret = new JSObject();
+                    ret.put("ok", ok);
+                    ret.put("responseCode", code);
+                    ret.put("purchases", arr);
+                    call.resolve(ret);
+                });
+            },
+            () -> {
+                JSObject ret = new JSObject();
+                ret.put("ok", false);
+                ret.put("responseCode", lastSetupResponseCode);
+                ret.put("purchases", new JSArray());
+                call.resolve(ret);
+            }
+        );
+    }
+
+    @PluginMethod
+    public void acknowledge(PluginCall call) {
+        String token = call.getString("purchaseToken");
+        if (token == null || token.isEmpty()) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            call.resolve(ret);
+            return;
+        }
+        withConnectedClient(
+            () -> {
+                BillingClient client = billingClient;
+                if (client == null || !client.isReady()) {
+                    JSObject ret = new JSObject();
+                    ret.put("ok", false);
+                    call.resolve(ret);
+                    return;
+                }
+                AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
+                    .setPurchaseToken(token)
+                    .build();
+                client.acknowledgePurchase(params, billingResult -> {
+                    JSObject ret = new JSObject();
+                    ret.put("ok", billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK);
+                    call.resolve(ret);
+                });
+            },
+            () -> {
+                JSObject ret = new JSObject();
+                ret.put("ok", false);
+                call.resolve(ret);
+            }
+        );
+    }
+
+    private JSObject purchaseToJS(Purchase p) {
+        JSObject obj = new JSObject();
+        List<String> products = p.getProducts();
+        obj.put("productId", products != null && !products.isEmpty() ? products.get(0) : "");
+        obj.put("purchaseToken", p.getPurchaseToken());
+        obj.put("orderId", p.getOrderId() != null ? p.getOrderId() : "");
+        obj.put("originalJson", p.getOriginalJson());
+        obj.put("signature", p.getSignature());
+        obj.put("acknowledged", p.isAcknowledged());
+        int state = p.getPurchaseState();
+        if (state == Purchase.PurchaseState.PURCHASED) {
+            obj.put("state", "PURCHASED");
+        } else if (state == Purchase.PurchaseState.PENDING) {
+            obj.put("state", "PENDING");
+        } else {
+            obj.put("state", "UNSPECIFIED");
+        }
+        return obj;
+    }
+}

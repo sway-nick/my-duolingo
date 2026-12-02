@@ -1,9 +1,9 @@
-import { getCollectionWords } from '../../services/collectionsService.js?v=427.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=427.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=427.0';
-import { pushNavReturn, navigateWithReturn } from '../../services/navigationStack.js?v=427.0';
-import { getUserProgress, isWordMastered } from '../../services/api.js?v=427.0';
-import { renderNumberAudioTrainerView, NUMBER_AUDIO_ROUND_SIZE } from './NumberAudioTrainerView.js?v=427.0';
+import { getCollectionWords } from '../../services/collectionsService.js?v=428.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=428.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
+import { pushNavReturn, navigateWithReturn } from '../../services/navigationStack.js?v=428.0';
+import { getUserProgress, isWordMastered } from '../../services/api.js?v=428.0';
+import { renderNumberAudioTrainerView, NUMBER_AUDIO_ROUND_SIZE } from './NumberAudioTrainerView.js?v=428.0';
 
 export const NUMBERS_FOLDER_I18N = {
   ar: {

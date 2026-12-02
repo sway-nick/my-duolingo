@@ -1,9 +1,9 @@
-import { ProService } from '../../services/proService.js?v=427.0';
-import { getProStrings } from '../../services/proI18n.js?v=427.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=427.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=427.0';
-import { showToast } from '../layout/AppLayout.js?v=427.0';
-import { isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=427.0';
+import { ProService } from '../../services/proService.js?v=428.0';
+import { getProStrings } from '../../services/proI18n.js?v=428.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
+import { showToast } from '../layout/AppLayout.js?v=428.0';
+import { isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=428.0';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -97,6 +97,10 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           ${escapeHtml(s.pro_buy)}
         </button>
 
+        <button type="button" id="eb-pro-rewarded-btn" class="primary-button" style="display:none;width:100%;min-height:46px;border-radius:12px;font-size:15px;font-weight:800;border:none;cursor:pointer;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 6px 16px rgba(22,163,74,0.35);">
+          🎬 ${escapeHtml(s.pro_rewarded_unlock_btn)}
+        </button>
+
         <button type="button" id="eb-pro-restore-btn" style="width:100%;margin-top:10px;padding:8px;background:none;border:none;color:var(--text-muted,#94a3b8);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;">
           ${escapeHtml(s.pro_restore)}
         </button>
@@ -152,10 +156,34 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
     }
 
     const buyBtn = overlay.querySelector('#eb-pro-buy-btn');
+    const rewardedBtn = overlay.querySelector('#eb-pro-rewarded-btn');
     const restoreBtn = overlay.querySelector('#eb-pro-restore-btn');
 
+    const switchToRewardedFallback = () => {
+      if (buyBtn) buyBtn.style.display = 'none';
+      if (rewardedBtn) rewardedBtn.style.display = 'block';
+      showStatus(s.pro_billing_unavailable, false);
+    };
+
+    const restoreBuyButton = () => {
+      if (buyBtn) buyBtn.style.display = 'block';
+      if (rewardedBtn) rewardedBtn.style.display = 'none';
+      const box = overlay.querySelector('#eb-pro-status-msg');
+      if (box) box.style.display = 'none';
+    };
+
+    if (typeof ProService.isBillingUnavailable === 'function' && ProService.isBillingUnavailable()) {
+      switchToRewardedFallback();
+    }
+
     ProService.getOffer().then((offer) => {
-      if (closed || !offer || !offer.formattedPrice) return;
+      if (closed) return;
+      if (typeof ProService.isBillingUnavailable === 'function' && ProService.isBillingUnavailable()) {
+        switchToRewardedFallback();
+        return;
+      }
+      if (!offer || !offer.formattedPrice) return;
+      restoreBuyButton();
       const box = overlay.querySelector('#eb-pro-price-box');
       const priceEl = overlay.querySelector('#eb-pro-price');
       const fullEl = overlay.querySelector('#eb-pro-full-price');
@@ -179,6 +207,10 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
       buyBtn.textContent = '⏳ ...';
       try {
         const res = await ProService.purchase();
+        if (res.status === 'billing_unavailable') {
+          switchToRewardedFallback();
+          return;
+        }
         if (res.status === 'purchased') {
           showStatus(s.pro_thanks, true);
           setTimeout(() => {
@@ -194,13 +226,39 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           return;
         }
         if (res.status === 'error') {
-          showStatus(s.pro_restore_none, false);
+          showStatus(s.pro_purchase_err || s.pro_restore_none, false);
           return;
         }
       } finally {
         if (!closed && buyBtn.isConnected) {
           buyBtn.disabled = false;
           buyBtn.textContent = prev;
+        }
+      }
+    });
+
+    rewardedBtn?.addEventListener('click', async () => {
+      if (rewardedBtn.disabled) return;
+      rewardedBtn.disabled = true;
+      const prev = rewardedBtn.textContent;
+      rewardedBtn.textContent = '⏳ ...';
+      try {
+        const res = await ProService.unlockWithRewardedAd();
+        if (res && res.unlocked) {
+          showStatus(s.pro_rewarded_unlock_ok, true);
+          setTimeout(() => {
+            finish('purchased');
+            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+              window.location.reload();
+            }
+          }, 1100);
+          return;
+        }
+        showStatus(s.pro_purchase_err || s.pro_restore_none, false);
+      } finally {
+        if (!closed && rewardedBtn.isConnected) {
+          rewardedBtn.disabled = false;
+          rewardedBtn.textContent = prev;
         }
       }
     });

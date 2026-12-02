@@ -171,6 +171,10 @@ test('PRO I18N: all 36 locales + pt-br & es-mx have all 22 keys and placeholders
     'pro_thanks',
     'pro_sim_free_on',
     'pro_sim_free_off',
+    'pro_purchase_err',
+    'pro_billing_unavailable',
+    'pro_rewarded_unlock_btn',
+    'pro_rewarded_unlock_ok',
   ];
 
   const expectedLocales = [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx'];
@@ -309,4 +313,173 @@ test('PRO State: setDebugForceFree overrides active Play PRO without erasing ent
   assert.equal(isDebugForceFree(), false);
   assert.equal(isProActive(), true, 'Disabling Force Free restores original Play PRO');
   clearEntitlement();
+});
+
+test('PRO Rewarded 24h Fallback: expiry, rollback guard, revalidate preservation, and BILLING_UNAVAILABLE handling', async () => {
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+
+  const t0 = 1_750_000_000_000;
+  setEntitlement({
+    active: true,
+    source: 'rewarded',
+    productId: 'eb_pro_lifetime',
+    verifiedAt: t0,
+    expiresAt: t0 + 24 * 3600 * 1000,
+  });
+  assert.equal(isProActive(t0 + 1000), true, 'Rewarded PRO active immediately');
+  assert.equal(isProActive(t0 + 23 * 3600 * 1000), true, 'Rewarded PRO active at 23h');
+  assert.equal(isProActive(t0 + 24 * 3600 * 1000 + 1), false, 'Rewarded PRO expires after 24h');
+  assert.equal(isProActive(t0 - 2 * 3600 * 1000), false, 'Clock rollback guard blocks rolled-back rewarded PRO');
+  clearEntitlement();
+
+  let getDetailsCalls = 0;
+  let purchaseCalls = 0;
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async () => ({ remove: () => {} }),
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          queryPurchases: async () => ({ purchases: [] }),
+          getProductDetails: async () => {
+            getDetailsCalls++;
+            if (getDetailsCalls === 1) {
+              const err = new Error('Product details unavailable: An internal error occurred.');
+              err.code = 6;
+              throw err;
+            }
+            return { productId: 'eb_pro_lifetime', formattedPrice: '$19.99', priceMicros: 19990000, currency: 'USD', offers: [{ offerToken: 'tok1', formattedPrice: '$19.99', priceMicros: 19990000 }] };
+          },
+          purchase: async () => {
+            purchaseCalls++;
+            if (purchaseCalls === 1) {
+              return { status: 'error', responseCode: 6, debugMessage: 'An internal error occurred.' };
+            }
+            return { status: 'error', responseCode: 3, debugMessage: 'Billing Unavailable' };
+          },
+          acknowledge: async () => ({ ok: true }),
+        },
+      },
+    },
+    trackEvent: () => {},
+  };
+
+  try {
+    ProService._initialized = false;
+    ProService._initPromise = null;
+    ProService._cachedOffer = null;
+    ProService._billingUnavailable = false;
+
+    await ProService.init();
+    assert.equal(ProService.isBillingUnavailable(), false);
+
+    // 1. Transient code 6 in getOffer retries and succeeds
+    const offer = await ProService.getOffer();
+    assert.equal(offer?.formattedPrice, '$19.99');
+    assert.equal(getDetailsCalls, 2);
+
+    // 2. Transient code 6 in purchase retries, then sees code 3 (BILLING_UNAVAILABLE)
+    const pRes = await ProService.purchase();
+    assert.equal(pRes.status, 'billing_unavailable');
+    assert.equal(ProService.isBillingUnavailable(), true);
+    assert.equal(purchaseCalls, 2);
+
+    // 3. Subsequent purchase short-circuits cleanly without hitting Play error again
+    const pRes2 = await ProService.purchase();
+    assert.equal(pRes2.status, 'billing_unavailable');
+    assert.equal(purchaseCalls, 2);
+
+    // 4. Rewarded ad fallback grants 24h PRO and survives revalidate()
+    const unlockRes = await ProService.unlockWithRewardedAd({
+      showLanguagePackRewardedAd: async () => ({ rewardEarned: true }),
+    });
+    assert.equal(unlockRes.unlocked, true);
+    assert.equal(isProActive(), true);
+    assert.equal(await ProService.revalidate(), true, 'revalidate() must preserve active rewarded PRO');
+  } finally {
+    clearEntitlement();
+    ProService._billingUnavailable = false;
+    ProService._cachedOffer = null;
+    globalThis.window = prevWin;
+  }
+});
+
+test('PRO Billing Audit Guards: offline revalidate preserves Play PRO, acknowledge dedup, and native BillingPlugin/MainActivity guards', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+
+  let queryPurchasesResp = { ok: false, responseCode: 2, purchases: [] };
+  let ackCalls = 0;
+
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async () => ({ remove: () => {} }),
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          queryPurchases: async () => queryPurchasesResp,
+          acknowledge: async () => {
+            ackCalls++;
+            return { ok: true };
+          },
+        },
+      },
+    },
+  };
+
+  try {
+    ProService._ackInFlight = new Set();
+    ProService._ackedTokens = new Set();
+
+    // 1. Offline / non-OK queryPurchases must preserve active Play PRO
+    setEntitlement({ active: true, source: 'play', productId: 'eb_pro_lifetime', verifiedAt: Date.now() });
+    assert.equal(await ProService.revalidate(), true);
+    assert.equal(isProActive(), true, 'Non-authoritative queryPurchases (ok: false) must NOT clear Play PRO');
+
+    // 2. Authoritative OK empty queryPurchases must clear revoked Play PRO
+    queryPurchasesResp = { ok: true, responseCode: 0, purchases: [] };
+    assert.equal(await ProService.revalidate(), false);
+    assert.equal(isProActive(), false, 'Authoritative queryPurchases (ok: true, empty) must clear revoked Play PRO');
+
+    // 3. Concurrent _grantFromPlayPurchase calls must acknowledge token strictly once
+    const purchasePayload = {
+      productId: 'eb_pro_lifetime',
+      purchaseToken: 'tok_dedup_1',
+      orderId: 'GPA.1234',
+      acknowledged: false,
+    };
+    await Promise.all([
+      ProService._grantFromPlayPurchase(purchasePayload),
+      ProService._grantFromPlayPurchase(purchasePayload),
+    ]);
+    assert.equal(ackCalls, 1, 'acknowledge must be deduplicated per purchaseToken');
+
+    // 4. Native Android source guards
+    const billingJava = fs.readFileSync(
+      path.resolve('android/app/src/main/java/com/englishbreakfast/app/BillingPlugin.java'),
+      'utf8'
+    );
+    assert.ok(billingJava.includes('PENDING_PURCHASE_STALE_MS'), 'BillingPlugin must guard stale pendingPurchaseCall');
+    assert.ok(billingJava.includes('ret.put("ok", ok)'), 'BillingPlugin.queryPurchases must return explicit ok flag');
+    assert.ok(billingJava.includes('if (pendingPurchaseCall != null)'), 'BillingPlugin must guard resetClient/onPurchasesUpdated');
+
+    const mainJava = fs.readFileSync(
+      path.resolve('android/app/src/main/java/com/englishbreakfast/app/MainActivity.java'),
+      'utf8'
+    );
+    assert.ok(mainJava.includes('InstallStatus.DOWNLOADED'), 'MainActivity must handle InstallStatus.DOWNLOADED');
+    assert.ok(mainJava.includes('completeUpdate()'), 'MainActivity must call completeUpdate() for FLEXIBLE updates');
+  } finally {
+    clearEntitlement();
+    ProService._ackInFlight = new Set();
+    ProService._ackedTokens = new Set();
+    globalThis.window = prevWin;
+  }
 });

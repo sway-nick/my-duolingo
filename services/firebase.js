@@ -1,8 +1,8 @@
 // Firebase Integration for English Breakfast (Universal Web & Android Capacitor)
 // Uses direct native Google Identity & Firestore REST APIs (100% reliable in all WebViews with zero CDN dependency)
 
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs } from './weekKey.js?v=427.0';
-import { isProActive } from './proState.js?v=427.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs } from './weekKey.js?v=428.0';
+import { isProActive } from './proState.js?v=428.0';
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyD_-Zrs0NEhIerHyg3S6jlNsXVt5RevABc",
@@ -284,17 +284,14 @@ export async function loginWithGoogle() {
 
     // Exchange Google ID Token with Firebase REST API for full Firestore access
     if (rawNativeUser.idToken) {
-      try {
-        const fbRes = await signInWithGoogleIdToken(rawNativeUser.idToken);
-        if (fbRes && fbRes.idToken) {
-          firebaseIdToken = fbRes.idToken;
-          firebaseUid = fbRes.localId || firebaseUid;
-          refreshToken = fbRes.refreshToken || '';
-          expiresAt = Date.now() + (parseInt(fbRes.expiresIn || '3600', 10) * 1000);
-        }
-      } catch (e) {
-        console.warn('Firebase IDP exchange note:', e);
+      const fbRes = await signInWithGoogleIdToken(rawNativeUser.idToken);
+      if (!fbRes || !fbRes.idToken) {
+        throw new Error('Не удалось завершить облачную авторизацию Google. Проверьте интернет и попробуйте снова.');
       }
+      firebaseIdToken = fbRes.idToken;
+      firebaseUid = fbRes.localId || firebaseUid;
+      refreshToken = fbRes.refreshToken || '';
+      expiresAt = Date.now() + (parseInt(fbRes.expiresIn || '3600', 10) * 1000);
     }
 
     const email = (rawNativeUser.email || '').toLowerCase().trim();
@@ -312,6 +309,9 @@ export async function loginWithGoogle() {
       expiresAt: expiresAt,
     };
     localStorage.setItem('myduo_firebase_user', JSON.stringify(user));
+    if (refreshToken) {
+      try { localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken); } catch (e) {}
+    }
     return user;
   }
 
@@ -695,6 +695,7 @@ function persistFreshToken(idToken, refreshToken, expiresAt) {
   if (refreshToken) {
     try { localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken); } catch (e) {}
   }
+  notifySyncRecovered();
 }
 
 async function doRefreshIdToken() {
@@ -866,22 +867,39 @@ function reportSyncIssue(kind, status) {
   } catch (e) {}
 }
 
+function notifySyncRecovered() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent('myduo:sync-recovered'));
+  } catch (e) {}
+}
+
 const FIRESTORE_WRITE_METHODS = new Set(['PATCH', 'PUT', 'POST', 'DELETE']);
 
 export async function firestoreFetch(url, options = {}) {
-  const method = String(options.method || 'GET').toUpperCase();
+  const { skipSyncIssue = false, ...fetchInit } = options || {};
+  const method = String(fetchInit.method || 'GET').toUpperCase();
   const isQuery = url.includes(':runQuery');
   const isWrite = !isQuery && FIRESTORE_WRITE_METHODS.has(method);
 
   const send = (token) => {
-    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    const headers = { 'Content-Type': 'application/json', ...(fetchInit.headers || {}) };
     delete headers.Authorization;
     delete headers.authorization;
     if (token) headers.Authorization = `Bearer ${token}`;
-    return fetch(url, { ...options, headers });
+    return fetch(url, { ...fetchInit, headers });
   };
 
   let token = await getValidIdToken();
+  if (isWrite && !skipSyncIssue && !token && hasFirebaseSession() && lastRefreshFailure === 'network') {
+    return {
+      ok: false,
+      status: 0,
+      text: async () => 'network_refresh_failed',
+      json: async () => ({}),
+    };
+  }
+
   let res = await send(token);
 
   // Firestore REST API при невалидном или истекшем токене отвечает 401 или 403 (PERMISSION_DENIED):
@@ -902,10 +920,14 @@ export async function firestoreFetch(url, options = {}) {
     }
   }
 
-  if (isWrite && (res.status === 401 || res.status === 403)) {
-    if (!token || lastRefreshFailure === 'permanent') {
+  if (isWrite && !skipSyncIssue && token && res.ok) {
+    notifySyncRecovered();
+  }
+
+  if (isWrite && !skipSyncIssue && (res.status === 401 || res.status === 403)) {
+    if ((!token || lastRefreshFailure === 'permanent') && lastRefreshFailure !== 'network') {
       reportSyncIssue('relogin', res.status);
-    } else {
+    } else if (lastRefreshFailure !== 'network') {
       reportSyncIssue('denied', res.status);
     }
   }
@@ -935,10 +957,67 @@ export async function saveUserProgressFirestore(userId, wordId, progressObj) {
 }
 
 const STAGE_RANK = { new: 0, quiz: 1, pairs: 2, test: 3, mastered: 4 };
+const PROGRESS_BLOAT_KEYS = new Set([
+  'userId',
+  'route',
+  'action',
+  'method',
+  'isCorrect',
+  'xpDelta',
+  'wordId',
+  'updatedAt',
+]);
+const MAX_PROGRESS_SHARD_BYTES = 650000;
+const HARD_PROGRESS_DOC_BYTES = 850000;
+
+function stripProgressBloat(entry) {
+  if (!entry || typeof entry !== 'object') return {};
+  const clean = {};
+  for (const [k, v] of Object.entries(entry)) {
+    if (!PROGRESS_BLOAT_KEYS.has(k)) {
+      clean[k] = v;
+    }
+  }
+  return clean;
+}
+
+function getUtf8ByteLength(str) {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(str).length;
+  }
+  if (typeof Buffer !== 'undefined') {
+    return Buffer.byteLength(str, 'utf8');
+  }
+  return str.length * 2;
+}
+
+export function compactWordProgressEntry(entry) {
+  if (!entry || typeof entry !== 'object') return {};
+  const out = {};
+  for (const [k, v] of Object.entries(entry)) {
+    if (PROGRESS_BLOAT_KEYS.has(k)) continue;
+    if (v === 0 || v === false || v === null || v === undefined) continue;
+    if (k === 'stage' && v === 'new') continue;
+    out[k] = v;
+  }
+  return out;
+}
+
+export function compactProgressMap(progressMap) {
+  const out = {};
+  if (!progressMap || typeof progressMap !== 'object') return out;
+  for (const [wordId, entry] of Object.entries(progressMap)) {
+    const clean = compactWordProgressEntry(entry);
+    if (Object.keys(clean).length > 0) {
+      out[wordId] = clean;
+    }
+  }
+  return out;
+}
 
 export function mergeWordProgressEntry(a, b) {
-  const objA = (a && typeof a === 'object') ? a : {};
-  const objB = (b && typeof b === 'object') ? b : {};
+  const objA = stripProgressBloat(a);
+  const objB = stripProgressBloat(b);
   const known = Boolean(objA.known || objB.known);
   const inputCorrect = Math.max(Number(objA.inputCorrect) || 0, Number(objB.inputCorrect) || 0);
   const mastered = Boolean(objA.mastered || objB.mastered || known);
@@ -1007,20 +1086,83 @@ export async function saveBulkProgressFirestore(userId, progressMap) {
   const uid = getEffectiveFirestoreUid(userId);
   if (!uid) return;
   try {
-    const url = getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data/progress`);
-    const fields = {
-      progressJson: { stringValue: JSON.stringify(progressMap) },
-      updatedAt: { integerValue: String(Date.now()) }
-    };
+    const compacted = compactProgressMap(progressMap);
+    const entries = Object.entries(compacted);
+    if (entries.length === 0) return;
 
-    await firestoreFetch(url, {
-      method: 'PATCH',
-      headers: getAuthHeaders(),
-      body: JSON.stringify({ fields }),
-    });
+    const shards = [];
+    let current = {};
+    let estBytes = 2;
+    for (const [k, v] of entries) {
+      const entryJson = JSON.stringify(v);
+      const addedBytes = k.length + entryJson.length + 5;
+      if (Object.keys(current).length > 0 && estBytes + addedBytes > MAX_PROGRESS_SHARD_BYTES) {
+        shards.push(current);
+        current = {};
+        estBytes = 2;
+      }
+      current[k] = v;
+      estBytes += addedBytes;
+    }
+    if (Object.keys(current).length > 0) {
+      shards.push(current);
+    }
+
+    // Refine shards against exact UTF-8 byte length so no single doc ever approaches 900KB
+    const finalShards = [];
+    for (const shard of shards) {
+      const json = JSON.stringify(shard);
+      if (getUtf8ByteLength(json) <= HARD_PROGRESS_DOC_BYTES) {
+        finalShards.push({ map: shard, json });
+      } else {
+        const subEntries = Object.entries(shard);
+        let sub = {};
+        for (const [k, v] of subEntries) {
+          sub[k] = v;
+          const subJson = JSON.stringify(sub);
+          if (getUtf8ByteLength(subJson) > MAX_PROGRESS_SHARD_BYTES && Object.keys(sub).length > 1) {
+            delete sub[k];
+            finalShards.push({ map: sub, json: JSON.stringify(sub) });
+            sub = { [k]: v };
+          }
+        }
+        if (Object.keys(sub).length > 0) {
+          const subJson = JSON.stringify(sub);
+          if (getUtf8ByteLength(subJson) <= HARD_PROGRESS_DOC_BYTES) {
+            finalShards.push({ map: sub, json: subJson });
+          }
+        }
+      }
+    }
+
+    const now = Date.now();
+    await Promise.all(
+      finalShards.map((shardObj, idx) => {
+        const docName = idx === 0 ? 'progress' : `progress_${idx}`;
+        const url = getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data/${docName}`);
+        const fields = {
+          progressJson: { stringValue: shardObj.json },
+          updatedAt: { integerValue: String(now) }
+        };
+        if (idx === 0) {
+          fields.shardCount = { integerValue: String(finalShards.length) };
+        } else {
+          fields.shardIndex = { integerValue: String(idx) };
+        }
+        return firestoreFetch(url, {
+          method: 'PATCH',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ fields }),
+        });
+      })
+    );
   } catch (err) {
     console.warn('Firestore bulk progress save failed:', err);
   }
+}
+
+function isProgressShardDocName(docName) {
+  return docName === 'progress' || /^progress_\d+$/.test(docName);
 }
 
 export async function loadUserProgressFirestore(userId, preloadedDataDocs = null) {
@@ -1043,16 +1185,18 @@ export async function loadUserProgressFirestore(userId, preloadedDataDocs = null
       : (dataColRes && dataColRes.ok ? ((await dataColRes.json().catch(() => null))?.documents || []) : []);
 
     if (Array.isArray(docs) && docs.length > 0) {
-      const progDoc = docs.find(d => (d.name ? d.name.split('/').pop() : '') === 'progress');
-      if (progDoc?.fields?.progressJson?.stringValue) {
-        try {
-          const bulk = JSON.parse(progDoc.fields.progressJson.stringValue);
-          if (bulk && typeof bulk === 'object') {
-            for (const [k, v] of Object.entries(bulk)) {
-              combinedMap[k] = mergeWordProgressEntry(combinedMap[k], v);
+      const progDocs = docs.filter(d => isProgressShardDocName(d.name ? d.name.split('/').pop() : ''));
+      for (const progDoc of progDocs) {
+        if (progDoc?.fields?.progressJson?.stringValue) {
+          try {
+            const bulk = JSON.parse(progDoc.fields.progressJson.stringValue);
+            if (bulk && typeof bulk === 'object') {
+              for (const [k, v] of Object.entries(bulk)) {
+                combinedMap[k] = mergeWordProgressEntry(combinedMap[k], v);
+              }
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
       }
     }
 
@@ -1061,6 +1205,7 @@ export async function loadUserProgressFirestore(userId, preloadedDataDocs = null
         const id = doc.name.split('/').pop();
         const obj = {};
         for (const [k, f] of Object.entries(doc.fields || {})) {
+          if (PROGRESS_BLOAT_KEYS.has(k)) continue;
           if ('stringValue' in f) obj[k] = f.stringValue;
           else if ('integerValue' in f) obj[k] = Number(f.integerValue);
           else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
@@ -1339,9 +1484,10 @@ export async function reconcileAllTimeXpFirestore(userId, userName, userAvatar) 
     let totalLocalXp = 0;
     try {
       const prefix = `xp_${uid}_`;
+      const weekKeyRe = /^xp_.*_\d{4}-W\d{2}$/;
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(prefix)) {
+        if (k && k.startsWith(prefix) && weekKeyRe.test(k)) {
           totalLocalXp += Number(localStorage.getItem(k) || 0);
         }
       }
@@ -1831,7 +1977,7 @@ export async function saveUserWordOverridesFirestore(userId, overridesMap) {
   try {
     const headers = await getAuthHeaders();
     if (!headers || !headers.Authorization) return false;
-    const url = getFirestoreUrl(`users/${uid}/data/word_overrides`);
+    const url = getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data/word_overrides`);
     const payload = {
       fields: {
         wordsJson: {
@@ -2301,16 +2447,17 @@ export async function loadFullUserDataFirestore(userId) {
                   }
                 } catch (e) {}
               }
-            } else if (docName === 'progress') {
+            } else if (isProgressShardDocName(docName)) {
               if (doc.fields?.progressJson?.stringValue) {
                 try {
                   const bulk = JSON.parse(doc.fields.progressJson.stringValue);
                   if (bulk && typeof bulk === 'object') {
-                    bulkProgressKeyCount = Object.keys(bulk).length;
+                    bulkProgressKeyCount += Object.keys(bulk).length;
                     for (const [k, v] of Object.entries(bulk)) {
+                      const prevMastered = Boolean(progress[k]?.mastered);
                       const merged = mergeWordProgressEntry(progress[k], v);
                       progress[k] = merged;
-                      if (merged.mastered) bulkProgressMasteredCount += 1;
+                      if (!prevMastered && merged.mastered) bulkProgressMasteredCount += 1;
                     }
                   }
                 } catch (e) {}
@@ -2340,6 +2487,7 @@ export async function loadFullUserDataFirestore(userId) {
             const id = doc.name.split('/').pop();
             const obj = {};
             for (const [k, f] of Object.entries(doc.fields || {})) {
+              if (PROGRESS_BLOAT_KEYS.has(k)) continue;
               if ('stringValue' in f) obj[k] = f.stringValue;
               else if ('integerValue' in f) obj[k] = Number(f.integerValue);
               else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
@@ -2576,6 +2724,7 @@ export async function recordSiteVisitFirestore() {
     const commitUrl = `${getFirestoreBase()}:commit?key=${config.apiKey}`;
     const res = await firestoreFetch(commitUrl, {
       method: 'POST',
+      skipSyncIssue: true,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ writes })
     });
@@ -2723,6 +2872,7 @@ export async function reportActiveNewsLocaleFirestore(country, locale) {
     const url = `${base}:commit?key=${encodeURIComponent(config.apiKey)}`;
     const res = await firestoreFetch(url, {
       method: 'POST',
+      skipSyncIssue: true,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         writes: [

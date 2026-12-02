@@ -43,8 +43,8 @@ service cloud.firestore {
     //    - Subcollections: /users/{userId}/{subcollection}/{docId}
     //      * Allowed subcollections: progress, settings, data, sessions, analytics
     //      * allow read, delete: owner only
-    //      * allow create, update: owner only with size limits (<= 900,000 chars)
-    //        on optional string fields notesJson, wordsJson, progressJson
+    //      * allow create, update: owner only with size limits (notesJson/wordsJson <= 900,000 chars,
+    //        progressJson <= 1,020,000 chars) on optional string fields
     //
     // 4. Shared Vocabulary Updates: /shared/vocabulary_updates
     //    - Read: allowed for all
@@ -280,7 +280,7 @@ service cloud.firestore {
           && subcollection in ['progress', 'settings', 'data', 'sessions', 'analytics']
           && (!('notesJson' in request.resource.data) || (request.resource.data.notesJson is string && request.resource.data.notesJson.size() <= 900000))
           && (!('wordsJson' in request.resource.data) || (request.resource.data.wordsJson is string && request.resource.data.wordsJson.size() <= 900000))
-          && (!('progressJson' in request.resource.data) || (request.resource.data.progressJson is string && request.resource.data.progressJson.size() <= 900000));
+          && (!('progressJson' in request.resource.data) || (request.resource.data.progressJson is string && request.resource.data.progressJson.size() <= 1020000));
       }
     }
 

@@ -658,6 +658,31 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
     'GameScene must award global XP only on victory'
   );
   assert.ok(appLayoutJs.includes('data-tab="games"'), 'AppLayout drawer must include data-tab="games"');
+  assert.ok(appLayoutJs.includes('drawer_games_click'), 'AppLayout drawer must track drawer_games_click');
+
+  const wdEntrySrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/index.ts'), 'utf8');
+  for (const ev of ['word_defense_opened', 'word_defense_exit', 'word_defense_menu']) {
+    assert.ok(/^[a-z0-9_]{1,40}$/.test(ev), `Invalid GA4 event name: ${ev}`);
+    assert.ok(wdEntrySrc.includes(`'${ev}'`), `index.ts must track ${ev}`);
+  }
+  const requiredGameEvents = [
+    'word_defense_battle',
+    'word_defense_match_start',
+    'word_defense_wave_cleared',
+    'word_defense_boss_defeated',
+    'word_defense_tower_built',
+    'word_defense_tower_upgraded',
+    'word_defense_word_modal_open',
+    'word_defense_word_modal_close',
+    'word_defense_match_end',
+    'word_defense_match_quit',
+    'word_defense_victory',
+    'word_defense_defeat',
+  ];
+  for (const ev of requiredGameEvents) {
+    assert.ok(/^[a-z0-9_]{1,40}$/.test(ev), `Invalid GA4 event name: ${ev}`);
+    assert.ok(gameSceneSrc.includes(`'${ev}'`), `GameScene.ts must track ${ev}`);
+  }
 
   // Verify built outputs & gzip size budget
   const entryPath = path.join(ROOT_DIR, 'frontend/games/index.js');

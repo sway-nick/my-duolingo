@@ -2,9 +2,9 @@ import {
   getLevelMatrixStrings,
   computeLevelReadiness,
   evaluateLevelExamEligibility,
-} from '../favorites/levelMatrixData.js?v=427.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=427.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=427.0';
+} from '../favorites/levelMatrixData.js?v=428.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
 
 export const STORAGE_KEY_CEFR_NUDGE = 'myduo_cefr_nudge_milestones';
 

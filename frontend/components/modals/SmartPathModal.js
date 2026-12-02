@@ -1,12 +1,12 @@
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=427.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=427.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=428.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
 import {
   buildSmartPathPlan,
   SMART_PATH_LEVELS,
   setSelectedSmartPathLevel,
-} from '../../services/smartPathService.js?v=427.0';
-import { AdService } from '../../services/adService.js?v=427.0';
-import { isProActive } from '../../services/proState.js?v=427.0';
+} from '../../services/smartPathService.js?v=428.0';
+import { AdService } from '../../services/adService.js?v=428.0';
+import { isProActive } from '../../services/proState.js?v=428.0';
 
 export const SMART_PATH_I18N = {
   ar: {
@@ -1413,6 +1413,9 @@ export function showSmartPathModal(allWords = [], callbacks = {}) {
   if (typeof document === 'undefined') return;
   const existing = document.getElementById('smart-path-modal-overlay');
   if (existing) existing.remove();
+  if (typeof window !== 'undefined' && typeof window.trackScreen === 'function') {
+    window.trackScreen('smart_path', 'Modal');
+  }
 
   const rawLang = (getInterfaceLanguage() || 'ru').toLowerCase();
   const baseLang = rawLang.split('-')[0];

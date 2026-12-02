@@ -22,7 +22,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Спасибо! PRO-версия активна навсегда.",
     "pro_sim_free_on": "🛠️ Симуляция бесплатной версии: ВКЛ",
-    "pro_sim_free_off": "⭐ PRO-версия восстановлена"
+    "pro_sim_free_off": "⭐ PRO-версия восстановлена",
+    "pro_purchase_err": "Не удалось выполнить оплату. Попробуйте ещё раз чуть позже.",
+    "pro_billing_unavailable": "Оплата через Google Play недоступна в вашем регионе. Вы можете открыть PRO на 24 часа за просмотр рекламы.",
+    "pro_rewarded_unlock_btn": "Открыть PRO на 24 часа (Реклама)",
+    "pro_rewarded_unlock_ok": "PRO активирован на 24 часа!"
   },
   "uk": {
     "pro_title": "English Breakfast PRO",
@@ -46,7 +50,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Дякуємо! PRO-версія активна назавжди.",
     "pro_sim_free_on": "🛠️ Симуляція безкоштовної версії: УВІМК",
-    "pro_sim_free_off": "⭐ PRO-версію відновлено"
+    "pro_sim_free_off": "⭐ PRO-версію відновлено",
+    "pro_purchase_err": "Не вдалося виконати оплату. Спробуйте ще раз трохи пізніше.",
+    "pro_billing_unavailable": "Оплата через Google Play недоступна у вашому регіоні. Ви можете відкрити PRO на 24 години за перегляд реклами.",
+    "pro_rewarded_unlock_btn": "Відкрити PRO на 24 години (Реклама)",
+    "pro_rewarded_unlock_ok": "PRO активовано на 24 години!"
   },
   "en": {
     "pro_title": "English Breakfast PRO",
@@ -70,7 +78,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Thank you! PRO is active forever.",
     "pro_sim_free_on": "🛠️ Free mode simulation: ON",
-    "pro_sim_free_off": "⭐ PRO mode restored"
+    "pro_sim_free_off": "⭐ PRO mode restored",
+    "pro_purchase_err": "Payment could not be completed. Please try again in a moment.",
+    "pro_billing_unavailable": "Google Play billing is unavailable in your region. You can unlock PRO for 24 hours by watching an ad.",
+    "pro_rewarded_unlock_btn": "Unlock PRO for 24h (Ad)",
+    "pro_rewarded_unlock_ok": "PRO unlocked for 24 hours!"
   },
   "de": {
     "pro_title": "English Breakfast PRO",
@@ -94,7 +106,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Vielen Dank! PRO ist für immer aktiv.",
     "pro_sim_free_on": "🛠️ Gratis-Modus-Simulation: EIN",
-    "pro_sim_free_off": "⭐ PRO-Modus wiederhergestellt"
+    "pro_sim_free_off": "⭐ PRO-Modus wiederhergestellt",
+    "pro_purchase_err": "Zahlung fehlgeschlagen. Bitte versuche es gleich noch einmal.",
+    "pro_billing_unavailable": "Google Play-Zahlungen sind in deiner Region nicht verfügbar. Du kannst PRO für 24 Stunden per Werbevideo freischalten.",
+    "pro_rewarded_unlock_btn": "PRO für 24 Std. freischalten (Werbung)",
+    "pro_rewarded_unlock_ok": "PRO ist für 24 Stunden aktiv!"
   },
   "es": {
     "pro_title": "English Breakfast PRO",
@@ -118,7 +134,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "¡Gracias! PRO está activo para siempre.",
     "pro_sim_free_on": "🛠️ Simulación de versión gratuita: ACTIVADA",
-    "pro_sim_free_off": "⭐ Modo PRO restaurado"
+    "pro_sim_free_off": "⭐ Modo PRO restaurado",
+    "pro_purchase_err": "No se pudo completar el pago. Inténtalo de nuevo en unos momentos.",
+    "pro_billing_unavailable": "Los pagos de Google Play no están disponibles en tu región. Puedes desbloquear PRO durante 24 horas viendo un anuncio.",
+    "pro_rewarded_unlock_btn": "Desbloquear PRO por 24 h (Anuncio)",
+    "pro_rewarded_unlock_ok": "¡PRO desbloqueado durante 24 horas!"
   },
   "es-mx": {
     "pro_title": "English Breakfast PRO",
@@ -142,7 +162,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "¡Gracias! PRO está activo para siempre.",
     "pro_sim_free_on": "🛠️ Simulación de versión gratuita: ACTIVADA",
-    "pro_sim_free_off": "⭐ Modo PRO restaurado"
+    "pro_sim_free_off": "⭐ Modo PRO restaurado",
+    "pro_purchase_err": "No se pudo completar el pago. Inténtalo de nuevo en un momento.",
+    "pro_billing_unavailable": "Los pagos de Google Play no están disponibles en tu región. Puedes activar PRO por 24 horas viendo un anuncio.",
+    "pro_rewarded_unlock_btn": "Activar PRO por 24 h (Anuncio)",
+    "pro_rewarded_unlock_ok": "¡PRO activado por 24 horas!"
   },
   "fr": {
     "pro_title": "English Breakfast PRO",
@@ -166,7 +190,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Merci ! PRO est activé pour toujours.",
     "pro_sim_free_on": "🛠️ Simulation de la version gratuite : ACTIVÉE",
-    "pro_sim_free_off": "⭐ Mode PRO rétabli"
+    "pro_sim_free_off": "⭐ Mode PRO rétabli",
+    "pro_purchase_err": "Le paiement a échoué. Veuillez réessayer dans un instant.",
+    "pro_billing_unavailable": "Les paiements Google Play ne sont pas disponibles dans votre région. Vous pouvez débloquer PRO pendant 24 heures en regardant une publicité.",
+    "pro_rewarded_unlock_btn": "Débloquer PRO 24 h (Publicité)",
+    "pro_rewarded_unlock_ok": "PRO activé pour 24 heures !"
   },
   "pl": {
     "pro_title": "English Breakfast PRO",
@@ -190,7 +218,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Dziękujemy! PRO jest aktywne na zawsze.",
     "pro_sim_free_on": "🛠️ Symulacja darmowej wersji: WŁĄCZONA",
-    "pro_sim_free_off": "⭐ Przywrócono tryb PRO"
+    "pro_sim_free_off": "⭐ Przywrócono tryb PRO",
+    "pro_purchase_err": "Nie udało się zrealizować płatności. Spróbuj ponownie za chwilę.",
+    "pro_billing_unavailable": "Płatności Google Play są niedostępne w Twoim regionie. Możesz odblokować PRO na 24 godziny, oglądając reklamę.",
+    "pro_rewarded_unlock_btn": "Odblokuj PRO na 24h (Reklama)",
+    "pro_rewarded_unlock_ok": "PRO aktywowane na 24 godziny!"
   },
   "tr": {
     "pro_title": "English Breakfast PRO",
@@ -214,7 +246,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Teşekkürler! PRO sonsuza dek aktif.",
     "pro_sim_free_on": "🛠️ Ücretsiz sürüm simülasyonu: AÇIK",
-    "pro_sim_free_off": "⭐ PRO modu geri yüklendi"
+    "pro_sim_free_off": "⭐ PRO modu geri yüklendi",
+    "pro_purchase_err": "Ödeme tamamlanamadı. Lütfen biraz sonra tekrar deneyin.",
+    "pro_billing_unavailable": "Bölgenizde Google Play ödemeleri kullanılamıyor. Kısa bir reklam izleyerek PRO'yu 24 saatliğine açabilirsiniz.",
+    "pro_rewarded_unlock_btn": "PRO'yu 24 Saat Aç (Reklam)",
+    "pro_rewarded_unlock_ok": "PRO 24 saatliğine etkinleştirildi!"
   },
   "it": {
     "pro_title": "English Breakfast PRO",
@@ -238,7 +274,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Grazie! PRO è attivo per sempre.",
     "pro_sim_free_on": "🛠️ Simulazione versione gratuita: ATTIVA",
-    "pro_sim_free_off": "⭐ Modalità PRO ripristinata"
+    "pro_sim_free_off": "⭐ Modalità PRO ripristinata",
+    "pro_purchase_err": "Pagamento non riuscito. Riprova tra poco.",
+    "pro_billing_unavailable": "I pagamenti Google Play non sono disponibili nella tua area. Puoi sbloccare PRO per 24 ore guardando un annuncio.",
+    "pro_rewarded_unlock_btn": "Sblocca PRO per 24h (Annuncio)",
+    "pro_rewarded_unlock_ok": "PRO attivo per 24 ore!"
   },
   "ro": {
     "pro_title": "English Breakfast PRO",
@@ -262,7 +302,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Mulțumim! PRO este activ pentru totdeauna.",
     "pro_sim_free_on": "🛠️ Simulare versiune gratuită: ACTIVATĂ",
-    "pro_sim_free_off": "⭐ Modul PRO restabilit"
+    "pro_sim_free_off": "⭐ Modul PRO restabilit",
+    "pro_purchase_err": "Plata nu a putut fi finalizată. Încearcă din nou în câteva momente.",
+    "pro_billing_unavailable": "Plățile Google Play nu sunt disponibile în regiunea ta. Poți debloca PRO pentru 24 de ore urmărind o reclamă.",
+    "pro_rewarded_unlock_btn": "Deblochează PRO 24h (Reclamă)",
+    "pro_rewarded_unlock_ok": "PRO activat pentru 24 de ore!"
   },
   "bg": {
     "pro_title": "English Breakfast PRO",
@@ -286,7 +330,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Благодарим ви! PRO е активен завинаги.",
     "pro_sim_free_on": "🛠️ Симулация на безплатна версия: ВКЛ",
-    "pro_sim_free_off": "⭐ PRO режимът е възстановен"
+    "pro_sim_free_off": "⭐ PRO режимът е възстановен",
+    "pro_purchase_err": "Плащането не беше успешно. Моля, опитайте отново след малко.",
+    "pro_billing_unavailable": "Плащанията чрез Google Play не са налични във вашия регион. Можете да отключите PRO за 24 часа, като гледате реклама.",
+    "pro_rewarded_unlock_btn": "Отключи PRO за 24ч (Реклама)",
+    "pro_rewarded_unlock_ok": "PRO е активиран за 24 часа!"
   },
   "hu": {
     "pro_title": "English Breakfast PRO",
@@ -310,7 +358,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Köszönjük! A PRO örökre aktív.",
     "pro_sim_free_on": "🛠️ Ingyenes verzió szimulációja: BE",
-    "pro_sim_free_off": "⭐ PRO mód visszaállítva"
+    "pro_sim_free_off": "⭐ PRO mód visszaállítva",
+    "pro_purchase_err": "A fizetés nem sikerült. Kérjük, próbáld újra kicsit később.",
+    "pro_billing_unavailable": "A Google Play-fizetés nem érhető el a régiódban. Egy rövid hirdetés megtekintésével 24 órára feloldhatod a PRO-t.",
+    "pro_rewarded_unlock_btn": "PRO feloldása 24 órára (Hirdetés)",
+    "pro_rewarded_unlock_ok": "PRO aktiválva 24 órára!"
   },
   "el": {
     "pro_title": "English Breakfast PRO",
@@ -334,7 +386,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Ευχαριστούμε! Το PRO είναι ενεργό για πάντα.",
     "pro_sim_free_on": "🛠️ Προσομοίωση δωρεάν έκδοσης: ΕΝΕΡΓΗ",
-    "pro_sim_free_off": "⭐ Η λειτουργία PRO αποκαταστάθηκε"
+    "pro_sim_free_off": "⭐ Η λειτουργία PRO αποκαταστάθηκε",
+    "pro_purchase_err": "Η πληρωμή απέτυχε. Δοκιμάστε ξανά σε λίγο.",
+    "pro_billing_unavailable": "Οι πληρωμές Google Play δεν είναι διαθέσιμες στην περιοχή σας. Μπορείτε να ξεκλειδώσετε το PRO για 24 ώρες βλέποντας μια διαφήμιση.",
+    "pro_rewarded_unlock_btn": "Ξεκλείδωμα PRO για 24 ώρες (Διαφήμιση)",
+    "pro_rewarded_unlock_ok": "Το PRO ενεργοποιήθηκε για 24 ώρες!"
   },
   "da": {
     "pro_title": "English Breakfast PRO",
@@ -358,7 +414,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Tak! PRO er aktiv for altid.",
     "pro_sim_free_on": "🛠️ Simulering af gratis version: TIL",
-    "pro_sim_free_off": "⭐ PRO-tilstand gendannet"
+    "pro_sim_free_off": "⭐ PRO-tilstand gendannet",
+    "pro_purchase_err": "Betalingen mislykkedes. Prøv igen om et øjeblik.",
+    "pro_billing_unavailable": "Google Play-betaling er ikke tilgængelig i din region. Du kan låse PRO op i 24 timer ved at se en reklame.",
+    "pro_rewarded_unlock_btn": "Lås PRO op i 24t (Reklame)",
+    "pro_rewarded_unlock_ok": "PRO aktiveret i 24 timer!"
   },
   "lv": {
     "pro_title": "English Breakfast PRO",
@@ -382,7 +442,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Paldies! PRO versija ir aktīva uz visiem laikiem.",
     "pro_sim_free_on": "🛠️ Bezmaksas versijas simulācija: IESLĒGTA",
-    "pro_sim_free_off": "⭐ PRO režīms atjaunots"
+    "pro_sim_free_off": "⭐ PRO režīms atjaunots",
+    "pro_purchase_err": "Maksājums neizdevās. Lūdzu, mēģiniet vēlreiz pēc brīža.",
+    "pro_billing_unavailable": "Google Play maksājumi jūsu reģionā nav pieejami. Varat atbloķēt PRO uz 24 stundām, noskatoties reklāmu.",
+    "pro_rewarded_unlock_btn": "Atbloķēt PRO uz 24h (Reklāma)",
+    "pro_rewarded_unlock_ok": "PRO aktivizēts uz 24 stundām!"
   },
   "lt": {
     "pro_title": "English Breakfast PRO",
@@ -406,7 +470,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Ačiū! PRO yra aktyvuota visam laikui.",
     "pro_sim_free_on": "🛠️ Nemokamos versijos simuliacija: ĮJUNGTA",
-    "pro_sim_free_off": "⭐ PRO režimas atkurtas"
+    "pro_sim_free_off": "⭐ PRO režimas atkurtas",
+    "pro_purchase_err": "Mokėjimas nepavyko. Bandykite dar kartą po akimirkos.",
+    "pro_billing_unavailable": "„Google Play“ mokėjimai jūsų regione nepasiekiami. Galite atrakinti PRO 24 valandoms pažiūrėję reklamą.",
+    "pro_rewarded_unlock_btn": "Atrakinti PRO 24 val. (Reklama)",
+    "pro_rewarded_unlock_ok": "PRO aktyvuota 24 valandoms!"
   },
   "pt": {
     "pro_title": "English Breakfast PRO",
@@ -430,7 +498,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Obrigado! O PRO está ativo para sempre.",
     "pro_sim_free_on": "🛠️ Simulação da versão gratuita: ATIVADA",
-    "pro_sim_free_off": "⭐ Modo PRO restaurado"
+    "pro_sim_free_off": "⭐ Modo PRO restaurado",
+    "pro_purchase_err": "Não foi possível concluir o pagamento. Tente novamente dentro de instantes.",
+    "pro_billing_unavailable": "Os pagamentos do Google Play não estão disponíveis na sua região. Pode desbloquear o PRO durante 24 horas vendo um anúncio.",
+    "pro_rewarded_unlock_btn": "Desbloquear PRO por 24h (Anúncio)",
+    "pro_rewarded_unlock_ok": "PRO ativado durante 24 horas!"
   },
   "pt-br": {
     "pro_title": "English Breakfast PRO",
@@ -454,7 +526,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Obrigado! O PRO está ativo para sempre.",
     "pro_sim_free_on": "🛠️ Simulação da versão gratuita: ATIVADA",
-    "pro_sim_free_off": "⭐ Modo PRO restaurado"
+    "pro_sim_free_off": "⭐ Modo PRO restaurado",
+    "pro_purchase_err": "Não foi possível concluir o pagamento. Tente novamente em instantes.",
+    "pro_billing_unavailable": "Os pagamentos do Google Play não estão disponíveis na sua região. Você pode liberar o PRO por 24 horas assistindo a um anúncio.",
+    "pro_rewarded_unlock_btn": "Liberar PRO por 24h (Anúncio)",
+    "pro_rewarded_unlock_ok": "PRO liberado por 24 horas!"
   },
   "sk": {
     "pro_title": "English Breakfast PRO",
@@ -478,7 +554,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Ďakujeme! PRO verzia je aktívna navždy.",
     "pro_sim_free_on": "🛠️ Simulácia bezplatnej verzie: ZAPNUTÁ",
-    "pro_sim_free_off": "⭐ Režim PRO obnovený"
+    "pro_sim_free_off": "⭐ Režim PRO obnovený",
+    "pro_purchase_err": "Platba sa nepodarila. Skúste to znova o chvíľu.",
+    "pro_billing_unavailable": "Platby cez Google Play nie sú vo vašom regióne dostupné. PRO môžete odomknúť na 24 hodín pozretím reklamy.",
+    "pro_rewarded_unlock_btn": "Odomknúť PRO na 24h (Reklama)",
+    "pro_rewarded_unlock_ok": "PRO aktivované na 24 hodín!"
   },
   "sl": {
     "pro_title": "English Breakfast PRO",
@@ -502,7 +582,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Hvala! PRO je aktiven za vedno.",
     "pro_sim_free_on": "🛠️ Simulacija brezplačne različice: VKLOPLJENA",
-    "pro_sim_free_off": "⭐ Način PRO obnovljen"
+    "pro_sim_free_off": "⭐ Način PRO obnovljen",
+    "pro_purchase_err": "Plačilo ni uspelo. Poskusite znova čez nekaj trenutkov.",
+    "pro_billing_unavailable": "Plačila Google Play v vaši regiji niso na voljo. PRO lahko odklenete za 24 ur z ogledom oglasa.",
+    "pro_rewarded_unlock_btn": "Odkleni PRO za 24h (Oglas)",
+    "pro_rewarded_unlock_ok": "PRO aktiviran za 24 ur!"
   },
   "fi": {
     "pro_title": "English Breakfast PRO",
@@ -526,7 +610,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Kiitos! PRO on aktiivinen ikuisesti.",
     "pro_sim_free_on": "🛠️ Ilmaisversion simulaatio: PÄÄLLÄ",
-    "pro_sim_free_off": "⭐ PRO-tila palautettu"
+    "pro_sim_free_off": "⭐ PRO-tila palautettu",
+    "pro_purchase_err": "Maksu epäonnistui. Yritä hetken kuluttua uudelleen.",
+    "pro_billing_unavailable": "Google Play -maksut eivät ole saatavilla alueellasi. Voit avata PRO-version 24 tunniksi katsomalla mainoksen.",
+    "pro_rewarded_unlock_btn": "Avaa PRO 24 tunniksi (Mainos)",
+    "pro_rewarded_unlock_ok": "PRO aktivoitu 24 tunniksi!"
   },
   "hr": {
     "pro_title": "English Breakfast PRO",
@@ -550,7 +638,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Hvala vam! PRO je aktivan zauvijek.",
     "pro_sim_free_on": "🛠️ Simulacija besplatne verzije: UKLJUČENA",
-    "pro_sim_free_off": "⭐ PRO način vraćen"
+    "pro_sim_free_off": "⭐ PRO način vraćen",
+    "pro_purchase_err": "Plaćanje nije uspjelo. Pokušajte ponovno za nekoliko trenutaka.",
+    "pro_billing_unavailable": "Plaćanja putem Google Playa nisu dostupna u vašoj regiji. PRO možete otključati na 24 sata gledanjem oglasa.",
+    "pro_rewarded_unlock_btn": "Otključaj PRO na 24h (Oglas)",
+    "pro_rewarded_unlock_ok": "PRO je aktiviran na 24 sata!"
   },
   "cs": {
     "pro_title": "English Breakfast PRO",
@@ -574,7 +666,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Děkujeme! PRO je aktivní navždy.",
     "pro_sim_free_on": "🛠️ Simulace bezplatné verze: ZAPNUTA",
-    "pro_sim_free_off": "⭐ Režim PRO obnoven"
+    "pro_sim_free_off": "⭐ Režim PRO obnoven",
+    "pro_purchase_err": "Platba se nezdařila. Zkuste to prosím znovu za chvíli.",
+    "pro_billing_unavailable": "Platby přes Google Play nejsou ve vašem regionu dostupné. PRO můžete odemknout na 24 hodin zhlédnutím reklamy.",
+    "pro_rewarded_unlock_btn": "Odemknout PRO na 24h (Reklama)",
+    "pro_rewarded_unlock_ok": "PRO aktivováno na 24 hodin!"
   },
   "sv": {
     "pro_title": "English Breakfast PRO",
@@ -598,7 +694,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Tack! PRO är aktivt för alltid.",
     "pro_sim_free_on": "🛠️ Simulering av gratisversion: PÅ",
-    "pro_sim_free_off": "⭐ PRO-läge återställt"
+    "pro_sim_free_off": "⭐ PRO-läge återställt",
+    "pro_purchase_err": "Betalningen misslyckades. Försök igen om en stund.",
+    "pro_billing_unavailable": "Google Play-betalningar är inte tillgängliga i din region. Du kan låsa upp PRO i 24 timmar genom att titta på en annons.",
+    "pro_rewarded_unlock_btn": "Lås upp PRO i 24h (Annons)",
+    "pro_rewarded_unlock_ok": "PRO aktiverat i 24 timmar!"
   },
   "et": {
     "pro_title": "English Breakfast PRO",
@@ -622,7 +722,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Aitäh! PRO on igavesti aktiivne.",
     "pro_sim_free_on": "🛠️ Tasuta versiooni simulatsioon: SEES",
-    "pro_sim_free_off": "⭐ PRO-režiim taastatud"
+    "pro_sim_free_off": "⭐ PRO-režiim taastatud",
+    "pro_purchase_err": "Makse ebaõnnestus. Palun proovige hetke pärast uuesti.",
+    "pro_billing_unavailable": "Google Play maksed pole teie piirkonnas saadaval. Saate PRO avada 24 tunniks reklaami vaadates.",
+    "pro_rewarded_unlock_btn": "Ava PRO 24 tunniks (Reklaam)",
+    "pro_rewarded_unlock_ok": "PRO on 24 tunniks aktiveeritud!"
   },
   "hi": {
     "pro_title": "English Breakfast PRO",
@@ -646,7 +750,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "धन्यवाद! PRO हमेशा के लिए सक्रिय है।",
     "pro_sim_free_on": "🛠️ मुफ़्त संस्करण सिमुलेशन: चालू",
-    "pro_sim_free_off": "⭐ PRO मोड पुनर्स्थापित"
+    "pro_sim_free_off": "⭐ PRO मोड पुनर्स्थापित",
+    "pro_purchase_err": "भुगतान पूरा नहीं हो सका। कृपया थोड़ी देर बाद फिर से प्रयास करें।",
+    "pro_billing_unavailable": "आपके क्षेत्र में Google Play भुगतान उपलब्ध नहीं है। आप एक छोटा विज्ञापन देखकर 24 घंटे के लिए PRO अनलॉक कर सकते हैं।",
+    "pro_rewarded_unlock_btn": "24 घंटे के लिए PRO खोलें (विज्ञापन)",
+    "pro_rewarded_unlock_ok": "PRO 24 घंटे के लिए सक्रिय हो गया!"
   },
   "bn": {
     "pro_title": "English Breakfast PRO",
@@ -670,7 +778,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "ধন্যবাদ! PRO আজীবনের জন্য সক্রিয়।",
     "pro_sim_free_on": "🛠️ ফ্রি সংস্করণ সিমুলেশন: চালু",
-    "pro_sim_free_off": "⭐ PRO মোড পুনরুদ্ধার করা হয়েছে"
+    "pro_sim_free_off": "⭐ PRO মোড পুনরুদ্ধার করা হয়েছে",
+    "pro_purchase_err": "পেমেন্ট সম্পন্ন করা যায়নি। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    "pro_billing_unavailable": "আপনার অঞ্চলে Google Play পেমেন্ট উপলব্ধ নয়। একটি বিজ্ঞাপন দেখে আপনি ২৪ ঘণ্টার জন্য PRO আনলক করতে পারেন।",
+    "pro_rewarded_unlock_btn": "২৪ ঘণ্টার জন্য PRO আনলক করুন (বিজ্ঞাপন)",
+    "pro_rewarded_unlock_ok": "PRO ২৪ ঘণ্টার জন্য সক্রিয় হয়েছে!"
   },
   "ar": {
     "pro_title": "English Breakfast PRO",
@@ -694,7 +806,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "شكراً لك! PRO مفعل مدى الحياة.",
     "pro_sim_free_on": "🛠️ محاكاة الإصدار المجاني: مفعّلة",
-    "pro_sim_free_off": "⭐ تم استعادة وضع PRO"
+    "pro_sim_free_off": "⭐ تم استعادة وضع PRO",
+    "pro_purchase_err": "تعذر إتمام الدفع. يرجى المحاولة مرة أخرى بعد قليل.",
+    "pro_billing_unavailable": "مدفوعات Google Play غير متوفرة في منطقتك. يمكنك فتح PRO لمدة 24 ساعة عبر مشاهدة إعلان قصير.",
+    "pro_rewarded_unlock_btn": "افتح PRO لمدة 24 ساعة (إعلان)",
+    "pro_rewarded_unlock_ok": "تم تفعيل PRO لمدة 24 ساعة!"
   },
   "fa": {
     "pro_title": "English Breakfast PRO",
@@ -718,7 +834,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "متشکریم! PRO برای همیشه فعال است.",
     "pro_sim_free_on": "🛠️ شبیه‌سازی نسخه رایگان: روشن",
-    "pro_sim_free_off": "⭐ حالت PRO بازیابی شد"
+    "pro_sim_free_off": "⭐ حالت PRO بازیابی شد",
+    "pro_purchase_err": "پرداخت انجام نشد. لطفاً چند لحظه دیگر دوباره تلاش کنید.",
+    "pro_billing_unavailable": "پرداخت Google Play در منطقه شما در دسترس نیست. می‌توانید با تماشای یک تبلیغ کوتاه، نسخه PRO را به مدت ۲۴ ساعت باز کنید.",
+    "pro_rewarded_unlock_btn": "باز کردن PRO برای ۲۴ ساعت (تبلیغ)",
+    "pro_rewarded_unlock_ok": "نسخه PRO برای ۲۴ ساعت فعال شد!"
   },
   "ur": {
     "pro_title": "English Breakfast PRO",
@@ -742,7 +862,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "شکریہ! PRO ہمیشہ کے لیے فعال ہے۔",
     "pro_sim_free_on": "🛠️ مفت ورژن سمولیشن: آن",
-    "pro_sim_free_off": "⭐ PRO موڈ بحال ہو گیا"
+    "pro_sim_free_off": "⭐ PRO موڈ بحال ہو گیا",
+    "pro_purchase_err": "ادائیگی مکمل نہیں ہو سکی۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+    "pro_billing_unavailable": "آپ کے علاقے میں Google Play ادائیگی دستیاب نہیں ہے۔ آپ ایک مختصر اشتہار دیکھ کر 24 گھنٹے کے لیے PRO ان لاک کر سکتے ہیں۔",
+    "pro_rewarded_unlock_btn": "24 گھنٹے کے لیے PRO کھولیں (اشتہار)",
+    "pro_rewarded_unlock_ok": "PRO 24 گھنٹے کے لیے فعال ہو گیا!"
   },
   "id": {
     "pro_title": "English Breakfast PRO",
@@ -766,7 +890,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Terima kasih! PRO aktif selamanya.",
     "pro_sim_free_on": "🛠️ Simulasi versi gratis: AKTIF",
-    "pro_sim_free_off": "⭐ Mode PRO dipulihkan"
+    "pro_sim_free_off": "⭐ Mode PRO dipulihkan",
+    "pro_purchase_err": "Pembayaran gagal diselesaikan. Silakan coba lagi sebentar lagi.",
+    "pro_billing_unavailable": "Pembayaran Google Play tidak tersedia di wilayah Anda. Anda dapat membuka PRO selama 24 jam dengan menonton iklan.",
+    "pro_rewarded_unlock_btn": "Buka PRO 24 Jam (Iklan)",
+    "pro_rewarded_unlock_ok": "PRO aktif selama 24 jam!"
   },
   "vi": {
     "pro_title": "English Breakfast PRO",
@@ -790,7 +918,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Cảm ơn bạn! PRO đã được kích hoạt vĩnh viễn.",
     "pro_sim_free_on": "🛠️ Mô phỏng bản miễn phí: BẬT",
-    "pro_sim_free_off": "⭐ Đã khôi phục chế độ PRO"
+    "pro_sim_free_off": "⭐ Đã khôi phục chế độ PRO",
+    "pro_purchase_err": "Không thể hoàn tất thanh toán. Vui lòng thử lại sau ít phút.",
+    "pro_billing_unavailable": "Thanh toán Google Play không khả dụng tại khu vực của bạn. Bạn có thể mở khóa PRO trong 24 giờ bằng cách xem quảng cáo.",
+    "pro_rewarded_unlock_btn": "Mở khóa PRO 24 giờ (Quảng cáo)",
+    "pro_rewarded_unlock_ok": "PRO đã được mở khóa trong 24 giờ!"
   },
   "th": {
     "pro_title": "English Breakfast PRO",
@@ -814,7 +946,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "ขอบคุณ! PRO ใช้งานได้ตลอดชีพ",
     "pro_sim_free_on": "🛠️ การจำลองเวอร์ชันฟรี: เปิด",
-    "pro_sim_free_off": "⭐ กู้คืนโหมด PRO แล้ว"
+    "pro_sim_free_off": "⭐ กู้คืนโหมด PRO แล้ว",
+    "pro_purchase_err": "ไม่สามารถดำเนินการชำระเงินได้ โปรดลองอีกครั้งในอีกสักครู่",
+    "pro_billing_unavailable": "การชำระเงินผ่าน Google Play ไม่พร้อมใช้งานในภูมิภาคของคุณ คุณสามารถปลดล็อก PRO ได้นาน 24 ชั่วโมงโดยดูโฆษณา",
+    "pro_rewarded_unlock_btn": "ปลดล็อก PRO 24 ชม. (โฆษณา)",
+    "pro_rewarded_unlock_ok": "เปิดใช้งาน PRO เป็นเวลา 24 ชั่วโมงแล้ว!"
   },
   "ko": {
     "pro_title": "English Breakfast PRO",
@@ -838,7 +974,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "감사합니다! 평생 PRO가 활성화되었습니다.",
     "pro_sim_free_on": "🛠️ 무료 버전 시뮬레이션: 켜짐",
-    "pro_sim_free_off": "⭐ PRO 모드 복원됨"
+    "pro_sim_free_off": "⭐ PRO 모드 복원됨",
+    "pro_purchase_err": "결제를 완료할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "pro_billing_unavailable": "현재 지역에서는 Google Play 결제를 이용할 수 없습니다. 짧은 광고를 시청하고 24시간 동안 PRO를 잠금 해제할 수 있습니다.",
+    "pro_rewarded_unlock_btn": "24시간 PRO 잠금 해제 (광고)",
+    "pro_rewarded_unlock_ok": "PRO가 24시간 동안 활성화되었습니다!"
   },
   "ja": {
     "pro_title": "English Breakfast PRO",
@@ -862,7 +1002,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "ありがとうございます！PROが永久に有効化されました。",
     "pro_sim_free_on": "🛠️ 無料版シミュレーション: オン",
-    "pro_sim_free_off": "⭐ PROモードが復元されました"
+    "pro_sim_free_off": "⭐ PROモードが復元されました",
+    "pro_purchase_err": "お支払いを完了できませんでした。しばらくしてからもう一度お試しください。",
+    "pro_billing_unavailable": "お住まいの地域では Google Play のお支払いが利用できません。短い広告を視聴して24時間 PRO をアンロックできます。",
+    "pro_rewarded_unlock_btn": "24時間 PRO を解放 (広告)",
+    "pro_rewarded_unlock_ok": "PRO が24時間有効になりました！"
   },
   "zh": {
     "pro_title": "English Breakfast PRO",
@@ -886,7 +1030,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "感谢支持！PRO 已永久激活。",
     "pro_sim_free_on": "🛠️ 免费版模拟：已开启",
-    "pro_sim_free_off": "⭐ 已恢复 PRO 模式"
+    "pro_sim_free_off": "⭐ 已恢复 PRO 模式",
+    "pro_purchase_err": "未能完成付款，请稍后再试。",
+    "pro_billing_unavailable": "您所在地区暂不支持 Google Play 付款。观看一段广告即可解锁 24 小时 PRO 权限。",
+    "pro_rewarded_unlock_btn": "解锁 24 小时 PRO（看广告）",
+    "pro_rewarded_unlock_ok": "已解锁 24 小时 PRO！"
   },
   "kk": {
     "pro_title": "English Breakfast PRO",
@@ -910,7 +1058,11 @@ export const PRO_I18N = {
     "pro_discount": "-{p}%",
     "pro_thanks": "Рақмет! PRO нұсқасы мәңгіге белсенді.",
     "pro_sim_free_on": "🛠️ Тегін нұсқа симуляциясы: ҚОСУЛЫ",
-    "pro_sim_free_off": "⭐ PRO режимі қалпына келтірілді"
+    "pro_sim_free_off": "⭐ PRO режимі қалпына келтірілді",
+    "pro_purchase_err": "Төлемді аяқтау мүмкін болмады. Сәл кейінірек қайталап көріңіз.",
+    "pro_billing_unavailable": "Сіздің аймағыңызда Google Play төлемдері қолжетімсіз. Жарнама көру арқылы PRO нұсқасын 24 сағатқа аша аласыз.",
+    "pro_rewarded_unlock_btn": "PRO нұсқасын 24 сағатқа ашу (Жарнама)",
+    "pro_rewarded_unlock_ok": "PRO нұсқасы 24 сағатқа белсендірілді!"
   }
 };
 

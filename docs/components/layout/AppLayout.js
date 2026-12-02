@@ -1,9 +1,9 @@
-import { getCurrentUser, getGuestTrainingCount, GUEST_WORD_LIMIT, getUserAvatar } from '../../services/authService.js?v=427.0';
-import { getUserWeeklyXP, getUserWeeklyRank, formatCompactXp, getCachedLeaderboard } from '../../services/api.js?v=427.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=427.0';
-import { isEmailVerified } from '../../services/firebase.js?v=427.0';
-import { renderMondayWinnersTicker, updateMondayTickerTabVisibility, initMondayWinnersTickerListener } from './MondayWinnersTicker.js?v=427.0';
-import { isProActive } from '../../services/proState.js?v=427.0';
+import { getCurrentUser, getGuestTrainingCount, GUEST_WORD_LIMIT, getUserAvatar } from '../../services/authService.js?v=428.0';
+import { getUserWeeklyXP, getUserWeeklyRank, formatCompactXp, getCachedLeaderboard } from '../../services/api.js?v=428.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
+import { isEmailVerified } from '../../services/firebase.js?v=428.0';
+import { renderMondayWinnersTicker, updateMondayTickerTabVisibility, initMondayWinnersTickerListener } from './MondayWinnersTicker.js?v=428.0';
+import { isProActive } from '../../services/proState.js?v=428.0';
 
 const _lazyLayoutModCache = new Map();
 function lazyLayoutMod(path) {
@@ -426,7 +426,7 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     shareBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeDrawer();
-      lazyLayoutMod('../modals/ShareModal.js?v=427.0')
+      lazyLayoutMod('../modals/ShareModal.js?v=428.0')
         .then(({ openShareDialog }) => openShareDialog())
         .catch(() => {});
     });
@@ -438,7 +438,7 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     challengeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeDrawer();
-      lazyLayoutMod('../modals/ChallengeModal.js?v=427.0')
+      lazyLayoutMod('../modals/ChallengeModal.js?v=428.0')
         .then(({ openChallengeModal }) => openChallengeModal())
         .catch(() => {});
     });
@@ -451,6 +451,9 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
       tabs.forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       const targetTab = tab.getAttribute('data-tab');
+      if (targetTab === 'games' && window.trackEvent) {
+        window.trackEvent('drawer_games_click', { locale: getInterfaceLanguage() });
+      }
       closeDrawer();
       closeLeaderboardDrawer();
       updateMondayTickerTabVisibility(targetTab);
@@ -1059,15 +1062,20 @@ if (typeof window !== 'undefined') {
     }
   });
 
-  // Handle sync issues (token expiration, network, Firestore rule issues)
+  // Handle sync issues (only show re-login red badge when session truly requires relogin)
   window.addEventListener('myduo:sync-issue', (e) => {
-    updateSyncBadges(true);
     const detail = e.detail || {};
-    if (detail.kind === 'email_not_verified') {
+    if (detail.kind === 'relogin') {
+      updateSyncBadges(true);
+    } else if (detail.kind === 'email_not_verified') {
       showToast(t('lead_verify_email_prompt'));
     } else if (detail.status === 403 || detail.kind === 'permission_denied') {
       showToast(t('lead_sync_error_403'));
     }
+  });
+
+  window.addEventListener('myduo:sync-recovered', () => {
+    updateSyncBadges(false);
   });
 
   window.addEventListener('myduo:auth_changed', () => {

@@ -1,5 +1,5 @@
-import { playFanfareSound } from '../../services/audioService.js?v=427.0';
-import { t } from '../../services/i18n.js?v=427.0';
+import { playFanfareSound } from '../../services/audioService.js?v=428.0';
+import { t } from '../../services/i18n.js?v=428.0';
 
 function getPrizeDetails(rank) {
   switch (rank) {

@@ -66,10 +66,10 @@ export function mountWordDefense(container: HTMLElement, host: HostBridge): Moun
         },
       });
       root.appendChild(gameScene.el);
-      host.trackScreen?.('word_defense_battle', 'GameScreen', { mapId });
-      await gameScene.start(mapId);
+      await gameScene.start(mapId, 'menu');
     },
     onExitToApp: () => {
+      host.trackEvent?.('word_defense_exit', { from_scene: activeScene });
       host.onExitToApp();
     },
     onSettingsChanged: () => {
@@ -116,6 +116,7 @@ export function mountWordDefense(container: HTMLElement, host: HostBridge): Moun
     window.addEventListener('myduo:lang_changed', onLangChanged);
   }
 
+  host.trackEvent?.('word_defense_opened', { locale: host.getInterfaceLanguage() });
   showMenu();
 
   return {

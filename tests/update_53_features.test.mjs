@@ -1459,3 +1459,181 @@ test('syncRemoteVocabularyUpdates: prevents +1 index shift when remote update is
     'WORDS_CACHE_VERSION must be bumped to invalidate poisoned localStorage caches'
   );
 });
+
+test('Sync Resilience & Progress Sharding: bloat stripping, compaction, multi-shard save/load, network grace, and monthly XP exclusion', async () => {
+  const prevStorage = globalThis.localStorage;
+  const prevFetch = globalThis.fetch;
+  const prevWin = globalThis.window;
+
+  const store = new Map();
+  globalThis.localStorage = {
+    get length() { return store.size; },
+    key(i) { return Array.from(store.keys())[i] ?? null; },
+    getItem(k) { return store.has(String(k)) ? store.get(String(k)) : null; },
+    setItem(k, v) { store.set(String(k), String(v)); },
+    removeItem(k) { store.delete(String(k)); },
+    clear() { store.clear(); },
+  };
+
+  const dispatched = [];
+  globalThis.window = {
+    dispatchEvent: (ev) => {
+      dispatched.push(ev);
+      return true;
+    },
+  };
+
+  try {
+    const fbMod = await import('../frontend/services/firebase.js');
+    const uid = 'TestShardUser1234567890AB';
+    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({ user_id: uid, sub: uid, email_verified: true, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
+    const validJwt = `${header}.${payload}.`;
+
+    localStorage.setItem('myduo_firebase_user', JSON.stringify({
+      id: uid,
+      idToken: validJwt,
+      refreshToken: 'valid_refresh_tok',
+      expiresAt: Date.now() + 3600000,
+    }));
+    localStorage.setItem('myduo_current_user', JSON.stringify({
+      id: uid,
+      firebaseUid: uid,
+      email: 'shard@example.com',
+      name: 'ShardTester',
+      idToken: validJwt,
+      refreshToken: 'valid_refresh_tok',
+    }));
+
+    // 1. mergeWordProgressEntry strips transport bloat fields
+    const mergedClean = fbMod.mergeWordProgressEntry(
+      { mastered: true, inputCorrect: 2, userId: 'u_old', route: 'progress', action: 'progress', xpDelta: 5 },
+      { lastPracticed: 9999, method: 'input', isCorrect: true, wordId: 42, updatedAt: 12345 }
+    );
+    for (const bloatKey of ['userId', 'route', 'action', 'method', 'isCorrect', 'xpDelta', 'wordId', 'updatedAt']) {
+      assert.equal(bloatKey in mergedClean, false, `mergeWordProgressEntry must strip bloat key ${bloatKey}`);
+    }
+
+    // 2. saveBulkProgressFirestore compacts and automatically shards huge maps (> 650 KB)
+    const hugeMap = {};
+    for (let i = 1; i <= 5000; i++) {
+      hugeMap[String(i)] = {
+        correct: 10,
+        error: 0,
+        quizCorrect: 4,
+        pairsCorrect: 1,
+        inputCorrect: 2,
+        seenInCards: true,
+        hardCount: 0,
+        mastered: true,
+        masteredAt: 1790000000000 + i,
+        lastPracticed: 1795000000000 + i,
+        lastReviewedAt: 1795000000000 + i,
+        stage: 'mastered',
+        needsTestRepeat: false,
+        userId: 'u_bloat_should_be_stripped',
+        route: 'progress',
+        action: 'progress',
+      };
+    }
+
+    const writtenDocs = new Map();
+    globalThis.fetch = async (url, opts = {}) => {
+      const u = String(url);
+      const method = String(opts.method || 'GET').toUpperCase();
+      if (method === 'PATCH' && u.includes(`/users/${uid}/data/progress`)) {
+        const docName = u.split('/data/')[1].split('?')[0];
+        const body = JSON.parse(opts.body);
+        const jsonStr = body.fields.progressJson.stringValue;
+        assert.ok(Buffer.byteLength(jsonStr, 'utf8') <= 850000, `${docName} shard must stay <= 850KB`);
+        writtenDocs.set(docName, { name: `projects/x/databases/(default)/documents/users/${uid}/data/${docName}`, fields: body.fields });
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      if (u.includes(`/users/${uid}/data`)) {
+        return { ok: true, status: 200, json: async () => ({ documents: Array.from(writtenDocs.values()) }) };
+      }
+      if (u.includes(`/users/${uid}/progress`)) {
+        return { ok: true, status: 200, json: async () => ({ documents: [] }) };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+
+    await fbMod.saveBulkProgressFirestore(uid, hugeMap);
+    assert.ok(writtenDocs.has('progress'), 'Must write primary /data/progress shard');
+    assert.ok(writtenDocs.has('progress_1'), 'Must spill >650KB progress into /data/progress_1 shard');
+    assert.ok(dispatched.some((ev) => ev?.type === 'myduo:sync-recovered'), 'Successful write emits myduo:sync-recovered');
+
+    const loadedFull = await fbMod.loadFullUserDataFirestore(uid);
+    assert.equal(Object.keys(loadedFull.progress).length, 5000, 'loadFullUserDataFirestore must recombine all 5000 words from shards');
+
+    // 3. Transient network failure during token refresh must NOT emit relogin sync-issue
+    dispatched.length = 0;
+    const expPayload = Buffer.from(JSON.stringify({ user_id: uid, sub: uid, exp: Math.floor(Date.now() / 1000) - 600 })).toString('base64url');
+    const expiredJwt = `${header}.${expPayload}.`;
+    localStorage.setItem('myduo_firebase_user', JSON.stringify({
+      id: uid,
+      idToken: expiredJwt,
+      refreshToken: 'valid_refresh_tok',
+      expiresAt: Date.now() - 600000,
+    }));
+    localStorage.setItem('myduo_current_user', JSON.stringify({
+      id: uid,
+      firebaseUid: uid,
+      email: 'shard@example.com',
+      name: 'ShardTester',
+      idToken: expiredJwt,
+      refreshToken: 'valid_refresh_tok',
+    }));
+    localStorage.setItem('myduo_auth_token', expiredJwt);
+
+    let firestoreWriteAttempted = false;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('securetoken.googleapis.com')) {
+        throw new Error('Network offline');
+      }
+      firestoreWriteAttempted = true;
+      return { ok: false, status: 403, json: async () => ({}) };
+    };
+
+    const netRes = await fbMod.firestoreFetch(`https://firestore.googleapis.com/v1/projects/x/databases/(default)/documents/users/${uid}/data/settings`, {
+      method: 'PATCH',
+      body: JSON.stringify({ fields: {} }),
+    });
+    assert.equal(netRes.ok, false);
+    assert.equal(firestoreWriteAttempted, false, 'Must not fire unauthenticated write when refresh failed due to network');
+    assert.equal(dispatched.some((ev) => ev?.type === 'myduo:sync-issue'), false, 'Network refresh error must NOT emit relogin badge');
+
+    // 4. reconcileAllTimeXpFirestore counts ONLY YYYY-Www weekly keys and ignores _month_ keys
+    localStorage.setItem('myduo_firebase_user', JSON.stringify({
+      id: uid,
+      idToken: validJwt,
+      refreshToken: 'valid_refresh_tok',
+      expiresAt: Date.now() + 3600000,
+    }));
+    localStorage.setItem(`xp_${uid}_2026-W48`, '100');
+    localStorage.setItem(`xp_${uid}_2026-W49`, '50');
+    localStorage.setItem(`xp_${uid}_month_2026-12`, '150');
+
+    let committedTotalXp = null;
+    globalThis.fetch = async (url, opts = {}) => {
+      const u = String(url);
+      if (u.includes(`/leaderboard_alltime/${uid}`)) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      if (u.includes(':commit')) {
+        const body = JSON.parse(opts.body);
+        committedTotalXp = Number(body.writes?.[0]?.update?.fields?.totalXp?.integerValue);
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+
+    await fbMod.reconcileAllTimeXpFirestore(uid, 'ShardTester', '');
+    assert.equal(committedTotalXp, 150, 'reconcileAllTimeXpFirestore must sum only weekly keys (100+50=150) and ignore month key');
+  } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.fetch = prevFetch;
+    globalThis.window = prevWin;
+  }
+});

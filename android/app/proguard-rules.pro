@@ -53,6 +53,10 @@
 -keep class com.google.mlkit.** { *; }
 -dontwarn com.google.mlkit.**
 
+# Preserve Google Play In-App Updates
+-keep class com.google.android.play.core.** { *; }
+-dontwarn com.google.android.play.core.**
+
 # Suppress harmless warnings from third-party libraries
 -dontwarn com.google.android.gms.**
 -dontwarn com.getcapacitor.**

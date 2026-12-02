@@ -1,5 +1,5 @@
-import { getWordTranslation, t } from '../../services/i18n.js?v=427.0';
-import { setCollectionWords, getCustomCollections, saveCustomCollections, syncCollectionToAndroidWidget, getActiveCollectionId } from '../../services/collectionsService.js?v=427.0';
+import { getWordTranslation, t } from '../../services/i18n.js?v=428.0';
+import { setCollectionWords, getCustomCollections, saveCustomCollections, syncCollectionToAndroidWidget, getActiveCollectionId } from '../../services/collectionsService.js?v=428.0';
 
 export function openAddWordsToCollectionModal({ collection, allWords = [], onSaved = () => {}, onClose = () => {} }) {
   if (!collection) return;

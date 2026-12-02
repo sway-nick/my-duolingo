@@ -16,6 +16,7 @@ export const PRO_LIMITS = {
   MICRO_WORDS_PER_UNLOCK: 30,
   PRO_DAILY_SHIELDS: 3,
   CACHE_TTL_MS: 72 * 60 * 60 * 1000, // 72 hours
+  REWARDED_PRO_TTL_MS: 24 * 60 * 60 * 1000, // 24 hours
   CLOCK_ROLLBACK_TOLERANCE_MS: 60 * 60 * 1000, // 1 hour
   TENSE_THRESHOLDS: {
     present_simple: 0,
@@ -123,6 +124,15 @@ export function isProActive(nowMs = Date.now()) {
   const ent = getEntitlement();
   if (!ent || ent.active !== true) return false;
 
+  if (ent.source === 'rewarded') {
+    const expiresAt = Number(ent.expiresAt || 0);
+    const verifiedAt = Number(ent.verifiedAt || 0);
+    if (!expiresAt || nowMs >= expiresAt) return false;
+    if (verifiedAt > 0 && nowMs < verifiedAt - PRO_LIMITS.CLOCK_ROLLBACK_TOLERANCE_MS) {
+      return false;
+    }
+  }
+
   if (isNativeEnv() && ent.source === 'play') {
     const verifiedAt = Number(ent.verifiedAt || 0);
     if (!verifiedAt || (nowMs - verifiedAt) > PRO_LIMITS.CACHE_TTL_MS) {
@@ -134,13 +144,17 @@ export function isProActive(nowMs = Date.now()) {
 }
 
 export function setEntitlement(obj) {
+  const source = obj?.source === 'promo'
+    ? 'promo'
+    : (obj?.source === 'rewarded' ? 'rewarded' : 'play');
   const payload = {
     active: Boolean(obj && obj.active !== false),
-    source: obj?.source === 'promo' ? 'promo' : 'play',
+    source,
     productId: obj?.productId || null,
     orderId: obj?.orderId || null,
     tokenHash: obj?.tokenHash || null,
     verifiedAt: Number(obj?.verifiedAt || Date.now()),
+    expiresAt: obj?.expiresAt ? Number(obj.expiresAt) : null,
   };
   writeJsonStorage(PRO_KEYS.ENTITLEMENT, payload);
   dispatchProChanged(payload.active);

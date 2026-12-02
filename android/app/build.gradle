@@ -7,8 +7,8 @@ android {
         applicationId "com.englishbreakfast.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 57
-        versionName "1.0.56"
+        versionCode 58
+        versionName "1.0.57"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -72,6 +72,7 @@ dependencies {
     implementation 'com.google.ads.mediation:unity:4.12.5.0'
     implementation 'io.start:admob-mediation:3.0.2'
     implementation 'com.android.billingclient:billing:8.0.0'
+    implementation 'com.google.android.play:app-update:2.1.0'
 }
 
 apply from: 'capacitor.build.gradle'
