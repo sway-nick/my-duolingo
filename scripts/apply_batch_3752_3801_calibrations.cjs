@@ -1075,7 +1075,7 @@ const calibrations = {
     "kk": "тиіс, керек"
   },
   "3781": {
-    "ru": "её, ей, свой",
+    "ru": "её, ей",
     "uk": "її, їй, своїй",
     "de": "sie, ihr, ihre",
     "es": "la, le, su, sus",

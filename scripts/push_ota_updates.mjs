@@ -1063,7 +1063,7 @@ async function run() {
 
     // Batch 6852-6901
     { id: 6878, word: 'wear', lang: 'ru', expected: 'носить, надевать, быть одетым в' },
-    { id: 6896, word: 'mean', lang: 'pt', expected: 'significar, querer dizer' },
+    { id: 6896, word: 'mean', lang: 'pt', expected: 'significar, mau, média' },
 
     // Batch 6902-6951
     { id: 6945, word: 'per', lang: 'de', expected: 'pro, je' },
@@ -1085,7 +1085,11 @@ async function run() {
     { id: 2145, word: 'ass', lang: 'ru', expected: 'задница, олух' },
     { id: 2146, word: 'fucking', lang: 'ru', expected: 'грёбаный, чертовски, чёртов' },
     { id: 3081, word: 'bullshit', lang: 'ru', expected: 'чушь, ерунда, бред' },
-    { id: 3832, word: 'shit', lang: 'ru', expected: 'дерьмо, чёрт' }
+    { id: 3832, word: 'shit', lang: 'ru', expected: 'дерьмо, чёрт' },
+    { id: 1338, word: 'father', lang: 'ru', expected: 'отец' },
+    { id: 3781, word: 'her', lang: 'ru', expected: 'её, ей' },
+    { id: 3826, word: 'and', lang: 'ru', expected: 'и' },
+    { id: 4562, word: 'year', lang: 'ru', expected: 'год' }
   ];
 
   // 1. Fetch current Firestore shared/vocabulary_updates
@@ -1204,6 +1208,8 @@ async function run() {
     491,  // wage
     600,  // salary
     633,  // clock
+    1338, // father
+    1615, // well
     3856, // god
     2145, // ass
     2146, // fucking
@@ -1212,9 +1218,12 @@ async function run() {
     3069, // asshole
     3074, // bastard
     3081, // bullshit
+    3781, // her
+    3826, // and
     3832, // shit
     4270, // fuck away
     4279, // fart
+    4562, // year
     5063, // go bananas
     5064, // when pigs fly
     5065, // a piece of cake

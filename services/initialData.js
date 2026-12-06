@@ -85,7 +85,7 @@ export const WORDS = [
 
   // Family (49-64)
   { id: 49, word: 'mother', transcription: '/ˈmʌðər/', translation: 'мама', category: 'family', level: 'A1', example: 'My mother is here.' },
-  { id: 50, word: 'father', transcription: '/ˈfɑːðər/', translation: 'папа', category: 'family', level: 'A1', example: 'His father works.' },
+  { id: 50, word: 'father', transcription: '/ˈfɑːðər/', translation: 'отец', category: 'family', level: 'A1', example: 'His father works.' },
   { id: 51, word: 'sister', transcription: '/ˈsɪstər/', translation: 'сестра', category: 'family', level: 'A1', example: 'Older sister.' },
   { id: 52, word: 'brother', transcription: '/ˈbrʌðər/', translation: 'брат', category: 'family', level: 'A1', example: 'Younger brother.' },
   { id: 53, word: 'son', transcription: '/sʌn/', translation: 'сын', category: 'family', level: 'A1', example: 'Their son.' },

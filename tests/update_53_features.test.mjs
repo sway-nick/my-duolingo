@@ -1453,9 +1453,27 @@ test('syncRemoteVocabularyUpdates: prevents +1 index shift when remote update is
   assert.equal(byWord.get('deer').translation, 'олень, лань', 'mismatched ID update must not overwrite deer');
   assert.equal(byWord.get('dolphin').translation, 'дельфин (обновл.)', 'mismatched ID update falls back to matching word');
 
+  const yearEntry = wordsData.find((w) => w.word === 'year');
+  assert.ok(yearEntry, 'year must exist in words.json');
+  assert.equal(yearEntry.translation, 'год', 'year must have exact translation "год"');
+  const andEntry = wordsData.find((w) => w.id === 3826 && w.word === 'and');
+  assert.ok(andEntry, 'and (3826) must exist in words.json');
+  assert.equal(andEntry.translation, 'и', 'and must have exact translation "и"');
+  const fatherEntry = wordsData.find((w) => w.id === 1338 && w.word === 'father');
+  assert.ok(fatherEntry, 'father (1338) must exist in words.json');
+  assert.equal(fatherEntry.translation, 'отец', 'father must have exact translation "отец"');
+  const herEntry = wordsData.find((w) => w.id === 3781 && w.word === 'her');
+  assert.ok(herEntry, 'her (3781) must exist in words.json');
+  assert.equal(herEntry.translation, 'её, ей', 'her must have exact translation "её, ей"');
+  const ruShard = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/words_lang/ru.json'), 'utf8'));
+  assert.equal(ruShard['4562'], 'год', 'words_lang/ru.json entry 4562 (year) must equal "год"');
+  assert.equal(Array.isArray(ruShard['3826']) ? ruShard['3826'][0] : ruShard['3826'], 'и', 'words_lang/ru.json entry 3826 (and) must equal "и"');
+  assert.equal(ruShard['1338'], 'отец', 'words_lang/ru.json entry 1338 (father) must equal "отец"');
+  assert.equal(Array.isArray(ruShard['3781']) ? ruShard['3781'][0] : ruShard['3781'], 'её, ей', 'words_lang/ru.json entry 3781 (her) must equal "её, ей"');
+
   const apiSrc = fs.readFileSync(path.resolve('frontend/services/api.js'), 'utf8');
   assert.ok(
-    apiSrc.includes("const WORDS_CACHE_VERSION = 'v425_sync_shift_fix_7566';"),
+    apiSrc.includes("const WORDS_CACHE_VERSION = 'v428_dict_fix_3_7566';"),
     'WORDS_CACHE_VERSION must be bumped to invalidate poisoned localStorage caches'
   );
 });

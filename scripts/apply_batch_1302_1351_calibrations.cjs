@@ -1338,7 +1338,7 @@ const calibrations = {
     "kk": "дейін, бұрын, алдында"
   },
   "1338": { // father
-    "ru": "отец, родитель, батюшка",
+    "ru": "отец",
     "uk": "батько, тато, панотець",
     "de": "Vater, Erzeuger, Geistlicher",
     "es": "padre, progenitor, sacerdote",
