@@ -15,6 +15,7 @@ ssl._create_default_https_context = ssl._create_unverified_context
 API_URL = "https://script.google.com/macros/s/AKfycbwnXMvc0F37phkEvq7fEXcqLoFCVrAUYrC88d09pjDjer039oDmsciF-u18mZbuhngjxQ/exec?route=words"
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LOCAL_WORDS_PATH = os.path.join(BASE_DIR, "frontend", "assets", "data", "words.json")
 US_DIR = os.path.join(BASE_DIR, "frontend", "assets", "audio", "us")
 UK_DIR = os.path.join(BASE_DIR, "frontend", "assets", "audio", "uk")
 
@@ -143,18 +144,29 @@ async def process_task(sem, item, progress, force_overwrite):
         return success
 
 async def async_main():
-    safe_print("[*] Fetching words list from Google Sheet API...")
-    try:
-        req = urllib.request.Request(API_URL, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=15) as response:
-            res_json = json.loads(response.read().decode('utf-8'))
-            if not res_json.get("success") or "data" not in res_json:
-                safe_print("[ERROR] Failed to fetch words: API response unsuccessful.")
-                return
-            words = res_json["data"]
-    except Exception as e:
-        safe_print(f"[ERROR] Failed to connect to API: {e}")
-        return
+    use_api = "--from-api" in sys.argv
+    words = None
+    if not use_api and os.path.exists(LOCAL_WORDS_PATH):
+        safe_print(f"[*] Reading words from local source of truth: {LOCAL_WORDS_PATH}")
+        try:
+            with open(LOCAL_WORDS_PATH, "r", encoding="utf-8") as f:
+                words = json.load(f)
+        except Exception as e:
+            safe_print(f"[ERROR] Failed to parse local words.json: {e}")
+            sys.exit(1)
+    else:
+        safe_print("[*] Fetching words list from Google Sheet API...")
+        try:
+            req = urllib.request.Request(API_URL, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=15) as response:
+                res_json = json.loads(response.read().decode('utf-8'))
+                if not res_json.get("success") or "data" not in res_json:
+                    safe_print("[ERROR] Failed to fetch words: API response unsuccessful.")
+                    return
+                words = res_json["data"]
+        except Exception as e:
+            safe_print(f"[ERROR] Failed to connect to API: {e}")
+            return
 
     category_filter = None
     if "--category" in sys.argv:

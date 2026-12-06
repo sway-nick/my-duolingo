@@ -24,27 +24,36 @@ console.log('🔄 DICTIONARY & AUDIO SYNCHRONIZATION TOOL');
 console.log('====================================================');
 
 async function syncDictionaryAndAudio() {
-  console.log('\n[1/4] Synchronizing vocabulary directly from Google Sheets (all 32 languages)...');
-  try {
-    execSync('node scripts/sync_translations_from_sheet.mjs', { stdio: 'inherit', cwd: ROOT_DIR });
-  } catch (err) {
-    console.error(`❌ Failed to sync from Google Sheets: ${err.message}`);
-    process.exit(1);
+  if (process.argv.includes('--from-sheet')) {
+    console.log('\n[1/3] Synchronizing vocabulary from Google Sheets (--from-sheet explicitly requested)...');
+    try {
+      execSync('node scripts/sync_translations_from_sheet.mjs', { stdio: 'inherit', cwd: ROOT_DIR });
+    } catch (err) {
+      console.error(`❌ Failed to sync from Google Sheets: ${err.message}`);
+      process.exit(1);
+    }
+  } else {
+    console.log('\n[1/3] Using frontend/assets/data/words.json as single source of truth (skipping legacy Google Sheet overwrite)...');
   }
 
-  console.log('\n[2/4] Verifying local words.json database...');
+  console.log('\n[2/3] Verifying local words.json database...');
   let localWords = [];
   if (fs.existsSync(LOCAL_WORDS_PATH)) {
     try {
       localWords = JSON.parse(fs.readFileSync(LOCAL_WORDS_PATH, 'utf8'));
     } catch (e) {
-      localWords = [];
+      console.error(`❌ Corrupt words.json: ${e.message}`);
+      process.exit(1);
     }
+  }
+  if (!Array.isArray(localWords) || localWords.length === 0) {
+    console.error('❌ frontend/assets/data/words.json is missing or empty!');
+    process.exit(1);
   }
 
   console.log(`📊 Total words in dictionary: ${localWords.length}`);
 
-  console.log('\n[3/4] Verifying audio coverage in assets/audio/us and assets/audio/uk...');
+  console.log('\n[3/3] Verifying audio coverage in assets/audio/us and assets/audio/uk...');
   const missingUs = [];
   const missingUk = [];
 
@@ -68,14 +77,14 @@ async function syncDictionaryAndAudio() {
   console.log(`   - Missing UK audio: ${missingUk.length} files`);
 
   if (missingUs.length > 0 || missingUk.length > 0) {
-    console.log('\n[4/4] Launching Python TTS generation for missing audio...');
+    console.log('\n[TTS] Launching Python TTS generation for missing audio...');
     try {
       execSync('python scripts/download_audio.py', { stdio: 'inherit', cwd: ROOT_DIR });
     } catch (e) {
       console.warn('⚠️ TTS download encountered issues or python/edge-tts not present:', e.message);
     }
   } else {
-    console.log('\n[4/4] All audio files are present and complete! Skipping TTS generation.');
+    console.log('\n[✓] All audio files are present and complete! Skipping TTS generation.');
   }
 
   console.log('\n====================================================');
