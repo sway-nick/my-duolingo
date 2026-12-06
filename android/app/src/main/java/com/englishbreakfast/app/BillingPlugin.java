@@ -24,9 +24,12 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.List;
+import java.util.Locale;
 
 @CapacitorPlugin(name = "Billing")
 public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
@@ -279,6 +282,79 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         );
     }
 
+    @Nullable
+    private ProductDetails.OneTimePurchaseOfferDetails selectBestOffer(
+        @Nullable List<ProductDetails.OneTimePurchaseOfferDetails> offerList
+    ) {
+        if (offerList == null || offerList.isEmpty()) {
+            return null;
+        }
+        ProductDetails.OneTimePurchaseOfferDetails bestWithToken = null;
+        ProductDetails.OneTimePurchaseOfferDetails bestAny = null;
+        for (ProductDetails.OneTimePurchaseOfferDetails offer : offerList) {
+            if (offer == null) continue;
+            if (bestAny == null || (offer.getPriceAmountMicros() > 0 && offer.getPriceAmountMicros() < bestAny.getPriceAmountMicros())) {
+                bestAny = offer;
+            }
+            String token = offer.getOfferToken();
+            if (token != null && !token.isEmpty()) {
+                if (bestWithToken == null || (offer.getPriceAmountMicros() > 0 && offer.getPriceAmountMicros() < bestWithToken.getPriceAmountMicros())) {
+                    bestWithToken = offer;
+                }
+            }
+        }
+        return bestWithToken != null ? bestWithToken : bestAny;
+    }
+
+    @Nullable
+    private String formatMicrosCurrency(long micros, @Nullable String currencyCode, @Nullable String referenceFormattedPrice) {
+        if (micros <= 0L || currencyCode == null || currencyCode.isEmpty()) {
+            return null;
+        }
+        try {
+            NumberFormat nf = NumberFormat.getCurrencyInstance(Locale.getDefault());
+            nf.setCurrency(Currency.getInstance(currencyCode));
+            if (micros % 1_000_000L == 0L
+                && referenceFormattedPrice != null
+                && !referenceFormattedPrice.matches(".*[.,]\\d+.*")) {
+                nf.setMinimumFractionDigits(0);
+                nf.setMaximumFractionDigits(0);
+            }
+            return nf.format((double) micros / 1_000_000.0);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private String resolveFullFormattedPrice(
+        @NonNull ProductDetails.OneTimePurchaseOfferDetails offer,
+        long fullPriceMicros,
+        @Nullable List<ProductDetails.OneTimePurchaseOfferDetails> offerList
+    ) {
+        long priceMicros = offer.getPriceAmountMicros();
+        if (fullPriceMicros <= priceMicros || priceMicros <= 0L) {
+            return null;
+        }
+        String discountedFormatted = offer.getFormattedPrice();
+        if (offerList != null) {
+            for (ProductDetails.OneTimePurchaseOfferDetails candidate : offerList) {
+                if (candidate == null) continue;
+                if (candidate.getPriceAmountMicros() == fullPriceMicros) {
+                    String candFormatted = candidate.getFormattedPrice();
+                    if (candFormatted != null && !candFormatted.isEmpty() && !candFormatted.equals(discountedFormatted)) {
+                        return candFormatted;
+                    }
+                }
+            }
+        }
+        String formatted = formatMicrosCurrency(fullPriceMicros, offer.getPriceCurrencyCode(), discountedFormatted);
+        if (formatted != null && !formatted.isEmpty() && !formatted.equals(discountedFormatted)) {
+            return formatted;
+        }
+        return null;
+    }
+
     @PluginMethod
     public void getProductDetails(PluginCall call) {
         String productId = call.getString("productId", "eb_pro_lifetime");
@@ -298,29 +374,47 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 }
 
                 JSArray offersArr = new JSArray();
-                ProductDetails.OneTimePurchaseOfferDetails primaryOffer = null;
+                ProductDetails.OneTimePurchaseOfferDetails primaryOffer = selectBestOffer(offerList);
+                JSObject primaryOfferJs = null;
                 if (offerList != null) {
                     for (ProductDetails.OneTimePurchaseOfferDetails offer : offerList) {
                         if (offer == null) continue;
-                        if (primaryOffer == null) {
-                            primaryOffer = offer;
-                        }
                         long priceMicros = offer.getPriceAmountMicros();
                         Long fullPriceObj = offer.getFullPriceMicros();
                         long fullPriceMicros = fullPriceObj != null && fullPriceObj > 0 ? fullPriceObj : priceMicros;
+                        ProductDetails.OneTimePurchaseOfferDetails.DiscountDisplayInfo discountInfo = offer.getDiscountDisplayInfo();
+                        if (fullPriceMicros <= priceMicros && discountInfo != null && discountInfo.getDiscountAmount() != null) {
+                            long discMicros = discountInfo.getDiscountAmount().getDiscountAmountMicros();
+                            if (discMicros > 0) {
+                                fullPriceMicros = priceMicros + discMicros;
+                            }
+                        }
                         int discountPercent = 0;
-                        if (fullPriceMicros > priceMicros && fullPriceMicros > 0) {
+                        if (discountInfo != null && discountInfo.getPercentageDiscount() != null && discountInfo.getPercentageDiscount() > 0) {
+                            discountPercent = discountInfo.getPercentageDiscount();
+                            if (fullPriceMicros <= priceMicros && discountPercent < 100) {
+                                fullPriceMicros = Math.round((double) priceMicros / (1.0 - ((double) discountPercent / 100.0)));
+                            }
+                        } else if (fullPriceMicros > priceMicros && fullPriceMicros > 0) {
                             discountPercent = (int) Math.round(((double) (fullPriceMicros - priceMicros) / (double) fullPriceMicros) * 100.0);
                         }
+                        String fullFormattedPrice = resolveFullFormattedPrice(offer, fullPriceMicros, offerList);
 
                         JSObject offerObj = new JSObject();
                         offerObj.put("offerId", offer.getOfferId() != null ? offer.getOfferId() : "");
                         offerObj.put("offerToken", offer.getOfferToken() != null ? offer.getOfferToken() : "");
                         offerObj.put("formattedPrice", offer.getFormattedPrice());
+                        offerObj.put("currency", offer.getPriceCurrencyCode());
                         offerObj.put("priceMicros", priceMicros);
                         offerObj.put("fullPriceMicros", fullPriceMicros);
+                        if (fullFormattedPrice != null) {
+                            offerObj.put("fullFormattedPrice", fullFormattedPrice);
+                        }
                         offerObj.put("discountPercent", discountPercent);
                         offersArr.put(offerObj);
+                        if (offer == primaryOffer) {
+                            primaryOfferJs = offerObj;
+                        }
                     }
                 }
                 if (primaryOffer != null) {
@@ -329,6 +423,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     ret.put("currency", primaryOffer.getPriceCurrencyCode());
                     if (primaryOffer.getOfferToken() != null) {
                         ret.put("offerToken", primaryOffer.getOfferToken());
+                    }
+                    if (primaryOfferJs != null) {
+                        ret.put("fullPriceMicros", primaryOfferJs.optLong("fullPriceMicros", primaryOffer.getPriceAmountMicros()));
+                        ret.put("discountPercent", primaryOfferJs.optInt("discountPercent", 0));
+                        String primaryFullFormatted = primaryOfferJs.optString("fullFormattedPrice", "");
+                        if (!primaryFullFormatted.isEmpty()) {
+                            ret.put("fullFormattedPrice", primaryFullFormatted);
+                        }
                     }
                 }
                 ret.put("offers", offersArr);
@@ -360,6 +462,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 staleRet.put("status", "cancelled");
                 staleRet.put("responseCode", BillingClient.BillingResponseCode.USER_CANCELED);
                 staleRet.put("debugMessage", "Previous purchase timed out");
+                staleRet.put("flowLaunched", true);
                 stale.resolve(staleRet);
             } catch (Exception ignored) {}
         }
@@ -372,6 +475,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     ret.put("status", "error");
                     ret.put("responseCode", lastSetupResponseCode);
                     ret.put("debugMessage", lastSetupDebugMessage.isEmpty() ? "Billing service unavailable" : lastSetupDebugMessage);
+                    ret.put("flowLaunched", false);
                     call.resolve(ret);
                 }
             );
@@ -387,6 +491,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 ret.put("status", "error");
                 ret.put("responseCode", code);
                 ret.put("debugMessage", "Product details unavailable: " + msg);
+                ret.put("flowLaunched", false);
                 call.resolve(ret);
             }
         );
@@ -403,6 +508,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     ret.put("status", "error");
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
                     ret.put("debugMessage", "Billing client not ready");
+                    ret.put("flowLaunched", false);
                     call.resolve(ret);
                     return;
                 }
@@ -412,14 +518,9 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
 
                 String offerToken = call.getString("offerToken", null);
                 if (offerToken == null || offerToken.isEmpty()) {
-                    List<ProductDetails.OneTimePurchaseOfferDetails> offerList = pd.getOneTimePurchaseOfferDetailsList();
-                    if (offerList != null && !offerList.isEmpty()) {
-                        for (ProductDetails.OneTimePurchaseOfferDetails o : offerList) {
-                            if (o != null && o.getOfferToken() != null && !o.getOfferToken().isEmpty()) {
-                                offerToken = o.getOfferToken();
-                                break;
-                            }
-                        }
+                    ProductDetails.OneTimePurchaseOfferDetails best = selectBestOffer(pd.getOneTimePurchaseOfferDetailsList());
+                    if (best != null && best.getOfferToken() != null && !best.getOfferToken().isEmpty()) {
+                        offerToken = best.getOfferToken();
                     }
                     if ((offerToken == null || offerToken.isEmpty()) && pd.getOneTimePurchaseOfferDetails() != null) {
                         offerToken = pd.getOneTimePurchaseOfferDetails().getOfferToken();
@@ -454,6 +555,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     }
                     ret.put("responseCode", responseCode);
                     ret.put("debugMessage", result.getDebugMessage());
+                    ret.put("flowLaunched", false);
                     call.resolve(ret);
                 }
             } catch (Exception e) {
@@ -463,6 +565,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 ret.put("status", "error");
                 ret.put("responseCode", -1);
                 ret.put("debugMessage", e.getMessage() != null ? e.getMessage() : "launchBillingFlow exception");
+                ret.put("flowLaunched", false);
                 call.resolve(ret);
             }
         });
@@ -501,6 +604,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     ret.put("status", "error");
                 }
                 ret.put("responseCode", code);
+                ret.put("flowLaunched", true);
                 call.resolve(ret);
             }
             return;
@@ -520,6 +624,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             }
             ret.put("responseCode", code);
             ret.put("debugMessage", billingResult.getDebugMessage());
+            ret.put("flowLaunched", true);
             call.resolve(ret);
         }
     }

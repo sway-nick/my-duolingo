@@ -476,10 +476,134 @@ test('PRO Billing Audit Guards: offline revalidate preserves Play PRO, acknowled
     );
     assert.ok(mainJava.includes('InstallStatus.DOWNLOADED'), 'MainActivity must handle InstallStatus.DOWNLOADED');
     assert.ok(mainJava.includes('completeUpdate()'), 'MainActivity must call completeUpdate() for FLEXIBLE updates');
+    assert.ok(billingJava.includes('ret.put("flowLaunched", true)'), 'BillingPlugin.onPurchasesUpdated must mark flowLaunched=true');
+    assert.ok(billingJava.includes('ret.put("flowLaunched", false)'), 'BillingPlugin pre-launch failures must mark flowLaunched=false');
+    assert.ok(billingJava.includes('selectBestOffer'), 'BillingPlugin must select lowest-price offer');
   } finally {
     clearEntitlement();
     ProService._ackInFlight = new Set();
     ProService._ackedTokens = new Set();
+    globalThis.window = prevWin;
+  }
+});
+
+test('PRO Billing Fixes: no double Play sheet on post-launch error & accurate strikethrough fullFormattedPrice', async () => {
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+
+  let productDetailsPayload = null;
+  let purchaseResponses = [];
+  let purchaseCalls = 0;
+
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async () => ({ remove: () => {} }),
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          queryPurchases: async () => ({ ok: true, responseCode: 0, purchases: [] }),
+          getProductDetails: async () => productDetailsPayload,
+          purchase: async () => {
+            const resp = purchaseResponses[purchaseCalls] || purchaseResponses[purchaseResponses.length - 1];
+            purchaseCalls++;
+            return resp;
+          },
+          acknowledge: async () => ({ ok: true }),
+        },
+      },
+    },
+    trackEvent: () => {},
+  };
+
+  try {
+    // 1. Single discounted offer where top-level details.formattedPrice equals discounted price ($9.99):
+    //    must NEVER return $9.99 as fullFormattedPrice; must format 19990000 micros (~$19.99).
+    ProService._cachedOffer = null;
+    ProService._billingUnavailable = false;
+    productDetailsPayload = {
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$9.99',
+      priceMicros: 9990000,
+      currency: 'USD',
+      offerToken: 'tok_disc_only',
+      offers: [
+        {
+          offerId: 'promo50',
+          offerToken: 'tok_disc_only',
+          formattedPrice: '$9.99',
+          priceMicros: 9990000,
+          fullPriceMicros: 19990000,
+          discountPercent: 50,
+        },
+      ],
+    };
+    const offerSingle = await ProService.getOffer();
+    assert.equal(offerSingle.formattedPrice, '$9.99');
+    assert.notEqual(offerSingle.fullFormattedPrice, '$9.99', 'Strikethrough full price must never equal discounted price');
+    assert.ok(String(offerSingle.fullFormattedPrice || '').includes('19.99'), `Expected 19.99 in fullFormattedPrice, got ${offerSingle.fullFormattedPrice}`);
+    assert.equal(offerSingle.discountPercent, 50);
+
+    // 2. Multi-offer list [base ($19.99), discounted ($9.99)]:
+    //    must select lowest-price offer (tok_disc) and reuse base offer's exact formattedPrice ($19.99).
+    ProService._cachedOffer = null;
+    productDetailsPayload = {
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$19.99',
+      priceMicros: 19990000,
+      currency: 'USD',
+      offerToken: 'tok_base',
+      offers: [
+        {
+          offerId: '',
+          offerToken: 'tok_base',
+          formattedPrice: 'US$19.99',
+          priceMicros: 19990000,
+          fullPriceMicros: 19990000,
+          discountPercent: 0,
+        },
+        {
+          offerId: 'promo50',
+          offerToken: 'tok_disc',
+          formattedPrice: 'US$9.99',
+          priceMicros: 9990000,
+          fullPriceMicros: 19990000,
+          discountPercent: 50,
+        },
+      ],
+    };
+    const offerMulti = await ProService.getOffer();
+    assert.equal(offerMulti.offerToken, 'tok_disc', 'Must pick lowest-price offer token');
+    assert.equal(offerMulti.formattedPrice, 'US$9.99');
+    assert.equal(offerMulti.fullFormattedPrice, 'US$19.99');
+    assert.equal(offerMulti.discountPercent, 50);
+
+    // 3. Post-launch error (flowLaunched: true, e.g. card declined code 6 in onPurchasesUpdated):
+    //    must NOT relaunch Play sheet automatically.
+    purchaseCalls = 0;
+    purchaseResponses = [
+      { status: 'error', responseCode: 6, debugMessage: 'Payment declined', flowLaunched: true },
+      { status: 'purchased', responseCode: 0, purchaseToken: 'should_not_run', flowLaunched: true },
+    ];
+    const postLaunchRes = await ProService.purchase();
+    assert.equal(postLaunchRes.status, 'error');
+    assert.equal(purchaseCalls, 1, 'Post-launch error (flowLaunched: true) must NOT re-open Google Play sheet');
+
+    // 4. Pre-launch transient error (flowLaunched: false, e.g. disconnected before sheet opened):
+    //    still retries once seamlessly.
+    purchaseCalls = 0;
+    purchaseResponses = [
+      { status: 'error', responseCode: -1, debugMessage: 'Billing client not ready', flowLaunched: false },
+      { status: 'purchased', responseCode: 0, purchaseToken: 'tok_ok_after_retry', orderId: 'GPA.999', acknowledged: true, flowLaunched: true },
+    ];
+    const preLaunchRes = await ProService.purchase();
+    assert.equal(preLaunchRes.status, 'purchased');
+    assert.equal(purchaseCalls, 2, 'Pre-launch transient error (flowLaunched: false) must retry once');
+  } finally {
+    clearEntitlement();
+    ProService._cachedOffer = null;
+    ProService._billingUnavailable = false;
     globalThis.window = prevWin;
   }
 });

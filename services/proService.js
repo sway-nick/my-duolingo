@@ -62,6 +62,101 @@ function isTransientBillingCode(code) {
   return n === -1 || n === 2 || n === 6 || n === 12;
 }
 
+function pickBestOffer(offers) {
+  if (!Array.isArray(offers) || offers.length === 0) return null;
+  const valid = offers.filter((o) => o && typeof o === 'object');
+  if (valid.length === 0) return null;
+  const withToken = valid.filter((o) => Boolean(o.offerToken));
+  const pool = withToken.length > 0 ? withToken : valid;
+  let best = pool[0];
+  for (let i = 1; i < pool.length; i++) {
+    const cur = pool[i];
+    const curMicros = Number(cur.priceMicros ?? 0);
+    const bestMicros = Number(best.priceMicros ?? 0);
+    if (curMicros > 0 && (bestMicros <= 0 || curMicros < bestMicros)) {
+      best = cur;
+    }
+  }
+  return best;
+}
+
+function formatPriceFromMicros(micros, currency, referenceFormattedPrice) {
+  const amount = Number(micros) / 1_000_000;
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+
+  const ref = String(referenceFormattedPrice || '').trim();
+  const tplMatch = ref.match(/^([^\d]*)(\d[\d.,\s\u00A0\u202F]*\d|\d)([^\d]*)$/);
+  if (tplMatch) {
+    const [, prefix, numStr, suffix] = tplMatch;
+    const decMatch = numStr.match(/([.,])(\d{1,2})$/);
+    if (decMatch) {
+      const decSep = decMatch[1];
+      const fracLen = decMatch[2].length;
+      const intRef = numStr.slice(0, numStr.length - decMatch[0].length);
+      const grpMatch = intRef.match(/\d([^\d])\d{3}$/);
+      const grpSep = grpMatch ? grpMatch[1] : (decSep === '.' ? ',' : '\u00A0');
+      const [intPart, fracPart] = amount.toFixed(fracLen).split('.');
+      const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, grpSep);
+      return `${prefix}${groupedInt}${decSep}${fracPart}${suffix}`;
+    }
+    if (Number.isInteger(amount)) {
+      const grpMatch = numStr.match(/\d([.,\s\u00A0\u202F])\d{3}\b/);
+      const grpSep = grpMatch ? grpMatch[1] : '';
+      const intPart = String(Math.round(amount));
+      const groupedInt = grpSep ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, grpSep) : intPart;
+      return `${prefix}${groupedInt}${suffix}`;
+    }
+  }
+
+  if (!currency) return null;
+  try {
+    const opts = { style: 'currency', currency: String(currency) };
+    if (Number.isInteger(amount) && ref && !/[.,]\d/.test(ref)) {
+      opts.minimumFractionDigits = 0;
+      opts.maximumFractionDigits = 0;
+    }
+    return new Intl.NumberFormat(undefined, opts).format(amount);
+  } catch (_) {
+    return null;
+  }
+}
+
+function resolveFullFormattedPrice({ bestOffer, offers, details, formattedPrice, priceMicros, fullPriceMicros, currency }) {
+  if (!(fullPriceMicros > priceMicros && priceMicros > 0)) {
+    return null;
+  }
+  if (bestOffer?.fullFormattedPrice && bestOffer.fullFormattedPrice !== formattedPrice) {
+    return bestOffer.fullFormattedPrice;
+  }
+  if (Array.isArray(offers)) {
+    const matchingFullOffer = offers.find(
+      (o) => o && Number(o.priceMicros) === fullPriceMicros && o.formattedPrice && o.formattedPrice !== formattedPrice
+    );
+    if (matchingFullOffer) {
+      return matchingFullOffer.formattedPrice;
+    }
+  }
+  if (
+    details?.fullFormattedPrice &&
+    Number(details.fullPriceMicros ?? 0) === fullPriceMicros &&
+    details.fullFormattedPrice !== formattedPrice
+  ) {
+    return details.fullFormattedPrice;
+  }
+  if (
+    Number(details?.priceMicros ?? 0) === fullPriceMicros &&
+    details?.formattedPrice &&
+    details.formattedPrice !== formattedPrice
+  ) {
+    return details.formattedPrice;
+  }
+  const formatted = formatPriceFromMicros(fullPriceMicros, currency, formattedPrice);
+  if (formatted && formatted !== formattedPrice) {
+    return formatted;
+  }
+  return null;
+}
+
 class ProServiceImpl {
   constructor() {
     this._initialized = false;
@@ -271,17 +366,25 @@ class ProServiceImpl {
         this._lastBillingCode = 0;
 
         const offers = Array.isArray(details.offers) ? details.offers : [];
-        const bestOffer = offers.find((o) => o && o.offerToken) || offers[0] || null;
+        const bestOffer = pickBestOffer(offers);
 
         const formattedPrice = bestOffer?.formattedPrice || details.formattedPrice || null;
+        const currency = bestOffer?.currency || details.currency || null;
         const priceMicros = Number(bestOffer?.priceMicros ?? details.priceMicros ?? 0);
-        const fullPriceMicros = Number(bestOffer?.fullPriceMicros ?? details.priceMicros ?? 0);
-        const fullFormattedPrice =
-          fullPriceMicros > priceMicros && details.formattedPrice
-            ? details.formattedPrice
-            : null;
+        const fullPriceMicros = Number(
+          bestOffer?.fullPriceMicros ?? details.fullPriceMicros ?? details.priceMicros ?? 0
+        );
+        const fullFormattedPrice = resolveFullFormattedPrice({
+          bestOffer,
+          offers,
+          details,
+          formattedPrice,
+          priceMicros,
+          fullPriceMicros,
+          currency,
+        });
         const discountPercent =
-          bestOffer?.discountPercent != null
+          bestOffer?.discountPercent != null && Number(bestOffer.discountPercent) > 0
             ? Number(bestOffer.discountPercent)
             : (fullPriceMicros > priceMicros && fullPriceMicros > 0
                 ? Math.round(((fullPriceMicros - priceMicros) / fullPriceMicros) * 100)
@@ -292,8 +395,8 @@ class ProServiceImpl {
           formattedPrice,
           fullFormattedPrice,
           discountPercent,
-          currency: details.currency || null,
-          offerToken: bestOffer?.offerToken || null,
+          currency,
+          offerToken: bestOffer?.offerToken || details.offerToken || null,
         };
         return this._cachedOffer;
       } catch (err) {
@@ -365,7 +468,13 @@ class ProServiceImpl {
             debugMessage: res?.debugMessage,
           };
         }
-        if (res && res.status === 'error' && attempt === 0 && isTransientBillingCode(res.responseCode)) {
+        if (
+          res &&
+          res.status === 'error' &&
+          !res.flowLaunched &&
+          attempt === 0 &&
+          isTransientBillingCode(res.responseCode)
+        ) {
           this._cachedOffer = null;
           await new Promise((r) => setTimeout(r, 600));
           continue;
