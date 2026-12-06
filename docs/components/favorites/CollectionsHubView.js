@@ -15,21 +15,21 @@ import {
   getDownloadablePackStrings,
   getCollectionUnlockStep,
   getCollectionUnlockedCount,
-} from '../../services/collectionsService.js?v=428.0';
-import { openAddWordsToCollectionModal } from '../modals/AddWordsToCollectionModal.js?v=428.0';
-import { getTimeTrainerStrings } from './TimeTrainerView.js?v=428.0';
-import { getNumbersFolderStrings } from './NumbersFolderView.js?v=428.0';
-import { PREPOSITIONS_META_I18N } from './prepositionsData.js?v=428.0';
-import { PRONOUNS_META_I18N } from './pronounsData.js?v=428.0';
-import { CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=428.0';
-import { getIrregularPacksStrings } from './irregularVerbsPacksData.js?v=428.0';
-import { PREPOSITIONS_GROUPS } from './prepositionsData.js?v=428.0';
-import { PRONOUNS_GROUPS } from './pronounsData.js?v=428.0';
-import { CONJUNCTIONS_SECTIONS } from './conjunctionsData.js?v=428.0';
-import { getUserProgress, isWordMastered } from '../../services/api.js?v=428.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
-import { isProActive } from '../../services/proState.js?v=428.0';
-import { ProService } from '../../services/proService.js?v=428.0';
+} from '../../services/collectionsService.js?v=429.0';
+import { openAddWordsToCollectionModal } from '../modals/AddWordsToCollectionModal.js?v=429.0';
+import { getTimeTrainerStrings } from './TimeTrainerView.js?v=429.0';
+import { getNumbersFolderStrings } from './NumbersFolderView.js?v=429.0';
+import { PREPOSITIONS_META_I18N } from './prepositionsData.js?v=429.0';
+import { PRONOUNS_META_I18N } from './pronounsData.js?v=429.0';
+import { CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=429.0';
+import { getIrregularPacksStrings } from './irregularVerbsPacksData.js?v=429.0';
+import { PREPOSITIONS_GROUPS } from './prepositionsData.js?v=429.0';
+import { PRONOUNS_GROUPS } from './pronounsData.js?v=429.0';
+import { CONJUNCTIONS_SECTIONS } from './conjunctionsData.js?v=429.0';
+import { getUserProgress, isWordMastered } from '../../services/api.js?v=429.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=429.0';
+import { isProActive } from '../../services/proState.js?v=429.0';
+import { ProService } from '../../services/proService.js?v=429.0';
 
 export function renderCollectionsHubView(allWords = [], containerSelector = '#app-content', options = {}) {
   const container = document.querySelector(containerSelector);

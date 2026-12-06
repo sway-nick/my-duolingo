@@ -1,5 +1,5 @@
-import { WIDGET_TRANSLATIONS } from './widgetTranslations.js?v=428.0';
-import { isRtlLocale, SUPPORTED_LOCALES, SUPPORTED_LOCALE_CODES, isLocaleSupported } from '../config/locales.js?v=428.0';
+import { WIDGET_TRANSLATIONS } from './widgetTranslations.js?v=429.0';
+import { isRtlLocale, SUPPORTED_LOCALES, SUPPORTED_LOCALE_CODES, isLocaleSupported } from '../config/locales.js?v=429.0';
 
 export { SUPPORTED_LOCALES, SUPPORTED_LOCALE_CODES, isLocaleSupported };
 
@@ -49,9 +49,9 @@ export async function ensureLocaleLoaded(lang) {
 
   const loadPromise = (async () => {
     const candidates = [
-      `./assets/data/i18n_lang/${code}.json?v=428.0`,
-      `assets/data/i18n_lang/${code}.json?v=428.0`,
-      `/assets/data/i18n_lang/${code}.json?v=428.0`,
+      `./assets/data/i18n_lang/${code}.json?v=429.0`,
+      `assets/data/i18n_lang/${code}.json?v=429.0`,
+      `/assets/data/i18n_lang/${code}.json?v=429.0`,
     ];
     for (const url of candidates) {
       try {
@@ -70,9 +70,9 @@ export async function ensureLocaleLoaded(lang) {
       if (fb === code) continue;
       if (translations[fb]) return translations[fb];
       const fbCandidates = [
-        `./assets/data/i18n_lang/${fb}.json?v=428.0`,
-        `assets/data/i18n_lang/${fb}.json?v=428.0`,
-        `/assets/data/i18n_lang/${fb}.json?v=428.0`,
+        `./assets/data/i18n_lang/${fb}.json?v=429.0`,
+        `assets/data/i18n_lang/${fb}.json?v=429.0`,
+        `/assets/data/i18n_lang/${fb}.json?v=429.0`,
       ];
       for (const url of fbCandidates) {
         try {

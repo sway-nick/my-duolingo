@@ -1,14 +1,14 @@
-import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from './prepositionsData.js?v=428.0';
-import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from './pronounsData.js?v=428.0';
-import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=428.0';
-import { speakWord } from '../../services/audioService.js?v=428.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=428.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
-import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=428.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=428.0';
-import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=428.0';
-import { getUserProgress, isWordMastered } from '../../services/api.js?v=428.0';
-import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=428.0';
+import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from './prepositionsData.js?v=429.0';
+import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from './pronounsData.js?v=429.0';
+import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=429.0';
+import { speakWord } from '../../services/audioService.js?v=429.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=429.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=429.0';
+import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=429.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=429.0';
+import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=429.0';
+import { getUserProgress, isWordMastered } from '../../services/api.js?v=429.0';
+import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=429.0';
 
 const STORAGE_KEY_DONE = 'myduo_grammar_ref_done';
 

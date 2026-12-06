@@ -1,5 +1,5 @@
-import { getChallengeTranslation } from './challengeTranslations.js?v=428.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
+import { getChallengeTranslation } from './challengeTranslations.js?v=429.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=429.0';
 
 /**
  * Escapes HTML characters to prevent XSS
