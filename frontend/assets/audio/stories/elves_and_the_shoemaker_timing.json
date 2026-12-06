@@ -1,0 +1,78 @@
+{
+  "title": "The Elves and the Shoemaker",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "-2%",
+  "totalDuration": 191.43,
+  "paragraphs": [
+    {
+      "pIndex": 0,
+      "start": 2.54,
+      "end": 16.13
+    },
+    {
+      "pIndex": 1,
+      "start": 16.13,
+      "end": 24.85
+    },
+    {
+      "pIndex": 2,
+      "start": 24.85,
+      "end": 39.83
+    },
+    {
+      "pIndex": 3,
+      "start": 39.83,
+      "end": 53.62
+    },
+    {
+      "pIndex": 4,
+      "start": 53.62,
+      "end": 67.47
+    },
+    {
+      "pIndex": 5,
+      "start": 67.47,
+      "end": 79.79
+    },
+    {
+      "pIndex": 6,
+      "start": 79.79,
+      "end": 89.16
+    },
+    {
+      "pIndex": 7,
+      "start": 89.16,
+      "end": 97.1
+    },
+    {
+      "pIndex": 8,
+      "start": 97.1,
+      "end": 109.42
+    },
+    {
+      "pIndex": 9,
+      "start": 109.42,
+      "end": 126.35
+    },
+    {
+      "pIndex": 10,
+      "start": 126.35,
+      "end": 144.47
+    },
+    {
+      "pIndex": 11,
+      "start": 144.47,
+      "end": 156.31
+    },
+    {
+      "pIndex": 12,
+      "start": 156.31,
+      "end": 181.27
+    },
+    {
+      "pIndex": 13,
+      "start": 181.27,
+      "end": 191.43
+    }
+  ]
+}

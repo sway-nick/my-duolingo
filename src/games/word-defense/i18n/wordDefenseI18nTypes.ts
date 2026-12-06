@@ -22,6 +22,7 @@ export interface WordDefenseStrings {
   retry: string;
   mainMenu: string;
   nextMap: string;
+  secretMapUnlocked: string;
   quitMatch: string;
   goldBtn: string;
   goldModalTitle: string;

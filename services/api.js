@@ -5,8 +5,10 @@ import {
   commitXpDeltaFirestore,
   reconcileWeeklyXpFirestore,
   reconcileAllTimeXpFirestore,
+  reconcileMonthlyXpFirestore,
   getWeeklyLeaderboardFirestore,
   getAllTimeLeaderboardFirestore,
+  getMonthlyLeaderboardFirestore,
   getUserWeeklyXpFirestore,
   saveUserProgressFirestore, 
   saveBulkProgressFirestore,
@@ -159,6 +161,7 @@ const ACHIEVEMENT_NUM_MAX_KEYS = [
 const ACHIEVEMENT_BOOL_OR_KEYS = [
   'myduo_spoken_ad_unlocked',
   'myduo_story_0_unlocked',
+  'myduo_story_2_ad_unlocked',
 ];
 const ACHIEVEMENT_CUSTOM_COLLECTIONS_KEY = 'myduo_custom_collections';
 const ACHIEVEMENT_TIME_BEST_PREFIX = 'myduo_time_best_';
@@ -1264,17 +1267,6 @@ function getUserMonthlyXP(userId = null, monthKey = null) {
     }
   }
 
-  // Fallback: If this is current month, check current weekly XP if week falls in this month
-  const curMonth = getIsoMonthKey();
-  if (mKey === curMonth) {
-    const curWeek = getIsoWeekKey();
-    const curWeekXp = getUserWeeklyXP(uId, curWeek);
-    if (curWeekXp > 0 && typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, String(curWeekXp));
-      return curWeekXp;
-    }
-  }
-
   return 0;
 }
 
@@ -1286,6 +1278,8 @@ function checkAndApplyMonthlyLeaderboardReset(now = new Date()) {
 
   if (!lastActiveMonth) {
     if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('cache_leaderboard_all');
+      localStorage.removeItem('cache_leaderboard_time_all');
       localStorage.setItem('myduo_leaderboard_month_key', currentMonthKey);
     }
     return false;
@@ -1367,12 +1361,12 @@ function addWeeklyXP(delta, userId = null, weekKey = null) {
   const effectiveDelta = next - current;
   localStorage.setItem(key, String(next));
 
-  // Also update monthly score
+  // Also update monthly score (only positive XP gains accumulate in Monthly League)
   const mKey = getIsoMonthKey();
   if (typeof localStorage !== 'undefined') {
     localStorage.removeItem(`myduo_leaderboard_force_zero_bots_${mKey}`);
     const currentMonthXp = getUserMonthlyXP(uId, mKey);
-    const nextMonthXp = Math.max(0, currentMonthXp + delta);
+    const nextMonthXp = Math.max(0, currentMonthXp + Math.max(0, delta));
     localStorage.setItem(`xp_${uId}_month_${mKey}`, String(nextMonthXp));
 
     const user = getCurrentUser();
@@ -1425,6 +1419,7 @@ async function syncWeeklyXpApi(userId, weekKey, xp, name, avatar) {
   // Reconcile upwards only with Cloud Firestore
   try {
     reconcileWeeklyXpFirestore(getFirestoreUserId(userId), weekKey, cleanXp, cleanName, cleanAvatar).catch(() => {});
+    reconcileMonthlyXpFirestore(getFirestoreUserId(userId), getIsoMonthKey(), getUserMonthlyXP(userId), cleanName, cleanAvatar).catch(() => {});
     reconcileAllTimeXpFirestore(getFirestoreUserId(userId), cleanName, cleanAvatar).catch(() => {});
   } catch (e) {}
 }
@@ -1602,6 +1597,72 @@ function generateDynamicBots(weekKey) {
   });
 }
 
+function generateMonthlyDynamicBots(monthKey = getIsoMonthKey(), now = new Date()) {
+  const curMonthKey = getIsoMonthKey(now);
+  const isPastMonth = Boolean(monthKey && monthKey < curMonthKey);
+  const match = String(monthKey || '').match(/^(\d{4})-(\d{2})$/);
+  const year = match ? parseInt(match[1], 10) : now.getUTCFullYear();
+  const monthIdx = match ? parseInt(match[2], 10) - 1 : now.getUTCMonth();
+  const daysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
+  const dayOfMonth = isPastMonth ? daysInMonth : Math.min(daysInMonth, now.getUTCDate());
+  const currentMinutes = isPastMonth ? 1440 : (now.getUTCHours() * 60 + now.getUTCMinutes());
+
+  function hashStr(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return hash;
+  }
+
+  return BOT_PROFILES.map((bot, index) => {
+    const userId = 'bot_' + (index + 1);
+    const tier = index % 5;
+    const maxDaily = [190, 140, 95, 60, 30][tier];
+    const minDaily = [70, 40, 20, 5, 0][tier];
+
+    let botXP = 0;
+    for (let d = 1; d <= dayOfMonth; d++) {
+      const daySeed = hashStr(`${monthKey}_${userId}_day_${d}`);
+      const dayGain = minDaily + (daySeed % (maxDaily - minDaily + 1));
+      if (dayGain <= 0) continue;
+
+      const numSessions = tier === 0 ? (2 + (daySeed % 3)) :
+                          tier <= 2 ? (1 + (daySeed % 3)) :
+                          (1 + (daySeed % 2));
+      const slotSize = Math.floor(1440 / numSessions);
+      let remainingXP = dayGain;
+
+      for (let s = 0; s < numSessions; s++) {
+        const sessSeed = hashStr(`${monthKey}_${userId}_d${d}_s${s}`);
+        const isLast = (s === numSessions - 1);
+        const basePortion = Math.floor(dayGain / numSessions);
+        let sessionXP = isLast ? remainingXP : Math.max(5, Math.floor(basePortion * (0.8 + (sessSeed % 40) / 100)));
+        sessionXP = Math.min(sessionXP, remainingXP);
+        remainingXP -= sessionXP;
+
+        const slotStart = s * slotSize;
+        const jitter = sessSeed % Math.max(10, slotSize - 15);
+        const sessionMinute = slotStart + jitter;
+
+        if (d < dayOfMonth) {
+          botXP += sessionXP;
+        } else if (currentMinutes >= sessionMinute) {
+          botXP += sessionXP;
+        }
+      }
+    }
+
+    return {
+      userId,
+      name: bot.name,
+      avatar: bot.avatar,
+      xp: botXP,
+      isBot: true,
+    };
+  });
+}
+
 function sortLeaderboardEntries(list) {
   return list.sort((a, b) => {
     const diff = Number((b && b.xp) || 0) - Number((a && a.xp) || 0);
@@ -1638,7 +1699,7 @@ function getCachedLeaderboard(weekKey = null, period = 'week') {
 
     let rawList = [];
     try {
-      const raw = localStorage.getItem('cache_leaderboard_all') || localStorage.getItem(`cache_leaderboard_${wKey}`);
+      const raw = localStorage.getItem(`cache_leaderboard_all_${mKey}`);
       if (raw) rawList = JSON.parse(raw);
     } catch (e) {}
 
@@ -1653,31 +1714,16 @@ function getCachedLeaderboard(weekKey = null, period = 'week') {
       realPlayers = realPlayers.filter((p, idx) => !isMe(p) || idx === myRealIndices[0]);
     }
 
-    const dynamicBots = generateDynamicBots(wKey).map((bot) => ({
+    const dynamicBots = generateMonthlyDynamicBots(mKey).map((bot) => ({
       userId: bot.userId,
       name: bot.name,
       avatar: bot.avatar,
-      xp: isBotZero ? 0 : (bot.xp === 0 ? 0 : Math.floor(bot.xp * 3.5)),
+      xp: isBotZero ? 0 : bot.xp,
       isBot: true,
     }));
     const combined = [...realPlayers, ...dynamicBots];
 
-    let userScore = 0;
-    const explicitMonthly = typeof localStorage !== 'undefined' ? localStorage.getItem(`xp_${currentUserId}_month_${mKey}`) : null;
-    if (explicitMonthly != null) {
-      userScore = Math.max(0, Number(explicitMonthly || 0));
-    } else {
-      let totalLocalXP = 0;
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith(`xp_${currentUserId}_`) && !k.includes('_month_')) {
-            totalLocalXP += Number(localStorage.getItem(k) || 0);
-          }
-        }
-      } catch (e) {}
-      userScore = totalLocalXP;
-    }
+    const userScore = getUserMonthlyXP(currentUserId, mKey);
 
     const myIdx = combined.findIndex(isMe);
     if (myIdx >= 0) {
@@ -1789,7 +1835,7 @@ async function getLeaderboard(weekKey = null, period = 'week', force = false) {
     const mKey = getIsoMonthKey();
     const isBotZero = typeof localStorage !== 'undefined' && localStorage.getItem(`myduo_leaderboard_force_zero_bots_${mKey}`) === '1';
     const allCacheTimeKey = `cache_leaderboard_time_all_${mKey}`;
-    const lastFetchedAll = parseInt(localStorage.getItem(allCacheTimeKey) || localStorage.getItem('cache_leaderboard_time_all') || '0', 10);
+    const lastFetchedAll = parseInt(localStorage.getItem(allCacheTimeKey) || '0', 10);
     const isAllFresh = (Date.now() - lastFetchedAll) < LEADERBOARD_CACHE_TTL;
     if (!force && isAllFresh) {
       const cached = getCachedLeaderboard(wKey, 'all');
@@ -1798,106 +1844,77 @@ async function getLeaderboard(weekKey = null, period = 'week', force = false) {
       }
     }
 
-    // 1. Query Cloud Firestore all-time leaderboard
+    // Query partitioned monthly leaderboard (/leaderboards_monthly/{monthKey}/players)
+    // so every player resets cleanly to 0 on the 1st of each calendar month UTC
     let fsPlayers = null;
     try {
-      fsPlayers = await getAllTimeLeaderboardFirestore(100);
+      fsPlayers = await getMonthlyLeaderboardFirestore(mKey, 100);
     } catch (fsErr) {
-      console.warn('Firestore all-time leaderboard query fallback:', fsErr);
+      console.warn('Firestore monthly leaderboard query fallback:', fsErr);
     }
 
-    // 2. Seamless fallback: if leaderboard_alltime is empty, not migrated, or inaccessible,
-    // fetch real players from weekly leaderboard so users always see their real friends!
-    if (!fsPlayers || !Array.isArray(fsPlayers) || fsPlayers.length === 0) {
-      try {
-        const weeklyPlayers = await getWeeklyLeaderboardFirestore(wKey, 100);
-        if (weeklyPlayers && Array.isArray(weeklyPlayers) && weeklyPlayers.length > 0) {
-          fsPlayers = weeklyPlayers.map((p) => ({
-            userId: p.userId,
-            name: p.name,
-            avatar: p.avatar,
-            xp: isBotZero ? 0 : Number(p.xp || 0),
-            isCurrentUser: p.isCurrentUser,
-            isPro: Boolean(p.isPro),
-          }));
+    const userScore = getUserMonthlyXP(currentUserId, mKey);
+
+    if (fsPlayers && Array.isArray(fsPlayers)) {
+      const validPlayers = fsPlayers.filter((p) => p && p.userId && !String(p.userId).startsWith('bot_'));
+      const detId = currentUser?.email ? getDeterministicUserId(currentUser.email) : null;
+      const fbUid = currentUser?.firebaseUid || null;
+
+      const myIdx = validPlayers.findIndex((u) => (
+        String(u.userId) === String(currentUserId) ||
+        (fbUid && String(u.userId) === String(fbUid)) ||
+        (detId && String(u.userId) === String(detId))
+      ));
+
+      if (myIdx >= 0) {
+        validPlayers[myIdx].xp = Math.max(Number(validPlayers[myIdx].xp || 0), userScore);
+        if (validPlayers[myIdx].xp > userScore && typeof localStorage !== 'undefined') {
+          localStorage.setItem(`xp_${currentUserId}_month_${mKey}`, String(validPlayers[myIdx].xp));
         }
-      } catch (wErr) {
-        console.warn('Weekly fallback for all-time leaderboard failed:', wErr);
+        validPlayers[myIdx].userId = currentUserId;
+        validPlayers[myIdx].name = userName;
+        if (userAvatar) validPlayers[myIdx].avatar = userAvatar;
+        validPlayers[myIdx].isCurrentUser = true;
+        validPlayers[myIdx].isPro = isProActive();
+      } else {
+        validPlayers.push({
+          userId: currentUserId,
+          name: userName,
+          avatar: userAvatar,
+          xp: userScore,
+          isCurrentUser: true,
+          isPro: isProActive(),
+        });
       }
+
+      const dynamicBots = generateMonthlyDynamicBots(mKey).map((bot) => ({
+        userId: bot.userId,
+        name: bot.name,
+        avatar: bot.avatar,
+        xp: isBotZero ? 0 : bot.xp,
+        isBot: true,
+      }));
+      const combined = [...validPlayers, ...dynamicBots];
+      sortLeaderboardEntries(combined);
+
+      localStorage.removeItem('cache_leaderboard_all');
+      localStorage.removeItem('cache_leaderboard_time_all');
+      localStorage.setItem(`cache_leaderboard_all_${mKey}`, JSON.stringify(combined));
+      localStorage.setItem(allCacheTimeKey, String(Date.now()));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('myduo:leaderboard_updated', { detail: { data: combined, period: 'all' } }));
+      }
+
+      if (isAuth) {
+        reconcileMonthlyXpFirestore(fsUid, mKey, userScore, userName, userAvatar).catch(() => {});
+        reconcileAllTimeXpFirestore(fsUid, userName, userAvatar).catch(() => {});
+      }
+
+      return getCachedLeaderboard(wKey, 'all');
     }
-
-    if (fsPlayers && Array.isArray(fsPlayers) && fsPlayers.length > 0) {
-        let userScore = 0;
-        const explicitMonthly = typeof localStorage !== 'undefined' ? localStorage.getItem(`xp_${currentUserId}_month_${mKey}`) : null;
-        if (explicitMonthly != null) {
-          userScore = Math.max(0, Number(explicitMonthly || 0));
-        } else {
-          let totalLocalXP = 0;
-          try {
-            const prefix = `xp_${currentUserId}_`;
-            for (let i = 0; i < localStorage.length; i++) {
-              const k = localStorage.key(i);
-              if (k && k.startsWith(prefix) && !k.includes('_month_')) {
-                totalLocalXP += Number(localStorage.getItem(k) || 0);
-              }
-            }
-          } catch (e) {}
-          userScore = totalLocalXP;
-        }
-
-        const detId = currentUser?.email ? getDeterministicUserId(currentUser.email) : null;
-        const fbUid = currentUser?.firebaseUid || null;
-
-        const myIdx = fsPlayers.findIndex((u) => u && (
-          String(u.userId) === String(currentUserId) ||
-          (fbUid && String(u.userId) === String(fbUid)) ||
-          (detId && String(u.userId) === String(detId))
-        ));
-
-        if (myIdx >= 0) {
-          fsPlayers[myIdx].xp = userScore;
-          fsPlayers[myIdx].userId = currentUserId;
-          fsPlayers[myIdx].name = userName;
-          if (userAvatar) fsPlayers[myIdx].avatar = userAvatar;
-          fsPlayers[myIdx].isCurrentUser = true;
-          fsPlayers[myIdx].isPro = isProActive();
-        } else if (userScore > 0) {
-          fsPlayers.push({
-            userId: currentUserId,
-            name: userName,
-            avatar: userAvatar,
-            xp: userScore,
-            isCurrentUser: true,
-            isPro: isProActive(),
-          });
-        }
-
-        const dynamicBots = generateDynamicBots(wKey).map((bot) => ({
-          userId: bot.userId,
-          name: bot.name,
-          avatar: bot.avatar,
-          xp: isBotZero ? 0 : (bot.xp === 0 ? 0 : Math.floor(bot.xp * 3.5)),
-          isBot: true,
-        }));
-        const combined = [...fsPlayers, ...dynamicBots];
-        sortLeaderboardEntries(combined);
-
-        localStorage.setItem('cache_leaderboard_all', JSON.stringify(combined));
-        localStorage.setItem(`cache_leaderboard_all_${mKey}`, JSON.stringify(combined));
-        localStorage.setItem(allCacheTimeKey, String(Date.now()));
-        localStorage.setItem('cache_leaderboard_time_all', String(Date.now()));
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('myduo:leaderboard_updated', { detail: { data: combined, period: 'all' } }));
-        }
-
-        if (isAuth) {
-          reconcileAllTimeXpFirestore(fsUid, userName, userAvatar).catch(() => {});
-        }
-
-        return getCachedLeaderboard(wKey, 'all');
-      }
 
     if (isAuth) {
+      reconcileMonthlyXpFirestore(fsUid, mKey, userScore, userName, userAvatar).catch(() => {});
       reconcileAllTimeXpFirestore(fsUid, userName, userAvatar).catch(() => {});
     }
     return getCachedLeaderboard(wKey, 'all');
@@ -4628,7 +4645,7 @@ try {
   }
 } catch (e) {}
 
-async function addCustomWord({ word, translation, category, notes }) {
+async function addCustomWord({ word, translation, category, notes, backgroundSync = false }) {
   const cleanW = String(word || '').replace(/[\u00ad\u200b\ufeff]/g, '').trim();
   if (!isProActive() && isPatternText(cleanW)) {
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
@@ -4642,7 +4659,7 @@ async function addCustomWord({ word, translation, category, notes }) {
   const cleanNotes = String(notes || '').trim();
 
   // If translation was left empty or equals the word itself, auto-resolve with suggestTranslations
-  if (!cleanTrans || cleanTrans.toLowerCase() === cleanW.toLowerCase()) {
+  if (!backgroundSync && (!cleanTrans || cleanTrans.toLowerCase() === cleanW.toLowerCase())) {
     try {
       const suggested = await suggestTranslations(cleanW);
       if (suggested && Array.isArray(suggested.suggestions) && suggested.suggestions[0]) {
@@ -4687,27 +4704,39 @@ async function addCustomWord({ word, translation, category, notes }) {
   };
 
   let savedWord = localWord;
-  try {
+  const sendRemoteAddWord = async () => {
     const idToken = getAuthToken() || '';
     payload.idToken = idToken;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 35000);
-    const response = await fetch(`${GAS_SCANNER_URL}?route=addword`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-    const json = await response.json();
-    if (json && json.success && json.data && json.data.word) {
-      savedWord = json.data.word;
-    } else if (json && json.success === false) {
-      throw new Error(json.error || 'Слово или фраза отклонена сервером.');
+    try {
+      const response = await fetch(`${GAS_SCANNER_URL}?route=addword`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      const json = await response.json();
+      return json;
+    } finally {
+      clearTimeout(timeoutId);
     }
-  } catch (netErr) {
-    if (netErr.message && netErr.message.includes('отклонена')) throw netErr;
-    console.warn('Network error during addCustomWord, saving locally:', netErr);
+  };
+
+  if (backgroundSync) {
+    sendRemoteAddWord().catch(() => {});
+  } else {
+    try {
+      const json = await sendRemoteAddWord();
+      if (json && json.success && json.data && json.data.word) {
+        savedWord = json.data.word;
+      } else if (json && json.success === false) {
+        throw new Error(json.error || 'Слово или фраза отклонена сервером.');
+      }
+    } catch (netErr) {
+      if (netErr.message && netErr.message.includes('отклонена')) throw netErr;
+      console.warn('Network error during addCustomWord, saving locally:', netErr);
+    }
   }
 
   if (isMultiWord) {

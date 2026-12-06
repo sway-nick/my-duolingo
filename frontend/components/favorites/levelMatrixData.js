@@ -4118,6 +4118,8 @@ function pickLocale(map, lang = 'ru', fallback = 'en') {
   return map[norm] || map[base] || map[fallback] || map.en || map.ru || '';
 }
 
+const PRONOUN_MATRIX_COLS = ['subject', 'object', 'possessiveDep', 'possessiveAbs', 'reflexive'];
+
 function findGrammarGroupMeta(key) {
   const [kind, groupId] = String(key).split(':');
   if (kind === 'prepositions') {
@@ -4126,7 +4128,13 @@ function findGrammarGroupMeta(key) {
   }
   if (kind === 'pronouns') {
     if (groupId === 'matrix') {
-      return { kind, groupId, icon: '👤', isMatrix: true, titleMap: null, sectionId: null, items: [] };
+      const matrixItems = [];
+      for (const row of PRONOUNS_MATRIX.rows || []) {
+        for (const col of PRONOUN_MATRIX_COLS) {
+          if (row && row[col]) matrixItems.push(row[col]);
+        }
+      }
+      return { kind, groupId, icon: '👤', isMatrix: true, titleMap: null, sectionId: null, items: matrixItems };
     }
     const grp = PRONOUNS_GROUPS.find((g) => g.id === groupId);
     return { kind, groupId, icon: grp?.icon || '👤', titleMap: grp?.title, sectionId: null, items: grp?.items || [] };
@@ -4155,6 +4163,21 @@ function countMastered(words, progress) {
     }
   }
   return count;
+}
+
+function computeGrammarRefGroupProgress(key, progress, gramRefDone) {
+  const meta = findGrammarGroupMeta(key);
+  const itemCount = Array.isArray(meta.items) ? meta.items.length : 0;
+  const target = itemCount > 0 ? itemCount : 1;
+  let rawMastered = 0;
+  for (let i = 0; i < itemCount; i++) {
+    const gid = `gref_${meta.kind}_${meta.groupId}_${i}`;
+    if (isWordMastered(progress[gid])) rawMastered++;
+  }
+  const isMarkedDone = gramRefDone.has(key);
+  const done = isMarkedDone || (itemCount > 0 && rawMastered >= itemCount);
+  const current = isMarkedDone ? target : Math.min(rawMastered, target);
+  return { meta, current, target, done };
 }
 
 export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
@@ -4259,7 +4282,7 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
   // 3. Grammar Reference (Prepositions, Pronouns, Conjunctions)
   if (bp.grammarRefAll) {
     const target = ALL_GRAMMAR_REF_KEYS.length;
-    const current = ALL_GRAMMAR_REF_KEYS.filter((k) => gramRefDone.has(k)).length;
+    const current = ALL_GRAMMAR_REF_KEYS.filter((k) => computeGrammarRefGroupProgress(k, progress, gramRefDone).done).length;
     blocks.push({
       id: 'gref:all',
       category: 'grammar_ref',
@@ -4272,7 +4295,7 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
     });
   } else {
     for (const key of bp.grammarRef || []) {
-      const meta = findGrammarGroupMeta(key);
+      const { meta, current, target, done } = computeGrammarRefGroupProgress(key, progress, gramRefDone);
       const kindLabel =
         meta.kind === 'prepositions'
           ? s.grammar_prep
@@ -4282,7 +4305,6 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
       const groupTitle = meta.isMatrix
         ? getPronounMatrixLabel(lang)
         : pickLocale(meta.titleMap, lang, 'en') || meta.groupId;
-      const done = gramRefDone.has(key);
       const targetType =
         meta.kind === 'prepositions'
           ? 'grammar_prepositions'
@@ -4294,8 +4316,8 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
         category: 'grammar_ref',
         icon: meta.icon,
         title: `${kindLabel}: ${groupTitle}`,
-        current: done ? 1 : 0,
-        target: 1,
+        current,
+        target,
         done,
         linkTarget: {
           targetType,
@@ -4410,9 +4432,10 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
   }
 
   // 7. Spoken English
+  const isSpokenItemDone = (it) => spokenDone.has(it.id) || isWordMastered(progress[`spoken_${it.id}`]);
   if (bp.spokenAll) {
     const target = SPOKEN_ENGLISH_ITEMS.length;
-    const current = SPOKEN_ENGLISH_ITEMS.filter((it) => spokenDone.has(it.id)).length;
+    const current = SPOKEN_ENGLISH_ITEMS.filter(isSpokenItemDone).length;
     blocks.push({
       id: 'spoken:all',
       category: 'spoken',
@@ -4427,7 +4450,7 @@ export function computeLevelReadiness(levelId, allWords = [], lang = 'ru') {
     for (const cat of bp.spokenCategories || []) {
       const catItems = SPOKEN_ENGLISH_ITEMS.filter((it) => it.category === cat);
       const target = catItems.length;
-      const current = catItems.filter((it) => spokenDone.has(it.id)).length;
+      const current = catItems.filter(isSpokenItemDone).length;
       blocks.push({
         id: `spoken:${cat}`,
         category: 'spoken',

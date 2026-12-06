@@ -2,7 +2,8 @@ import { ENEMIES_CONFIG } from '../config/enemies.config';
 import { GAME_CONFIG } from '../config/game.config';
 import { EventBus } from '../core/EventBus';
 import { GameState } from '../core/GameState';
-import { EnemyInstance, Vec2 } from '../types/game.types';
+import { EnemyInstance, MapConfig, Vec2 } from '../types/game.types';
+import { TowerSystem } from './TowerSystem';
 
 export interface PathSegment {
   ax: number;
@@ -198,6 +199,39 @@ export class EnemySystem {
         state.status = 'defeat';
         bus.emit('game:defeat', {});
         break;
+      }
+    }
+  }
+
+  updateBossTowerStrikes(
+    dt: number,
+    state: GameState,
+    map: MapConfig,
+    towerSystem: TowerSystem,
+    bus: EventBus
+  ): void {
+    const interval = map.finalBossTowerStrikeInterval;
+    if (!interval || interval <= 0 || state.status !== 'playing') return;
+
+    for (const e of state.enemies) {
+      if (e.typeId !== 'finalboss' || e.hp <= 0 || e.stunTimer > 0) continue;
+      e.towerStrikeTimer += dt;
+      while (e.towerStrikeTimer >= interval) {
+        e.towerStrikeTimer -= interval;
+        const target = towerSystem.findNearestTower(state, e.x, e.y);
+        if (!target) break;
+        const res = towerSystem.destroyTower(state, target.uid, bus);
+        if (res) {
+          bus.emit('boss:towerStruck', {
+            boss: e,
+            tower: res.tower,
+            x: res.tower.x,
+            y: res.tower.y,
+            previousLevel: res.previousLevel,
+            newLevel: res.newLevel,
+            destroyed: res.destroyed,
+          });
+        }
       }
     }
   }

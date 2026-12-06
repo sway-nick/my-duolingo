@@ -105,6 +105,7 @@ export interface MapConfig {
   victoryXpReward: number;
   finalBossMultiplier: number;
   finalBossArmorBonus: number;
+  finalBossTowerStrikeInterval?: number;
   waypoints: Vec2[];
   paths: Vec2[][];
   slots: TowerSlotConfig[];
@@ -205,6 +206,7 @@ export interface EnemyInstance {
   hitFlash: number;
   walkPhase: number;
   healTickAccum: number;
+  towerStrikeTimer: number;
   rewardClaimed: boolean;
   isBoss: boolean;
   isFlying: boolean;
@@ -373,5 +375,7 @@ export interface HostBridge {
   trackScreen?: (screenName: string, screenClass?: string, params?: Record<string, any>) => void;
   trackEvent?: (eventName: string, params?: Record<string, any>) => void;
   awardGlobalXp?: (delta: number, reason?: string) => void;
+  setKeepScreenOn?: (enabled: boolean) => void;
+  lockPortraitOrientation?: (locked: boolean) => void;
   onExitToApp: () => void;
 }

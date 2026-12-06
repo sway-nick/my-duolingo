@@ -38,6 +38,7 @@ export function createEnemyInstance(
     hitFlash: 0,
     walkPhase: Math.random() * Math.PI * 2,
     healTickAccum: 0,
+    towerStrikeTimer: 0,
     rewardClaimed: false,
     isBoss: def.isBoss,
     isFlying: def.isFlying,

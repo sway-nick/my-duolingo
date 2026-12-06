@@ -117,6 +117,8 @@ export function mountWordDefense(container: HTMLElement, host: HostBridge): Moun
   }
 
   host.trackEvent?.('word_defense_opened', { locale: host.getInterfaceLanguage() });
+  host.setKeepScreenOn?.(true);
+  host.lockPortraitOrientation?.(true);
   showMenu();
 
   return {
@@ -129,6 +131,8 @@ export function mountWordDefense(container: HTMLElement, host: HostBridge): Moun
       return false;
     },
     unmount: () => {
+      host.setKeepScreenOn?.(false);
+      host.lockPortraitOrientation?.(false);
       if (typeof window !== 'undefined') {
         window.removeEventListener('myduo:lang_changed', onLangChanged);
       }

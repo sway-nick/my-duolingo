@@ -310,7 +310,7 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
   }
 
   const { MILESTONE_STORIES } = await import('../frontend/components/modals/MilestoneStoryModal.js');
-  assert.equal(Object.keys(MILESTONE_STORIES).length, 39, 'MILESTONE_STORIES must include all 39 stories');
+  assert.equal(Object.keys(MILESTONE_STORIES).length, 40, 'MILESTONE_STORIES must include all 40 stories');
   for (let i = 0; i < 38; i++) {
     const m = i * 50;
     assert.ok(MILESTONE_STORIES[m], `MILESTONE_STORIES must include milestone ${m}`);
@@ -318,6 +318,22 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
   }
   assert.ok(MILESTONE_STORIES[1], 'MILESTONE_STORIES must include Aladdin story');
   assert.ok(MILESTONE_STORIES[1].paragraphs.length > 0, 'Aladdin has paragraphs');
+  assert.ok(MILESTONE_STORIES[2], 'MILESTONE_STORIES must include Elves and the Shoemaker story');
+  assert.equal(MILESTONE_STORIES[2].isProOnly, false, 'Elves story is free (not PRO-only)');
+  assert.equal(MILESTONE_STORIES[2].isAdUnlockable, true, 'Elves story unlocks via ad for non-PRO');
+  assert.equal(MILESTONE_STORIES[2].paragraphs.length, 14, 'Elves story has 14 paragraphs');
+  assert.equal(MILESTONE_STORIES[2].poll?.options?.length, 4, 'Elves story poll has 4 options');
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    const s = STORY_TRANSLATIONS[loc];
+    assert.ok(s?.storyTitle2, `STORY_TRANSLATIONS[${loc}] missing storyTitle2`);
+    assert.ok(s?.badge2, `STORY_TRANSLATIONS[${loc}] missing badge2`);
+    assert.ok(s?.statusAdUnlock, `STORY_TRANSLATIONS[${loc}] missing statusAdUnlock`);
+    assert.ok(s?.adUnlockHint, `STORY_TRANSLATIONS[${loc}] missing adUnlockHint`);
+    assert.ok(Array.isArray(s?.storyFull2) && s.storyFull2.length === 14, `STORY_TRANSLATIONS[${loc}].storyFull2 must have 14 paragraphs`);
+    for (const p of s.storyFull2) {
+      assert.ok(typeof p === 'string' && p.trim().length > 0 && !p.includes('\uFFFD'), `Invalid paragraph in ${loc}.storyFull2`);
+    }
+  }
   assert.equal(STORY_TRANSLATIONS.ru.modalTitle, 'Поздравляем! Вы открыли следующий текст');
 });
 

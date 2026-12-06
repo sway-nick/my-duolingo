@@ -196,22 +196,45 @@ export function drawStaticMapToContainer(
   }
   container.addChild(bg);
 
-  // 2. Water / lava polygons with foam border & inner ripples
+  // 2. Water / lava polygons with organic rounded shores, foam border & inner ripples
+  const smoothClosedPolygon = (points: Array<{ x: number; y: number }>, iterations = 3): number[] => {
+    if (points.length < 3) return points.flatMap((p) => [p.x, p.y]);
+    let cur = points;
+    for (let it = 0; it < iterations; it++) {
+      const next: Array<{ x: number; y: number }> = [];
+      for (let i = 0; i < cur.length; i++) {
+        const a = cur[i];
+        const b = cur[(i + 1) % cur.length];
+        next.push(
+          { x: 0.75 * a.x + 0.25 * b.x, y: 0.75 * a.y + 0.25 * b.y },
+          { x: 0.25 * a.x + 0.75 * b.x, y: 0.25 * a.y + 0.75 * b.y }
+        );
+      }
+      cur = next;
+    }
+    const flat: number[] = [];
+    for (const p of cur) flat.push(p.x, p.y);
+    return flat;
+  };
+
   if (map.waterPolygons) {
     const waterG = new PIXI.Graphics();
     for (const poly of map.waterPolygons) {
-      const flat: number[] = [];
+      const pts: Array<{ x: number; y: number }> = [];
       let cx = 0;
       let cy = 0;
       for (const p of poly) {
-        const px = p.x * W;
-        const py = p.y * H;
-        flat.push(px, py);
-        cx += px;
-        cy += py;
+        const rawX = p.x * W;
+        const rawY = p.y * H;
+        const px = p.x <= 0.005 ? -bleedX : p.x >= 0.995 ? W + bleedX : rawX;
+        const py = p.y <= 0.005 ? -bleedY : p.y >= 0.995 ? H + bleedY : rawY;
+        pts.push({ x: px, y: py });
+        cx += rawX;
+        cy += rawY;
       }
       cx /= Math.max(1, poly.length);
       cy /= Math.max(1, poly.length);
+      const flat = smoothClosedPolygon(pts, 3);
       waterG.poly(flat).fill(pal.water).stroke({ width: 5, color: pal.waterFoam, alpha: 0.72 });
       // Subtle highlight ripples inside water body
       waterG

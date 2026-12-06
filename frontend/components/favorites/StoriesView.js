@@ -1,11 +1,12 @@
 import { getStoryStrings } from '../modals/storyTranslations.js?v=428.0';
 import { showMilestoneStoryModal, showStoryToast, MILESTONE_STORIES } from '../modals/MilestoneStoryModal.js?v=428.0';
 import { showFairyTaleSurveyModal, getFairyTaleStrings } from '../modals/FairyTaleSurveyModal.js?v=428.0';
-import { getMasteredWordsCount } from '../../services/api.js?v=428.0';
+import { getMasteredWordsCount, scheduleAchievementsCloudSync } from '../../services/api.js?v=428.0';
 import { t, getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
 import { isProActive } from '../../services/proState.js?v=428.0';
 import { ProService } from '../../services/proService.js?v=428.0';
 import { getProStrings } from '../../services/proI18n.js?v=428.0';
+import { AdService } from '../../services/adService.js?v=428.0';
 import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=428.0';
 
 export function renderStoriesView(containerSelector = '#app-content', options = {}) {
@@ -37,7 +38,8 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
   const storyCardsHtml = allMilestones.map(m => {
     const story = MILESTONE_STORIES[m];
     if (!story) return '';
-    const isUnlocked = isPro || (!story.isProOnly && (m === 0 || masteredWords >= m));
+    const isAdUnlocked = !story.isAdUnlockable || isPro || localStorage.getItem(story.adUnlockStorageKey) === 'true';
+    const isUnlocked = isPro || (!story.isProOnly && isAdUnlocked && (m === 0 || m === 2 || masteredWords >= m));
     const isCompleted = localStorage.getItem(`myduo_milestone_story_${m}_completed`) === 'true';
     const title = strings[story.titleKey] || story.title;
     let badge = strings[story.badgeKey] || `🏆 ${m} слов`;
@@ -71,7 +73,25 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
               <img src="${story.coverImage}" alt="${escapeHtml(title)}" style="width: auto; max-width: 100%; height: 160px; object-fit: contain; display: inline-block; margin: 0 auto;" />
             </div>
           ` : ''}
-          <h3 class="story-card-title"${(m === 0 || m === 1) ? ' style="text-align: center;"' : ''}>${titleHtml}</h3>
+          <h3 class="story-card-title"${(m === 0 || m === 1 || m === 2) ? ' style="text-align: center;"' : ''}>${titleHtml}</h3>
+        </div>
+      `;
+    } else if (story.isAdUnlockable) {
+      const adBadge = strings.statusAdUnlock || '🎬 Смотреть рекламу';
+      const adHint = strings.adUnlockHint || '';
+      return `
+        <div class="story-list-card is-ad-locked" data-milestone="${m}" data-ad-unlock="true" role="button" tabindex="0">
+          <div class="story-card-top">
+            <div class="story-card-badge">${escapeHtml(badge)}</div>
+            <span class="story-card-status" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:800;">${escapeHtml(adBadge)}</span>
+          </div>
+          ${story.coverImage ? `
+            <div class="story-card-cover-wrapper" style="margin: 8px 0 12px 0; border-radius: 12px; overflow: hidden; max-height: 160px; text-align: center;">
+              <img src="${story.coverImage}" alt="${escapeHtml(title)}" style="width: auto; max-width: 100%; height: 160px; object-fit: contain; display: inline-block; margin: 0 auto;" />
+            </div>
+          ` : ''}
+          <h3 class="story-card-title"${(m === 0 || m === 1 || m === 2) ? ' style="text-align: center;"' : ''}>${titleHtml}</h3>
+          ${adHint ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.35;text-align:center;color:var(--text-muted,#94a3b8);">${escapeHtml(adHint)}</p>` : ''}
         </div>
       `;
     } else {
@@ -93,7 +113,7 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
               <img src="${story.coverImage}" alt="${escapeHtml(title)}" style="width: auto; max-width: 100%; height: 160px; object-fit: contain; display: inline-block; margin: 0 auto;" />
             </div>
           ` : ''}
-          <h3 class="story-card-title story-title-locked"${(m === 0 || m === 1) ? ' style="text-align: center;"' : ''}>${titleHtml}</h3>
+          <h3 class="story-card-title story-title-locked"${(m === 0 || m === 1 || m === 2) ? ' style="text-align: center;"' : ''}>${titleHtml}</h3>
           ${proHint ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--text-muted,#94a3b8);">${escapeHtml(proHint)}</p>` : ''}
         </div>
       `;
@@ -323,7 +343,7 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
     card.addEventListener('click', (e) => {
       const raw = card.getAttribute('data-milestone');
       const milestone = raw !== null && raw !== '' ? Number(raw) : 0;
-      const storyId = milestone === 1 ? 'aladdin' : milestone === 0 ? 'japanese_fairy_tale' : `milestone_${milestone}`;
+      const storyId = milestone === 2 ? 'elves_shoemaker' : milestone === 1 ? 'aladdin' : milestone === 0 ? 'japanese_fairy_tale' : `milestone_${milestone}`;
       const storyObj = MILESTONE_STORIES[milestone];
       if (typeof window !== 'undefined' && window.trackEvent) {
         window.trackEvent('story_card_click', {
@@ -341,6 +361,49 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
     });
   });
 
+  // Ad-unlockable cards (free for all users after watching a Rewarded Ad)
+  container.querySelectorAll('.story-list-card.is-ad-locked').forEach(card => {
+    let isAdLoading = false;
+    card.addEventListener('click', async () => {
+      if (isAdLoading) return;
+      const raw = card.getAttribute('data-milestone');
+      const milestone = raw !== null && raw !== '' ? Number(raw) : 2;
+      const storyObj = MILESTONE_STORIES[milestone];
+      if (!storyObj) return;
+      const title = strings[storyObj.titleKey] || storyObj.title;
+      isAdLoading = true;
+      const statusEl = card.querySelector('.story-card-status');
+      const prevStatusHtml = statusEl ? statusEl.innerHTML : '';
+      if (statusEl) statusEl.innerHTML = `⏳ ${escapeHtml(t('ad_loading') || 'Загрузка')}`;
+      try {
+        const adResult = await AdService.showStoryTranslationRewardedAd(title);
+        if (adResult && (adResult.success || adResult.rewardEarned)) {
+          try {
+            if (storyObj.adUnlockStorageKey) {
+              localStorage.setItem(storyObj.adUnlockStorageKey, 'true');
+            }
+            scheduleAchievementsCloudSync();
+          } catch (_) {}
+          if (typeof window !== 'undefined' && window.trackEvent) {
+            window.trackEvent('story_ad_unlocked', { milestone, story_id: 'elves_shoemaker' });
+          }
+          renderStoriesView(containerSelector, options);
+          showMilestoneStoryModal(milestone);
+          return;
+        } else if (adResult && adResult.isOffline) {
+          showStoryToast(t('ad_offline_notice') || 'Требуется подключение к интернету');
+        }
+      } catch (err) {
+        console.warn('Story ad unlock error:', err);
+      } finally {
+        isAdLoading = false;
+        if (statusEl && document.body.contains(statusEl)) {
+          statusEl.innerHTML = prevStatusHtml;
+        }
+      }
+    });
+  });
+
   // Story click bindings for locked cards (open PRO paywall with wordsNeeded)
   container.querySelectorAll('.story-list-card.is-locked').forEach(card => {
     card.addEventListener('click', () => {
@@ -348,7 +411,7 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
       const milestone = raw !== null && raw !== '' ? Number(raw) : 0;
       const isProOnly = card.getAttribute('data-pro-only') === 'true';
       const wordsNeeded = Number(card.getAttribute('data-words-needed') || 0);
-      const storyId = milestone === 1 ? 'aladdin' : milestone === 0 ? 'japanese_fairy_tale' : `milestone_${milestone}`;
+      const storyId = milestone === 2 ? 'elves_shoemaker' : milestone === 1 ? 'aladdin' : milestone === 0 ? 'japanese_fairy_tale' : `milestone_${milestone}`;
       if (typeof window !== 'undefined' && window.trackEvent) {
         window.trackEvent('story_locked_click', {
           milestone,

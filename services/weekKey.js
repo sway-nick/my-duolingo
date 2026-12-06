@@ -50,6 +50,18 @@ export function getIsoMonthStartMs(monthKey = getIsoMonthKey()) {
   return Date.UTC(year, month, 1, 0, 0, 0, 0);
 }
 
+export function getRecentMonthKeys(n = 4, fromDate = new Date()) {
+  const count = Math.max(1, Number(n) || 4);
+  const d = fromDate instanceof Date ? fromDate : new Date(fromDate);
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth();
+  const keys = [];
+  for (let i = 0; i < count; i++) {
+    keys.push(getIsoMonthKey(new Date(Date.UTC(year, month - i, 1))));
+  }
+  return Array.from(new Set(keys));
+}
+
 export function getTimeUntilMonthEnd(now = new Date()) {
   const d = now instanceof Date ? now : new Date(now);
   const nextMonthStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1, 0, 0, 0, 0));

@@ -112,12 +112,14 @@ export class GameScene {
             this.engine.state.gold,
             this.engine.towerSystem.getSellValue(built)
           );
+          this.syncGoldFabPosition();
           this.refreshHud();
         }
       },
       () => {
         this.engine.state.selectedSlotId = null;
         this.towerShop.hide();
+        this.syncGoldFabPosition();
       }
     );
 
@@ -138,6 +140,7 @@ export class GameScene {
               this.engine.state.gold,
               this.engine.towerSystem.getSellValue(t)
             );
+            this.syncGoldFabPosition();
           }
           this.refreshHud();
         }
@@ -158,6 +161,7 @@ export class GameScene {
               this.engine.state.gold,
               this.engine.towerSystem.getSellValue(t)
             );
+            this.syncGoldFabPosition();
           }
           this.refreshHud();
         }
@@ -166,12 +170,14 @@ export class GameScene {
         if (this.engine.sellTower(uid) > 0) {
           this.sound.play('coin_collect');
           this.upgradePanel.hide();
+          this.syncGoldFabPosition();
           this.refreshHud();
         }
       },
       onClose: () => {
         this.engine.state.selectedTowerUid = null;
         this.upgradePanel.hide();
+        this.syncGoldFabPosition();
       },
     });
 
@@ -251,6 +257,7 @@ export class GameScene {
           this.upgradePanel.hide();
           this.engine.state.selectedSlotId = slotId;
           this.towerShop.show(this.engine.state.gold);
+          this.syncGoldFabPosition();
         },
         onTowerClick: (towerUid) => {
           if (this.engine.state.status !== 'playing') return;
@@ -265,6 +272,7 @@ export class GameScene {
               this.engine.towerSystem.getSellValue(tower)
             );
           }
+          this.syncGoldFabPosition();
         },
         onEmptyMapClick: () => {
           this.closeBuildAndUpgradeTrays();
@@ -308,6 +316,27 @@ export class GameScene {
       bus.on('combat:explosion', () => this.sound.play('hit_explosion')),
       bus.on('base:damaged', () => {
         this.sound.play('base_hit');
+        this.refreshHud();
+      }),
+      bus.on('boss:towerStruck', ({ tower, destroyed }) => {
+        this.sound.play('boss_tower_blast');
+        if (destroyed) {
+          if (this.upgradePanel.el.style.display !== 'none' && !this.engine.state.selectedTowerUid) {
+            this.upgradePanel.hide();
+            this.syncGoldFabPosition();
+          }
+        } else if (
+          tower &&
+          this.engine.state.selectedTowerUid === tower.uid &&
+          this.upgradePanel.el.style.display !== 'none'
+        ) {
+          this.upgradePanel.show(
+            tower,
+            this.engine.state.gold,
+            this.engine.towerSystem.getSellValue(tower)
+          );
+          this.syncGoldFabPosition();
+        }
         this.refreshHud();
       }),
       bus.on('enemy:killed', ({ enemy }) => {
@@ -407,10 +436,9 @@ export class GameScene {
     ov.className = 'wd-overlay-modal';
     ov.innerHTML = `
       <div class="wd-overlay-card" role="dialog" aria-modal="true">
-        <h2 style="margin:0; font-size:20px; font-weight:900;">⏸ ${str.pausedTitle}</h2>
         <button type="button" class="wd-play-btn" data-wd-p="resume">▶ ${str.resume}</button>
         <button type="button" class="wd-play-btn" style="background:linear-gradient(180deg,#3b82f6,#2563eb); border-bottom-color:#1d4ed8;" data-wd-p="retry">↻ ${str.retry}</button>
-        <button type="button" class="wd-back-app-btn" style="justify-content:center;" data-wd-p="quit">${str.quitMatch}</button>
+        <button type="button" class="wd-result-menu-btn" data-wd-p="quit">${str.quitMatch}</button>
       </div>
     `;
     ov.addEventListener('click', (e) => {
@@ -446,11 +474,38 @@ export class GameScene {
     }
   }
 
+  private syncGoldFabPosition(): void {
+    const activeTray =
+      this.towerShop.el.style.display !== 'none'
+        ? this.towerShop.el
+        : this.upgradePanel.el.style.display !== 'none'
+          ? this.upgradePanel.el
+          : null;
+
+    if (activeTray) {
+      const applyOffset = () => {
+        const h = activeTray.offsetHeight || 132;
+        this.hud.goldFabEl.style.setProperty('--wd-tray-offset', `${h + 10}px`);
+        this.hud.goldFabEl.classList.add('is-above-tray');
+      };
+      applyOffset();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (activeTray.style.display !== 'none') applyOffset();
+        });
+      }
+    } else {
+      this.hud.goldFabEl.classList.remove('is-above-tray');
+      this.hud.goldFabEl.style.removeProperty('--wd-tray-offset');
+    }
+  }
+
   private closeBuildAndUpgradeTrays(): void {
     this.engine.state.selectedSlotId = null;
     this.engine.state.selectedTowerUid = null;
     this.towerShop.hide();
     this.upgradePanel.hide();
+    this.syncGoldFabPosition();
   }
 
   handleBackButton(): boolean {

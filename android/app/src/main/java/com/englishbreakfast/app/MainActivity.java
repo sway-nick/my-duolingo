@@ -2,11 +2,13 @@ package com.englishbreakfast.app;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
@@ -67,6 +69,7 @@ public class MainActivity extends BridgeActivity {
     private Runnable pendingTtsAction;
     private String pendingTtsUtteranceId;
     private volatile boolean isPageOriginTrusted = true;
+    private volatile boolean keepScreenOnRequested = false;
     private FirebaseAnalytics firebaseAnalytics;
 
     private void updateTrustedOriginState(String url) {
@@ -140,6 +143,7 @@ public class MainActivity extends BridgeActivity {
         firebaseAnalytics = FirebaseAnalytics.getInstance(this);
         setupAnalyticsBridge();
         setupOcrBridge();
+        setupDeviceBridge();
         lockWebViewTextZoom();
         setupInAppUpdates();
 
@@ -373,6 +377,11 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         resumeInAppUpdateIfNeeded();
+        if (keepScreenOnRequested) {
+            try {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } catch (Exception ignored) {}
+        }
         WidgetDataManager.setAppInForeground(true);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         lockWebViewTextZoom();
@@ -618,6 +627,9 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {}
             appUpdateInstallListener = null;
         }
+        try {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } catch (Exception ignored) {}
         super.onDestroy();
     }
 
@@ -1393,6 +1405,43 @@ public class MainActivity extends BridgeActivity {
                         });
                     }
                 }, "AndroidOcrBridge");
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void setupDeviceBridge() {
+        try {
+            if (bridge != null && bridge.getWebView() != null) {
+                bridge.getWebView().addJavascriptInterface(new Object() {
+                    @JavascriptInterface
+                    public void setKeepScreenOn(final boolean keepOn) {
+                        if (!isTrustedOrigin()) return;
+                        keepScreenOnRequested = keepOn;
+                        runOnUiThread(() -> {
+                            try {
+                                if (keepOn) {
+                                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                                } else {
+                                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                                }
+                            } catch (Exception ignored) {}
+                        });
+                    }
+
+                    @JavascriptInterface
+                    public void setScreenOrientation(final String mode) {
+                        if (!isTrustedOrigin()) return;
+                        runOnUiThread(() -> {
+                            try {
+                                if ("portrait".equalsIgnoreCase(mode)) {
+                                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                                } else {
+                                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                                }
+                            } catch (Exception ignored) {}
+                        });
+                    }
+                }, "AndroidDeviceBridge");
             }
         } catch (Exception ignored) {}
     }

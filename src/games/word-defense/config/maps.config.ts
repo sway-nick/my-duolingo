@@ -289,10 +289,13 @@ export const MAPS_CONFIG: MapConfig[] = [
     ]),
     waterPolygons: [
       [
-        { x: 0.0, y: 0.04 },
-        { x: 0.19, y: 0.06 },
-        { x: 0.22, y: 0.14 },
-        { x: 0.0, y: 0.17 },
+        { x: 0.0, y: 0.03 },
+        { x: 0.14, y: 0.04 },
+        { x: 0.22, y: 0.075 },
+        { x: 0.23, y: 0.12 },
+        { x: 0.18, y: 0.155 },
+        { x: 0.08, y: 0.17 },
+        { x: 0.0, y: 0.175 },
       ],
     ],
     props: [
@@ -347,7 +350,7 @@ export const MAPS_CONFIG: MapConfig[] = [
   {
     id: 'river',
     difficultyStars: 2,
-    difficultyMultiplier: 1.12,
+    difficultyMultiplier: 1.176,
     victoryXpReward: 30,
     finalBossMultiplier: 1.35,
     finalBossArmorBonus: 0.05,
@@ -431,7 +434,7 @@ export const MAPS_CONFIG: MapConfig[] = [
   {
     id: 'canyon',
     difficultyStars: 3,
-    difficultyMultiplier: 1.24,
+    difficultyMultiplier: 1.364,
     victoryXpReward: 40,
     finalBossMultiplier: 1.75,
     finalBossArmorBonus: 0.1,
@@ -503,7 +506,7 @@ export const MAPS_CONFIG: MapConfig[] = [
   {
     id: 'frost',
     difficultyStars: 4,
-    difficultyMultiplier: 1.35,
+    difficultyMultiplier: 1.5525,
     victoryXpReward: 50,
     finalBossMultiplier: 2.25,
     finalBossArmorBonus: 0.15,
@@ -525,10 +528,13 @@ export const MAPS_CONFIG: MapConfig[] = [
     ]),
     waterPolygons: [
       [
-        { x: 0.73, y: 0.77 },
+        { x: 0.72, y: 0.78 },
+        { x: 0.84, y: 0.74 },
         { x: 1.0, y: 0.74 },
         { x: 1.0, y: 0.95 },
-        { x: 0.76, y: 0.93 },
+        { x: 0.83, y: 0.945 },
+        { x: 0.74, y: 0.91 },
+        { x: 0.70, y: 0.845 },
       ],
     ],
     props: [
@@ -581,10 +587,11 @@ export const MAPS_CONFIG: MapConfig[] = [
   {
     id: 'citadel',
     difficultyStars: 5,
-    difficultyMultiplier: 1.48,
+    difficultyMultiplier: 1.776,
     victoryXpReward: 60,
     finalBossMultiplier: 2.85,
     finalBossArmorBonus: 0.2,
+    finalBossTowerStrikeInterval: 3,
     waypoints: CITADEL_PATHS[0],
     paths: CITADEL_PATHS,
     slots: buildSlots(CITADEL_PATHS, [
@@ -605,15 +612,20 @@ export const MAPS_CONFIG: MapConfig[] = [
     waterPolygons: [
       [
         { x: 0.0, y: 0.19 },
-        { x: 0.15, y: 0.21 },
-        { x: 0.16, y: 0.29 },
+        { x: 0.11, y: 0.195 },
+        { x: 0.165, y: 0.225 },
+        { x: 0.165, y: 0.275 },
+        { x: 0.11, y: 0.305 },
         { x: 0.0, y: 0.31 },
       ],
       [
-        { x: 0.85, y: 0.44 },
+        { x: 0.85, y: 0.45 },
+        { x: 0.92, y: 0.425 },
         { x: 1.0, y: 0.42 },
         { x: 1.0, y: 0.58 },
-        { x: 0.86, y: 0.56 },
+        { x: 0.92, y: 0.575 },
+        { x: 0.855, y: 0.545 },
+        { x: 0.835, y: 0.495 },
       ],
     ],
     props: [

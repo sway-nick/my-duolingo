@@ -43,14 +43,24 @@ function cleanNewsWordToken(rawWord) {
     .trim();
 }
 
-function isWordSavedInDictAndFav(rawWord) {
+function findExistingWordInSnapshot(cleanWord, dictResolved = null) {
+  const snapshot = typeof getLoadedWordsSnapshot === 'function' ? getLoadedWordsSnapshot() : [];
+  if (!Array.isArray(snapshot) || snapshot.length === 0) return null;
+  const lower = String(cleanWord || '').trim().toLowerCase();
+  const resolvedId = dictResolved?.id != null ? String(dictResolved.id) : null;
+  const resolvedBase = dictResolved?.word ? String(dictResolved.word).trim().toLowerCase() : '';
+  return (
+    snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === lower) ||
+    (resolvedId ? snapshot.find((w) => w && String(w.id) === resolvedId) : null) ||
+    (resolvedBase ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === resolvedBase) : null) ||
+    null
+  );
+}
+
+function isWordSavedInDictAndFav(rawWord, dictResolved = null) {
   const clean = cleanNewsWordToken(rawWord);
   if (!clean) return false;
-  const lower = clean.toLowerCase();
-  const snapshot = typeof getLoadedWordsSnapshot === 'function' ? getLoadedWordsSnapshot() : [];
-  const existing = Array.isArray(snapshot)
-    ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === lower)
-    : null;
+  const existing = findExistingWordInSnapshot(clean, dictResolved);
   if (!existing) return false;
   const favs = typeof getUserFavorites === 'function' ? getUserFavorites() : [];
   const favSet = new Set((Array.isArray(favs) ? favs : []).map(String));
@@ -115,15 +125,11 @@ function showNewsToast(message) {
  * Saves a word from Daily News to the user's Dictionary (or locates an existing word)
  * and marks it as a Favorite.
  */
-export async function saveNewsWordToDictionary(rawWord, meaning, transcription) {
+export async function saveNewsWordToDictionary(rawWord, meaning, transcription, dictResolved = null) {
   const clean = cleanNewsWordToken(rawWord);
   if (!clean) return { saved: false };
 
-  const lower = clean.toLowerCase();
-  const snapshot = typeof getLoadedWordsSnapshot === 'function' ? getLoadedWordsSnapshot() : [];
-  const existing = Array.isArray(snapshot)
-    ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === lower)
-    : null;
+  const existing = findExistingWordInSnapshot(clean, dictResolved);
 
   if (existing) {
     const favRes = await toggleFavoriteApi(existing.id, true);
@@ -140,6 +146,7 @@ export async function saveNewsWordToDictionary(rawWord, meaning, transcription) 
     translation: String(meaning || '').trim(),
     category: isMultiWord ? 'Pattern' : 'News',
     notes: cleanTrans ? `${cleanTrans} · News` : 'News',
+    backgroundSync: true,
   });
 
   if (createdRes && createdRes.blocked) {
@@ -166,15 +173,11 @@ export async function saveNewsWordToDictionary(rawWord, meaning, transcription) 
 /**
  * Removes a Daily News word from the user's Favorites when toggling off the heart.
  */
-export async function removeNewsWordFromFavorites(rawWord) {
+export async function removeNewsWordFromFavorites(rawWord, dictResolved = null) {
   const clean = cleanNewsWordToken(rawWord);
   if (!clean) return { removed: false };
 
-  const lower = clean.toLowerCase();
-  const snapshot = typeof getLoadedWordsSnapshot === 'function' ? getLoadedWordsSnapshot() : [];
-  const existing = Array.isArray(snapshot)
-    ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === lower)
-    : null;
+  const existing = findExistingWordInSnapshot(clean, dictResolved);
 
   if (!existing) return { removed: false };
   await toggleFavoriteApi(existing.id, false);
@@ -818,9 +821,9 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         border: none;
         background: transparent;
         border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        font-size: 18px;
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
@@ -829,6 +832,7 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         line-height: 1;
         opacity: 1;
         filter: none;
+        touch-action: manipulation;
         transition: transform 0.15s ease, background 0.15s ease;
       }
       .news-word-popover-add-btn:hover {
@@ -912,12 +916,12 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         overflow-wrap: anywhere;
       }
       .news-vocab-add-btn {
-        width: 24px;
-        height: 24px;
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         border: none;
         background: transparent;
-        font-size: 15px;
+        font-size: 16px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
@@ -927,6 +931,7 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         line-height: 1;
         opacity: 1;
         filter: none;
+        touch-action: manipulation;
         transition: transform 0.14s ease;
       }
       .news-vocab-add-btn:active {
@@ -1412,11 +1417,26 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
 
         if (addBtn) {
           const cleanToken = cleanNewsWordToken(rawWord);
-          const alreadySaved = isWordSavedInDictAndFav(cleanToken);
-          addBtn.textContent = alreadySaved ? '❤️' : '🤍';
-          addBtn.title = alreadySaved ? strings.inDictBadge : strings.addToDictBtn;
-          addBtn.setAttribute('aria-label', alreadySaved ? strings.inDictBadge : strings.addToDictBtn);
-          addBtn.classList.toggle('is-saved', alreadySaved);
+          const alreadySaved = isWordSavedInDictAndFav(cleanToken, dictResolved);
+          const syncHeartUi = (savedState) => {
+            addBtn.textContent = savedState ? '❤️' : '🤍';
+            addBtn.title = savedState ? strings.inDictBadge : strings.addToDictBtn;
+            addBtn.setAttribute('aria-label', savedState ? strings.inDictBadge : strings.addToDictBtn);
+            addBtn.classList.toggle('is-saved', savedState);
+            contentEl.querySelectorAll('.news-vocab-chip').forEach((chip) => {
+              const chipWord = chip.getAttribute('data-vocab-chip') || '';
+              if (chipWord !== cleanToken.toLowerCase()) return;
+              chip.classList.toggle('is-saved', savedState);
+              const cBtn = chip.querySelector('.news-vocab-add-btn');
+              if (cBtn) {
+                cBtn.textContent = savedState ? '❤️' : '🤍';
+                cBtn.title = savedState ? strings.inDictBadge : strings.addToDictBtn;
+                cBtn.setAttribute('aria-label', savedState ? strings.inDictBadge : strings.addToDictBtn);
+                cBtn.classList.toggle('is-saved', savedState);
+              }
+            });
+          };
+          syncHeartUi(alreadySaved);
           addBtn.disabled = false;
           addBtn.style.visibility = cleanToken ? 'visible' : 'hidden';
 
@@ -1427,50 +1447,23 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
             isSaving = true;
             try { triggerHaptic('light'); } catch (_) {}
             const wasSaved = addBtn.classList.contains('is-saved');
-            const lowerKey = cleanToken.toLowerCase();
+            syncHeartUi(!wasSaved);
             try {
               if (wasSaved) {
-                const res = await removeNewsWordFromFavorites(cleanToken);
-                if (res && res.removed) {
-                  addBtn.textContent = '🤍';
-                  addBtn.title = strings.addToDictBtn;
-                  addBtn.setAttribute('aria-label', strings.addToDictBtn);
-                  addBtn.classList.remove('is-saved');
-                  contentEl.querySelectorAll('.news-vocab-chip').forEach((chip) => {
-                    if (chip.getAttribute('data-vocab-chip') !== lowerKey) return;
-                    chip.classList.remove('is-saved');
-                    const cBtn = chip.querySelector('.news-vocab-add-btn');
-                    if (cBtn) {
-                      cBtn.textContent = '🤍';
-                      cBtn.title = strings.addToDictBtn;
-                      cBtn.setAttribute('aria-label', strings.addToDictBtn);
-                      cBtn.classList.remove('is-saved');
-                    }
-                  });
-                }
+                const res = await removeNewsWordFromFavorites(cleanToken, dictResolved);
+                if (!res || !res.removed) syncHeartUi(true);
               } else {
                 const meaningForSave = meaning === strings.wordNotFound ? '' : meaning;
-                const res = await saveNewsWordToDictionary(cleanToken, meaningForSave, transcription);
+                const res = await saveNewsWordToDictionary(cleanToken, meaningForSave, transcription, dictResolved);
                 if (res && res.saved) {
-                  addBtn.textContent = '❤️';
-                  addBtn.title = strings.inDictBadge;
-                  addBtn.setAttribute('aria-label', strings.inDictBadge);
-                  addBtn.classList.add('is-saved');
-                  contentEl.querySelectorAll('.news-vocab-chip').forEach((chip) => {
-                    if (chip.getAttribute('data-vocab-chip') !== lowerKey) return;
-                    chip.classList.add('is-saved');
-                    const cBtn = chip.querySelector('.news-vocab-add-btn');
-                    if (cBtn) {
-                      cBtn.textContent = '❤️';
-                      cBtn.title = strings.inDictBadge;
-                      cBtn.setAttribute('aria-label', strings.inDictBadge);
-                      cBtn.classList.add('is-saved');
-                    }
-                  });
+                  syncHeartUi(true);
                   showNewsToast(strings.savedWordToast);
+                } else {
+                  syncHeartUi(false);
                 }
               }
             } catch (_) {
+              syncHeartUi(wasSaved);
             } finally {
               isSaving = false;
             }
@@ -1490,6 +1483,13 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
     // Bind Key Vocabulary quick-toggle heart buttons
     contentEl.querySelectorAll('.news-vocab-add-btn').forEach((btn) => {
       let isSavingChip = false;
+      const setChipState = (savedState) => {
+        btn.textContent = savedState ? '❤️' : '🤍';
+        btn.title = savedState ? strings.inDictBadge : strings.addToDictBtn;
+        btn.setAttribute('aria-label', savedState ? strings.inDictBadge : strings.addToDictBtn);
+        btn.classList.toggle('is-saved', savedState);
+        btn.closest('.news-vocab-chip')?.classList.toggle('is-saved', savedState);
+      };
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         if (isSavingChip) return;
@@ -1499,28 +1499,22 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         isSavingChip = true;
         try { triggerHaptic('light'); } catch (_) {}
         const wasSaved = btn.classList.contains('is-saved');
+        setChipState(!wasSaved);
         try {
           if (wasSaved) {
             const res = await removeNewsWordFromFavorites(w);
-            if (res && res.removed) {
-              btn.textContent = '🤍';
-              btn.title = strings.addToDictBtn;
-              btn.setAttribute('aria-label', strings.addToDictBtn);
-              btn.classList.remove('is-saved');
-              btn.closest('.news-vocab-chip')?.classList.remove('is-saved');
-            }
+            if (!res || !res.removed) setChipState(true);
           } else {
             const res = await saveNewsWordToDictionary(w, m, '');
             if (res && res.saved) {
-              btn.textContent = '❤️';
-              btn.title = strings.inDictBadge;
-              btn.setAttribute('aria-label', strings.inDictBadge);
-              btn.classList.add('is-saved');
-              btn.closest('.news-vocab-chip')?.classList.add('is-saved');
+              setChipState(true);
               showNewsToast(strings.savedWordToast);
+            } else {
+              setChipState(false);
             }
           }
         } catch (_) {
+          setChipState(wasSaved);
         } finally {
           isSavingChip = false;
         }

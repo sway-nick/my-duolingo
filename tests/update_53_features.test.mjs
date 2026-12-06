@@ -84,6 +84,16 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
       assertAll36Locales(it.tr, `prep "${grp.id}:${it.word}"`, SUPPORTED_LOCALE_CODES);
     }
   }
+  const placeGroup = PREPOSITIONS_GROUPS.find((g) => g.id === 'place');
+  const proximityWords = ['next to', 'beside', 'by', 'near', 'close to'];
+  const ruProximitySet = new Set();
+  for (const w of proximityWords) {
+    const it = placeGroup.items.find((x) => x.word === w);
+    assert.ok(it && it.note, `place preposition "${w}" must include localized nuance note`);
+    assertAll36Locales(it.note, `prep note "place:${w}"`, SUPPORTED_LOCALE_CODES);
+    ruProximitySet.add(it.tr.ru);
+  }
+  assert.equal(ruProximitySet.size, proximityWords.length, 'Russian translations for proximity prepositions must all be distinct');
   assert.equal(total, 169);
 });
 
@@ -555,6 +565,57 @@ test('Item 16: CEFR Level Readiness Matrix, 2-3 Q/Topic Exams, Topic %, PRO Gati
   const a1Cols = CEFR_LEVEL_BLUEPRINTS.A1.collections;
   assert.ok(a1Cols.some((c) => c.id === 'numbers') && a1Cols.some((c) => c.id === 'ordinal_numbers'), 'A1 collections splits numbers and ordinal_numbers');
 
+  // Verify Grammar Reference blocks show real item totals & mastered counts (never 0/1)
+  const { getEffectiveUserId: getEffUidForGref } = await import('../frontend/services/api.js');
+  global.localStorage.clear();
+  const grefProgKey = `progress_${getEffUidForGref()}`;
+  for (const lvl of ['A1', 'A2', 'B1', 'B2']) {
+    const r = computeLevelReadiness(lvl, wordsData, 'ru');
+    for (const gb of r.blocks.filter((b) => b.category === 'grammar_ref')) {
+      assert.ok(gb.target > 1, `${lvl} block ${gb.id} must have real item target > 1 (got ${gb.target})`);
+    }
+  }
+  const a1Initial = computeLevelReadiness('A1', wordsData, 'ru');
+  const byId = (r, id) => r.blocks.find((b) => b.id === id);
+  assert.deepEqual(
+    { c: byId(a1Initial, 'gref:prepositions:place').current, t: byId(a1Initial, 'gref:prepositions:place').target, d: byId(a1Initial, 'gref:prepositions:place').done },
+    { c: 0, t: 33, d: false },
+    'gref:prepositions:place reports 0/33 initially'
+  );
+  assert.equal(byId(a1Initial, 'gref:prepositions:time').target, 27, 'gref:prepositions:time target === 27');
+  assert.equal(byId(a1Initial, 'gref:prepositions:direction').target, 24, 'gref:prepositions:direction target === 24');
+  assert.equal(byId(a1Initial, 'gref:pronouns:matrix').target, 40, 'gref:pronouns:matrix target === 40');
+  assert.equal(byId(a1Initial, 'gref:conjunctions:coordinating').target, 7, 'gref:conjunctions:coordinating target === 7');
+
+  const c1BeforeGref = computeLevelReadiness('C1', wordsData, 'ru');
+  const c1GrefBefore = byId(c1BeforeGref, 'gref:all').current;
+
+  const grefProg = {};
+  for (let i = 0; i < 5; i++) grefProg[`gref_prepositions_place_${i}`] = { mastered: true };
+  for (let i = 0; i < 7; i++) grefProg[`gref_conjunctions_coordinating_${i}`] = { mastered: true };
+  global.localStorage.setItem(grefProgKey, JSON.stringify(grefProg));
+  global.localStorage.setItem('myduo_grammar_ref_done', JSON.stringify(['prepositions:time']));
+
+  const a1AfterGref = computeLevelReadiness('A1', wordsData, 'ru');
+  assert.deepEqual(
+    { c: byId(a1AfterGref, 'gref:prepositions:place').current, t: byId(a1AfterGref, 'gref:prepositions:place').target, d: byId(a1AfterGref, 'gref:prepositions:place').done },
+    { c: 5, t: 33, d: false },
+    'gref:prepositions:place reflects 5/33 mastered items'
+  );
+  assert.deepEqual(
+    { c: byId(a1AfterGref, 'gref:conjunctions:coordinating').current, t: byId(a1AfterGref, 'gref:conjunctions:coordinating').target, d: byId(a1AfterGref, 'gref:conjunctions:coordinating').done },
+    { c: 7, t: 7, d: true },
+    'gref:conjunctions:coordinating marks done at 7/7 mastered items'
+  );
+  assert.deepEqual(
+    { c: byId(a1AfterGref, 'gref:prepositions:time').current, t: byId(a1AfterGref, 'gref:prepositions:time').target, d: byId(a1AfterGref, 'gref:prepositions:time').done },
+    { c: 27, t: 27, d: true },
+    'gref:prepositions:time shows 27/27 and done when mini-test passed'
+  );
+  const c1AfterGref = computeLevelReadiness('C1', wordsData, 'ru');
+  assert.equal(byId(c1AfterGref, 'gref:all').current, c1GrefBefore + 2, 'C1 gref:all counts both mini-test done and fully mastered groups');
+  global.localStorage.clear();
+
   // Verify Option A Nudge & Eligibility: no premature nudge on 1 closed block or unfinished A1 -> A2
   global.localStorage.setItem('myduo_microrules_done', JSON.stringify([1]));
   global.localStorage.setItem('myduo_grammar_ref_done', JSON.stringify(['prepositions:time']));
@@ -639,6 +700,10 @@ test('Item 16: CEFR Level Readiness Matrix, 2-3 Q/Topic Exams, Topic %, PRO Gati
   assert.equal(lmViewSrc.includes('s.examWrongMsg'), false, 'LevelMatrixView must not render redundant Wrong banner');
   assert.equal(lmViewSrc.includes('body.dark-mode'), false, 'LevelMatrixView must use .dark-theme, never body.dark-mode');
   assert.ok(lmViewSrc.includes('.dark-theme') && lmViewSrc.includes('#38bdf8'), 'LevelMatrixView uses dark-theme turquoise #38bdf8');
+  assert.ok(
+    lmViewSrc.includes('setSelectedSmartPathLevel') && lmViewSrc.includes('_openSmartPathForLevel'),
+    'LevelMatrixView routes pro_warn Keep Learning ("Доучить") CTA to Smart Path'
+  );
 
   const grefSrc = fs.readFileSync(path.resolve('frontend/components/favorites/GrammarReferenceView.js'), 'utf8');
   assert.equal(grefSrc.includes('data-group-filter="all"'), false, 'GrammarReferenceView removes "All" filter chip');
@@ -1234,9 +1299,11 @@ test('UX & Content Fixes (1-8): exam threshold, smart level selector, days/month
   const leSrc = fs.readFileSync(path.resolve('frontend/components/LessonEngine.js'), 'utf8');
   assert.ok(tcSrc.includes('isNumericQuizWord') && leSrc.includes('isNumericQuizWord'), 'Both TrainingCard and LessonEngine guard against numeric distractors');
 
-  // 6. Remove plural 'eggs', keep singular 'egg'
+  // 6. Remove plural 'eggs', keep singular 'egg'; remove plural 'vehicles', keep singular 'vehicle'
   assert.equal(wordsData.some((w) => w.id === 6874 || /^eggs$/i.test(w.word)), false, 'words.json must not contain plural eggs');
   assert.equal(wordsData.some((w) => w.id === 1408 && /^egg$/i.test(w.word)), true, 'words.json must keep singular egg');
+  assert.equal(wordsData.some((w) => w.id === 3888 || /^vehicles$/i.test(w.word)), false, 'words.json must not contain plural vehicles');
+  assert.equal(wordsData.some((w) => w.id === 4542 && /^vehicle$/i.test(w.word)), true, 'words.json must keep singular vehicle');
   const foodDef = BUILTIN_COLLECTIONS_DEF.find((c) => c.id === 'food');
   assert.ok(foodDef && foodDef.wordKeys.includes('egg') && !foodDef.wordKeys.includes('eggs'), 'food collection includes egg and not eggs');
 
@@ -1650,6 +1717,134 @@ test('Sync Resilience & Progress Sharding: bloat stripping, compaction, multi-sh
     await fbMod.reconcileAllTimeXpFirestore(uid, 'ShardTester', '');
     assert.equal(committedTotalXp, 150, 'reconcileAllTimeXpFirestore must sum only weekly keys (100+50=150) and ignore month key');
   } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.fetch = prevFetch;
+    globalThis.window = prevWin;
+  }
+});
+
+test('Regression Tasks 1, 2, 4, 5: Elves poll percentages, auth input hardening, instant startup, DailyNews instant heart', async () => {
+  const { computePollPercentages, MILESTONE_STORIES } = await import('../frontend/components/modals/MilestoneStoryModal.js');
+
+  // Task 1: Elves Poll percentages sum to 100 and never expose raw counts
+  assert.deepEqual(computePollPercentages([0, 0, 0, 0]), [0, 0, 0, 0]);
+  const split3 = computePollPercentages([1, 1, 1, 0]);
+  assert.equal(split3.reduce((a, b) => a + b, 0), 100);
+  assert.deepEqual(computePollPercentages([5, 3, 2, 0]), [50, 30, 20, 0]);
+  assert.ok(MILESTONE_STORIES[2], 'MILESTONE_STORIES[2] (Elves) must exist');
+  assert.equal(MILESTONE_STORIES[2].isProOnly, false);
+  assert.equal(MILESTONE_STORIES[2].isAdUnlockable, true);
+
+  const modalSrc = fs.readFileSync(path.resolve('frontend/components/modals/MilestoneStoryModal.js'), 'utf8');
+  assert.ok(modalSrc.includes('const pcts = computePollPercentages(countsArr);'), 'renderPollResults uses computePollPercentages');
+  assert.ok(modalSrc.includes('<span class="story-poll-bar-pct">${pct}%</span>'), 'poll bar renders percentages only');
+  assert.equal(/\$\{countsArr\[idx\]\}|\$\{totalVotes\}/.test(modalSrc), false, 'poll must not render raw vote counts');
+
+  // Task 2: AuthModal input hardening
+  const authSrc = fs.readFileSync(path.resolve('frontend/components/auth/AuthModal.js'), 'utf8');
+  assert.match(authSrc, /<input[^>]*id="auth-email"[^>]*maxlength="254"/, 'Auth email must allow RFC 5321 max 254 chars');
+  assert.equal(/<input[^>]*id="auth-email"[^>]*maxlength="40"/.test(authSrc), false, 'Auth email must NOT be capped at 40 chars');
+  assert.ok(authSrc.includes('cleanEmailInput'), 'AuthModal must normalize/strip whitespace via cleanEmailInput');
+  assert.ok(authSrc.includes('isSubmitting'), 'AuthModal must guard against double-submit');
+  assert.ok(authSrc.includes("autocomplete', 'new-password'") || authSrc.includes('new-password'), 'Register tab must use new-password autocomplete');
+  assert.ok(authSrc.includes('password.trim().length === 0') || authSrc.includes('!password.trim()'), 'AuthModal must reject whitespace-only passwords');
+
+  // Task 4: Instant local-first startup
+  const indexSrc = fs.readFileSync(path.resolve('frontend/index.html'), 'utf8');
+  assert.ok(indexSrc.includes('loadData({ awaitCloud: false })'), 'Startup must render local data without blocking on cloud sync');
+  assert.ok(indexSrc.includes('function syncCloudDataInBackground()') || indexSrc.includes('async function syncCloudDataInBackground()'), 'Startup must sync cloud data in background');
+
+  // Task 5: DailyNews instant favorite heart with lemma lookup & background sync
+  const newsSrc = fs.readFileSync(path.resolve('frontend/components/favorites/DailyNewsView.js'), 'utf8');
+  assert.ok(newsSrc.includes('findExistingWordInSnapshot'), 'DailyNewsView must resolve dictionary lemmas before saving/toggling');
+  assert.ok(newsSrc.includes('backgroundSync: true'), 'DailyNewsView must pass backgroundSync: true for instant heart toggle');
+});
+
+test('Regression Task 3: Firebase deadRefreshToken circuit breaker stops 400 USER_NOT_FOUND & 403 PATCH loops', async () => {
+  const prevStorage = globalThis.localStorage;
+  const prevFetch = globalThis.fetch;
+  const prevWin = globalThis.window;
+
+  const store = new Map();
+  globalThis.localStorage = {
+    get length() { return store.size; },
+    key(i) { return Array.from(store.keys())[i] ?? null; },
+    getItem(k) { return store.has(String(k)) ? store.get(String(k)) : null; },
+    setItem(k, v) { store.set(String(k), String(v)); },
+    removeItem(k) { store.delete(String(k)); },
+    clear() { store.clear(); },
+  };
+
+  const dispatched = [];
+  globalThis.window = {
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: (ev) => {
+      dispatched.push(ev);
+      return true;
+    },
+  };
+
+  let fbMod;
+  try {
+    fbMod = await import('../frontend/services/firebase.js');
+    const uid = 'u_dead';
+    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const expPayload = Buffer.from(JSON.stringify({ user_id: uid, sub: uid, exp: Math.floor(Date.now() / 1000) - 600 })).toString('base64url');
+    const expiredJwt = `${header}.${expPayload}.`;
+
+    localStorage.setItem('myduo_firebase_user', JSON.stringify({
+      id: uid,
+      idToken: expiredJwt,
+      refreshToken: 'dead_tok_user_not_found',
+      expiresAt: Date.now() - 600000,
+    }));
+    localStorage.setItem('myduo_current_user', JSON.stringify({
+      id: uid,
+      firebaseUid: uid,
+      email: 'dead@example.com',
+      name: 'DeadTokenUser',
+      idToken: expiredJwt,
+      refreshToken: 'dead_tok_user_not_found',
+    }));
+    localStorage.setItem('myduo_auth_token', expiredJwt);
+
+    let secureTokenCalls = 0;
+    let firestoreCalls = 0;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('securetoken.googleapis.com')) {
+        secureTokenCalls++;
+        return {
+          ok: false,
+          status: 400,
+          json: async () => ({ error: { message: 'USER_NOT_FOUND' } }),
+        };
+      }
+      if (u.includes('firestore.googleapis.com')) {
+        firestoreCalls++;
+        return { ok: false, status: 403, json: async () => ({}) };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+
+    const url = `https://firestore.googleapis.com/v1/projects/x/databases/(default)/documents/users/${uid}/data/settings`;
+    const res1 = await fbMod.firestoreFetch(url, { method: 'PATCH', body: '{}' });
+    const res2 = await fbMod.firestoreFetch(url, { method: 'PATCH', body: '{}' });
+
+    assert.equal(res1.ok, false, 'First firestoreFetch must fail cleanly');
+    assert.equal(res2.ok, false, 'Second firestoreFetch must fail cleanly');
+    assert.equal(secureTokenCalls, 1, 'deadRefreshToken circuit breaker must allow at most 1 securetoken request for a permanently rejected refresh token');
+    assert.equal(firestoreCalls, 0, 'Must make 0 unauthenticated PATCH calls to Firestore after dead refresh token');
+    assert.ok(
+      dispatched.some((ev) => ev?.name === 'myduo:sync-issue' && ev?.detail?.kind === 'relogin')
+        || dispatched.some((ev) => ev?.type === 'myduo:sync-issue' && ev?.detail?.kind === 'relogin'),
+      'Must emit myduo:sync-issue with kind relogin'
+    );
+  } finally {
+    if (fbMod && typeof fbMod.logoutFirebase === 'function') {
+      fbMod.logoutFirebase();
+    }
     globalThis.localStorage = prevStorage;
     globalThis.fetch = prevFetch;
     globalThis.window = prevWin;

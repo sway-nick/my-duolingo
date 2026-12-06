@@ -133,7 +133,6 @@ export const STORY_TRANSLATIONS = {
       "— Вон там, рядом с зеркалом.",
       "— Хорошо сидит. Сколько стоит?",
       "— Двадцать пять.",
-
       "— Я возьму."
     ],
     "badge250": "🏆 Рубеж: 250 слов",
@@ -536,7 +535,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Только в PRO",
     "proStoryHint": "Эксклюзивная сказка для подписчиков PRO",
     "audioNarrator": "Слушать",
-    "audioLoading": "Загрузка аудио..."
+    "audioLoading": "Загрузка аудио...",
+    "statusAdUnlock": "🎬 Смотреть рекламу",
+    "adUnlockHint": "Бесплатно после просмотра короткой рекламы (или сразу в PRO)",
+    "badge2": "🏆 Сказка",
+    "storyTitle2": "Эльфы и сапожник",
+    "storyFull2": [
+      "Давным-давно жил-был бедный сапожник, который очень усердно трудился, но всё равно не мог заработать достаточно денег на жизнь. Наконец у него в мастерской ничего не осталось, кроме куска кожи, которого хватило бы всего на одну пару башмаков.",
+      "Вечером он раскроил кожу, чтобы сшить башмаки на следующее утро. Затем он помолился и спокойно лёг спать.",
+      "Рано утром сапожник подошёл к своему верстаку — и едва поверил своим глазам! Там стояла пара башмаков, полностью готовая. Ни один стежок не выбивался из ряда — это был настоящий шедевр.",
+      "Вскоре после этого в лавку зашёл покупатель. Ему так понравились башмаки, что он заплатил за них больше обычной цены. На эти деньги сапожник смог купить кожи уже на две пары обуви.",
+      "Тем вечером он снова раскроил кожу и лёг спать. Утром на столе его ждали две пары прекрасных башмаков! Их быстро купили, и на вырученные деньги он купил кожи на четыре пары.",
+      "Так продолжалось неделями. Всё, что сапожник раскраивал вечером, к утру было аккуратно сшито в чудесную обувь. Вскоре сапожник и его жена перестали нуждаться.",
+      "Одним снежным вечером прямо перед Рождеством сапожник сказал жене: «Что, если мы не ляжем спать сегодня ночью и посмотрим, кто так по-доброму нам помогает?»",
+      "Жена решила, что это прекрасная идея. Она зажгла свечу, и они спрятались за пальто, висевшими в углу комнаты.",
+      "В полночь дверь тихо отворилась, и вошли два крошечных, весёлых эльфа. На них совсем не было одежды — только рваные маленькие фартучки — и они дрожали от холода.",
+      "Они запрыгнули на верстак, взяли раскроенную кожу и принялись тачать, шить и стучать молоточками своими крошечными пальчиками так быстро, что сапожник едва успевал следить за их движениями. До рассвета вся обувь была готова, и два маленьких эльфа убежали в ночь.",
+      "На следующее утро жена сказала: «Маленькие эльфы сделали нас богатыми, и мы должны отблагодарить их. Они бегают по морозу совсем раздетые! Я сошью им маленькие рубашки, кафтанчики, штанишки и тёплые носки, а ты сшей каждому по крошечной паре башмаков».",
+      "Сапожник с радостью согласился. В канун Рождества, вместо того чтобы разложить на верстаке кожу, они положили на стол крошечную новую одежду и маленькие башмачки и снова спрятались посмотреть.",
+      "В полночь эльфы вприпрыжку вбежали в мастерскую, готовые к работе. Увидев вместо кожи крошечную одежду, они сначала удивились, а затем разразились смехом от чистого восторга! Они быстро надели тёплые кафтанчики, штанишки и башмачки, весело затанцевали вокруг верстака и запели:\n«Теперь мы нарядные парни хоть куда,\nЗачем же нам сапожничать, друзья?»",
+      "Они пританцовывая вышли за дверь и больше никогда не возвращались. Но с того самого Рождества удача оставалась с сапожником и его женой до конца их дней."
+    ]
   },
   "uk": {
     "btnShowTranslation": "Показати переклад",
@@ -672,7 +691,6 @@ export const STORY_TRANSLATIONS = {
       "— Он там, біля дзеркала.",
       "— Добре сидить. Скільки коштує?",
       "— Двадцять п’ять.",
-
       "— Я беру."
     ],
     "badge250": "🏆 Рубіж: 250 слів",
@@ -1075,7 +1093,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Тільки в PRO",
     "proStoryHint": "Ексклюзивна казка для передплатників PRO",
     "audioNarrator": "Слухати",
-    "audioLoading": "Завантаження аудіо..."
+    "audioLoading": "Завантаження аудіо...",
+    "statusAdUnlock": "🎬 Дивитись рекламу",
+    "adUnlockHint": "Безкоштовно після перегляду короткої реклами (або одразу в PRO)",
+    "badge2": "🏆 Казка",
+    "storyTitle2": "Ельфи та швець",
+    "storyFull2": [
+      "Давним-давно жив бідний швець, який дуже тяжко працював, але все одно не міг заробити достатньо грошей на життя. Нарешті в його майстерні нічого не залишилося, крім шматка шкіри, якого вистачило б лише на одну пару черевиків.",
+      "Увечері він розкроїв шкіру, щоб пошити черевики наступного ранку. Потім помолився і спокійно ліг спати.",
+      "Рано-вранці швець підійшов до свого верстака — і ледве повірив своїм очам! Там стояла пара черевиків, повністю готова. Жоден стібок не вибивався з ряду — це був справжній шедевр.",
+      "Невдовзі до крамниці зайшов покупець. Йому так сподобалися черевики, що він заплатив за них більше за звичайну ціну. На ці гроші швець зміг купити шкіри вже на дві пари взуття.",
+      "Того вечора він знову розкроїв шкіру і ліг спати. Вранці на столі на нього чекали дві пари чудових черевиків! Їх швидко купили, і на виручені гроші він купив шкіри на чотири пари.",
+      "Так тривало тижнями. Усе, що швець розкроював увечері, до ранку було акуратно зшите в прекрасне взуття. Невдовзі швець і його дружина перестали бідувати.",
+      "Одного сніжного вечора просто перед Різдвом швець сказав дружині: «А що, як ми не ляжемо спати цієї ночі й подивимося, хто так по-доброму нам допомагає?»",
+      "Дружина вирішила, що це чудова ідея. Вона запалила свічку, і вони сховалися за пальтами, що висіли в кутку кімнати.",
+      "Опівночі двері тихо відчинилися, і ввійшли двоє крихітних веселих ельфів. На них зовсім не було одягу — лише рвані маленькі фартушки — і вони тремтіли від холоду.",
+      "Вони стрибнули на верстак, узяли розкроєну шкіру й заходилися шити та стукати молоточками своїми крихітними пальчиками так швидко, що швець ледве встигав стежити за їхніми рухами. До світанку все взуття було готове, і двоє маленьких ельфів побігли в ніч.",
+      "Наступного ранку дружина сказала: «Маленькі ельфи зробили нас багатими, і ми мусимо віддячити їм. Вони бігають на морозі зовсім роздягнені! Я пошию їм маленькі сорочечки, жупанчики, штанці й теплі шкарпетки, а ти поший кожному по крихітній парі черевичків».",
+      "Швець із радістю погодився. На Святвечір замість того, щоб розкласти на верстаку шкіру, вони поклали на стіл крихітний новий одяг і маленькі черевички та знову сховалися подивитися.",
+      "Опівночі ельфи підстрибом забігли до майстерні, готові до праці. Побачивши замість шкіри крихітний одяг, вони спершу здивувалися, а потім вибухнули сміхом від щирого захвату! Вони швидко вдягли теплі жупанчики, штанці й черевички, весело затанцювали довкола верстака й заспівали:\n«Тепер ми чепурні хлоп'ята хоч куди,\nНавіщо ж нам шевцювати назавжди?»",
+      "Вони пританцьовуючи вийшли за двері й більше ніколи не поверталися. Та з того самого Різдва удача залишалася зі шевцем та його дружиною до кінця їхніх днів."
+    ]
   },
   "en": {
     "btnShowTranslation": "Show translation",
@@ -1211,7 +1249,6 @@ export const STORY_TRANSLATIONS = {
       "— Over there, next to the mirror.",
       "— It fits well. How much is it?",
       "— It's twenty-five.",
-
       "— I'll take it."
     ],
     "badge250": "🏆 Milestone: 250 Words",
@@ -1614,7 +1651,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "PRO Exclusive",
     "proStoryHint": "Exclusive fairy tale for PRO members",
     "audioNarrator": "Listen",
-    "audioLoading": "Loading audio..."
+    "audioLoading": "Loading audio...",
+    "statusAdUnlock": "🎬 Watch Ad to Unlock",
+    "adUnlockHint": "Free after a short ad (or instant with PRO)",
+    "badge2": "🏆 Fairy Tale",
+    "storyTitle2": "The Elves and the Shoemaker",
+    "storyFull2": [
+      "Once upon a time, there was a poor shoemaker who worked very hard, yet he still could not earn enough money to live. At last, he had nothing left in his shop except enough leather to make just one pair of shoes.",
+      "In the evening, he cut out the leather so that he could sew the shoes the next morning. Then he said his prayers and went peacefully to sleep.",
+      "Early the next morning, the shoemaker went to his workbench—and could hardly believe his eyes! There stood the pair of shoes, completely finished. Not a single stitch was out of place; they were a true masterpiece.",
+      "Soon after, a customer walked into the shop. He liked the shoes so much that he paid more than the usual price for them. With that money, the shoemaker was able to buy enough leather for two pairs of shoes.",
+      "That evening, he cut out the leather again and went to bed. In the morning, two pairs of beautiful shoes were waiting on his table! They sold quickly, and with the money, he bought leather for four pairs.",
+      "This went on for weeks. Whatever the shoemaker cut out in the evening was neatly sewn into wonderful shoes by morning. Soon, the shoemaker and his wife were no longer poor.",
+      "One snowy evening just before Christmas, the shoemaker said to his wife, \"How would it be if we stayed up tonight to see who has been helping us so kindly?\"",
+      "His wife thought it was a wonderful idea. She lit a candle, and they hid behind the coats hanging in the corner of the room.",
+      "At midnight, the door quietly opened, and in came two tiny, cheerful elves. They wore no clothes at all—only ragged little aprons—and they were shivering from the cold.",
+      "They jumped onto the workbench, picked up the cut leather, and began to stitch, sew, and hammer with their tiny fingers so fast that the shoemaker could barely follow their movements. Before dawn, all the shoes were finished, and the two little elves ran away into the night.",
+      "The next morning, the wife said, \"The little elves have made us rich, and we must show our gratitude. They are running around in the cold with nothing to wear! I will make them little shirts, coats, trousers, and warm socks, and you can make each of them a tiny pair of shoes.\"",
+      "The shoemaker happily agreed. On Christmas Eve, instead of laying out leather on the workbench, they placed the tiny new clothes and little shoes on the table, and hid again to watch.",
+      "At midnight, the elves skipped in, ready to work. When they saw the tiny clothes instead of leather, they looked surprised at first, and then burst into laughter of pure delight! They quickly put on the warm coats, trousers, and little shoes, danced happily around the workbench, and sang:\n\"Now we are boys so fine to see,\nWhy should we longer cobblers be?\"",
+      "They danced right out the door and never came back again. Yet from that Christmas onward, good luck stayed with the shoemaker and his wife for the rest of their lives."
+    ]
   },
   "de": {
     "btnShowTranslation": "Übersetzung anzeigen",
@@ -1750,7 +1807,6 @@ export const STORY_TRANSLATIONS = {
       "— Dort drüben, neben dem Spiegel.",
       "— Es sitzt gut. Wie viel kostet es?",
       "— Fünfundzwanzig.",
-
       "— Ich nehme es."
     ],
     "badge250": "🏆 Meilenstein: 250 Wörter",
@@ -2153,7 +2209,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Nur in PRO",
     "proStoryHint": "Exklusives Märchen für PRO-Mitglieder",
     "audioNarrator": "Anhören",
-    "audioLoading": "Audio wird geladen..."
+    "audioLoading": "Audio wird geladen...",
+    "statusAdUnlock": "🎬 Werbung ansehen",
+    "adUnlockHint": "Kostenlos nach kurzer Werbung (oder sofort mit PRO)",
+    "badge2": "🏆 Märchen",
+    "storyTitle2": "Die Wichtelmänner",
+    "storyFull2": [
+      "Es war einmal ein armer Schuhmacher, der sehr hart arbeitete und doch nicht genug Geld zum Leben verdienen konnte. Schließlich hatte er in seiner Werkstatt nichts mehr übrig als gerade so viel Leder für ein einziges Paar Schuhe.",
+      "Am Abend schnitt er das Leder zu, um die Schuhe am nächsten Morgen zu nähen. Dann sprach er sein Gebet und schlief friedlich ein.",
+      "Früh am nächsten Morgen ging der Schuhmacher an seine Werkbank — und traute seinen Augen kaum! Da stand das Paar Schuhe, völlig fertiggestellt. Kein einziger Stich war fehl am Platz; sie waren ein wahres Meisterwerk.",
+      "Bald darauf trat ein Kunde in den Laden. Die Schuhe gefielen ihm so gut, dass er mehr als den üblichen Preis dafür bezahlte. Mit diesem Geld konnte der Schuhmacher genug Leder für zwei Paar Schuhe kaufen.",
+      "An jenem Abend schnitt er das Leder wieder zu und ging zu Bett. Am Morgen warteten zwei Paar wunderschöne Schuhe auf seinem Tisch! Sie verkauften sich schnell, und mit dem Geld kaufte er Leder für vier Paare.",
+      "So ging es wochenlang weiter. Was immer der Schuhmacher am Abend zuschnitt, war bis zum Morgen ordentlich zu wundervollen Schuhen vernäht. Bald waren der Schuhmacher und seine Frau nicht mehr arm.",
+      "Eines verschneiten Abends kurz vor Weihnachten sagte der Schuhmacher zu seiner Frau: „Wie wäre es, wenn wir heute Nacht aufbleiben und nachsehen, wer uns so gütig hilft?“",
+      "Seine Frau fand, das sei eine wunderbare Idee. Sie zündete eine Kerze an, und sie versteckten sich hinter den Mänteln in der Ecke des Zimmers.",
+      "Um Mitternacht öffnete sich leise die Tür, und herein kamen zwei winzige, fröhliche Wichtel. Sie trugen überhaupt keine Kleidung — nur zerlumpte kleine Schürzen — und zitterten vor Kälte.",
+      "Sie sprangen auf die Werkbank, nahmen das zugeschnittene Leder und begannen mit ihren winzigen Fingern so schnell zu stechen, zu nähen und zu hämmern, dass der Schuhmacher ihren Bewegungen kaum folgen konnte. Vor Tagesanbruch waren alle Schuhe fertig, und die beiden kleinen Wichtel liefen hinaus in die Nacht.",
+      "Am nächsten Morgen sagte die Frau: „Die kleinen Wichtel haben uns reich gemacht, und wir müssen ihnen unseren Dank zeigen. Sie laufen ganz nackt in der Kälte herum! Ich werde ihnen kleine Hemden, Röckchen, Hosen und warme Socken nähen, und du kannst jedem ein winziges Paar Schuhe machen.“",
+      "Der Schuhmacher stimmte freudig zu. Am Heiligabend legten sie statt des Leders die winzigen neuen Kleider und kleinen Schuhe auf die Werkbank und versteckten sich wieder, um zuzusehen.",
+      "Um Mitternacht hüpften die Wichtel herein, bereit zur Arbeit. Als sie statt Leder die winzige Kleidung sahen, schauten sie erst verwundert und brachen dann in schallendes Lachen vor lauter Freude aus! Schnell zogen sie die warmen Röckchen, Hosen und kleinen Schuhe an, tanzten fröhlich um die Werkbank und sangen:\n„Sind wir nicht Knaben glatt und fein,\nwas sollen wir noch Schuster sein?“",
+      "Sie tanzten geradewegs zur Tür hinaus und kehrten nie wieder zurück. Doch von jenem Weihnachtsfest an blieb das Glück dem Schuhmacher und seiner Frau bis ans Ende ihrer Tage treu."
+    ]
   },
   "es": {
     "btnShowTranslation": "Mostrar traducción",
@@ -2289,7 +2365,6 @@ export const STORY_TRANSLATIONS = {
       "— Allí, al lado del espejo.",
       "— Me queda bien. ¿Cuánto cuesta?",
       "— Veinticinco.",
-
       "— Me la llevo."
     ],
     "badge250": "🏆 Hito: 250 palabras",
@@ -2692,7 +2767,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Solo en PRO",
     "proStoryHint": "Cuento de hadas exclusivo para miembros PRO",
     "audioNarrator": "Escuchar",
-    "audioLoading": "Cargando audio..."
+    "audioLoading": "Cargando audio...",
+    "statusAdUnlock": "🎬 Ver anuncio",
+    "adUnlockHint": "Gratis tras ver un breve anuncio (o al instante con PRO)",
+    "badge2": "🏆 Cuento de hadas",
+    "storyTitle2": "Los duendes y el zapatero",
+    "storyFull2": [
+      "Érase una vez un zapatero pobre que trabajaba muy duro, pero aun así no lograba ganar suficiente dinero para vivir. Al fin, no le quedó nada en su taller salvo el cuero justo para hacer un solo par de zapatos.",
+      "Por la tarde cortó el cuero para poder coser los zapatos a la mañana siguiente. Luego rezó sus oraciones y se acostó a dormir en paz.",
+      "Muy temprano a la mañana siguiente, el zapatero fue a su banco de trabajo — ¡y apenas pudo creer lo que veía! Allí estaba el par de zapatos, completamente terminado. Ni una sola puntada estaba fuera de lugar; eran una verdadera obra maestra.",
+      "Poco después entró un cliente en la tienda. Le gustaron tanto los zapatos que pagó por ellos más del precio habitual. Con ese dinero, el zapatero pudo comprar cuero suficiente para dos pares de zapatos.",
+      "Esa noche volvió a cortar el cuero y se fue a la cama. ¡Por la mañana, dos pares de hermosos zapatos lo esperaban sobre la mesa! Se vendieron rápido y, con el dinero, compró cuero para cuatro pares.",
+      "Así continuó durante semanas. Todo lo que el zapatero cortaba por la noche aparecía pulcramente cosido en maravillosos zapatos por la mañana. Pronto, el zapatero y su esposa dejaron de ser pobres.",
+      "Una noche nevada justo antes de Navidad, el zapatero le dijo a su esposa: «¿Qué te parece si nos quedamos despiertos esta noche para ver quién nos ha estado ayudando tan amablemente?»",
+      "Su esposa pensó que era una idea maravillosa. Encendió una vela y se escondieron detrás de los abrigos colgados en un rincón de la habitación.",
+      "A medianoche, la puerta se abrió suavemente y entraron dos duendecillos alegres y diminutos. No llevaban ropa alguna — solo unos pequeños delantales harapientos — y temblaban de frío.",
+      "Saltaron al banco de trabajo, recogieron el cuero cortado y empezaron a punzar, coser y martillar con sus diminutos dedos tan deprisa que el zapatero apenas podía seguir sus movimientos. Antes del amanecer, todos los zapatos estaban terminados, y los dos duendecillos salieron corriendo hacia la noche.",
+      "A la mañana siguiente, la esposa dijo: «Los duendecillos nos han hecho ricos y debemos mostrarles nuestra gratitud. ¡Andan corriendo por el frío sin nada que ponerse! Yo les haré camisitas, chaquetitas, pantalones y calcetines abrigados, y tú puedes hacerles a cada uno un par diminuto de zapatos».",
+      "El zapatero aceptó encantado. En Nochebuena, en lugar de dejar cuero en el banco, colocaron las ropitas nuevas y los pequeños zapatos sobre la mesa, y volvieron a esconderse para observar.",
+      "A medianoche, los duendes entraron dando saltitos, listos para trabajar. Al ver la ropita diminuta en lugar del cuero, primero parecieron sorprendidos y luego rompieron a reír de pura alegría. Se pusieron enseguida sus abriguitos, pantalones y zapatitos, bailaron felices alrededor del banco y cantaron:\n«¡Qué mozos tan galanes somos hoy!\n¿Por qué seguir de zapatero voy?»",
+      "Salieron bailando por la puerta y no volvieron jamás. Sin embargo, desde aquella Navidad en adelante, la buena suerte acompañó al zapatero y a su esposa el resto de sus vidas."
+    ]
   },
   "fr": {
     "btnShowTranslation": "Afficher la traduction",
@@ -2828,7 +2923,6 @@ export const STORY_TRANSLATIONS = {
       "— Là-bas, à côté du miroir.",
       "— Elle me va bien. Elle coûte combien ?",
       "— Vingt-cinq.",
-
       "— Je la prends."
     ],
     "badge250": "🏆 Étape : 250 mots",
@@ -3231,7 +3325,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Exclusif PRO",
     "proStoryHint": "Conte de fées exclusif pour les membres PRO",
     "audioNarrator": "Écouter",
-    "audioLoading": "Chargement de l'audio..."
+    "audioLoading": "Chargement de l'audio...",
+    "statusAdUnlock": "🎬 Voir la pub",
+    "adUnlockHint": "Gratuit après une courte publicité (ou immédiat avec PRO)",
+    "badge2": "🏆 Conte de fées",
+    "storyTitle2": "Les Lutins et le Cordonnier",
+    "storyFull2": [
+      "Il était une fois un pauvre cordonnier qui travaillait très dur, mais qui n'arrivait toujours pas à gagner assez d'argent pour vivre. Finalement, il ne lui resta dans son atelier que juste assez de cuir pour confectionner une seule paire de souliers.",
+      "Le soir, il tailla le cuir afin de pouvoir coudre les chaussures le lendemain matin. Puis il fit sa prière et s'endormit paisiblement.",
+      "Tôt le lendemain matin, le cordonnier s'approcha de son établi — et en crut à peine ses yeux ! Là se tenait la paire de souliers, entièrement achevée. Pas un seul point n'était de travers ; c'était un véritable chef-d'œuvre.",
+      "Peu après, un client entra dans la boutique. Les souliers lui plurent tellement qu'il les paya plus cher que le prix habituel. Avec cet argent, le cordonnier put acheter assez de cuir pour deux paires de chaussures.",
+      "Ce soir-là, il tailla de nouveau le cuir et alla se coucher. Le matin, deux paires de superbes souliers l'attendaient sur sa table ! Elles se vendirent vite, et avec l'argent, il acheta du cuir pour quatre paires.",
+      "Cela continua ainsi pendant des semaines. Tout ce que le cordonnier taillait le soir était soigneusement cousu en merveilleuses chaussures au matin. Bientôt, le cordonnier et sa femme ne furent plus pauvres.",
+      "Un soir de neige, juste avant Noël, le cordonnier dit à sa femme : « Que dirais-tu si nous restions éveillés cette nuit pour voir qui nous aide si gentiment ? »",
+      "Sa femme trouva que c'était une excellente idée. Elle alluma une bougie et ils se cachèrent derrière les manteaux suspendus dans le coin de la pièce.",
+      "À minuit, la porte s'ouvrit doucement, et entrèrent deux tout petits lutins joyeux. Ils ne portaient aucun vêtement — seulement de minuscules tabliers en lambeaux — et ils grelottaient de froid.",
+      "Ils sautèrent sur l'établi, prirent le cuir taillé et se mirent à piquer, coudre et marteler de leurs petits doigts si vite que le cordonnier avait peine à suivre leurs mouvements. Avant l'aube, toutes les chaussures étaient finies, et les deux petits lutins s'enfuirent dans la nuit.",
+      "Le lendemain matin, la femme dit : « Les petits lutins nous ont rendus riches, et nous devons leur témoigner notre gratitude. Ils courent dans le froid sans rien sur le dos ! Je vais leur coudre de petites chemises, des vestes, des culottes et de chaudes chaussettes, et tu feras à chacun une minuscule paire de souliers. »",
+      "Le cordonnier accepta avec joie. La veille de Noël, au lieu de déposer du cuir sur l'établi, ils posèrent les minuscules vêtements neufs et les petits souliers sur la table, puis se cachèrent de nouveau pour observer.",
+      "À minuit, les lutins entrèrent en sautillant, prêts à travailler. Lorsqu'ils virent les petits habits à la place du cuir, ils parurent d'abord surpris, puis éclatèrent d'un rire de pur bonheur ! Ils enfilèrent vite leurs chaudes vestes, culottes et petits souliers, dansèrent gaiement autour de l'établi et chantèrent :\n« Nous voilà garçons si beaux à voir,\nPourquoi donc rester cordonniers ce soir ? »",
+      "Ils sortirent en dansant par la porte et ne revinrent jamais. Mais depuis ce Noël-là, la bonne fortune resta auprès du cordonnier et de sa femme jusqu'à la fin de leurs jours."
+    ]
   },
   "pl": {
     "btnShowTranslation": "Pokaż tłumaczenie",
@@ -3367,7 +3481,6 @@ export const STORY_TRANSLATIONS = {
       "— Tam, obok lustra.",
       "— Dobrze leży. Ile kosztuje?",
       "— Dwadzieścia pięć.",
-
       "— Biorę ją."
     ],
     "badge250": "🏆 Kamień milowy: 250 słów",
@@ -3770,7 +3883,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Tylko w PRO",
     "proStoryHint": "Ekskluzywna baśń dla subskrybentów PRO",
     "audioNarrator": "Słuchaj",
-    "audioLoading": "Wczytywanie dźwięku..."
+    "audioLoading": "Wczytywanie dźwięku...",
+    "statusAdUnlock": "🎬 Obejrzyj reklamę",
+    "adUnlockHint": "Darmowe po obejrzeniu krótkiej reklamy (lub od razu w PRO)",
+    "badge2": "🏆 Baśń",
+    "storyTitle2": "Elfy i szewc",
+    "storyFull2": [
+      "Dawno temu żył sobie biedny szewc, który bardzo ciężko pracował, a mimo to nie mógł zarobić dość pieniędzy na życie. W końcu w jego warsztacie nie zostało już nic oprócz kawałka skóry na zaledwie jedną parę butów.",
+      "Wieczorem skroił skórę, aby móc uszyć buty następnego ranka. Potem odmówił modlitwę i spokojnie położył się spać.",
+      "Wczesnym rankiem szewc podszedł do swojego stołu warsztatowego — i nie mógł uwierzyć własnym oczom! Stała tam para butów, całkowicie gotowa. Ani jeden ścieg nie był krzywy; to było prawdziwe arcydzieło.",
+      "Wkrótce potem do sklepu wszedł klient. Buty tak mu się spodobały, że zapłacił za nie więcej niż zwykłą cenę. Za te pieniądze szewc mógł kupić skórę na dwie pary butów.",
+      "Tamtego wieczoru znów skroił skórę i poszedł spać. Rano na stole czekały na niego dwie pary pięknych butów! Sprzedały się szybko, a za zarobione pieniądze kupił skórę na cztery pary.",
+      "Trwało to tygodniami. Cokolwiek szewc skroił wieczorem, do rana było starannie zszyte w cudowne buty. Wkrótce szewc i jego żona przestali być biedni.",
+      "Pewnego śnieżnego wieczoru tuż przed Bożym Narodzeniem szewc powiedział do żony: „A gdybyśmy tak nie poszli dziś spać i zobaczyli, kto tak życzliwie nam pomaga?”",
+      "Jego żona uznała, że to wspaniały pomysł. Zapaliła świecę i schowali się za płaszczami wiszącymi w kącie pokoju.",
+      "O północy drzwi cicho się otworzyły i weszły dwa maleńkie, wesołe elfy. Nie miały na sobie żadnego ubrania — tylko podarte małe fartuszki — i drżały z zimna.",
+      "Wskoczyły na stół warsztatowy, chwyciły skrojoną skórę i zaczęły stębnować, szyć i stukać młoteczkami swoimi maleńkimi paluszkami tak szybko, że szewc ledwo nadążał za ich ruchami. Przed świtem wszystkie buty były gotowe, a dwa małe elfy wybiegły w noc.",
+      "Następnego ranka żona powiedziała: „Małe elfy uczyniły nas bogatymi i musimy okazać im wdzięczność. Biegają po mrozie bez żadnego okrycia! Uszyję im małe koszulki, kubraczki, spodenki i ciepłe skarpetki, a ty zrób każdemu maleńką parę bucików”.",
+      "Szewc chętnie się zgodził. W Wigilię zamiast rozkładać skórę na stole, położyli na nim maleńkie nowe ubranka i małe buciki, po czym znów się ukryli, by patrzeć.",
+      "O północy elfy wpadły podskakując, gotowe do pracy. Gdy zamiast skóry zobaczyły maleńkie ubranka, najpierw się zdziwiły, a potem wybuchnęły śmiechem z czystej radości! Szybko włożyły ciepłe kubraczki, spodenki i buciki, wesoło zatańczyły wokół stołu i zaśpiewały:\n„Teraz jesteśmy chłopcy jak malowanie,\nNa co nam dłużej szewcowanie!”",
+      "Wytańczyły prosto za drzwi i już nigdy nie wróciły. Jednak od tamtego Bożego Narodzenia szczęście pozostało z szewcem i jego żoną do końca ich dni."
+    ]
   },
   "tr": {
     "btnShowTranslation": "Çeviriyi göster",
@@ -3906,7 +4039,6 @@ export const STORY_TRANSLATIONS = {
       "— Şurada, aynanın yanında.",
       "— Üzerime iyi oldu. Fiyatı ne kadar?",
       "— Yirmi beş.",
-
       "— Bunu alıyorum."
     ],
     "badge250": "🏆 Hedef: 250 Kelime",
@@ -4309,7 +4441,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Yalnızca PRO",
     "proStoryHint": "PRO üyelerine özel masal",
     "audioNarrator": "Dinle",
-    "audioLoading": "Ses yükleniyor..."
+    "audioLoading": "Ses yükleniyor...",
+    "statusAdUnlock": "🎬 Reklam İzle",
+    "adUnlockHint": "Kısa bir reklamdan sonra ücretsiz (veya PRO ile anında)",
+    "badge2": "🏆 Masal",
+    "storyTitle2": "Elfler ve Kunduracı",
+    "storyFull2": [
+      "Bir zamanlar çok çalışan ama yine de geçinmeye yetecek kadar para kazanamayan fakir bir kunduracı vardı. Sonunda dükkânında sadece tek bir çift ayakkabı yapmaya yetecek kadar deriden başka hiçbir şeyi kalmamıştı.",
+      "Akşamleyin ertesi sabah dikebilmek için deriyi kesti. Sonra duasını etti ve huzur içinde uyudu.",
+      "Ertesi sabah erkenden kunduracı tezgâhının başına gitti ve gözlerine inanamadı! Ayakkabılar tamamen bitmiş hâlde orada duruyordu. Tek bir dikiş bile yamuk değildi; gerçek bir başyapıttı.",
+      "Kısa süre sonra dükkâna bir müşteri girdi. Ayakkabıları o kadar beğendi ki normal fiyattan fazlasını ödedi. Bu parayla kunduracı iki çift ayakkabıya yetecek kadar deri alabildi.",
+      "O akşam yine deriyi kesti ve yattı. Sabah masada iki çift güzel ayakkabı onu bekliyordu! Çabucak satıldılar ve kazandığı parayla dört çiftlik deri satın aldı.",
+      "Bu durum haftalarca sürdü. Kunduracı akşamları ne keserse sabaha kadar özenle harika ayakkabılara dönüşüyordu. Çok geçmeden kunduracı ve karısı artık fakir değildi.",
+      "Noel’den hemen önceki karlı bir akşam kunduracı karısına şöyle dedi: \"Bu gece uyanık kalıp bize bu kadar iyilikle kimin yardım ettiğine baksak nasıl olur?\"",
+      "Karısı bunun harika bir fikir olduğunu düşündü. Bir mum yaktı ve odanın köşesinde asılı duran paltoların arkasına saklandılar.",
+      "Gece yarısı kapı sessizce açıldı ve içeri iki minik, neşeli elf girdi. Üzerlerinde hiç kıyafet yoktu — sadece yırtık pırtık küçük önlükler vardı — ve soğuktan titriyorlardı.",
+      "Tezgâhın üzerine zıpladılar, kesilmiş deriyi aldılar ve minik parmaklarıyla o kadar hızlı dikmeye, tığlamaya ve çekiçlemeye başladılar ki kunduracı onların hareketlerini zor takip edebildi. Şafak sökmeden tüm ayakkabılar hazırdı ve iki küçük elf gecenin karanlığına koştu.",
+      "Ertesi sabah karısı şöyle dedi: \"Küçük elfler bizi zengin etti, minnetimizi göstermeliyiz. Soğukta üzerlerinde hiçbir şey olmadan koşuyorlar! Onlara küçük gömlekler, ceketler, pantolonlar ve sıcak çoraplar dikeceğim, sen de her birine minicik bir çift ayakkabı yap.\"",
+      "Kunduracı sevinçle kabul etti. Noel Arifesinde tezgâha deri koymak yerine masanın üzerine minik yeni kıyafetleri ve küçük ayakkabıları yerleştirdiler ve izlemek için tekrar saklandılar.",
+      "Gece yarısı elfler çalışmaya hazır bir şekilde zıplayarak içeri girdiler. Deri yerine minik kıyafetleri görünce önce şaşırdılar, sonra da saf bir sevinçle kahkahalara boğuldular! Çabucak sıcak ceketleri, pantolonları ve küçük ayakkabıları giydiler, tezgâhın etrafında neşeyle dans edip şarkı söylediler:\n\"Şimdi ne şık delikanlılar olduk,\nDaha ne diye kunduracı olalım?\"",
+      "Dans ederek kapıdan çıktılar ve bir daha hiç geri dönmediler. Yine de o Noel’den itibaren şans, hayatlarının sonuna kadar kunduracı ve karısıyla kaldı."
+    ]
   },
   "it": {
     "btnShowTranslation": "Mostra traduzione",
@@ -4445,7 +4597,6 @@ export const STORY_TRANSLATIONS = {
       "— Laggiù, accanto allo specchio.",
       "— Mi sta bene. Quanto costa?",
       "— Venticinque.",
-
       "— La prendo."
     ],
     "badge250": "🏆 Traguardo: 250 parole",
@@ -4848,7 +4999,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Solo con PRO",
     "proStoryHint": "Fiaba esclusiva per i membri PRO",
     "audioNarrator": "Ascolta",
-    "audioLoading": "Caricamento audio..."
+    "audioLoading": "Caricamento audio...",
+    "statusAdUnlock": "🎬 Guarda annuncio",
+    "adUnlockHint": "Gratis dopo una breve pubblicità (o subito con PRO)",
+    "badge2": "🏆 Fiaba",
+    "storyTitle2": "Gli elfi e il calzolaio",
+    "storyFull2": [
+      "C'era una volta un povero calzolaio che lavorava molto duramente, ma non riusciva comunque a guadagnare abbastanza denaro per vivere. Alla fine, nella sua bottega non gli rimase altro che cuoio a sufficienza per fare un solo paio di scarpe.",
+      "La sera tagliò il cuoio per poter cucire le scarpe la mattina seguente. Poi disse le sue preghiere e andò a dormire serenamente.",
+      "La mattina presto, il calzolaio andò al suo banco da lavoro e non poté credere ai suoi occhi! Lì c'era il paio di scarpe, completamente finito. Non un solo punto era fuori posto: erano un vero capolavoro.",
+      "Poco dopo entrò un cliente nella bottega. Le scarpe gli piacquero così tanto che pagò più del solito prezzo. Con quei soldi, il calzolaio poté comprare abbastanza cuoio per due paia di scarpe.",
+      "Quella sera tagliò di nuovo il cuoio e andò a letto. Al mattino due paia di splendide scarpe lo aspettavano sul tavolo! Furono vendute in fretta e con i soldi comprò cuoio per quattro paia.",
+      "Andò avanti così per settimane. Tutto ciò che il calzolaio tagliava la sera era cucito con cura in scarpe meravigliose al mattino. Presto il calzolaio e sua moglie non furono più poveri.",
+      "Una sera nevosa poco prima di Natale, il calzolaio disse a sua moglie: «Che ne dici se stanotte restiamo svegli per vedere chi ci aiuta con tanta bontà?»",
+      "Sua moglie pensò che fosse un'idea meravigliosa. Accese una candela e si nascosero dietro i cappotti appesi nell'angolo della stanza.",
+      "A mezzanotte la porta si aprì piano piano ed entrarono due minuscoli elfi allegri. Non indossavano alcun vestito — solo piccoli grembiuli stracciati — e tremavano per il freddo.",
+      "Saltarono sul banco da lavoro, presero il cuoio tagliato e cominciarono a cucire, impunturare e martellare con le loro ditina così velocemente che il calzolaio riusciva appena a seguirne i movimenti. Prima dell'alba tutte le scarpe erano finite e i due piccoli elfi corsero via nella notte.",
+      "La mattina dopo la moglie disse: «I piccoli elfi ci hanno reso ricchi e dobbiamo mostrare la nostra gratitudine. Corrono al freddo senza nulla addosso! Farò loro camicine, giubbetti, pantaloni e calze calde, e tu puoi fare a ciascuno un minuscolo paio di scarpe».",
+      "Il calzolaio accettò felice. Alla vigilia di Natale, invece di lasciare il cuoio sul banco, misero sul tavolo i nuovi vestitini e le scarpine, e si nascosero di nuovo a guardare.",
+      "A mezzanotte gli elfi entrarono saltellando, pronti al lavoro. Quando videro i piccoli vestiti al posto del cuoio, sembrarono prima sorpresi e poi scoppiarono in una risata di pura gioia! Indossarono svelti i caldi giubbetti, i pantaloni e le scarpine, danzarono felici intorno al banco e cantarono:\n«Siamo ragazzi eleganti e belli assai,\nperché fare i calzolai dovremmo mai?»",
+      "Uscirono danzando dalla porta e non tornarono mai più. Eppure da quel Natale in poi, la buona sorte rimase con il calzolaio e sua moglie per il resto della loro vita."
+    ]
   },
   "ro": {
     "btnShowTranslation": "Afișează traducerea",
@@ -4984,7 +5155,6 @@ export const STORY_TRANSLATIONS = {
       "— Acolo, lângă oglindă.",
       "— Îmi vine bine. Cât costă?",
       "— Douăzeci și cinci.",
-
       "— O cumpăr."
     ],
     "badge250": "🏆 Etapă: 250 cuvinte",
@@ -5387,7 +5557,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Doar în PRO",
     "proStoryHint": "Poveste exclusivă pentru membrii PRO",
     "audioNarrator": "Ascultă",
-    "audioLoading": "Se încarcă audio..."
+    "audioLoading": "Se încarcă audio...",
+    "statusAdUnlock": "🎬 Vezi reclamă",
+    "adUnlockHint": "Gratuit după o scurtă reclamă (sau instant cu PRO)",
+    "badge2": "🏆 Poveste",
+    "storyTitle2": "Spiridușii și cizmarul",
+    "storyFull2": [
+      "A fost odată un cizmar sărac care muncea foarte mult, dar tot nu reușea să câștige destui bani pentru a trăi. În cele din urmă, nu i-a mai rămas nimic în atelier decât piele cât să facă o singură pereche de pantofi.",
+      "Seara, a croit pielea ca să poată coase pantofii a doua zi dimineață. Apoi și-a spus rugăciunea și s-a culcat liniștit.",
+      "Dis-de-dimineață, cizmarul a mers la bancul lui de lucru — și nu i-a venit să-și creadă ochilor! Acolo stătea perechea de pantofi, complet terminată. Nicio cusătură nu era greșită; erau o adevărată capodoperă.",
+      "Curând după aceea, un client a intrat în prăvălie. I-au plăcut atât de mult pantofii, încât a plătit pentru ei mai mult decât prețul obișnuit. Cu acei bani, cizmarul a putut cumpăra destulă piele pentru două perechi de pantofi.",
+      "În seara aceea, a croit din nou pielea și s-a culcat. Dimineața, două perechi de pantofi frumoși îl așteptau pe masă! S-au vândut repede, iar cu banii a cumpărat piele pentru patru perechi.",
+      "Așa a continuat săptămâni întregi. Orice croia cizmarul seara era cusut cu grijă în pantofi minunați până dimineața. Curând, cizmarul și soția lui nu au mai fost săraci.",
+      "Într-o seară cu ninsoare, chiar înainte de Crăciun, cizmarul i-a spus soției sale: „Ce-ar fi să stăm treji în noaptea asta ca să vedem cine ne ajută cu atâta bunătate?”",
+      "Soția lui a crezut că este o idee minunată. A aprins o lumânare și s-au ascuns după paltoanele atârnate în colțul camerei.",
+      "La miezul nopții, ușa s-a deschis încetișor și au intrat doi spiriduși minusculi și veseli. Nu purtau deloc haine — doar niște șorțulețe zdrențuite — și tremurau de frig.",
+      "Au sărit pe bancul de lucru, au luat pielea croită și au început să coasă, să împungă și să bată cu ciocănelele cu degețelele lor minuscule atât de repede, încât cizmarul abia le putea urmări mișcările. Înainte de zori, toți pantofii erau gata, iar cei doi spiriduși au fugit în noapte.",
+      "A doua zi dimineață, soția a spus: „Micuții spiriduși ne-au îmbogățit și trebuie să le arătăm recunoștința noastră. Aleargă prin frig fără nimic pe ei! Le voi face cămășuțe, hăinuțe, pantalonași și șosete călduroase, iar tu poți face fiecăruia câte o pereche minusculă de pantofi.”",
+      "Cizmarul a fost bucuros de acord. În Ajunul Crăciunului, în loc să întindă piele pe banc, au așezat pe masă hăinuțele noi și pantofiorii și s-au ascuns din nou ca să privească.",
+      "La miezul nopții, spiridușii au intrat țopăind, gata de muncă. Când au văzut hăinuțele minuscule în locul pielii, au părut surprinși la început, apoi au izbucnit într-un râs de încântare curată! Și-au pus repede hăinuțele calde, pantalonașii și pantofiorii, au dansat fericiți în jurul bancului și au cântat:\n„Acum suntem flăcăi gătiți și arătoși,\nDe ce să mai fim noi cizmari muncitori?”",
+      "Au ieșit dansând pe ușă și nu s-au mai întors niciodată. Totuși, de la acel Crăciun înainte, norocul a rămas cu cizmarul și cu soția lui pentru tot restul vieții lor."
+    ]
   },
   "bg": {
     "btnShowTranslation": "Показване на превода",
@@ -5523,7 +5713,6 @@ export const STORY_TRANSLATIONS = {
       "— Там, до огледалото.",
       "— Стои ми добре. Колко струва?",
       "— Двадесет и пет.",
-
       "— Ще я взема."
     ],
     "badge250": "🏆 Рубеж: 250 думи",
@@ -5926,7 +6115,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Само в PRO",
     "proStoryHint": "Ексклузивна приказка за абонати на PRO",
     "audioNarrator": "Слушай",
-    "audioLoading": "Зареждане на аудио..."
+    "audioLoading": "Зареждане на аудио...",
+    "statusAdUnlock": "🎬 Гледай реклама",
+    "adUnlockHint": "Безплатно след кратка реклама (или веднага с PRO)",
+    "badge2": "🏆 Приказка",
+    "storyTitle2": "Елфите и обущарят",
+    "storyFull2": [
+      "Имало едно време един беден обущар, който работел много усърдно, но все пак не можел да изкара достатъчно пари за препитание. Накрая в работилницата му не останало нищо освен кожа, достатъчна само за един чифт обувки.",
+      "Вечерта той скроил кожата, за да ушие обувките на следващата сутрин. След това се помолил и спокойно заспал.",
+      "Рано на другата сутрин обущарят отишъл до тезгяха си — и едва повярвал на очите си! Там стоял чифтът обувки, напълно завършен. Нито един бод не бил извън мястото си; те били истински шедьовър.",
+      "Скоро след това в дюкяна влязъл клиент. Обувките му харесали толкова много, че платил за тях повече от обичайната цена. С тези пари обущарят успял да купи кожа за два чифта обувки.",
+      "Същата вечер той отново скроил кожата и си легнал. На сутринта на масата го чакали два чифта прекрасни обувки! Продали се бързо и с парите той купил кожа за четири чифта.",
+      "Това продължило седмици наред. Каквото и да скроял обущарят вечерта, до сутринта било прилежно ушито в чудесни обувки. Скоро обущарят и жена му вече не били бедни.",
+      "Една снежна вечер точно преди Коледа обущарят казал на жена си: „Какво ще кажеш да останем будни тази нощ, за да видим кой ни помага толкова добросърдечно?“",
+      "Жена му помислила, че това е прекрасна идея. Тя запалила свещ и се скрили зад палтата, окачени в ъгъла на стаята.",
+      "В полунощ вратата тихо се отворила и вътре влезли две мънички, весели елфчета. Те нямали никакви дрехи по себе си — само окъсани малки престилчици — и треперели от студ.",
+      "Те скочили на тезгяха, взели скроената кожа и започнали да бодат, шият и чукат с мъничките си пръстчета толкова бързо, че обущарят едва успявал да следи движенията им. Преди разсъмване всички обувки били готови и двете малки елфчета избягали в нощта.",
+      "На следващата сутрин жената казала: „Малките елфи ни направиха богати и трябва да им покажем благодарността си. Тичат из студа без нищо на гърба си! Ще им ушия малки ризки, палтенца, панталонки и топли чорапки, а ти направи на всяко по един мъничък чифт обувчици.“",
+      "Обущарят с радост се съгласил. На Бъдни вечер, вместо да подредят кожа на тезгяха, сложили новите дрешки и малките обувчици на масата и отново се скрили да гледат.",
+      "В полунощ елфите влезли подскачайки, готови за работа. Когато видели малките дрехи вместо кожа, първо изглеждали изненадани, а после избухнали в смях от чист възторг! Бързо облекли топлите палтенца, панталонките и обувчиците, затанцували весело около тезгяха и запели:\n„Вече сме момчета пременени и нагиздени,\nЗащо да бъдем вече обущари отрудени?“",
+      "Те изтанцували право през вратата и никога повече не се върнали. Но от онази Коледа нататък късметът останал с обущаря и жена му до края на дните им."
+    ]
   },
   "hu": {
     "btnShowTranslation": "Fordítás megjelenítése",
@@ -6062,7 +6271,6 @@ export const STORY_TRANSLATIONS = {
       "— Ott, a tükör mellett.",
       "— Jól áll. Mennyibe kerül?",
       "— Huszonöt.",
-
       "— Ezt kérem."
     ],
     "badge250": "🏆 Mérföldkő: 250 szó",
@@ -6465,7 +6673,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Csak PRO-val",
     "proStoryHint": "Exkluzív tündérmese PRO tagoknak",
     "audioNarrator": "Hallgatás",
-    "audioLoading": "Hang betöltése..."
+    "audioLoading": "Hang betöltése...",
+    "statusAdUnlock": "🎬 Hirdetés megtekintése",
+    "adUnlockHint": "Ingyenes egy rövid reklám után (vagy azonnal PRO-val)",
+    "badge2": "🏆 Tündérmese",
+    "storyTitle2": "A manók és a suszter",
+    "storyFull2": [
+      "Egyszer volt, hol nem volt, élt egy szegény suszter, aki nagyon keményen dolgozott, mégsem tudott elég pénzt keresni a megélhetéshez. Végül semmije sem maradt a műhelyében, csak annyi bőre, amennyi éppen egyetlen pár cipőre volt elég.",
+      "Este kiszabta a bőrt, hogy másnap reggel megvarrhassa a cipőt. Azután elmondta imáját, és békésen nyugovóra tért.",
+      "Másnap kora reggel a suszter odalépett a munkapadjához — és alig akart hinni a szemének! Ott állt a pár cipő, teljesen készen. Egyetlen öltés sem volt rossz helyen; igazi mestermunka volt.",
+      "Nem sokkal ezután egy vevő lépett be a boltba. Annyira megtetszett neki a cipő, hogy a szokásos árnál többet fizetett érte. Ebből a pénzből a suszter már két pár cipőre való bőrt tudott venni.",
+      "Azon az estén ismét kiszabta a bőrt, és lefeküdt. Reggel két pár gyönyörű cipő várta az asztalán! Gyorsan elkeltek, a pénzből pedig négy párra való bőrt vásárolt.",
+      "Ez hetekig így ment tovább. Bármit szabott is ki a suszter este, reggelre gondosan megvarrt, csodálatos cipő lett belőle. Hamarosan a suszter és felesége már nem volt szegény.",
+      "Egy havas estén közvetlenül karácsony előtt a suszter így szólt a feleségéhez: „Mit szólnál hozzá, ha ma éjjel fennmaradnánk, hogy lássuk, ki segít nekünk ilyen jóságosan?”",
+      "A felesége remek ötletnek tartotta. Gyertyát gyújtott, és elrejtőztek a szoba sarkában lógó kabátok mögött.",
+      "Éjfélkor halkan kinyílt az ajtó, és belépett két aprócska, vidám manó. Egyáltalán nem volt rajtuk ruha — csak szakadozott kis köténykék —, és reszkettek a hidegtől.",
+      "Felugrottak a munkapadra, felkapták a kiszabott bőrt, és apró ujjacskáikkal olyan gyorsan kezdtek szúrni, varrni és kalapálni, hogy a suszter alig tudta követni a mozdulataikat. Hajnal előtt elkészült az összes cipő, a két kis manó pedig elfutott az éjszakába.",
+      "Másnap reggel a feleség így szólt: „A kis manók gazdaggá tettek minket, és ki kell mutatnunk a hálánkat. Ruha nélkül szaladgálnak a hidegben! Varrok nekik kis ingeket, kabátkákat, nadrágokat és meleg zoknikat, te pedig készíthetsz mindkettőnek egy-egy aprócska pár cipőt.”",
+      "A suszter örömmel beleegyezett. Szenteste bőr helyett az apró új ruhákat és kis cipőket helyezték az asztalra, majd ismét elrejtőztek figyelni.",
+      "Éjfélkor a manók ugrándozva beszaladtak, munkára készen. Amikor bőr helyett az apró ruhácskákat meglátták, először meglepődtek, aztán tiszta örömükben hangos nevetésben törtek ki! Gyorsan felvették a meleg kabátkákat, nadrágokat és kis cipőket, vidáman táncoltak a munkapad körül, és így énekeltek:\n„Csinos, délceg legények lettünk már,\nmiért is lenne tovább suszter e pár?”",
+      "Kipenderültek az ajtón, és soha többé nem tértek vissza. Ám attól a karácsonytól fogva a szerencse életük végéig a suszterrel és feleségével maradt."
+    ]
   },
   "el": {
     "btnShowTranslation": "Εμφάνιση μετάφρασης",
@@ -6601,7 +6829,6 @@ export const STORY_TRANSLATIONS = {
       "— Εκεί, δίπλα στον καθρέφτη.",
       "— Μου κάνει καλά. Πόσο κοστίζει;",
       "— Είκοσι πέντε.",
-
       "— Θα το πάρω."
     ],
     "badge250": "🏆 Ορόσημο: 250 λέξεις",
@@ -7004,7 +7231,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Μόνο στο PRO",
     "proStoryHint": "Αποκλειστικό παραμύθι για μέλη PRO",
     "audioNarrator": "Ακούστε",
-    "audioLoading": "Φόρτωση ήχου..."
+    "audioLoading": "Φόρτωση ήχου...",
+    "statusAdUnlock": "🎬 Δείτε διαφήμιση",
+    "adUnlockHint": "Δωρεάν μετά από μια σύντομη διαφήμιση (ή άμεσα με PRO)",
+    "badge2": "🏆 Παραμύθι",
+    "storyTitle2": "Τα ξωτικά και ο παπουτσής",
+    "storyFull2": [
+      "Μια φορά κι έναν καιρό ζούσε ένας φτωχός παπουτσής που δούλευε πολύ σκληρά, κι όμως δεν μπορούσε να κερδίσει αρκετά χρήματα για να ζήσει. Στο τέλος δεν του έμεινε τίποτα στο εργαστήρι του, παρά μόνο αρκετό δέρμα για να φτιάξει ένα μόνο ζευγάρι παπούτσια.",
+      "Το βράδυ έκοψε το δέρμα για να μπορέσει να ράψει τα παπούτσια το επόμενο πρωί. Έπειτα έκανε την προσευχή του και κοιμήθηκε ήσυχος.",
+      "Νωρίς το επόμενο πρωί ο παπουτσής πήγε στον πάγκο του — και δεν πίστευε στα μάτια του! Εκεί στεκόταν το ζευγάρι τα παπούτσια, εντελώς τελειωμένο. Ούτε μία βελονιά δεν ήταν στραβή· ήταν ένα αληθινό αριστούργημα.",
+      "Λίγο αργότερα μπήκε στο μαγαζί ένας πελάτης. Του άρεσαν τόσο πολύ τα παπούτσια που πλήρωσε παραπάνω από τη συνηθισμένη τιμή. Με αυτά τα χρήματα ο παπουτσής μπόρεσε να αγοράσει δέρμα για δύο ζευγάρια παπούτσια.",
+      "Εκείνο το βράδυ έκοψε ξανά το δέρμα και πήγε για ύπνο. Το πρωί δύο ζευγάρια όμορφα παπούτσια τον περίμεναν πάνω στο τραπέζι! Πουλήθηκαν γρήγορα, και με τα χρήματα αγόρασε δέρμα για τέσσερα ζευγάρια.",
+      "Αυτό συνεχίστηκε για εβδομάδες. Ό,τι έκοβε ο παπουτσής το βράδυ ήταν προσεκτικά ραμμένο σε υπέροχα παπούτσια ως το πρωί. Σύντομα ο παπουτσής και η γυναίκα του δεν ήταν πια φτωχοί.",
+      "Ένα χιονισμένο βράδυ λίγο πριν τα Χριστούγεννα, ο παπουτσής είπε στη γυναίκα του: «Πώς θα σου φαινόταν να μείνουμε ξύπνιοι απόψε για να δούμε ποιος μας βοηθάει με τόση καλοσύνη;»",
+      "Η γυναίκα του σκέφτηκε πως ήταν υπέροχη ιδέα. Άναψε ένα κερί και κρύφτηκαν πίσω από τα παλτά που κρέμονταν στη γωνιά του δωματίου.",
+      "Τα μεσάνυχτα η πόρτα άνοιξε αθόρυβα και μπήκαν μέσα δύο μικροσκοπικά, χαρούμενα ξωτικά. Δεν φορούσαν καθόλου ρούχα — μόνο κουρελιασμένες ποδίτσες — και έτρεμαν από το κρύο.",
+      "Πήδηξαν πάνω στον πάγκο, πήραν το κομμένο δέρμα και άρχισαν να κεντούν, να ράβουν και να σφυροκοπούν με τα μικροσκοπικά τους δάχτυλα τόσο γρήγορα που ο παπουτσής μόλις προλάβαινε να παρακολουθεί τις κινήσεις τους. Πριν ξημερώσει, όλα τα παπούτσια ήταν έτοιμα και τα δύο μικρά ξωτικά έτρεξαν στη νύχτα.",
+      "Το επόμενο πρωί η γυναίκα είπε: «Τα μικρά ξωτικά μάς έκαναν πλούσιους και πρέπει να δείξουμε την ευγνωμοσύνη μας. Τρέχουν στο κρύο χωρίς τίποτα να φορέσουν! Θα τους φτιάξω μικρά πουκαμισάκια, πανωφόρια, παντελονάκια και ζεστές κάλτσες, κι εσύ μπορείς να φτιάξεις στο καθένα ένα μικροσκοπικό ζευγάρι παπούτσια».",
+      "Ο παπουτσής συμφώνησε χαρούμενος. Την παραμονή των Χριστουγέννων, αντί να απλώσουν δέρμα στον πάγκο, έβαλαν τα μικρά καινούργια ρούχα και τα παπουτσάκια στο τραπέζι και κρύφτηκαν ξανά να δουν.",
+      "Τα μεσάνυχτα τα ξωτικά μπήκαν χοροπηδώντας, έτοιμα για δουλειά. Όταν είδαν τα μικρά ρούχα αντί για δέρμα, έδειξαν ξαφνιασμένα στην αρχή, και έπειτα ξέσπασαν σε γέλια από καθαρή χαρά! Φόρεσαν γρήγορα τα ζεστά πανωφόρια, τα παντελονάκια και τα παπουτσάκια, χόρεψαν χαρούμενα γύρω από τον πάγκο και τραγούδησαν:\n«Τώρα είμαστε αγόρια κομψά και λαμπερά,\nτι λόγος να δουλεύουμε σκληρά;»",
+      "Βγήκαν χορεύοντας από την πόρτα και δεν ξαναγύρισαν ποτέ. Όμως από εκείνα τα Χριστούγεννα και έπειτα, η καλή τύχη έμεινε με τον παπουτσή και τη γυναίκα του για όλη την υπόλοιπη ζωή τους."
+    ]
   },
   "da": {
     "btnShowTranslation": "Vis oversættelse",
@@ -7140,7 +7387,6 @@ export const STORY_TRANSLATIONS = {
       "— Derovre ved siden af spejlet.",
       "— Den passer godt. Hvad koster den?",
       "— Femogtyve.",
-
       "— Jeg tager den."
     ],
     "badge250": "🏆 Milepæl: 250 ord",
@@ -7543,7 +7789,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Kun i PRO",
     "proStoryHint": "Eksklusivt eventyr for PRO-medlemmer",
     "audioNarrator": "Lyt",
-    "audioLoading": "Indlæser lyd..."
+    "audioLoading": "Indlæser lyd...",
+    "statusAdUnlock": "🎬 Se reklame",
+    "adUnlockHint": "Gratis efter en kort reklame (eller straks med PRO)",
+    "badge2": "🏆 Eventyr",
+    "storyTitle2": "Alferne og skomageren",
+    "storyFull2": [
+      "Der var engang en fattig skomager, som arbejdede meget hårdt, men alligevel ikke kunne tjene nok penge til at leve for. Til sidst havde han ikke andet tilbage i sit værksted end læder til netop ét par sko.",
+      "Om aftenen skar han læderet til, så han kunne sy skoene næste morgen. Så bad han sin aftenbøn og lagde sig roligt til at sove.",
+      "Tidligt næste morgen gik skomageren hen til sit arbejdsbord — og kunne knap tro sine egne øjne! Dér stod parret af sko, helt færdige. Ikke ét eneste sting sad forkert; de var et sandt mesterværk.",
+      "Kort efter trådte en kunde ind i butikken. Han syntes så godt om skoene, at han betalte mere end den sædvanlige pris for dem. For de penge kunne skomageren købe læder nok til to par sko.",
+      "Den aften skar han igen læderet til og gik i seng. Om morgenen ventede to par smukke sko på hans bord! De blev hurtigt solgt, og for pengene købte han læder til fire par.",
+      "Sådan fortsatte det i ugevis. Uanset hvad skomageren skar til om aftenen, var det pænt syet til vidunderlige sko næste morgen. Snart var skomageren og hans kone ikke længere fattige.",
+      "En snefuld aften lige før jul sagde skomageren til sin kone: \"Hvad ville du sige til, at vi blev oppe i nat for at se, hvem der hjælper os så venligt?\"",
+      "Hans kone syntes, det var en vidunderlig idé. Hun tændte et lys, og de gemte sig bag frakkerne, der hang i hjørnet af stuen.",
+      "Ved midnat gik døren stille op, og ind kom to bittesmå, muntre alfer. De havde slet intet tøj på — kun pjaltene af små forklæder — og de rystede af kulde.",
+      "De hoppede op på arbejdsbordet, tog det udskårne læder og begyndte at stikke, sy og hamre med deres bittesmå fingre så hurtigt, at skomageren næppe kunne følge deres bevægelser. Før daggry var alle skoene færdige, og de to små alfer løb ud i natten.",
+      "Næste morgen sagde konen: \"De små alfer har gjort os rige, og vi må vise vores taknemmelighed. De løber rundt i kulden uden tøj på kroppen! Jeg vil sy små skjorter, frakker, bukser og varme sokker til dem, og så kan du lave et lillebitte par sko til hver.\"",
+      "Skomageren sagde glad ja. Juleaften lagde de ikke læder på arbejdsbordet, men stillede det lille nye tøj og de små sko på bordet og gemte sig igen for at se på.",
+      "Ved midnat dansede alferne ind, klar til at arbejde. Da de så det lille tøj i stedet for læder, så de først overraskede ud, og så brød de ud i en latter af ren fryd! Hurtigt tog de de varme frakker, bukser og små sko på, dansede glade rundt om bordet og sang:\n\"Nu er vi drenge så pæne at se,\nhvorfor skal vi længere skomagere være?\"",
+      "De dansede lige ud ad døren og kom aldrig tilbage igen. Men fra den jul og fremover blev heldet hos skomageren og hans kone resten af deres liv."
+    ]
   },
   "lv": {
     "btnShowTranslation": "Rādīt tulkojumu",
@@ -7679,7 +7945,6 @@ export const STORY_TRANSLATIONS = {
       "— Tur, blakus spogulim.",
       "— Tas labi der. Cik tas maksā?",
       "— Divdesmit pieci.",
-
       "— Es to ņemšu."
     ],
     "badge250": "🏆 Pavērsiens: 250 vārdu",
@@ -8082,7 +8347,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Tikai PRO",
     "proStoryHint": "Ekskluzīva pasaka PRO lietotājiem",
     "audioNarrator": "Klausīties",
-    "audioLoading": "Ielādē audio..."
+    "audioLoading": "Ielādē audio...",
+    "statusAdUnlock": "🎬 Skatīties reklāmu",
+    "adUnlockHint": "Bezmaksas pēc īsas reklāmas (vai uzreiz ar PRO)",
+    "badge2": "🏆 Pasaka",
+    "storyTitle2": "Elfi un kurpnieks",
+    "storyFull2": [
+      "Reiz sensenos laikos dzīvoja nabaga kurpnieks, kurš ļoti smagi strādāja, tomēr joprojām nespēja nopelnīt pietiekami daudz naudas iztikai. Visbeidzot viņa darbnīcā nekas vairs nebija palicis, izņemot ādu vienam vienīgam kurpju pārim.",
+      "Vakarā viņš piegrieza ādu, lai nākamajā rītā varētu sašūt kurpes. Tad viņš noskaitīja lūgšanu un mierīgi devās gulēt.",
+      "Agri nākamajā rītā kurpnieks piegāja pie sava darbgalda — un nespēja noticēt savām acīm! Tur stāvēja kurpju pāris, pilnībā pabeigts. Neviena pati vīle nebija šķība; tās bija īsts meistardarbs.",
+      "Drīz pēc tam darbnīcā ienāca pircējs. Viņam kurpes tik ļoti iepatikās, ka viņš samaksāja vairāk nekā parasti. Par šo naudu kurpnieks varēja nopirkt ādu jau diviem kurpju pāriem.",
+      "Tajā vakarā viņš atkal piegrieza ādu un devās gulēt. No rīta uz galda viņu gaidīja divi skaistu kurpju pāri! Tās ātri pārdeva, un par iegūto naudu viņš nopirka ādu četriem pāriem.",
+      "Tā turpinājās nedēļām ilgi. Viss, ko kurpnieks vakarā piegrieza, līdz rītam bija kārtīgi sašūts brīnišķīgās kurpēs. Drīz vien kurpnieks un viņa sieva vairs nebija nabagi.",
+      "Kādā sniegotā vakarā tieši pirms Ziemassvētkiem kurpnieks sacīja sievai: «Kā būtu, ja mēs šonakt negulētu un palūkotos, kas mums tik laipni palīdz?»",
+      "Viņa sieva uzskatīja, ka tā ir brīnišķīga doma. Viņa iededza sveci, un abi paslēpās aiz mēteļiem, kas karājās istabas stūrī.",
+      "Pusnaktī durvis klusi atvērās, un ienāca divi sīciņi, jautri elfiņi. Viņiem nemaz nebija apģērba — tikai nodiluši priekšautiņi —, un viņi drebēja no aukstuma.",
+      "Viņi uzlēca uz darbgalda, paņēma piegriezto ādu un sāka durt, šūt un klaudzināt ar saviem mazajiem pirkstiņiem tik ātri, ka kurpnieks tik tikko spēja izsekot viņu kustībām. Pirms rītausmas visas kurpes bija gatavas, un abi mazie elfiņi aizskrēja naktī.",
+      "Nākamajā rītā sieva teica: «Mazie elfiņi ir darījuši mūs bagātus, un mums jāparāda sava pateicība. Viņi skraida aukstumā bez nekādām drēbēm! Es viņiem uzšūšu mazus krekliņus, mētelīšus, bikses un siltas zeķītes, bet tu katram pagatavo pa sīciņam kurpju pārim.»",
+      "Kurpnieks priecīgi piekrita. Ziemassvētku vakarā ādas vietā uz darbgalda viņi nolika sīciņās jaunās drēbītes un mazās kurpītes, un atkal paslēpās vērot.",
+      "Pusnaktī elfiņi ielēca iekšā, gatavi darbam. Ieraugot ādas vietā mazās drēbītes, viņi sākumā izskatījās pārsteigti, bet tad izplūda tīra prieka smieklos! Viņi ātri uzvilka siltos mētelīšus, bikses un mazās kurpītes, jautri dejoja ap darbgaldu un dziedāja:\n«Nu esam puiši tik glīti un smalki,\nKāpēc gan būtu mums kurpnieku talka?»",
+      "Viņi izdejoja pa durvīm un nekad vairs neatgriezās. Tomēr kopš tiem Ziemassvētkiem veiksme palika kopā ar kurpnieku un viņa sievu visu atlikušo mūžu."
+    ]
   },
   "lt": {
     "btnShowTranslation": "Rodyti vertimą",
@@ -8218,7 +8503,6 @@ export const STORY_TRANSLATIONS = {
       "— Ten, šalia veidrodžio.",
       "— Gerai tinka. Kiek kainuoja?",
       "— Dvidešimt penki.",
-
       "— Imu."
     ],
     "badge250": "🏆 Gairė: 250 žodžių",
@@ -8621,7 +8905,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Tik su PRO",
     "proStoryHint": "Išskirtinė pasaka PRO nariams",
     "audioNarrator": "Klausytis",
-    "audioLoading": "Įkeliamas garsas..."
+    "audioLoading": "Įkeliamas garsas...",
+    "statusAdUnlock": "🎬 Žiūrėti reklamą",
+    "adUnlockHint": "Nemokamai po trumpos reklamos (arba iš karto su PRO)",
+    "badge2": "🏆 Pasaka",
+    "storyTitle2": "Elfai ir batsiuvys",
+    "storyFull2": [
+      "Kadaise gyveno vargšas batsiuvys, kuris labai sunkiai dirbo, tačiau vis tiek negalėjo užsidirbti pakankamai pinigų pragyvenimui. Galiausiai jo dirbtuvėse nebeliko nieko, tik tiek odos, kiek užteko vos vienai batų porai.",
+      "Vakare jis sukirpo odą, kad kitą rytą galėtų pasiūti batus. Tada sukalbėjo maldą ir ramiai atsigulė miegoti.",
+      "Anksti kitą rytą batsiuvys priėjo prie savo darbastalio — ir vos patikėjo savo akimis! Ten stovėjo pora batų, visiškai užbaigta. Nė vienas dygsnis nebuvo kreivas; tai buvo tikras šedevras.",
+      "Netrukus į krautuvę užėjo pirkėjas. Jam batai taip patiko, kad jis sumokėjo daugiau nei įprastą kainą. Už tuos pinigus batsiuvys galėjo nusipirkti odos jau dviem batų poroms.",
+      "Tą vakarą jis vėl sukirpo odą ir nuėjo miegoti. Rytą ant stalo jo laukė dvi poros nuostabių batų! Jie greitai parsidavė, o už gautus pinigus jis nusipirko odos keturioms poroms.",
+      "Tai tęsėsi savaites. Kad ir ką batsiuvys sukirpdavo vakare, iki ryto būdavo kruopščiai susiūta į puikius batus. Netrukus batsiuvys ir jo žmona nebebuvo vargšai.",
+      "Vieną snieguotą vakarą prieš pat Kalėdas batsiuvys tarė žmonai: „Kaip būtų, jei šiąnakt nemiegotume ir pažiūrėtume, kas mums taip geraširdiškai padeda?“",
+      "Žmona pamanė, kad tai puiki mintis. Ji uždegė žvakę, ir jie pasislėpė už paltų, kabančių kambario kampe.",
+      "Vidurnaktį durys tyliai atsivėrė, ir įėjo du mažyčiai, linksmi elfai. Jie visiškai neturėjo drabužių — tik sudriskusias prijuostėles — ir drebėjo nuo šalčio.",
+      "Jie užšoko ant darbastalio, paėmė sukirptą odą ir savo mažyčiais piršteliais ėmė taip greitai siūti, dygsniuoti ir kalti plaktukėliais, kad batsiuvys vos spėjo sekti jų judesius. Prieš aušrą visi batai buvo baigti, ir du mažieji elfai išbėgo į naktį.",
+      "Kitą rytą žmona tarė: „Mažieji elfai mus praturtino, todėl turime parodyti jiems dėkingumą. Jie laksto šaltyje visai nuogi! Pasiūsiu jiems mažus marškinėlius, švarkelius, kelnytes ir šiltas kojines, o tu kiekvienam padaryk po mažytę porą batelių.“",
+      "Batsiuvys mielai sutiko. Kūčių vakarą, užuot padėję ant darbastalio odos, jie padėjo ant stalo mažyčius naujus drabužėlius ir batelius bei vėl pasislėpė stebėti.",
+      "Vidurnaktį elfai įšoko vidun, pasiruošę darbui. Vietoj odos išvydę mažyčius drabužėlius, jie iš pradžių nustebo, o paskui prapliupo tyro džiaugsmo juoku! Greitai apsivilko šiltus švarkelius, kelnytes ir batelius, linksmai šoko aplink darbastalį ir dainavo:\n„Štai mes vaikinai puošnūs ir dailūs,\nKam gi mums būti batsiuviais vargšais?“",
+      "Jie šokdami išėjo pro duris ir daugiau niekada nebegrįžo. Tačiau nuo tų Kalėdų sėkmė liko su batsiuviu ir jo žmona visą likusį jų gyvenimą."
+    ]
   },
   "pt": {
     "btnShowTranslation": "Mostrar tradução",
@@ -8757,7 +9061,6 @@ export const STORY_TRANSLATIONS = {
       "— Over there, next to the mirror.",
       "— It fits well. How much is it?",
       "— Vinte e cinco.",
-
       "— Eu levo."
     ],
     "badge250": "🏆 Marco: 250 palavras",
@@ -9160,7 +9463,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Exclusivo PRO",
     "proStoryHint": "Conto de fadas exclusivo para assinantes PRO",
     "audioNarrator": "Ouvir",
-    "audioLoading": "Carregando áudio..."
+    "audioLoading": "Carregando áudio...",
+    "statusAdUnlock": "🎬 Ver anúncio",
+    "adUnlockHint": "Grátis após um anúncio curto (ou na hora com PRO)",
+    "badge2": "🏆 Conto de fadas",
+    "storyTitle2": "Os Duendes e o Sapateiro",
+    "storyFull2": [
+      "Era uma vez um sapateiro pobre que trabalhava muito duro, mas ainda assim não conseguia ganhar dinheiro suficiente para viver. Por fim, não lhe restava nada na oficina além de couro suficiente para fazer apenas um par de sapatos.",
+      "À noite, ele cortou o couro para poder costurar os sapatos na manhã seguinte. Depois fez suas orações e foi dormir em paz.",
+      "Bem cedo na manhã seguinte, o sapateiro foi até sua bancada — e mal pôde acreditar no que via! Lá estava o par de sapatos, completamente pronto. Nem um único ponto estava fora do lugar; era uma verdadeira obra-prima.",
+      "Logo depois, um cliente entrou na loja. Ele gostou tanto dos sapatos que pagou mais do que o preço normal por eles. Com aquele dinheiro, o sapateiro pôde comprar couro suficiente para dois pares de sapatos.",
+      "Naquela noite, ele cortou o couro novamente e foi dormir. Pela manhã, dois pares de lindos sapatos esperavam sobre a mesa! Venderam-se rápido, e com o dinheiro ele comprou couro para quatro pares.",
+      "Isso continuou por semanas. Tudo o que o sapateiro cortava à noite estava caprichosamente costurado em sapatos maravilhosos pela manhã. Logo, o sapateiro e sua esposa não eram mais pobres.",
+      "Numa noite nevada logo antes do Natal, o sapateiro disse à esposa: \"O que acha de ficarmos acordados hoje à noite para ver quem tem nos ajudado tão bondosamente?\"",
+      "Sua esposa achou uma ideia maravilhosa. Ela acendeu uma vela, e eles se esconderam atrás dos casacos pendurados no canto do quarto.",
+      "À meia-noite, a porta se abriu silenciosamente e entraram dois duendezinhos alegres. Não usavam roupa alguma — apenas pequenos aventais esfarrapados — e tremiam de frio.",
+      "Eles pularam na bancada, pegaram o couro cortado e começaram a furar, costurar e martelar com seus dedinhos minúsculos tão rápido que o sapateiro mal conseguia acompanhar seus movimentos. Antes do amanhecer, todos os sapatos estavam prontos, e os dois pequenos duendes correram para a noite.",
+      "Na manhã seguinte, a esposa disse: \"Os pequenos duendes nos deixaram ricos, e devemos mostrar nossa gratidão. Eles estão correndo no frio sem nada para vestir! Vou fazer camisinhas, casaquinhos, calças e meias quentes para eles, e você pode fazer um par minúsculo de sapatos para cada um.\"",
+      "O sapateiro concordou feliz. Na véspera de Natal, em vez de deixar couro na bancada, colocaram as roupinhas novas e os sapatinhos sobre a mesa e se esconderam novamente para observar.",
+      "À meia-noite, os duendes entraram saltitando, prontos para trabalhar. Quando viram as roupinhas no lugar do couro, pareceram surpresos no início, e então caíram na gargalhada de pura alegria! Vestiram depressa os casaquinhos quentes, as calças e os sapatinhos, dançaram felizes em volta da bancada e cantaram:\n\"Agora somos rapazes tão finos de se ver,\nPor que haveríamos de sapateiros ainda ser?\"",
+      "Eles saíram dançando pela porta e nunca mais voltaram. Contudo, daquele Natal em diante, a boa sorte ficou com o sapateiro e sua esposa pelo resto de suas vidas."
+    ]
   },
   "sk": {
     "btnShowTranslation": "Zobraziť preklad",
@@ -9296,7 +9619,6 @@ export const STORY_TRANSLATIONS = {
       "— Tam, vedľa zrkadla.",
       "— Dobre mi sedí. Koľko stojí?",
       "— Dvadsaťpäť.",
-
       "— Beriem ju."
     ],
     "badge250": "🏆 Míľnik: 250 slov",
@@ -9699,7 +10021,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Iba v PRO",
     "proStoryHint": "Exkluzívna rozprávka pre predplatiteľov PRO",
     "audioNarrator": "Počúvať",
-    "audioLoading": "Načítava sa zvuk..."
+    "audioLoading": "Načítava sa zvuk...",
+    "statusAdUnlock": "🎬 Pozrieť reklamu",
+    "adUnlockHint": "Zadarmo po krátkej reklame (alebo hneď s PRO)",
+    "badge2": "🏆 Rozprávka",
+    "storyTitle2": "Škriatkovia a obuvník",
+    "storyFull2": [
+      "Kde bolo, tam bolo, žil raz jeden chudobný obuvník, ktorý veľmi ťažko pracoval, no aj tak si nedokázal zarobiť dosť peňazí na živobytie. Napokon mu v dielni nezostalo nič, len kúsok kože akurát na jeden jediný pár topánok.",
+      "Večer si kožu nastrihal, aby mohol topánky na druhý deň ráno ušiť. Potom sa pomodlil a pokojne išiel spať.",
+      "Skoro ráno prišiel obuvník k svojmu pracovnému stolu — a sotva veril vlastným očiam! Stál tam pár topánok, celkom hotový. Ani jediný steh nebol krivý; bolo to skutočné majstrovské dielo.",
+      "Čoskoro nato vošiel do obchodu zákazník. Topánky sa mu tak páčili, že za ne zaplatil viac než zvyčajnú cenu. Za tie peniaze si obuvník mohol kúpiť dosť kože na dva páry topánok.",
+      "V ten večer opäť nastrihal kožu a šiel spať. Ráno na jeho stole čakali dva páry prekrásnych topánok! Rýchlo sa predali a za peniaze kúpil kožu na štyri páry.",
+      "Takto to šlo celé týždne. Čokoľvek obuvník večer nastrihal, do rána bolo úhľadne zošité na nádherné topánky. Čoskoro už obuvník a jeho žena neboli chudobní.",
+      "Jedného zasneženého večera tesne pred Vianocami povedal obuvník žene: „Čo keby sme dnes v noci zostali hore a pozreli sa, kto nám tak láskavo pomáha?“",
+      "Jeho žena si myslela, že je to skvelý nápad. Zapálila sviečku a schovali sa za kabáty visiace v rohu izby.",
+      "O polnoci sa dvere ticho otvorili a dnu vošli dvaja drobní, veselí škriatkovia. Nemali na sebe vôbec nijaké šaty — len roztrhané malé zásterky — a triasli sa od zimy.",
+      "Vyskočili na pracovný stôl, vzali nastrihanú kožu a začali pichať, šiť a klepkať kladivkami svojimi drobnými prštekmi tak rýchlo, že obuvník ledva stíhal sledovať ich pohyby. Pred svitaním boli všetky topánky hotové a dvaja malí škriatkovia vybehli do noci.",
+      "Na druhý deň ráno žena povedala: „Malí škriatkovia nás urobili bohatými a musíme im ukázať vďačnosť. Behajú v mraze bez ničoho na sebe! Ušijem im malé košieľky, kabátiky, nohavice a teplé ponožky a ty urob každému drobnučký pár topánok.“",
+      "Obuvník nadšene súhlasil. Na Štedrý večer namiesto kože položili na pracovný stôl drobné nové šatočky a malé topánočky a znova sa skryli, aby sa pozerali.",
+      "O polnoci škriatkovia dnu poskackali, pripravení do práce. Keď namiesto kože uvideli drobné šaty, najprv vyzerali prekvapene a potom sa rozosmiali od čírej radosti! Rýchlo si obliekli teplé kabátiky, nohavice a topánočky, veselo tancovali okolo stola a spievali:\n„Teraz sme mládenci fešní na pohľad,\nnačo by sme mali obuvníkmi ostať?“",
+      "Vytancovali rovno von dverami a už sa nikdy nevrátili. No od tých Vianoc šťastie zostalo s obuvníkom a jeho ženou po celý zvyšok ich života."
+    ]
   },
   "sl": {
     "btnShowTranslation": "Prikaži prevod",
@@ -9835,7 +10177,6 @@ export const STORY_TRANSLATIONS = {
       "— Tam, poleg ogledala.",
       "— Dobro mi pristaja. Koliko stane?",
       "— Petindvajset.",
-
       "— Vzel jo bom."
     ],
     "badge250": "🏆 Mejnik: 250 besed",
@@ -10238,7 +10579,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Samo v PRO",
     "proStoryHint": "Ekskluzivna pravljica za naročnike PRO",
     "audioNarrator": "Poslušaj",
-    "audioLoading": "Nalaganje zvoka..."
+    "audioLoading": "Nalaganje zvoka...",
+    "statusAdUnlock": "🎬 Ogled oglasa",
+    "adUnlockHint": "Brezplačno po kratkem oglasu (ali takoj s PRO)",
+    "badge2": "🏆 Pravljica",
+    "storyTitle2": "Škrata in čevljar",
+    "storyFull2": [
+      "Nekoč je živel reven čevljar, ki je zelo trdo delal, pa vendar ni mogel zaslužiti dovolj denarja za življenje. Nazadnje mu v delavnici ni ostalo ničesar več, razen toliko usnja, da bi naredil samo en par čevljev.",
+      "Zvečer je ukrojil usnje, da bi čevlje sešil naslednje jutro. Nato je zmolil in šel mirno spat.",
+      "Zgodaj naslednje jutro je čevljar stopil k svoji delovni mizi — in komaj verjel svojim očem! Tam je stal par čevljev, popolnoma dokončan. Niti en šiv ni bil postrani; bila sta prava mojstrovina.",
+      "Kmalu zatem je v trgovino vstopil kupec. Čevlji so mu bili tako všeč, da je zanje plačal več kot običajno ceno. S tem denarjem je čevljar lahko kupil dovolj usnja za dva para čevljev.",
+      "Tisti večer je spet ukrojil usnje in šel spat. Zjutraj sta ga na mizi čakala dva para čudovitih čevljev! Hitro sta se prodala in z denarjem je kupil usnje za štiri pare.",
+      "Tako je šlo več tednov. Kar koli je čevljar zvečer ukrojil, je bilo do jutra skrbno sešito v čudovite čevlje. Kmalu čevljar in njegova žena nista bila več revna.",
+      "Nekega zasneženega večera tik pred božičem je čevljar rekel ženi: »Kaj praviš, če bi nocoj ostala pokonci in videla, kdo nama tako prijazno pomaga?«",
+      "Žena je menila, da je to čudovita zamisel. Prižgala je svečo in skrila sta se za plašče, ki so viseli v kotu sobe.",
+      "Ob polnoči so se vrata tiho odprla in noter sta stopila dva majcena, vesela škrata. Sploh nista imela obleke — le raztrgane predpasnike — in drgetala sta od mraza.",
+      "Skočila sta na delovno mizo, vzela ukrojeno usnje in s svojimi majcenimi prstki začela tako hitro šivati, prebadati in kladiviti, da je čevljar komaj sledil njunim gibom. Pred zoro so bili vsi čevlji končani in mala škrata sta stekla v noč.",
+      "Naslednje jutro je žena rekla: »Mala škrata sta naju obogatila in morava jima pokazati svojo hvaležnost. Po mrazu tekata čisto brez obleke! Zašila jima bom majhne srajčke, plaščke, hlače in tople nogavice, ti pa lahko vsakemu narediš majcen par čevljev.«",
+      "Čevljar se je veselo strinjal. Na božični večer sta namesto usnja na delovno mizo položila majcena nova oblačila in čevljčke ter se znova skrila in opazovala.",
+      "Ob polnoči sta škrata priskakljala noter, pripravljena na delo. Ko sta namesto usnja zagledala majhna oblačila, sta bila sprva presenečena, nato pa sta bruhnila v smeh iz čistega navdušenja! Hitro sta oblekla tople plaščke, hlače in čevljčke, veselo zaplesala okoli mize in zapela:\n»Zdaj fanta sva čedna in lepa na pogled,\nzakaj bi še čevlje šivala za svet?«",
+      "Odplesala sta naravnost skozi vrata in se nikoli več vrnila. Toda od tistega božiča naprej je sreča ostala s čevljarjem in njegovo ženo vse do konca njunega življenja."
+    ]
   },
   "fi": {
     "btnShowTranslation": "Näytä käännös",
@@ -10374,7 +10735,6 @@ export const STORY_TRANSLATIONS = {
       "— Tuolla, peilin vieressä.",
       "— Se sopii hyvin. Paljonko se maksaa?",
       "— Kaksikymmentäviisi.",
-
       "— Otan sen."
     ],
     "badge250": "🏆 Virstanpylväs: 250 sanaa",
@@ -10777,7 +11137,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Vain PRO:ssa",
     "proStoryHint": "Ainutlaatuinen satu PRO-tilaajille",
     "audioNarrator": "Kuuntele",
-    "audioLoading": "Ladataan ääntä..."
+    "audioLoading": "Ladataan ääntä...",
+    "statusAdUnlock": "🎬 Katso mainos",
+    "adUnlockHint": "Ilmainen lyhyen mainoksen jälkeen (tai heti PRO:lla)",
+    "badge2": "🏆 Satu",
+    "storyTitle2": "Tontut ja suutari",
+    "storyFull2": [
+      "Olipa kerran köyhä suutari, joka teki hyvin ahkerasti työtä, muttei silti saanut tarpeeksi rahaa elääkseen. Lopulta hänen verstaassaan ei ollut jäljellä muuta kuin nahkaa juuri yhtä kenkäparia varten.",
+      "Illalla hän leikkasi nahan valmiiksi, jotta voisi ommella kengät seuraavana aamuna. Sitten hän luki iltarukouksensa ja meni rauhassa nukkumaan.",
+      "Varhain seuraavana aamuna suutari meni työpöytänsä luo — eikä voinut uskoa silmiään! Siinä seisoi kenkäpari täysin valmiina. Yksikään pisto ei ollut vinossa; ne olivat todellinen mestariteos.",
+      "Pian sen jälkeen kauppaan astui asiakas. Hän piti kengistä niin paljon, että maksoi niistä tavallista suuremman hinnan. Näillä rahoilla suutari pystyi ostamaan nahkaa kahteen kenkäpariin.",
+      "Sinä iltana hän leikkasi taas nahan valmiiksi ja meni nukkumaan. Aamulla kaksi paria kauniita kenkiä odotti häntä pöydällä! Ne myytiin nopeasti, ja rahoilla hän osti nahkaa neljään pariin.",
+      "Tämä jatkui viikkoja. Minkä tahansa suutari illalla leikkasi, oli aamuksi huolellisesti ommeltu upeiksi kengiksi. Pian suutari ja hänen vaimonsa eivät olleet enää köyhiä.",
+      "Eräänä lumisena iltana juuri ennen joulua suutari sanoi vaimolleen: \"Mitä jos valvoisimme tänä yönä nähdäksemme, kuka meitä niin ystävällisesti auttaa?\"",
+      "Vaimon mielestä se oli ihana ajatus. Hän sytytti kynttilän, ja he piiloutuivat huoneen nurkassa roikkuvien takkien taakse.",
+      "Keskiyöllä ovi avautui hiljaa, ja sisään tuli kaksi pikkuruista, iloista tonttua. Heillä ei ollut yllään lainkaan vaatteita — vain repaleiset pikku esiliinat — ja he värisivät kylmästä.",
+      "He hyppäsivät työpöydälle, ottivat leikatun nahan ja alkoivat pistellä, ommella ja vasaroida pikkuruisilla sormillaan niin nopeasti, että suutari tuskin pysyi perässä. Ennen aamunkoittoa kaikki kengät olivat valmiit, ja kaksi pientä tonttua juoksi yöhön.",
+      "Seuraavana aamuna vaimo sanoi: \"Pienet tontut ovat tehneet meistä rikkaita, ja meidän täytyy osoittaa kiitollisuutemme. He juoksevat pakkasessa ilman vaatteita! Minä teen heille pienet paidat, takit, housut ja lämpimät sukat, ja sinä voit tehdä kummallekin pikkuruisen kenkäparin.\"",
+      "Suutari suostui ilomielin. Jouluaattona he eivät laittaneetkaan pöydälle nahkaa, vaan pikkuruiset uudet vaatteet ja pikku kengät, ja piiloutuivat taas katsomaan.",
+      "Keskiyöllä tontut hypähtelivät sisään valmiina työhön. Kun he näkivät nahan sijaan pikkuruiset vaatteet, he näyttivät ensin hämmästyneiltä ja purskahtivat sitten puhtaan ilon nauruun! He pukivat nopeasti lämpimät takit, housut ja pikku kengät, tanssivat iloisesti työpöydän ympärillä ja lauloivat:\n\"Nyt olemme poikia niin koreita katsoa,\nmiksi siis suutareina jatkaa enää?\"",
+      "He tanssivat suoraan ovesta ulos eivätkä koskaan palanneet takaisin. Silti siitä joulusta lähtien hyvä onni pysyi suutarin ja hänen vaimonsa mukana koko heidän loppuelämänsä."
+    ]
   },
   "hr": {
     "btnShowTranslation": "Prikaži prijevod",
@@ -10913,7 +11293,6 @@ export const STORY_TRANSLATIONS = {
       "— Tamo, pokraj ogledala.",
       "— Dobro mi pristaje. Koliko košta?",
       "— Dvadeset pet.",
-
       "— Uzet ću je."
     ],
     "badge250": "🏆 Prekretnica: 250 riječi",
@@ -11316,7 +11695,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Samo u PRO",
     "proStoryHint": "Ekskluzivna bajka za PRO članove",
     "audioNarrator": "Slušaj",
-    "audioLoading": "Učitavanje zvuka..."
+    "audioLoading": "Učitavanje zvuka...",
+    "statusAdUnlock": "🎬 Pogledaj oglas",
+    "adUnlockHint": "Besplatno nakon kratkog oglasa (ili odmah uz PRO)",
+    "badge2": "🏆 Bajka",
+    "storyTitle2": "Vilenjaci i postolar",
+    "storyFull2": [
+      "Bio jednom jedan siromašni postolar koji je vrlo naporno radio, ali ipak nije mogao zaraditi dovoljno novca za život. Naposljetku mu u radionici nije ostalo ništa osim komada kože dovoljnog za samo jedan par cipela.",
+      "Navečer je izrezao kožu kako bi mogao sašiti cipele sljedećeg jutra. Zatim se pomolio i mirno zaspao.",
+      "Rano sljedećeg jutra postolar je prišao svom radnom stolu — i jedva povjerovao svojim očima! Ondje je stajao par cipela, potpuno dovršen. Nijedan jedini šav nije bio na krivome mjestu; bile su pravo remek-djelo.",
+      "Ubrzo nakon toga u radnju je ušao kupac. Cipele su mu se toliko svidjele da je za njih platio više od uobičajene cijene. Tim je novcem postolar mogao kupiti dovoljno kože za dva para cipela.",
+      "Te večeri ponovno je izrezao kožu i otišao u krevet. Ujutro su ga na stolu čekala dva para prekrasnih cipela! Brzo su se prodale, a od novca je kupio kožu za četiri para.",
+      "Tako je to trajalo tjednima. Što god bi postolar navečer izrezao, do jutra je bilo uredno sašiveno u čudesne cipele. Uskoro postolar i njegova žena više nisu bili siromašni.",
+      "Jedne snježne večeri tik pred Božić, postolar reče ženi: \"Što misliš da noćas ostanemo budni kako bismo vidjeli tko nam tako ljubazno pomaže?\"",
+      "Njegova žena mislila je da je to sjajna ideja. Upalila je svijeću i sakrili su se iza kaputa koji su visjeli u kutu sobe.",
+      "U ponoć su se vrata tiho otvorila i ušla su dva sićušna, vesela vilenjaka. Na sebi nisu imali nikakvu odjeću — samo poderane male pregače — i drhtali su od hladnoće.",
+      "Skočili su na radni stol, uzeli izrezanu kožu i počeli bosti, šivati i čekićati svojim sićušnim prstićima tako brzo da je postolar jedva pratio njihove pokrete. Prije zore sve su cipele bile gotove, a dva mala vilenjaka pobjegla su u noć.",
+      "Sljedećeg jutra žena reče: \"Mali vilenjaci učinili su nas bogatima i moramo im pokazati zahvalnost. Trče po hladnoći bez ičega na sebi! Sašit ću im košuljice, kaputiće, hlače i tople čarape, a ti možeš svakome napraviti sićušni par cipela.\"",
+      "Postolar je radosno pristao. Na Badnjak, umjesto da na stol stave kožu, položili su sićušnu novu odjeću i cipelice te se ponovno sakrili promatrati.",
+      "U ponoć su vilenjaci doskakutali unutra, spremni za posao. Kad su umjesto kože ugledali sićušnu odjeću, isprva su djelovali iznenađeno, a zatim su prasnuli u smijeh od čistog ushićenja! Brzo su obukli tople kaputiće, hlače i cipelice, veselo zaplesali oko stola i zapjevali:\n\"Sad smo momci tako lijepi na pogled,\nzašto bismo postolari bili dovijek?\"",
+      "Otplesali su ravno kroz vrata i više se nikada nisu vratili. Ipak, od tog Božića nadalje dobra sreća ostala je s postolarom i njegovom ženom do kraja života."
+    ]
   },
   "cs": {
     "btnShowTranslation": "Zobrazit překlad",
@@ -11452,7 +11851,6 @@ export const STORY_TRANSLATIONS = {
       "— Tamhle vedle zrcadla.",
       "— Sedí mi dobře. Kolik stojí?",
       "— Dvacet pět.",
-
       "— Vezmu si ji."
     ],
     "badge250": "🏆 Milník: 250 slov",
@@ -11855,7 +12253,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Pouze v PRO",
     "proStoryHint": "Exkluzivní pohádka pro předplatitele PRO",
     "audioNarrator": "Poslouchat",
-    "audioLoading": "Načítání zvuku..."
+    "audioLoading": "Načítání zvuku...",
+    "statusAdUnlock": "🎬 Přehrát reklamu",
+    "adUnlockHint": "Zdarma po krátké reklamě (nebo ihned s PRO)",
+    "badge2": "🏆 Pohádka",
+    "storyTitle2": "Skřítkové a švec",
+    "storyFull2": [
+      "Byl jednou jeden chudý švec, který velmi tvrdě pracoval, a přesto si nedokázal vydělat dost peněz na živobytí. Nakonec mu v dílně nezbylo nic než kousek kůže právě na jeden jediný pár bot.",
+      "Večer si kůži nastříhal, aby mohl boty nazítří ráno ušít. Pak se pomodlil a klidně usnul.",
+      "Brzy ráno přišel švec ke svému pracovnímu stolu — a sotva věřil vlastním očím! Stál tam pár bot, úplně hotový. Ani jediný steh nebyl křivý; bylo to opravdové mistrovské dílo.",
+      "Brzy nato vešel do krámu zákazník. Boty se mu tak líbily, že za ně zaplatil víc než obvyklou cenu. Za ty peníze si švec mohl koupit dost kůže na dva páry bot.",
+      "Ten večer znovu nastříhal kůži a šel spát. Ráno na jeho stole čekaly dva páry nádherných bot! Rychle se prodaly a za peníze koupil kůži na čtyři páry.",
+      "Tak to šlo celé týdny. Cokoliv švec večer nastříhal, do rána bylo úhledně sešito v báječné boty. Brzy už švec a jeho žena nebyli chudí.",
+      "Jednoho zasněženého večera těsně před Vánoci řekl švec ženě: „Co kdybychom dnes v noci zůstali vzhůru a podívali se, kdo nám tak laskavě pomáhá?“",
+      "Jeho žena si myslela, že je to skvělý nápad. Zapálila svíčku a schovali se za kabáty visící v rohu pokoje.",
+      "O půlnoci se dveře tiše otevřely a dovnitř vešli dva droboučcí, veselí skřítkové. Neměli na sobě vůbec žádné šaty — jen roztrhané zástěrky — a třásli se zimou.",
+      "Vyskočili na pracovní stůl, vzali nastříhanou kůži a začali píchat, šít a tlouci kladívky svými drobnými prstíky tak rychle, že švec sotva stačil sledovat jejich pohyby. Před svítáním byly všechny boty hotové a dva malí skřítkové vyběhli do noci.",
+      "Druhého rána žena řekla: „Malí skřítkové z nás udělali boháče a musíme jim ukázat svou vděčnost. Běhají v mrazu bez oblečení! Ušiji jim malé košilky, kabátky, kalhoty a teplé ponožky a ty udělej každému droboučký pár botiček.“",
+      "Švec nadšeně souhlasil. Na Štědrý večer místo kůže položili na pracovní stůl drobné nové šatičky a malé botičky a znovu se skryli, aby se dívali.",
+      "O půlnoci skřítkové dovnitř přihopkali, připraveni k práci. Když místo kůže uviděli drobné šaty, nejprve vypadali překvapeně a pak se rozesmáli čistým nadšením! Rychle si oblékli teplé kabátky, kalhoty a botičky, vesele tančili kolem stolu a zpívali:\n„Teď jsme páni štramáci jak ze škatulky,\nproč bychom dál švecovali pro outulky?“",
+      "Vytančili rovnou ze dveří a už se nikdy nevrátili. Přesto od těch Vánoc zůstalo štěstí se ševcem a jeho ženou po zbytek jejich života."
+    ]
   },
   "sv": {
     "btnShowTranslation": "Visa översättning",
@@ -11991,7 +12409,6 @@ export const STORY_TRANSLATIONS = {
       "— Där borta, bredvid spegeln.",
       "— Den passar bra. Vad kostar den?",
       "— Tjugofem.",
-
       "— Jag tar den."
     ],
     "badge250": "🏆 Milstolpe: 250 ord",
@@ -12394,7 +12811,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Endast i PRO",
     "proStoryHint": "Exklusiv saga för PRO-medlemmar",
     "audioNarrator": "Lyssna",
-    "audioLoading": "Laddar ljud..."
+    "audioLoading": "Laddar ljud...",
+    "statusAdUnlock": "🎬 Titta på annons",
+    "adUnlockHint": "Gratis efter en kort annons (eller direkt med PRO)",
+    "badge2": "🏆 Saga",
+    "storyTitle2": "Tomtarna och skomakaren",
+    "storyFull2": [
+      "Det var en gång en fattig skomakare som arbetade mycket hårt, men ändå inte kunde tjäna tillräckligt med pengar för att leva. Till slut hade han inget kvar i sin verkstad utom precis så mycket läder som räckte till ett enda par skor.",
+      "På kvällen skar han till lädret så att han kunde sy skorna nästa morgon. Sedan bad han sina böner och gick lugnt och lade sig.",
+      "Tidigt nästa morgon gick skomakaren till sin arbetsbänk — och kunde knappt tro sina ögon! Där stod paret skor, helt färdiga. Inte ett enda stygn satt fel; de var ett sant mästerverk.",
+      "Strax därefter kom en kund in i butiken. Han tyckte så mycket om skorna att han betalade mer än det vanliga priset för dem. För de pengarna kunde skomakaren köpa tillräckligt med läder för två par skor.",
+      "Den kvällen skar han till lädret igen och gick och lade sig. På morgonen väntade två par vackra skor på hans bord! De såldes snabbt, och med pengarna köpte han läder till fyra par.",
+      "Så fortsatte det i veckor. Vad än skomakaren skar till på kvällen var prydligt sytt till underbara skor på morgonen. Snart var skomakaren och hans hustru inte längre fattiga.",
+      "En snöig kväll strax före jul sade skomakaren till sin hustru: \"Vad sägs om att vi stannar uppe i natt för att se vem som har hjälpt oss så vänligt?\"",
+      "Hans hustru tyckte det var en underbar idé. Hon tände ett ljus, och de gömde sig bakom rockarna som hängde i hörnet av rummet.",
+      "Vid midnatt öppnades dörren tyst, och in kom två pyttesmå, glada tomtar. De hade inga kläder alls på sig — bara trasiga små förkläden — och de skakade av kyla.",
+      "De hoppade upp på arbetsbänken, tog det tillskurna lädret och började sticka, sy och hamra med sina små fingrar så fort att skomakaren knappt hann följa deras rörelser. Före gryningen var alla skor färdiga, och de två små tomtarna sprang ut i natten.",
+      "Nästa morgon sade hustrun: \"De små tomtarna har gjort oss rika, och vi måste visa vår tacksamhet. De springer omkring i kylan utan någonting att ha på sig! Jag ska sy små skjortor, rockar, byxor och varma sockor åt dem, så kan du göra ett litet par skor till var och en.\"",
+      "Skomakaren gick glatt med på det. På julafton lade de i stället för läder de små nya kläderna och skorna på bordet och gömde sig igen för att titta på.",
+      "Vid midnatt skuttade tomtarna in, redo att arbeta. När de såg de små kläderna i stället för läder såg de först förvånade ut, och brast sedan ut i skratt av ren förtjusning! De tog snabbt på sig de varma rockarna, byxorna och de små skorna, dansade glatt runt bänken och sjöng:\n\"Nu är vi gossar så fina att se,\nvarför skulle vi längre skomakare vara med?\"",
+      "De dansade rakt ut genom dörren och kom aldrig tillbaka igen. Ändå stannade lyckan från den julen kvar hos skomakaren och hans hustru resten av deras liv."
+    ]
   },
   "et": {
     "btnShowTranslation": "Näita tõlget",
@@ -12530,7 +12967,6 @@ export const STORY_TRANSLATIONS = {
       "— Seal, peegli kõrval.",
       "— See sobib hästi. Kui palju see maksab?",
       "— Kakskümmend viis.",
-
       "— Võtan selle."
     ],
     "badge250": "🏆 Teetähis: 250 sõna",
@@ -12933,7 +13369,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Ainult PRO-s",
     "proStoryHint": "Eksklusiivne muinasjutt PRO liikmetele",
     "audioNarrator": "Kuula",
-    "audioLoading": "Heli laadimine..."
+    "audioLoading": "Heli laadimine...",
+    "statusAdUnlock": "🎬 Vaata reklaami",
+    "adUnlockHint": "Tasuta pärast lühikest reklaami (või kohe PRO-ga)",
+    "badge2": "🏆 Muinasjutt",
+    "storyTitle2": "Päkapikud ja kingsepp",
+    "storyFull2": [
+      "Elas kord vaene kingsepp, kes tegi väga kõvasti tööd, kuid ei suutnud siiski äraelamiseks piisavalt raha teenida. Lõpuks ei jäänud tema töökotta midagi peale nahatüki, millest jätkus vaid ühe kingapaari tegemiseks.",
+      "Õhtul lõikas ta naha välja, et järgmisel hommikul kingad valmis õmmelda. Seejärel luges ta palve ja heitis rahulikult magama.",
+      "Varahommikul läks kingsepp oma töölaua juurde — ega suutnud oma silmi uskuda! Seal seisis kingapaar, täiesti valmis. Ükski piste polnud viltu; need olid tõeline meistriteos.",
+      "Peagi astus poodi ostja. Kingad meeldisid talle nii väga, et ta maksis nende eest tavalisest rohkem. Selle raha eest sai kingsepp osta nahka juba kahe paari kingade jaoks.",
+      "Tol õhtul lõikas ta taas naha välja ja läks magama. Hommikul ootasid laual teda kaks paari kauneid kingi! Need müüdi kiiresti maha ja saadud raha eest ostis ta nahka nelja paari jaoks.",
+      "Nii kestis see nädalaid. Ükskõik mida kingsepp õhtul välja lõikas, oli hommikuks korralikult imelisteks kingadeks õmmeldud. Peagi polnud kingsepp ja tema naine enam vaesed.",
+      "Ühel lumerohkel õhtul vahetult enne jõule ütles kingsepp oma naisele: \"Kuidas oleks, kui jääksime täna öösel ärkvele, et näha, kes meid nii lahkesti aitab?\"",
+      "Naine arvas, et see on suurepärane mõte. Ta süütas küünla ja nad peitsid end toa nurgas rippuvate mantlite taha.",
+      "Keskööl avanes uks vaikselt ja sisse tulid kaks tillukest rõõmsameelset päkapikku. Neil polnud üldse riideid seljas — ainult räbaldunud väikesed põlled — ja nad värisesid külmast.",
+      "Nad hüppasid töölaua peale, võtsid väljalõigatud naha ning hakkasid oma pisikeste sõrmedega nii kiiresti torkima, õmblema ja toksima, et kingsepp suutis vaevalt nende liigutusi jälgida. Enne koitu olid kõik kingad valmis ja kaks väikest päkapikku jooksid öhe.",
+      "Järgmisel hommikul ütles naine: \"Väikesed päkapikud on teinud meid rikkaks ja me peame näitama oma tänulikkust. Nad jooksevad pakasega paljalt ringi! Ma õmblen neile väikesed särgid, kuued, püksid ja soojad sokid ning sina tee kummalegi pisike kingapaar.\"",
+      "Kingsepp nõustus rõõmuga. Jõuluõhtul panid nad naha asemel lauale pisikesed uued riided ja väikesed kingad ning peitsid end taas vaatama.",
+      "Keskööl kekslesid päkapikud sisse, valmis tööle asuma. Nähes naha asemel pisikesi riideid, paistsid nad esmalt üllatunud ja puhkesid siis puhtast rõõmust naerma! Nad panid kähku soojad kuued, püksid ja väikesed kingad selga, tantsisid rõõmsalt ümber töölaua ja laulsid:\n\"Nüüd oleme poisid nii uhked ja peened,\nmiks peaksime olema kingsepad veel me?\"",
+      "Nad tantsisid uksest välja ega tulnud enam kunagi tagasi. Ometi jäi sellest jõuluõhtust alates hea õnn kingsepa ja tema naisega kogu nende ülejäänud eluks."
+    ]
   },
   "hi": {
     "btnShowTranslation": "अनुवाद दिखाएं",
@@ -13069,7 +13525,6 @@ export const STORY_TRANSLATIONS = {
       "— वहाँ, आईने के पास।",
       "— यह अच्छी फिट है। इसकी कीमत कितनी है?",
       "— पच्चीस।",
-
       "— मैं इसे ले लूँगा।"
     ],
     "badge250": "🏆 मील का पत्थर: 250 शब्द",
@@ -13472,7 +13927,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "केवल PRO में",
     "proStoryHint": "PRO सदस्यों के लिए विशेष परीकथा",
     "audioNarrator": "सुनें",
-    "audioLoading": "ऑडियो लोड हो रहा है..."
+    "audioLoading": "ऑडियो लोड हो रहा है...",
+    "statusAdUnlock": "🎬 विज्ञापन देखें",
+    "adUnlockHint": "एक छोटे विज्ञापन के बाद मुफ्त (या PRO के साथ तुरंत)",
+    "badge2": "🏆 परी कथा",
+    "storyTitle2": "बौने और मोची",
+    "storyFull2": [
+      "एक समय की बात है, एक गरीब मोची था जो बहुत कड़ी मेहनत करता था, फिर भी वह गुजारे लायक पर्याप्त पैसे नहीं कमा पाता था। आखिरकार, उसकी दुकान में केवल एक जोड़ी जूते बनाने लायक चमड़े के अलावा कुछ भी नहीं बचा।",
+      "शाम को उसने चमड़ा काटकर रख दिया ताकि अगली सुबह जूते सिल सके। फिर उसने प्रार्थना की और चैन से सोने चला गया।",
+      "अगली सुबह तड़के, मोची अपनी मेज़ के पास गया—और उसे अपनी आँखों पर विश्वास ही नहीं हुआ! वहाँ एक जोड़ी जूते पूरी तरह तैयार रखे थे। एक भी टाँका इधर-उधर नहीं था; वे सचमुच एक उत्कृष्ट कृति थे।",
+      "थोड़ी ही देर बाद एक ग्राहक दुकान में आया। उसे जूते इतने पसंद आए कि उसने उनके लिए सामान्य से अधिक कीमत चुकाई। उस पैसे से मोची दो जोड़ी जूतों के लिए पर्याप्त चमड़ा खरीद सका।",
+      "उस शाम उसने फिर चमड़ा काटा और सोने चला गया। सुबह उसकी मेज़ पर दो जोड़ी सुंदर जूते इंतज़ार कर रहे थे! वे जल्दी बिक गए, और उन पैसों से उसने चार जोड़ी का चमड़ा खरीदा।",
+      "हफ्तों तक यही चलता रहा। मोची शाम को जो भी काटकर रखता, सुबह तक वह साफ-सुथरे और शानदार जूतों में सिलकर तैयार मिलता। जल्द ही, मोची और उसकी पत्नी गरीब नहीं रहे।",
+      "क्रिसमस से ठीक पहले एक बर्फीली शाम को मोची ने अपनी पत्नी से कहा, \"कैसा रहेगा अगर हम आज रात जागकर देखें कि इतनी दयालुता से हमारी मदद कौन कर रहा है?\"",
+      "उसकी पत्नी को यह बहुत अच्छा विचार लगा। उसने एक मोमबत्ती जलाई और वे कमरे के कोने में लटके कोटों के पीछे छिप गए।",
+      "आधी रात को दरवाज़ा चुपचाप खुला और दो नन्हे, हँसमुख बौने अंदर आए। उनके शरीर पर कोई कपड़ा नहीं था—बस फटे-पुराने छोटे एप्रन थे—और वे ठंड से काँप रहे थे।",
+      "वे मेज़ पर कूद गए, कटा हुआ चमड़ा उठाया और अपनी नन्हीं उँगलियों से इतनी तेज़ी से टाँके लगाने, सिलने और हथौड़ी चलाने लगे कि मोची मुश्किल से उनकी हरकतें देख पा रहा था। भोर होने से पहले सभी जूते बन चुके थे और दोनों नन्हे बौने रात के अंधेरे में भाग गए।",
+      "अगली सुबह पत्नी ने कहा, \"नन्हे बौनों ने हमें अमीर बना दिया है, और हमें अपना आभार जताना चाहिए। वे बिना कपड़ों के ठंड में घूम रहे हैं! मैं उनके लिए छोटे कुरते, कोट, पतलून और गर्म मोज़े बनाऊँगी, और तुम दोनों के लिए नन्हे-नन्हे जूते बना देना।\"",
+      "मोची खुशी-खुशी मान गया। क्रिसमस की पूर्व संध्या पर, मेज़ पर चमड़ा रखने के बजाय उन्होंने नन्हे नए कपड़े और छोटे जूते सजा दिए, और फिर से देखने के लिए छिप गए।",
+      "आधी रात को बौने काम के लिए तैयार होकर फुदकते हुए अंदर आए। जब उन्होंने चमड़े की जगह नन्हे कपड़े देखे, तो पहले वे हैरान हुए और फिर शुद्ध आनंद से खिलखिलाकर हँस पड़े! उन्होंने जल्दी से गर्म कोट, पतलून और छोटे जूते पहन लिए, मेज़ के चारों ओर खुशी से नाचने लगे और गाने लगे:\n\"अब तो हम सजे-धजे सुंदर छोकरे हैं,\nफिर भला मोची का काम क्यों करते फिरें?\"",
+      "वे नाचते हुए दरवाज़े से बाहर निकल गए और फिर कभी लौटकर नहीं आए। फिर भी उस क्रिसमस के बाद से, जीवन भर मोची और उसकी पत्नी के साथ सौभाग्य बना रहा।"
+    ]
   },
   "bn": {
     "btnShowTranslation": "অনুবাদ দেখুন",
@@ -13608,7 +14083,6 @@ export const STORY_TRANSLATIONS = {
       "— ওখানে, আয়নার পাশে।",
       "— এটি ভালো মানিয়েছে। দাম কত?",
       "— পঁচিশ।",
-
       "— আমি এটি নেব।"
     ],
     "badge250": "🏆 মাইলফলক: 250 শব্দ",
@@ -14011,7 +14485,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "শুধুমাত্র PRO-তে",
     "proStoryHint": "PRO সদস্যদের জন্য বিশেষ রূপকথা",
     "audioNarrator": "শুনুন",
-    "audioLoading": "অডিও লোড হচ্ছে..."
+    "audioLoading": "অডিও লোড হচ্ছে...",
+    "statusAdUnlock": "🎬 বিজ্ঞাপন দেখুন",
+    "adUnlockHint": "ছোট একটি বিজ্ঞাপনের পর বিনামূল্যে (অথবা PRO-তে সাথে সাথে)",
+    "badge2": "🏆 রূপকথা",
+    "storyTitle2": "বামন ও মুচি",
+    "storyFull2": [
+      "এক সময় এক গরিব মুচি ছিল, যে খুব কঠোর পরিশ্রম করত, তবুও সংসার চালানোর মতো যথেষ্ট টাকা আয় করতে পারত না। অবশেষে তার দোকানে মাত্র এক জোড়া জুতা বানানোর মতো চামড়া ছাড়া আর কিছুই রইল না।",
+      "সন্ধ্যায় সে চামড়া কেটে রাখল যাতে পরদিন সকালে জুতা সেলাই করতে পারে। তারপর প্রার্থনা করে সে শান্তিতে ঘুমাতে গেল।",
+      "পরদিন খুব ভোরে মুচি তার কাজের টেবিলে গেল—এবং নিজের চোখকেই বিশ্বাস করতে পারল না! সেখানে এক জোড়া জুতা সম্পূর্ণ তৈরি অবস্থায় রাখা আছে। একটি সেলাইও এদিক-ওদিক হয়নি; সেগুলো ছিল এক সত্যিকারের শিল্পকর্ম।",
+      "কিছুক্ষণ পরেই একজন ক্রেতা দোকানে এল। জুতাগুলো তার এত পছন্দ হলো যে সে সাধারণ দামের চেয়েও বেশি টাকা দিল। সেই টাকায় মুচি দুই জোড়া জুতার জন্য চামড়া কিনতে পারল।",
+      "সেদিন সন্ধ্যায় সে আবার চামড়া কেটে ঘুমাতে গেল। সকালে তার টেবিলে দুই জোড়া সুন্দর জুতা অপেক্ষা করছিল! সেগুলো দ্রুত বিক্রি হয়ে গেল, এবং সেই টাকায় সে চার জোড়ার চামড়া কিনল।",
+      "সপ্তাহের পর সপ্তাহ এমন চলতে লাগল। মুচি সন্ধ্যায় যা-ই কেটে রাখত, সকালের মধ্যে তা নিখুঁতভাবে চমৎকার জুতায় পরিণত হতো। শিগগিরই মুচি ও তার স্ত্রীর আর অভাব রইল না।",
+      "বড়দিনের ঠিক আগে এক তুষারময় সন্ধ্যায় মুচি তার স্ত্রীকে বলল, \"আজ রাতে আমরা জেগে থেকে দেখলে কেমন হয়, কে এত দয়া করে আমাদের সাহায্য করছে?\"",
+      "তার স্ত্রীর কাছে এটি দারুণ বুদ্ধি মনে হলো। সে একটি মোমবাতি জ্বালল, এবং তারা ঘরের কোণে ঝোলানো কোটগুলোর পেছনে লুকিয়ে রইল।",
+      "মাঝরাতে দরজা চুপিচুপি খুলে গেল, আর ভেতরে এল দুটি ছোট্ট, হাসিখুশি বামন। তাদের গায়ে কোনো কাপড়ই ছিল না—শুধু ছেঁড়া ছোট অ্যাপ্রোন পরা—আর তারা ঠান্ডায় কাঁপছিল।",
+      "তারা লাফিয়ে টেবিলে উঠল, কাটা চামড়া তুলে নিল এবং তাদের ছোট্ট আঙুল দিয়ে এত দ্রুত সেলাই ও হাতুড়ি মারতে শুরু করল যে মুচি তাদের নড়াচড়া প্রায় ধরতেই পারছিল না। ভোর হওয়ার আগেই সব জুতা তৈরি হয়ে গেল, আর ছোট্ট বামন দুটি রাতের অন্ধকারে ছুটে চলে গেল।",
+      "পরদিন সকালে স্ত্রী বলল, \"ছোট্ট বামনরা আমাদের ধনী করেছে, তাই আমাদের কৃতজ্ঞতা প্রকাশ করা উচিত। তারা কিছু না পরেই শীতে দৌড়াচ্ছে! আমি ওদের জন্য ছোট জামা, কোট, প্যান্ট আর গরম মোজা বানাব, আর তুমি দুজনের জন্য ছোট্ট এক জোড়া করে জুতা বানিয়ে দিও।\"",
+      "মুচি আনন্দে রাজি হলো। বড়দিনের আগের সন্ধ্যায় টেবিলে চামড়া রাখার বদলে তারা ছোট্ট নতুন জামাকাপড় ও ছোট জুতা সাজিয়ে রাখল, এবং দেখার জন্য আবার লুকিয়ে রইল।",
+      "মাঝরাতে বামনরা কাজের জন্য প্রস্তুত হয়ে লাফাতে লাফাতে ঢুকল। চামড়ার বদলে ছোট্ট পোশাক দেখে তারা প্রথমে অবাক হলো, আর তারপর নির্মল আনন্দে হেসে উঠল! তারা দ্রুত গরম কোট, প্যান্ট আর ছোট জুতা পরে নিল, টেবিলের চারপাশে আনন্দে নাচল এবং গাইল:\n\"এখন আমরা সাজগোজ করা দারুণ ছেলে সব,\nআর কেন মুচি হয়ে কাজ করতে রব?\"",
+      "তারা নাচতে নাচতে দরজা দিয়ে বেরিয়ে গেল এবং আর কখনো ফিরে এল না। তবুও সেই বড়দিন থেকে তাদের জীবনের শেষ দিন পর্যন্ত মুচি ও তার স্ত্রীর সাথে সৌভাগ্য থেকে গেল।"
+    ]
   },
   "ar": {
     "btnShowTranslation": "عرض الترجمة",
@@ -14147,7 +14641,6 @@ export const STORY_TRANSLATIONS = {
       "— هناك، بجانب المرآة.",
       "— مقاسه مناسب. كم سعره؟",
       "— خمسة وعشرون.",
-
       "— سأشتريه."
     ],
     "badge250": "🏆 إنجاز: 250 كلمة",
@@ -14550,7 +15043,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "حصريًا في PRO",
     "proStoryHint": "حكاية خرافية حصرية لأعضاء PRO",
     "audioNarrator": "استمع",
-    "audioLoading": "جارٍ تحميل الصوت..."
+    "audioLoading": "جارٍ تحميل الصوت...",
+    "statusAdUnlock": "🎬 شاهد إعلانًا",
+    "adUnlockHint": "مجانًا بعد إعلان قصير (أو فورًا مع PRO)",
+    "badge2": "🏆 حكاية خرافية",
+    "storyTitle2": "الأقزام والإسكافي",
+    "storyFull2": [
+      "في قديم الزمان، كان هناك إسكافي فقير يعمل بجد كبير، ومع ذلك لم يستطع كسب ما يكفي من المال للعيش. وأخيرًا لم يتبق له في دكانه شيء سوى قطعة جلد تكفي لصنع زوج واحد فقط من الأحذية.",
+      "في المساء، قصّ الجلد ليتمكن من خياطة الحذاء في صباح اليوم التالي. ثم أدّى صلاته وذهب لينام بسلام.",
+      "في الصباح الباكر، ذهب الإسكافي إلى طاولة عمله — ولم يكد يصدّق عينيه! كان هناك زوج من الأحذية، منجزًا بالكامل. لم تكن هناك غرزة واحدة في غير محلها؛ لقد كان تحفة فنية حقيقية.",
+      "بعد ذلك بوقت قصير، دخل زبون إلى المتجر. أعجبه الحذاء كثيرًا لدرجة أنه دفع ثمنه أكثر من السعر المعتاد. وبذلك المال تمكّن الإسكافي من شراء جلد يكفي لزوجين من الأحذية.",
+      "في ذلك المساء، قصّ الجلد مرة أخرى وذهب إلى الفراش. وفي الصباح كان زوجان من الأحذية الجميلة ينتظرانه على طاولته! بِيعا بسرعة، وبالمال اشترى جلدًا لأربعة أزواج.",
+      "استمر هذا الحال أسابيع طويلة. فكل ما كان يقصه الإسكافي مساءً كان يُخاط بإتقان ليصبح أحذية رائعة في الصباح. وسرعان ما لم يعد الإسكافي وزوجته فقيرين.",
+      "في إحدى الأمسيات المثلجة قبل عيد الميلاد مباشرة، قال الإسكافي لزوجته: «ما رأيك لو بقينا مستيقظين الليلة لنرى من الذي يساعدنا بكل هذا اللطف؟»",
+      "رأت زوجته أنها فكرة رائعة. أشعلت شمعة، واختبآ خلف المعاطف المعلقة في زاوية الغرفة.",
+      "عند منتصف الليل، انفتح الباب بهدوء، ودخل قزمان صغيران مبتهجان. لم يكونا يرتديان أي ملابس على الإطلاق — سوى مريلتين صغيرتين ممزقتين — وكانا يرتجفان من البرد.",
+      "قفزا فوق طاولة العمل، وأخذا الجلد المقصوص، وشرعا في الثقب والخياطة والطرق بأصابعهما الصغيرة بسرعة كبيرة لم يكد الإسكافي يلاحق حركتهما معها. وقبل الفجر كانت كل الأحذية جاهزة، وركض القزمان الصغيران إلى خارج الليل.",
+      "في صباح اليوم التالي، قالت الزوجة: «لقد جعلنا القزمان الصغيران غنيين، ويجب أن نظهر لهما امتناننا. إنهما يركضان في البرد دون أي شيء يرتديانه! سأصنع لهما قمصانًا صغيرة ومعاطف وسراويل وجوارب دافئة، ويمكنك أنت صنع زوج صغير من الأحذية لكل منهما.»",
+      "وافق الإسكافي بسعادة. وفي عشية عيد الميلاد، بدلًا من وضع الجلد على طاولة العمل، وضعا الملابس الجديدة الصغيرة والأحذية الصغيرة على الطاولة، واختبآ مجددًا للمراقبة.",
+      "عند منتصف الليل، دخل القزمان يقفزان وهما مستعدان للعمل. وعندما رأيا الملابس الصغيرة بدلًا من الجلد، بدا عليهما الدهشة أولًا، ثم انفجرا ضاحكين من شدة الفرح! سرعان ما ارتديا المعاطف الدافئة والسراويل والأحذية الصغيرة، ورقصا بسعادة حول الطاولة وأنشدَا:\n«الآن صرنا فتيانًا في أبهى حُلة،\nفلماذا نبقى إسكافيين بعد اليوم؟»",
+      "خرجا راقصين من الباب ولم يعودا أبدًا. ومع ذلك، ومنذ ذلك العيد فصاعدًا، ظل الحظ السعيد يرافق الإسكافي وزوجته بقية حياتهما."
+    ]
   },
   "fa": {
     "btnShowTranslation": "نمایش ترجمه",
@@ -14686,7 +15199,6 @@ export const STORY_TRANSLATIONS = {
       "— آنجا، کنار آینه.",
       "— اندازه‌اش خوب است. قیمتش چقدر است؟",
       "— بیست و پنج.",
-
       "— آن را می‌خرم."
     ],
     "badge250": "🏆 نقطه عطف: 250 کلمه",
@@ -15089,7 +15601,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "فقط در PRO",
     "proStoryHint": "افسانه اختصاصی برای اعضای PRO",
     "audioNarrator": "شنیدن",
-    "audioLoading": "در حال بارگیری صدا..."
+    "audioLoading": "در حال بارگیری صدا...",
+    "statusAdUnlock": "🎬 تماشای تبلیغ",
+    "adUnlockHint": "رایگان پس از یک تبلیغ کوتاه (یا فوری با PRO)",
+    "badge2": "🏆 افسانه",
+    "storyTitle2": "جن‌های مهربان و کفاش",
+    "storyFull2": [
+      "روزی روزگاری کفاش فقیری بود که بسیار سخت کار می‌کرد، اما باز هم نمی‌توانست پول کافی برای زندگی درآورد. سرانجام در مغازه‌اش چیزی جز تکه چرمی که فقط برای ساخت یک جفت کفش کافی بود، باقی نماند.",
+      "عصر هنگام چرم را برش زد تا بتواند صبح روز بعد کفش‌ها را بدوزد. سپس دعایش را خواند و با آرامش به خواب رفت.",
+      "صبح زود روز بعد، کفاش سر میز کارش رفت — و به سختی می‌توانست چشمانش را باور کند! یک جفت کفش کاملاً آماده آنجا گذاشته شده بود. حتی یک کوک هم جابه‌جا نبود؛ یک شاهکار واقعی بود.",
+      "کمی بعد مشتری‌ای وارد مغازه شد. کفش‌ها آن‌قدر به دلش نشست که بیش از قیمت معمول برایشان پول داد. کفاش با آن پول توانست چرم کافی برای دو جفت کفش بخرد.",
+      "آن شب دوباره چرم را برید و به رختخواب رفت. صبح دو جفت کفش زیبا روی میزش انتظارش را می‌کشیدند! آن‌ها به سرعت فروخته شدند و با پولش چرم برای چهار جفت خرید.",
+      "این ماجرا هفته‌ها ادامه داشت. هرچه کفاش شب می‌برید، تا صبح با ظرافت به کفش‌هایی شگفت‌انگیز دوخته می‌شد. دیری نگذشت که کفاش و همسرش دیگر فقیر نبودند.",
+      "یک شب برفی درست پیش از کریسمس، کفاش به همسرش گفت: «چطور است امشب بیدار بمانیم تا ببینیم چه کسی این‌طور با مهربانی به ما کمک می‌کند؟»",
+      "همسرش فکر کرد ایده فوق‌العاده‌ای است. شمعی روشن کرد و آن‌ها پشت پالتوهایی که گوشه اتاق آویزان بودند پنهان شدند.",
+      "نیمه‌شب در به آرامی باز شد و دو جن کوچک و شاد وارد شدند. هیچ لباسی به تن نداشتند — فقط پیش‌بندهای کوچک و پاره — و از سرما می‌لرزیدند.",
+      "روی میز کار پریدند، چرم بریده شده را برداشتند و با انگشتان کوچکشان آن‌قدر سریع به دوختن و سوزن زدن و چکش زدن مشغول شدند که کفاش به زحمت حرکتشان را دنبال می‌کرد. پیش از سحر همه کفش‌ها آماده شد و دو جن کوچک به دل شب دویدند.",
+      "صبح روز بعد زن گفت: «جن‌های کوچک ما را ثروتمند کرده‌اند و باید قدردانی‌مان را نشان دهیم. آن‌ها بی هیچ لباسی در سرما می‌دوند! من برایشان پیراهن‌های کوچک، پالتو، شلوار و جوراب گرم می‌دوزم و تو می‌توانی برای هرکدام یک جفت کفش کوچک بسازی.»",
+      "کفاش با خوشحالی پذیرفت. شب کریسمس، به جای چیدن چرم روی میز کار، لباس‌های نو و کفش‌های کوچک را روی میز گذاشتند و دوباره برای تماشا پنهان شدند.",
+      "نیمه‌شب جن‌ها شادمانه و آماده کار داخل پریدند. وقتی به جای چرم لباس‌های کوچک را دیدند، اول متعجب شدند و بعد از خوشحالی خالص قهقهه زدند! سریع پالتوهای گرم، شلوارها و کفش‌های کوچک را پوشیدند، با شادی دور میز رقصیدند و خواندند:\n«اکنون پسرانی خوش‌پوش و آراسته‌ایم،\nدیگر چرا کفاشی کنیم و خسته شویم؟»",
+      "رقصان از در بیرون رفتند و دیگر هرگز بازنگشتند. با این حال از آن کریسمس به بعد، خوشبختی تا پایان عمر با کفاش و همسرش ماند."
+    ]
   },
   "ur": {
     "btnShowTranslation": "ترجمہ دیکھیں",
@@ -15225,7 +15757,6 @@ export const STORY_TRANSLATIONS = {
       "— وہاں، آئینے کے پاس۔",
       "— یہ اچھی طرح فٹ ہے۔ اس کی قیمت کیا ہے؟",
       "— پچیس۔",
-
       "— میں یہ لے لوں گا۔"
     ],
     "badge250": "🏆 سنگ میل: 250 الفاظ",
@@ -15628,7 +16159,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "صرف PRO میں",
     "proStoryHint": "PRO ارکان کے لیے خصوصی پریوں کی کہانی",
     "audioNarrator": "سنیں",
-    "audioLoading": "آڈیو لوڈ ہو رہا ہے..."
+    "audioLoading": "آڈیو لوڈ ہو رہا ہے...",
+    "statusAdUnlock": "🎬 اشتہار دیکھیں",
+    "adUnlockHint": "مختصر اشتہار کے بعد مفت (یا PRO کے ساتھ فوری)",
+    "badge2": "🏆 کہانی",
+    "storyTitle2": "بونے اور موچی",
+    "storyFull2": [
+      "ایک دفعہ کا ذکر ہے کہ ایک غریب موچی تھا جو بہت محنت کرتا تھا، پھر بھی گزارے کے لیے کافی پیسے نہیں کما پاتا تھا۔ آخرکار اس کی دکان میں صرف اتنے چمڑے کے سوا کچھ نہ بچا جس سے محض ایک جوڑا جوتا بن سکے۔",
+      "شام کو اس نے چمڑا کاٹ کر رکھ دیا تاکہ اگلی صبح جوتے سی سکے۔ پھر اس نے دعا مانگی اور سکون سے سو گیا۔",
+      "اگلی صبح سویرے موچی اپنی کام کی میز پر گیا — اور اسے اپنی آنکھوں پر یقین نہ آیا! وہاں جوتوں کا ایک جوڑا بالکل تیار رکھا تھا۔ ایک ٹانکا بھی ادھر ادھر نہ تھا؛ وہ واقعی ایک شاہکار تھا۔",
+      "تھوڑی ہی دیر بعد ایک گاہک دکان میں آیا۔ اسے جوتے اتنے پسند آئے کہ اس نے عام قیمت سے زیادہ رقم ادا کی۔ اس پیسے سے موچی دو جوڑے جوتوں کا چمڑا خریدنے کے قابل ہو گیا۔",
+      "اس شام اس نے پھر چمڑا کاٹا اور سونے چلا گیا۔ صبح اس کی میز پر خوبصورت جوتوں کے دو جوڑے انتظار کر رہے تھے! وہ جلدی بک گئے، اور ان پیسوں سے اس نے چار جوڑوں کا چمڑا خریدا۔",
+      "ہفتوں تک یہی سلسلہ چلتا رہا۔ موچی شام کو جو کچھ کاٹتا، صبح تک وہ صفائی سے شاندار جوتوں میں سل جاتا۔ جلد ہی موچی اور اس کی بیوی غریب نہ رہے۔",
+      "کرسمس سے ٹھیک پہلے ایک برفیلی شام کو موچی نے اپنی بیوی سے کہا: \"کیسا رہے گا اگر ہم آج رات جاگ کر دیکھیں کہ اتنی مہربانی سے ہماری مدد کون کر رہا ہے؟\"",
+      "اس کی بیوی کو یہ شاندار خیال لگا۔ اس نے ایک موم بتی جلائی اور وہ کمرے کے کونے میں لٹکے کوٹوں کے پیچھے چھپ گئے۔",
+      "آدھی رات کو دروازہ چپکے سے کھلا اور دو ننھے، خوش مزاج بونے اندر آئے۔ ان کے جسم پر کوئی کپڑا نہ تھا — بس پھٹے پرانے چھوٹے تہبند تھے — اور وہ سردی سے کانپ رہے تھے۔",
+      "وہ میز پر کود گئے، کٹا ہوا چمڑا اٹھایا اور اپنی ننھی انگلیوں سے اتنی تیزی سے ٹانکے لگانے، سینے اور ہتھوڑی چلانے لگے کہ موچی مشکل سے ان کی حرکتیں دیکھ پاتا۔ صبح ہونے سے پہلے سارے جوتے تیار ہو گئے اور دونوں ننھے بونے رات میں بھاگ گئے۔",
+      "اگلی صبح بیوی نے کہا: \"ننھے بونوں نے ہمیں امیر بنا دیا ہے، اور ہمیں ان کا شکر گزار ہونا چاہیے۔ وہ بغیر کسی کپڑے کے سردی میں بھاگ رہے ہیں! میں ان کے لیے چھوٹی قمیضیں، کوٹ، پتلون اور گرم موزے بناؤں گی، اور تم دونوں کے لیے جوتوں کا ایک ننھا جوڑا بنا دینا۔\"",
+      "موچی خوشی سے راضی ہو گیا۔ کرسمس کی شام کو میز پر چمڑا رکھنے کے بجائے انہوں نے ننھے نئے کپڑے اور چھوٹے جوتے میز پر رکھ دیے اور پھر سے دیکھنے کے لیے چھپ گئے۔",
+      "آدھی رات کو بونے کام کے لیے تیار اچھلتے ہوئے اندر آئے۔ جب انہوں نے چمڑے کی جگہ ننھے کپڑے دیکھے تو پہلے حیران ہوئے اور پھر خالص خوشی سے قہقہے لگا کر ہنس پڑے! انہوں نے جلدی سے گرم کوٹ، پتلون اور چھوٹے جوتے پہن لیے، میز کے گرد خوشی سے ناچے اور گانے لگے:\n\"اب تو ہم خوبصورت سجیلے لڑکے بن گئے،\nپھر بھلا اب موچی کیوں بنے رہیں؟\"",
+      "وہ ناچتے ہوئے دروازے سے باہر نکل گئے اور پھر کبھی واپس نہ آئے۔ مگر اس کرسمس کے بعد سے ان کی پوری زندگی موچی اور اس کی بیوی کے ساتھ خوش بختی رہی۔"
+    ]
   },
   "id": {
     "btnShowTranslation": "Tampilkan terjemahan",
@@ -15764,7 +16315,6 @@ export const STORY_TRANSLATIONS = {
       "— Di sana, di sebelah cermin.",
       "— Pas sekali. Harganya berapa?",
       "— Dua puluh lima.",
-
       "— Saya ambil."
     ],
     "badge250": "🏆 Pencapaian: 250 Kata",
@@ -16167,7 +16717,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Hanya di PRO",
     "proStoryHint": "Dongeng eksklusif untuk anggota PRO",
     "audioNarrator": "Dengarkan",
-    "audioLoading": "Memuat audio..."
+    "audioLoading": "Memuat audio...",
+    "statusAdUnlock": "🎬 Tonton Iklan",
+    "adUnlockHint": "Gratis setelah iklan singkat (atau langsung dengan PRO)",
+    "badge2": "🏆 Dongeng",
+    "storyTitle2": "Para Peri dan Pembuat Sepatu",
+    "storyFull2": [
+      "Dahulu kala, ada seorang pembuat sepatu miskin yang bekerja sangat keras, namun tetap tidak dapat menghasilkan cukup uang untuk hidup. Akhirnya, tidak ada lagi yang tersisa di tokonya selain kulit yang hanya cukup untuk membuat satu pasang sepatu saja.",
+      "Pada malam hari, ia memotong kulit itu agar bisa menjahit sepatunya keesokan pagi. Lalu ia berdoa dan pergi tidur dengan tenang.",
+      "Pagi-pagi sekali keesokan harinya, pembuat sepatu itu pergi ke meja kerjanya—dan hampir tak percaya melihat apa yang ada di sana! Sepasang sepatu berdiri rapi, sudah selesai sepenuhnya. Tak satu jahitan pun melenceng; sepatu itu benar-benar mahakarya.",
+      "Tak lama kemudian, seorang pelanggan masuk ke toko. Ia sangat menyukai sepatu itu hingga membayar lebih dari harga biasanya. Dengan uang itu, pembuat sepatu mampu membeli kulit untuk dua pasang sepatu.",
+      "Malam itu ia memotong kulit lagi dan tidur. Di pagi hari, dua pasang sepatu indah telah menanti di atas mejanya! Sepatu itu cepat terjual, dan dengan uangnya ia membeli kulit untuk empat pasang.",
+      "Hal ini berlangsung berminggu-minggu. Apa pun yang dipotong pembuat sepatu di malam hari sudah terjahit rapi menjadi sepatu menawan saat pagi tiba. Tak lama kemudian, pembuat sepatu dan istrinya tidak lagi miskin.",
+      "Pada suatu malam bersalju tepat sebelum Natal, pembuat sepatu berkata kepada istrinya, \"Bagaimana kalau malam ini kita begadang untuk melihat siapa yang telah membantu kita dengan begitu baik hati?\"",
+      "Istrinya menganggap itu ide yang bagus. Ia menyalakan lilin, lalu mereka bersembunyi di balik mantel-mantel yang tergantung di sudut ruangan.",
+      "Tengah malam, pintu terbuka pelan dan masuklah dua peri mungil yang ceria. Mereka sama sekali tidak mengenakan pakaian—hanya celemek kecil yang compang-camping—dan tubuh mereka menggigil kedinginan.",
+      "Mereka melompat ke meja kerja, mengambil potongan kulit, lalu mulai menusuk, menjahit, dan memalu dengan jari-jari mungil mereka begitu cepat hingga pembuat sepatu nyaris tak bisa mengikuti gerakannya. Sebelum fajar menyingsing, semua sepatu selesai, dan kedua peri kecil itu berlari pergi ke dalam malam.",
+      "Keesokan paginya sang istri berkata, \"Para peri kecil telah membuat kita kaya, dan kita harus menunjukkan rasa terima kasih. Mereka berlarian di udara dingin tanpa pakaian! Aku akan membuatkan kemeja kecil, mantel, celana, dan kaus kaki hangat untuk mereka, dan kamu bisa membuatkan masing-masing sepasang sepatu mungil.\"",
+      "Pembuat sepatu setuju dengan gembira. Pada Malam Natal, alih-alih meletakkan kulit di meja kerja, mereka menaruh pakaian baru mungil dan sepatu kecil itu di atas meja, lalu bersembunyi lagi untuk menyaksikan.",
+      "Saat tengah malam, para peri melompat masuk dengan siap bekerja. Ketika melihat pakaian mungil alih-alih kulit, mereka tampak terkejut awalnya, lalu tertawa terbahak-bahak penuh kegembiraan! Mereka segera mengenakan mantel hangat, celana, dan sepatu kecil, menari gembira mengelilingi meja sambil bernyanyi:\n\"Kini kami anak-anak gagah dan menawan,\nMengapa lagi harus jadi tukang sepatu berkepanjangan?\"",
+      "Mereka menari keluar pintu dan tidak pernah kembali lagi. Namun sejak Natal itu dan seterusnya, keberuntungan terus menyertai pembuat sepatu dan istrinya sepanjang sisa hidup mereka."
+    ]
   },
   "vi": {
     "btnShowTranslation": "Hiện bản dịch",
@@ -16303,7 +16873,6 @@ export const STORY_TRANSLATIONS = {
       "— Ở đằng kia, cạnh gương.",
       "— Áo vừa lắm. Giá bao nhiêu?",
       "— Hai mươi lăm.",
-
       "— Tôi lấy chiếc này."
     ],
     "badge250": "🏆 Cột mốc: 250 từ",
@@ -16706,7 +17275,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Chỉ có trong PRO",
     "proStoryHint": "Truyện cổ tích độc quyền dành cho thành viên PRO",
     "audioNarrator": "Nghe",
-    "audioLoading": "Đang tải âm thanh..."
+    "audioLoading": "Đang tải âm thanh...",
+    "statusAdUnlock": "🎬 Xem quảng cáo",
+    "adUnlockHint": "Miễn phí sau quảng cáo ngắn (hoặc mở ngay với PRO)",
+    "badge2": "🏆 Truyện cổ tích",
+    "storyTitle2": "Những chú yêu tinh và người thợ đóng giày",
+    "storyFull2": [
+      "Ngày xửa ngày xưa, có một người thợ đóng giày nghèo làm việc rất chăm chỉ, nhưng vẫn không kiếm đủ tiền để sống. Cuối cùng, trong cửa hàng của ông chẳng còn gì ngoài một mảnh da chỉ đủ làm đúng một đôi giày.",
+      "Vào buổi tối, ông cắt sẵn mảnh da để sáng hôm sau có thể khâu giày. Sau đó ông cầu nguyện rồi đi ngủ bình yên.",
+      "Sáng sớm hôm sau, người thợ bước đến bàn làm việc—và gần như không tin nổi vào mắt mình! Đôi giày nằm đó, đã hoàn thiện hoàn toàn. Không một đường kim mũi chỉ nào bị lệch; đó thực sự là một kiệt tác.",
+      "Chẳng bao lâu sau, một vị khách bước vào cửa hàng. Ông ta thích đôi giày đến mức trả cao hơn hẳn giá thường ngày. Với số tiền đó, người thợ đóng giày đã mua đủ da để làm hai đôi giày.",
+      "Tối hôm ấy, ông lại cắt da ra rồi đi ngủ. Đến sáng, hai đôi giày tuyệt đẹp đã nằm chờ trên bàn! Chúng nhanh chóng được bán hết, và bằng số tiền thu về, ông mua da làm bốn đôi.",
+      "Chuyện đó cứ tiếp diễn nhiều tuần liền. Bất cứ thứ gì người thợ cắt vào buổi tối đều được khâu tỉ mỉ thành những đôi giày tuyệt vời vào sáng hôm sau. Chẳng bao lâu, hai vợ chồng người thợ không còn nghèo khó nữa.",
+      "Vào một buổi tối tuyết rơi ngay trước Giáng sinh, người thợ nói với vợ: \"Sẽ ra sao nếu tối nay chúng ta thức để xem ai đã tốt bụng giúp đỡ mình như vậy?\"",
+      "Người vợ thấy đó là một ý hay tuyệt vời. Bà thắp một ngọn nến, rồi cả hai trốn sau những chiếc áo khoác treo ở góc phòng.",
+      "Đúng nửa đêm, cánh cửa khẽ mở ra và hai chú yêu tinh tí hon, vui vẻ bước vào. Trên người chúng chẳng mặc quần áo gì—chỉ có những chiếc tạp dề nhỏ rách rưới—và chúng đang run lên vì lạnh.",
+      "Chúng nhảy lên bàn làm việc, cầm lấy những miếng da đã cắt và bắt đầu dùi, khâu và đóng búa bằng đôi ngón tay bé xíu nhanh đến nỗi người thợ hầu như không theo kịp mắt nhìn. Trước lúc bình minh, tất cả giày đều xong xuôi, và hai chú yêu tinh nhỏ chạy biến vào màn đêm.",
+      "Sáng hôm sau người vợ nói: \"Các chú yêu tinh nhỏ đã giúp chúng ta giàu có, và ta phải bày tỏ lòng biết ơn. Chúng chạy ngoài trời giá rét mà chẳng có gì mặc! Em sẽ may cho chúng những chiếc áo sơ mi nhỏ, áo khoác, quần dài và tất ấm, còn anh hãy đóng cho mỗi chú một đôi giày tí hon.\"",
+      "Người thợ vui vẻ đồng ý. Vào đêm Giáng sinh, thay vì đặt da lên bàn làm việc, họ bày bộ quần áo mới tí hon và những đôi giày nhỏ lên bàn rồi lại trốn đi xem.",
+      "Nửa đêm, hai chú yêu tinh nhảy chân sáo vào, sẵn sàng làm việc. Khi nhìn thấy quần áo tí hon thay vì da thuộc, thoạt đầu chúng ngạc nhiên rồi bật cười vang vì niềm vui sướng thuần khiết! Chúng nhanh chóng mặc áo khoác ấm, quần dài và đi giày nhỏ, nhảy múa tưng bừng quanh bàn và hát:\n\"Giờ đây chúng ta bảnh bao đẹp đẽ biết bao,\nViệc gì phải làm thợ đóng giày nữa nào?\"",
+      "Chúng vừa nhảy múa vừa bước ra khỏi cửa và không bao giờ quay lại nữa. Nhưng kể từ Giáng sinh ấy trở đi, may mắn luôn ở bên người thợ đóng giày và vợ ông suốt phần đời còn lại."
+    ]
   },
   "th": {
     "btnShowTranslation": "แสดงคำแปล",
@@ -16842,7 +17431,6 @@ export const STORY_TRANSLATIONS = {
       "— อยู่ตรงนั้น ข้างกระจกค่ะ",
       "— ใส่พอดีเลย ราคาเท่าไหร่คะ?",
       "— ยี่สิบห้าค่ะ",
-
       "— ฉันเอาตัวนี้ค่ะ"
     ],
     "badge250": "🏆 ก้าวสำคัญ: 250 คำ",
@@ -17245,7 +17833,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "เฉพาะ PRO เท่านั้น",
     "proStoryHint": "นิทานพิเศษสำหรับสมาชิก PRO",
     "audioNarrator": "ฟัง",
-    "audioLoading": "กำลังโหลดเสียง..."
+    "audioLoading": "กำลังโหลดเสียง...",
+    "statusAdUnlock": "🎬 ดูโฆษณา",
+    "adUnlockHint": "ฟรีหลังดูโฆษณาสั้นๆ (หรือเปิดทันทีด้วย PRO)",
+    "badge2": "🏆 นิทาน",
+    "storyTitle2": "เอลฟ์น้อยกับช่างทำรองเท้า",
+    "storyFull2": [
+      "กาลครั้งหนึ่งนานมาแล้ว มีช่างทำรองเท้าผู้ยากจนคนหนึ่งที่ทำงานหนักมาก แต่ก็ยังไม่สามารถหาเงินได้มากพอสำหรับใช้ชีวิต ในที่สุด เขาก็ไม่เหลืออะไรในร้านเลยนอกจากหนังที่พอทำรองเท้าได้เพียงคู่เดียวเท่านั้น",
+      "ในตอนเย็น เขาตัดหนังเตรียมไว้เพื่อจะได้เย็บรองเท้าในเช้าวันรุ่งขึ้น จากนั้นเขาก็สวดมนต์และเข้านอนอย่างสงบ",
+      "เช้าตรู่วันถัดมา ช่างทำรองเท้าเดินไปที่โต๊ะทำงาน—และแทบไม่เชื่อสายตาตัวเอง! รองเท้าคู่นั้นวางอยู่ตรงนั้น เสร็จสมบูรณ์เรียบร้อย ไม่มีแม้แต่ฝีเข็มเดียวที่ผิดเพี้ยน มันคือผลงานชิ้นเอกอย่างแท้จริง",
+      "ไม่นานนัก ลูกค้าคนหนึ่งเดินเข้ามาในร้าน เขาชอบรองเท้าคู่นั้นมากจนยอมจ่ายเงินมากกว่าราคาปกติ ด้วยเงินก้อนนั้น ช่างทำรองเท้าจึงสามารถซื้อหนังมาทำรองเท้าได้สองคู่",
+      "เย็นวันนั้นเขาตัดหนังไว้อีกครั้งแล้วเข้านอน พอเช้าขึ้น รองเท้าแสนสวยสองคู่ก็รออยู่บนโต๊ะแล้ว! รองเท้าขายหมดอย่างรวดเร็ว และด้วยเงินที่ได้ เขาก็ซื้อหนังมาทำได้สี่คู่",
+      "เป็นเช่นนี้ต่อเนื่องกันหลายสัปดาห์ ไม่ว่าช่างทำรองเท้าจะตัดอะไรทิ้งไว้ในตอนเย็น พอถึงเช้าก็จะถูกเย็บอย่างประณีตเป็นรองเท้าแสนวิเศษ ไม่ช้า ช่างทำรองเท้าและภรรยาก็ไม่ยากจนอีกต่อไป",
+      "ในคืนหิมะตกก่อนวันคริสต์มาสไม่นาน ช่างทำรองเท้าพูดกับภรรยาว่า \"คืนนี้เราลองอยู่ดึกกันดูไหม เพื่อจะได้เห็นว่าใครกันที่คอยช่วยเหลือเราอย่างใจดีเช่นนี้?\"",
+      "ภรรยาของเขาคิดว่าเป็นความคิดที่ยอดเยี่ยม เธอจุดเทียนเล่มหนึ่ง แล้วทั้งคู่ก็ไปซ่อนตัวอยู่หลังเสื้อโค้ตที่แขวนไว้มุมห้อง",
+      "ตอนเที่ยงคืน ประตูค่อยๆ เปิดออก และเอลฟ์ตัวจิ๋วแสนร่าเริงสองตนก็เดินเข้ามา พวกมันไม่มีเสื้อผ้าสวมใส่เลย—มีเพียงผ้ากันเปื้อนผืนเล็กขาดๆ—และกำลังตัวสั่นเพราะความหนาวเย็น",
+      "พวกมันกระโดดขึ้นไปบนโต๊ะทำงาน หยิบหนังที่ตัดไว้ แล้วเริ่มแทง เย็บ และตอกค้อนด้วยนิ้วมือเล็กจิ๋วอย่างรวดเร็วจนช่างทำรองเท้าแทบมองตามการเคลื่อนไหวไม่ทัน ก่อนรุ่งสาง รองเท้าทุกคู่ก็เสร็จสมบูรณ์ แล้วเอลฟ์น้อยทั้งสองก็วิ่งหายไปในความมืด",
+      "เช้าวันรุ่งขึ้น ภรรยาพูดว่า \"เอลฟ์น้อยทำให้เราร่ำรวย และเราต้องแสดงความขอบคุณ พวกมันวิ่งออกไปกลางความหนาวโดยไม่มีอะไรสวมใส่เลย! ฉันจะตัดเสื้อเชิ้ตตัวเล็ก เสื้อโค้ต กางเกง และถุงเท้าอุ่นๆ ให้พวกมัน ส่วนคุณก็ทำรองเท้าคู่จิ๋วให้พวกมันคนละคู่สิ\"",
+      "ช่างทำรองเท้าตกลงอย่างยินดี ในคืนคริสต์มาสอีฟ แทนที่จะวางหนังไว้บนโต๊ะทำงาน พวกเขาวางเสื้อผ้าใหม่ตัวจิ๋วและรองเท้าคู่เล็กๆ ไว้บนโต๊ะ แล้วแอบซ่อนตัวดูอีกครั้ง",
+      "ตอนเที่ยงคืน เอลฟ์ทั้งสองกระโดดโลดเต้นเข้ามาพร้อมทำงาน เมื่อเห็นเสื้อผ้าตัวจิ๋วแทนที่จะเป็นหนัง ตอนแรกพวกมันดูประหลาดใจ จากนั้นก็หัวเราะออกมาด้วยความปิติยินดีอย่างแท้จริง! พวกมันรีบสวมเสื้อโค้ตอุ่นๆ กางเกง และรองเท้าคู่จิ๋ว เต้นรำอย่างมีความสุขรอบโต๊ะทำงานพร้อมร้องเพลงว่า:\n\"บัดนี้พวกเราเป็นเด็กหนุ่มหล่อเหลาน่าชม,\nใยต้องทนเป็นช่างซ่อมรองเท้าอีกเล่าหนอ?\"",
+      "พวกมันเต้นรำออกไปทางประตูและไม่เคยกลับมาอีกเลย กระนั้น นับตั้งแต่คริสต์มาสครั้งนั้นเป็นต้นมา โชคดีก็อยู่คู่กับช่างทำรองเท้าและภรรยาไปตลอดชีวิต"
+    ]
   },
   "ko": {
     "btnShowTranslation": "번역 보기",
@@ -17381,7 +17989,6 @@ export const STORY_TRANSLATIONS = {
       "— 저쪽 거울 옆에 있어요.",
       "— 잘 맞네요. 얼마인가요?",
       "— 25입니다.",
-
       "— 이걸로 할게요."
     ],
     "badge250": "🏆 이정표: 250단어",
@@ -17784,7 +18391,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "PRO 전용",
     "proStoryHint": "PRO 회원을 위한 독점 동화",
     "audioNarrator": "듣기",
-    "audioLoading": "오디오 로딩 중..."
+    "audioLoading": "오디오 로딩 중...",
+    "statusAdUnlock": "🎬 광고 보고 열기",
+    "adUnlockHint": "짧은 광고 시청 후 무료 (또는 PRO로 즉시 열기)",
+    "badge2": "🏆 동화",
+    "storyTitle2": "요정과 구두장이",
+    "storyFull2": [
+      "옛날 옛적에 아주 열심히 일했지만 여전히 먹고살 만큼의 돈을 벌지 못하는 가난한 구두장이가 살았습니다. 마침내 그의 가게에는 딱 한 켤레의 구두만 만들 수 있는 가죽 외에는 아무것도 남지 않았습니다.",
+      "저녁에 그는 다음 날 아침 구두를 꿰맬 수 있도록 가죽을 재단해 두었습니다. 그런 다음 기도를 올리고 편안히 잠자리에 들었습니다.",
+      "다음 날 이른 아침, 구두장이는 작업대 앞에 갔다가 두 눈을 의심했습니다! 거기에는 구두 한 켤레가 완벽하게 완성되어 놓여 있었습니다. 단 한 땀도 어긋나지 않은 진정한 걸작이었습니다.",
+      "얼마 지나지 않아 손님 한 명이 가게에 들어왔습니다. 그는 구두가 너무 마음에 들어 평소 가격보다 더 많은 돈을 지불했습니다. 그 돈으로 구두장이는 두 켤레를 만들 가죽을 살 수 있었습니다.",
+      "그날 저녁에도 그는 다시 가죽을 잘라 두고 잠자리에 들었습니다. 아침이 되자 멋진 구두 두 켤레가 테이블 위에서 기다리고 있었습니다! 구두는 금세 팔렸고, 그 돈으로 그는 네 켤레 분량의 가죽을 샀습니다.",
+      "이런 일이 몇 주 동안 계속되었습니다. 구두장이가 저녁에 무엇을 재단해 두든 아침이면 훌륭한 구두로 말끔하게 완성되어 있었습니다. 머지않아 구두장이와 그의 아내는 더 이상 가난하지 않았습니다.",
+      "크리스마스 바로 전 눈 내리는 어느 저녁, 구두장이가 아내에게 말했습니다. \"오늘 밤엔 우리가 자지 않고 누가 이렇게 친절하게 도와주는지 지켜보는 게 어떨까요?\"",
+      "아내는 정말 멋진 생각이라고 여겼습니다. 그녀는 촛불을 켰고, 두 사람은 방 구석에 걸린 코트 뒤에 숨었습니다.",
+      "자정이 되자 문이 조용히 열리고 자그맣고 명랑한 요정 둘이 들어왔습니다. 그들은 옷을 전혀 입지 않고 낡은 작은 앞치마만 두른 채 추위에 떨고 있었습니다.",
+      "요정들은 작업대 위로 뛰어올라 재단된 가죽을 집어 들고, 구두장이가 그 움직임을 겨우 따라갈 수 있을 만큼 빠른 손놀림으로 바늘질하고 꿰매며 망치질을 시작했습니다. 동트기 전에 모든 구두가 완성되었고, 두 작은 요정은 밤 속으로 달려 나갔습니다.",
+      "다음 날 아침 아내가 말했습니다. \"작은 요정들이 우리를 부자로 만들어 주었으니 고마움을 표해야 해요. 아무것도 입지 못한 채 추위 속을 뛰어다니고 있잖아요! 내가 작은 셔츠와 코트, 바지, 따뜻한 양말을 만들어 줄 테니 당신은 작은 구두를 한 켤레씩 만들어 주세요.\"",
+      "구두장이는 기쁘게 동의했습니다. 크리스마스 이브에 그들은 작업대에 가죽을 놓는 대신 작고 새 옷과 작은 구두를 테이블 위에 놓아두고 다시 숨어서 지켜보았습니다.",
+      "자정이 되자 요정들이 일할 준비를 하고 깡충깡충 뛰어 들어왔습니다. 가죽 대신 작은 옷들을 보고 처음에는 깜짝 놀라더니, 곧 순수한 기쁨의 웃음을 터뜨렸습니다! 요정들은 얼른 따뜻한 코트와 바지, 작은 구두를 신더니 작업대 주위를 즐겁게 춤추며 노래했습니다.\n\"이제 우리는 보기에도 어엿한 멋쟁이 도련님,\n어찌하여 구두장이 노릇을 더 할 필요가 있으리?\"",
+      "그들은 춤추며 문 밖으로 나가더니 다시는 돌아오지 않았습니다. 하지만 그 크리스마스 이후로 구두장이와 그의 아내에게는 평생 행운이 함께했습니다."
+    ]
   },
   "ja": {
     "btnShowTranslation": "翻訳を表示",
@@ -17920,7 +18547,6 @@ export const STORY_TRANSLATIONS = {
       "— あちらの鏡の隣です。",
       "— サイズがぴったりです。いくらですか？",
       "— 25です。",
-
       "— これを買います。"
     ],
     "badge250": "🏆 マイルストーン：250単語",
@@ -18323,7 +18949,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "PRO限定",
     "proStoryHint": "PRO会員限定のおとぎ話",
     "audioNarrator": "聴く",
-    "audioLoading": "音声を読み込み中..."
+    "audioLoading": "音声を読み込み中...",
+    "statusAdUnlock": "🎬 広告を見て解放",
+    "adUnlockHint": "短い広告の視聴で無料（PROなら今すぐ）",
+    "badge2": "🏆 童話",
+    "storyTitle2": "小人と靴屋",
+    "storyFull2": [
+      "むかしむかし、一生懸命働いているのに、どうしても暮らしに足りるだけのお金を稼げない貧しい靴屋がいました。とうとう店には、たった一足の靴を作るだけの革しか残らなくなってしまいました。",
+      "夕方、彼は翌朝に靴を縫えるようにと革を裁ちました。それからお祈りをして、安らかに眠りにつきました。",
+      "翌朝早く、靴屋が作業台へ行ってみると――自分の目が信じられませんでした！そこには一足の靴がすっかり仕上がって置いてあったのです。ひと針の狂いもない、まさに傑作でした。",
+      "まもなく、ひとりのお客が店に入って来ました。そのお客は靴がとても気に入り、いつもの値段よりも多くお金を払ってくれました。そのお金で、靴屋は二足分の革を買うことができました。",
+      "その夜も彼は革を裁って寝床につきました。すると朝には、美しい靴が二足もテーブルの上で待っていたのです！靴はすぐに売れ、そのお金で彼は四足分の革を買いました。",
+      "こんなことが何週間も続きました。靴屋が夜に裁っておいたものは何でも、朝までには見事な靴にきちんと縫い上げられているのです。やがて靴屋と妻は、もう貧しくなくなりました。",
+      "クリスマス直前の雪の降るある晩、靴屋は妻に言いました。「今夜は眠らずに起きていて、いったい誰がこんなに親切に助けてくれているのか見てみるのはどうだろう？」",
+      "妻は素晴らしい考えだと思いました。彼女はろうそくに火を灯し、二人は部屋の隅に掛かっていたコートの陰に隠れました。",
+      "真夜中になると、戸がそっと開き、陽気でちっちゃな二人の小人が入ってきました。小人たちは服をまったく着ておらず――ぼろぼろの小さなエプロンだけで――寒さに震えていました。",
+      "二人は作業台に飛び乗ると、裁断された革を手に取り、靴屋が目でも追えないほどの速さで小さな指先を使って穴をあけ、縫い、金づちを打ち始めました。夜明け前にすべての靴ができあがり、二人の小さな小人は夜の闇へと走り去りました。",
+      "翌朝、妻は言いました。「あの小さな小人たちのおかげで私たちは裕福になれました。感謝の気持ちを示さなければなりません。あの子たちは何も着ずに寒い中を駆け回っているのです！私が小さなシャツと上着、ズボン、暖かい靴下を作ってあげますから、あなたはそれぞれに小さな靴を一足ずつ作ってあげてください。」",
+      "靴屋は喜んで賛成しました。クリスマスイブの晩、二人は作業台に革を並べる代わりに、新しい小さな服とちっちゃな靴をテーブルに置き、また隠れて見守りました。",
+      "真夜中に、小人たちは仕事をする気満々でスキップしながら入ってきました。革の代わりに小さな服が置いてあるのを見ると、最初は驚いた様子を見せ、それから心からの喜びで笑い声を上げました！すぐに暖かい上着とズボンと小さな靴を身につけ、作業台の周りを楽しく踊りながら歌いました。\n「いまやぼくらは立派でおしゃれな男の子、\nどうしてこのうえ靴屋でいる必要があるだろう？」",
+      "小人たちは踊りながら戸口を出て行き、二度と戻ってくることはありませんでした。けれどもそのクリスマス以来、幸運は靴屋と妻の生涯ずっと寄り添い続けました。"
+    ]
   },
   "zh": {
     "btnShowTranslation": "显示翻译",
@@ -18459,7 +19105,6 @@ export const STORY_TRANSLATIONS = {
       "— 在那边，镜子旁边。",
       "— 很合身。多少钱？",
       "— 二十五。",
-
       "— 我买了。"
     ],
     "badge250": "🏆 里程碑：250个单词",
@@ -18862,7 +19507,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "PRO 专属",
     "proStoryHint": "PRO 会员专属童话",
     "audioNarrator": "收听",
-    "audioLoading": "正在加载音频..."
+    "audioLoading": "正在加载音频...",
+    "statusAdUnlock": "🎬 观看广告解锁",
+    "adUnlockHint": "观看简短广告即可免费阅读（或使用 PRO 立即解锁）",
+    "badge2": "🏆 童话",
+    "storyTitle2": "小精灵与老鞋匠",
+    "storyFull2": [
+      "从前有一个穷鞋匠，他工作非常勤劳，却依然挣不到足够维持生活的钱。最后，他的店里什么也不剩了，只留下一块只够做一双鞋的皮革。",
+      "晚上，他把皮革裁剪好，好在第二天一早缝制鞋子。接着他做了祷告，平静地睡去了。",
+      "第二天一大早，鞋匠走到工作台前——简直不敢相信自己的眼睛！那双鞋已经完全做好，静静地摆在那里。没有一针缝错，真是一件杰作。",
+      "不久后，一位顾客走进店里。他非常喜欢这双鞋，于是付了比平常更高的价钱。用这笔钱，鞋匠买到了足够做两双鞋的皮革。",
+      "那天晚上，他又裁好皮革上床睡觉。清晨时，两双漂亮的鞋子已经在桌子上等着他了！鞋子很快卖了出去，他又用这笔钱买了四双鞋的皮革。",
+      "就这样持续了好几个星期。无论鞋匠晚上裁好什么皮革，到了早晨都已整整齐齐地缝成了精美的鞋子。很快，鞋匠和妻子不再贫穷了。",
+      "圣诞节前的一个雪夜，鞋匠对妻子说：“今晚我们熬夜守着，看看是谁这么好心一直在帮助我们，怎么样？”",
+      "妻子觉得这是个极好的主意。她点亮一根蜡烛，两人躲在屋角挂着的外套后面。",
+      "半夜时分，门轻轻开了，走进来两个快乐的小小精灵。他们身上什么衣服也没有穿——只有一条破旧的小围裙——冷得直发抖。",
+      "他们跳上工作台，拿起裁好的皮革，用小巧的手指飞快地扎孔、缝线、敲锤子，快得鞋匠几乎看不过来。天亮前，所有的鞋子都做好了，两个小精灵跑进了夜色中。",
+      "第二天早上，妻子说：“小精灵们让我们富裕起来，我们必须表达谢意。他们光着身子在寒风里跑来跑去！我来给他们缝小衬衫、外套、裤子和暖和的袜子，你可以给他们每人做一双迷你小鞋。”",
+      "鞋匠欣然同意。平安夜那天，他们没有在工作台上放皮革，而是把小小的新衣服和小鞋摆在桌上，然后又躲起来观看。",
+      "午夜时分，小精灵们蹦蹦跳跳地跑进来准备干活。当他们看见的不是皮革而是小衣服时，先是一脸惊讶，随后发出由衷喜悦的欢笑声！他们赶忙穿上暖和的外套、裤子和小鞋子，围绕工作台快乐地跳起舞，唱道：\n“如今我们是帅气体面的好少年，\n何必再辛辛苦苦当鞋匠？”",
+      "他们跳着舞走出门去，再也没有回来过。然而从那个圣诞节起，好运一直伴随着鞋匠和他的妻子，直到他们终老。"
+    ]
   },
   "kk": {
     "btnShowTranslation": "Аудармасын көрсету",
@@ -18998,7 +19663,6 @@ export const STORY_TRANSLATIONS = {
       "— Ана жақта, айнаның жанында.",
       "— Жақсы жарасып тұр. Қанша тұрады?",
       "— Жиырма бес.",
-
       "— Осыны аламын."
     ],
     "badge250": "🏆 Меже: 250 сөз",
@@ -19401,7 +20065,27 @@ export const STORY_TRANSLATIONS = {
     "statusLockedPro": "Тек PRO нұсқасында",
     "proStoryHint": "PRO жазылушыларына арналған эксклюзивті ертегі",
     "audioNarrator": "Тыңдау",
-    "audioLoading": "Аудио жүктелуде..."
+    "audioLoading": "Аудио жүктелуде...",
+    "statusAdUnlock": "🎬 Жарнама көріп ашу",
+    "adUnlockHint": "Қысқа жарнамадан кейін тегін (немесе PRO арқылы бірден)",
+    "badge2": "🏆 Ертегі",
+    "storyTitle2": "Эльфтер мен етікші",
+    "storyFull2": [
+      "Ертеде өте еңбекқор, бірақ бәрібір күн көруге жетерлік ақша таба алмайтын кедей етікші өмір сүріпті. Ақырында оның шеберханасында тек бір-ақ жұп аяқ киім тігуге жететін былғарыдан басқа ештеңе қалмапты.",
+      "Кешке ол ертеңгі таңда аяқ киім тігу үшін былғарыны пішіп қойды. Содан соң дұға оқып, тыныш ұйқыға жатты.",
+      "Келесі күні таңертең ерте етікші шеберлік үстеліне келді — сөйтіп өз көзіне өзі сене алмай қалды! Үстелде аяқ киім толық тігіліп дайын тұр. Бірде-бір тігісі қисық емес — нағыз шедевр еді.",
+      "Көп ұзамай дүкенге бір сатып алушы кірді. Оған аяқ киімнің ұнағаны сонша, ол әдеттегі бағадан артық төледі. Сол ақшаға етікші екі жұп аяқ киімге жететін былғары сатып алды.",
+      "Сол кеште ол тағы да былғарыны пішіп, жатып қалды. Таңертең үстелде оны екі жұп әдемі аяқ киім күтіп тұрды! Олар тез сатылып, түскен ақшаға төрт жұптық былғары алды.",
+      "Бұл апталап жалғасты. Етікші кешке не пішсе де, таңға дейін керемет аяқ киім болып ұқыпты тігіліп қалатын. Көп кешікпей етікші мен оның әйелі кедейліктен құтылды.",
+      "Рождество қарсаңындағы қарлы кештердің бірінде етікші әйеліне: «Бүгін түнде ұйықтамай, бізге осынша мейіріммен кім көмектесіп жүргенін көрсек қалай болады?» — деді.",
+      "Әйелі бұл тамаша ой екенін айтты. Ол шам жақты да, екеуі бөлменің бұрышында ілулі тұрған пальтолардың артына жасырынды.",
+      "Түн ортасында есік ақырын ашылып, ішке титтей, көңілді екі эльф кірді. Үстерінде ешқандай киім жоқ — тек жыртық кішкентай алжапқыштары ғана бар — суықтан дірдектеп тұр еді.",
+      "Олар үстелге секіріп шығып, пішілген былғарыны алды да, кіп-кішкентай саусақтарымен тесіп, тігіп, балғамен соға бастады; етікші олардың қимылына көз ілестіре алмай қалды. Таң атқанша барлық аяқ киім дайын болып, екі кішкентай эльф түн қараңғылығына жүгіре жөнелді.",
+      "Келесі таңертең әйелі: «Кішкентай эльфтер бізді байытты, сондықтан біз алғысымызды білдіруіміз керек. Олар аязда үстіне киері жоқ жалаңаш жүгіріп жүр! Мен оларға кішкентай жейде, бешпент, шалбар және жылы шұлық тігіп берейін, ал сен әрқайсысына титтей аяқ киім жаса», — деді.",
+      "Етікші қуана келісті. Рождество қарсаңында олар үстелге былғары қоюдың орнына жаңа кішкентай киімдер мен титтей бәтеңкелерді қойып, тағы да бақылауға жасырынды.",
+      "Түн ортасында эльфтер жұмысқа дайындалып секеңдеп кірді. Былғарының орнына кішкентай киімдерді көргенде, әуелі таңырқап қалды, ал сосын шын қуаныштан сықылықтап күліп жіберді! Олар тез арада жылы бешпент, шалбар және бәтеңкелерін киіп, үстелді айнала шаттана билеп ән салды:\n«Енді біз сәнді, сымбатты жігіт болдық,\nЕтікшілікпен енді неге шұғылдана бермекпіз?»",
+      "Олар билеген күйі есіктен шығып кетіп, содан қайтып оралмады. Бірақ сол Рождестводан бастап етікші мен оның әйеліне бақ-дәулет өмірлерінің соңына дейін серік болды."
+    ]
   }
 };
 

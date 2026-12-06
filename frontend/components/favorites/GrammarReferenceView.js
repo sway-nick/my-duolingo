@@ -7,6 +7,7 @@ import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
 import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=428.0';
 import { navigateWithReturn } from '../../services/navigationStack.js?v=428.0';
 import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=428.0';
+import { getUserProgress, isWordMastered } from '../../services/api.js?v=428.0';
 import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=428.0';
 
 const STORAGE_KEY_DONE = 'myduo_grammar_ref_done';
@@ -1939,6 +1940,21 @@ export function renderGrammarReferenceView(kind, containerSelector = '#app-conte
   let activeGroup = initialGroup && initialGroup !== 'all' ? initialGroup : '';
   const doneSet = loadGrammarRefDoneSet();
   const groupTests = new Map();
+  let userProgress = {};
+
+  function getGroupItemProgress(gId, items = []) {
+    const target = Array.isArray(items) ? items.length : 0;
+    let rawMastered = 0;
+    for (let i = 0; i < target; i++) {
+      const gid = `gref_${normalizedKind}_${gId}_${i}`;
+      if (isWordMastered(userProgress[gid])) rawMastered++;
+    }
+    const doneKey = `${normalizedKind}:${gId}`;
+    const isMarkedDone = doneSet.has(doneKey);
+    const isDone = isMarkedDone || (target > 0 && rawMastered >= target);
+    const current = isMarkedDone ? target : Math.min(rawMastered, target);
+    return { current, target, isDone };
+  }
 
   if (typeof window !== 'undefined' && window.trackScreen) {
     window.trackScreen(`grammar_ref_${normalizedKind}`, 'GrammarReferenceView');
@@ -1966,6 +1982,7 @@ export function renderGrammarReferenceView(kind, containerSelector = '#app-conte
     return (items || []).map((it, i) => {
       const cleanWord = cleanPracticeWord(it.word);
       const locTr = pickLocale(it.tr, normLang, 'en') || cleanWord;
+      const locNote = it.note ? pickLocale(it.note, normLang, 'en') : '';
       return {
         id: `gref_${normalizedKind}_${groupId}_${i}`,
         word: cleanWord,
@@ -1976,7 +1993,7 @@ export function renderGrammarReferenceView(kind, containerSelector = '#app-conte
           ru: it.tr?.ru || locTr,
           en: it.tr?.en || cleanWord,
         },
-        notes: it.customNote || groupTitle,
+        notes: locNote || it.customNote || groupTitle,
         example: it.example || '',
       };
     });
@@ -2249,9 +2266,8 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
     `;
   }
 
-  function renderMatrixCard() {
-    const doneKey = 'pronouns:matrix';
-    const isDone = doneSet.has(doneKey);
+  function renderMatrixCard(matrixItems = []) {
+    const { current, target, isDone } = getGroupItemProgress('matrix', matrixItems);
     const hdr = PRONOUNS_MATRIX.headers;
     const cols = ['subject', 'object', 'possessiveDep', 'possessiveAbs', 'reflexive'];
 
@@ -2291,7 +2307,13 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
             </div>
           </div>
           <div class="gref-card-actions">
-            ${isDone ? `<span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span>` : ''}
+            ${
+              isDone
+                ? `<span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span>`
+                : target > 0
+                  ? `<span class="gref-progress-pill" dir="ltr">${current} / ${target}</span>`
+                  : ''
+            }
           </div>
         </div>
         ${renderStandardGroupActions('matrix')}
@@ -2313,8 +2335,7 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
 
   function renderGroupCard(groupObj, sectionId = null) {
     const gId = groupObj.id;
-    const doneKey = `${normalizedKind}:${gId}`;
-    const isDone = doneSet.has(doneKey);
+    const { current, target, isDone } = getGroupItemProgress(gId, groupObj.items);
     const title = pickLocale(groupObj.title, normLang, 'en');
     const desc = pickLocale(groupObj.desc, normLang, 'en');
     const cefr = groupObj.cefr || 'A1';
@@ -2364,7 +2385,13 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
             ${desc ? `<p class="gref-card-desc">${escapeHtml(desc)}</p>` : ''}
           </div>
           <div class="gref-card-actions">
-            ${isDone ? `<span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span>` : ''}
+            ${
+              isDone
+                ? `<span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span>`
+                : target > 0
+                  ? `<span class="gref-progress-pill" dir="ltr">${current} / ${target}</span>`
+                  : ''
+            }
           </div>
         </div>
         ${renderStandardGroupActions(gId)}
@@ -2503,13 +2530,21 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
   }
 
   function render() {
+    try {
+      userProgress = getUserProgress() || {};
+    } catch (_) {
+      userProgress = {};
+    }
+    const { groupMap, filterList } = getVisibleGroupsAndMap();
     const progressKeys = getAllProgressKeys();
-    const doneCount = progressKeys.filter((k) => doneSet.has(k)).length;
+    const doneCount = progressKeys.filter((k) => {
+      const gId = String(k).split(':')[1];
+      const items = groupMap.get(gId)?.group?.items || [];
+      return getGroupItemProgress(gId, items).isDone;
+    }).length;
     const progressText = String(ui.progressLabel || '{done} / {total}')
       .replace('{done}', String(doneCount))
       .replace('{total}', String(progressKeys.length));
-
-    const { groupMap, filterList } = getVisibleGroupsAndMap();
 
     const sectionTabsHtml =
       normalizedKind === 'conjunctions'
@@ -2531,7 +2566,8 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
       <div class="gref-filters">
         ${filterList
           .map((f) => {
-            const chipDone = doneSet.has(`${normalizedKind}:${f.id}`);
+            const items = groupMap.get(f.id)?.group?.items || [];
+            const chipDone = getGroupItemProgress(f.id, items).isDone;
             return `
               <button type="button" class="gref-filter-chip ${activeGroup === f.id ? 'is-active' : ''} ${chipDone ? 'is-done' : ''}" data-group-filter="${escapeHtml(f.id)}">
                 ${chipDone ? '✅ ' : ''}${escapeHtml(f.label)}
@@ -2550,7 +2586,7 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
 
     const cardsHtml = visibleEntries
       .map((entry) => {
-        if (entry.isMatrix) return renderMatrixCard();
+        if (entry.isMatrix) return renderMatrixCard(entry.group?.items || []);
         return renderGroupCard(entry.group, entry.sectionId);
       })
       .join('');

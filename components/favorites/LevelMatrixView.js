@@ -17,6 +17,7 @@ import {
 } from '../../services/audioService.js?v=428.0';
 import { getInterfaceLanguage } from '../../services/i18n.js?v=428.0';
 import { RTL_LOCALES } from '../../config/locales.js?v=428.0';
+import { setSelectedSmartPathLevel } from '../../services/smartPathService.js?v=428.0';
 import { isProActive } from '../../services/proState.js?v=428.0';
 import { ProService } from '../../services/proService.js?v=428.0';
 import { MICRO_RULES, getLocalizedMicroRule } from './microRulesData.js?v=428.0';
@@ -72,7 +73,7 @@ function getStylesHtml() {
       }
       .lm-topbar {
         display: flex;
-        align-items: center;
+        align-items: stretch;
         justify-content: space-between;
         gap: 10px;
         margin-bottom: 12px;
@@ -86,13 +87,19 @@ function getStylesHtml() {
         font-size: 14px;
         font-weight: 700;
         cursor: pointer;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        white-space: nowrap;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
       }
       .lm-back-btn:active { transform: scale(0.97); }
       .lm-mode-pills {
         display: inline-flex;
+        align-items: stretch;
+        box-sizing: border-box;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 999px;
@@ -108,6 +115,10 @@ function getStylesHtml() {
         padding: 6px 11px;
         border-radius: 999px;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
       }
       .lm-mode-pill.is-active {
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -913,6 +924,7 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
   const {
     onBack = () => {},
     onNavigateLink = null,
+    onOpenSmartPath = null,
     initialLevel = 'A1',
     initialMode = 'matrix',
     restoreExamState = null,
@@ -1012,7 +1024,21 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
       </div>
     `;
 
-    overlay.querySelector('#lm-gate-close-btn')?.addEventListener('click', closeModal);
+    overlay.querySelector('#lm-gate-close-btn')?.addEventListener('click', () => {
+      closeModal();
+      if (isProWarn) {
+        try { setSelectedSmartPathLevel(level); } catch (_) {}
+        if (typeof onOpenSmartPath === 'function') {
+          onOpenSmartPath(level);
+        } else if (typeof window !== 'undefined' && typeof window._openSmartPathForLevel === 'function') {
+          window._openSmartPathForLevel(level);
+        } else if (typeof window !== 'undefined' && typeof window._openSmartPathModal === 'function') {
+          window._openSmartPathModal();
+        } else {
+          window._completeSmartPathStep?.({ delayMs: 0, onlyIfActive: false });
+        }
+      }
+    });
     overlay.querySelector('#lm-gate-yes-btn')?.addEventListener('click', () => {
       closeModal();
       startExamForLevel(level);

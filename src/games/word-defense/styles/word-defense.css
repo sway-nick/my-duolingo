@@ -247,6 +247,11 @@ body.wd-battle-active .safe-area-top-fill {
 .wd-play-btn {
   flex-shrink: 0;
   width: 100%;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 14px 16px;
   border-radius: 16px;
   border: none;
@@ -255,6 +260,7 @@ body.wd-battle-active .safe-area-top-fill {
   color: #ffffff;
   font-size: 16.5px;
   font-weight: 900;
+  line-height: 1.25;
   letter-spacing: 0.4px;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(22, 163, 74, 0.3);
@@ -466,6 +472,12 @@ body.wd-battle-active .safe-area-top-fill {
   box-shadow: 0 8px 20px rgba(217, 119, 6, 0.45);
   cursor: pointer;
   touch-action: manipulation;
+  transition: bottom 0.18s ease, transform 0.12s ease;
+}
+
+.wd-gold-fab.is-above-tray {
+  bottom: calc(max(10px, var(--safe-bottom, env(safe-area-inset-bottom, 0px))) + var(--wd-tray-offset, 142px));
+  z-index: 26;
 }
 
 .wd-gold-fab:active {
@@ -815,4 +827,36 @@ body.wd-battle-active .safe-area-top-fill {
   justify-content: space-between;
   padding: 4px 0;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.wd-result-menu-btn {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: none;
+  border-bottom: 4px solid var(--border-color, #475569);
+  box-shadow: inset 0 0 0 1.5px var(--border-color, rgba(148, 163, 184, 0.35));
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main, #0f172a);
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wd-result-menu-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.wd-secret-map-btn {
+  font-size: 15px;
+  line-height: 1.25;
+  padding: 12px 14px;
 }

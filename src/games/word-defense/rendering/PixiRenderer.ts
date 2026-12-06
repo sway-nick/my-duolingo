@@ -215,6 +215,15 @@ export class PixiRenderer {
         drawHouseBase(this.houseGraphic, baseHp, maxBaseHp);
         this.effects.spawnFloatingText(this.houseGraphic.x, this.houseGraphic.y - 38, '-1 ❤️', '#ef4444');
       }),
+      bus.on('boss:towerStruck', ({ boss, x, y, destroyed }) => {
+        if (boss) {
+          this.effects.spawnBeam(boss.x, boss.y - 8, x, y, 0xf43f5e, 6);
+          this.effects.spawnBeam(boss.x, boss.y - 8, x, y, 0xfef08a, 2.5);
+        }
+        this.effects.spawnExplosion(x, y, destroyed ? 54 : 38, 0xf43f5e);
+        this.effects.spawnExplosion(x, y, destroyed ? 34 : 24, 0xf97316);
+        this.effects.spawnFloatingText(x, y - 24, destroyed ? '💥' : '💥 -1', '#f43f5e');
+      }),
       bus.on('word:correct', ({ goldAwarded }) => {
         this.effects.spawnFloatingText(
           GAME_CONFIG.VIRTUAL_WIDTH * 0.5,

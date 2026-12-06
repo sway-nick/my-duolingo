@@ -187,9 +187,9 @@
             <text x="22" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="14" fill="#FFF" text-anchor="middle">EN</text>
           </svg>
         </div>
-        <div style="font-size: 22px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px; user-select: none; pointer-events: none;">English <span style="color: #ea580c;">Breakfast</span></div>
+        <div class="splash-title" style="font-size: 22px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px; user-select: none; pointer-events: none;">English <span style="color: #ea580c;">Breakfast</span></div>
         <div style="font-size: 13px; font-weight: 600; color: #94a3b8; margin-top: 4px; user-select: none; pointer-events: none;">Vocabulary Trainer</div>
-        <div style="margin-top: 24px; width: 140px; height: 4px; background: #f1f5f9; border-radius: 4px; overflow: hidden; position: relative; pointer-events: none;">
+        <div class="splash-track" style="margin-top: 24px; width: 140px; height: 4px; background: #f1f5f9; border-radius: 4px; overflow: hidden; position: relative; pointer-events: none;">
           <div style="width: 50%; height: 100%; background: #22c55e; border-radius: 4px; animation: splashLoading 1s ease-in-out infinite;"></div>
         </div>
       </div>
@@ -202,6 +202,15 @@
         -webkit-tap-highlight-color: transparent !important;
         user-select: none !important;
         -webkit-user-select: none !important;
+      }
+      html.dark-theme #app-splash-screen {
+        background: #0f1c2a !important;
+      }
+      html.dark-theme #app-splash-screen .splash-title {
+        color: #f1f5f9 !important;
+      }
+      html.dark-theme #app-splash-screen .splash-track {
+        background: rgba(148, 163, 184, 0.22) !important;
       }
       #app-splash-screen svg {
         outline: none !important;
@@ -225,7 +234,7 @@
     <script type="module">
       import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isIrregularVerbWord, isPatternWord, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=428.0';
       import { getRecentWeekKeys } from './services/weekKey.js?v=428.0';
-      import { speakWord, preloadWordAudio, playFanfareSound, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=428.0';
+      import { speakWord, preloadWordAudio, playFanfareSound, requestScreenWakeLock, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=428.0';
       import { getCurrentUser, isGuestLimitReached, incrementGuestTrainingCount, GUEST_WORD_LIMIT, getEffectiveUserId } from './services/authService.js?v=428.0';
       import { renderAppLayout, updateHeaderUser, updateMondayTickerTabVisibility } from './components/layout/AppLayout.js?v=428.0';
       import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getCategoryDetails, getCategoryVoiceModalStrings, ensureLocaleLoaded } from './services/i18n.js?v=428.0';
@@ -406,26 +415,84 @@
         } catch (e) {}
       }
 
-      async function loadData() {
+      async function syncCloudDataInBackground() {
+        const user = getCurrentUser();
+        const tasks = [
+          getCloudWordOfTheDayId(user ? user.id : 'guest')
+            .then((cId) => {
+              if (cId && cId !== cloudWordOfTheDayId) {
+                cloudWordOfTheDayId = cId;
+                const w = allWords?.find((item) => String(item.id) === cId);
+                if (w && w.word) {
+                  preloadWordAudio(w.word);
+                }
+                if (activeTab === 'training' && window._showHubScreen && !window._isCategorySelectOpen && !window._activePracticeCollectionId) {
+                  renderTab('training');
+                }
+              }
+            })
+            .catch((e) => console.warn('WOTD load error:', e)),
+        ];
+
+        if (user && user.id && user.id !== 'guest') {
+          tasks.push(
+            fetchUserDataFromCloud(user.id)
+              .then(async (cloudRes) => {
+                if (!cloudRes) return;
+                try {
+                  userSettings = await getUserSettings();
+                } catch (_) {}
+                try {
+                  const favList = getUserFavorites();
+                  favoriteIds = new Set(favList.map(String));
+                  if (typeof window.syncFavoritesToAndroidWidget === 'function') {
+                    window.syncFavoritesToAndroidWidget();
+                  }
+                } catch (_) {}
+                updateHeaderUser();
+                if (activeTab === 'training' && window._showHubScreen && !window._isCategorySelectOpen && !window._activePracticeCollectionId) {
+                  renderTab('training');
+                }
+              })
+              .catch((e) => console.warn('Cloud sync error:', e))
+          );
+        }
+
+        await Promise.allSettled(tasks);
+      }
+
+      async function loadData({ awaitCloud = true } = {}) {
         const user = getCurrentUser();
 
-        try {
-          await Promise.allSettled([
-            (user && user.id && user.id !== 'guest')
-              ? fetchUserDataFromCloud(user.id).catch((e) => console.warn('Cloud sync error:', e))
-              : Promise.resolve(),
-            getWords(false).then((wordsRes) => {
-              if (wordsRes && wordsRes.data && wordsRes.data.length > 0) {
-                allWords = wordsRes.data;
-              }
-            }).catch((e) => console.warn('Words load error:', e)),
-            getCloudWordOfTheDayId(user ? user.id : 'guest').then((cId) => {
-              if (cId) {
-                cloudWordOfTheDayId = cId;
-              }
-            }).catch((e) => console.warn('WOTD load error:', e))
-          ]);
-        } catch (e) {}
+        if (awaitCloud) {
+          try {
+            await Promise.allSettled([
+              (user && user.id && user.id !== 'guest')
+                ? fetchUserDataFromCloud(user.id).catch((e) => console.warn('Cloud sync error:', e))
+                : Promise.resolve(),
+              getWords(false).then((wordsRes) => {
+                if (wordsRes && wordsRes.data && wordsRes.data.length > 0) {
+                  allWords = wordsRes.data;
+                }
+              }).catch((e) => console.warn('Words load error:', e)),
+              getCloudWordOfTheDayId(user ? user.id : 'guest').then((cId) => {
+                if (cId) {
+                  cloudWordOfTheDayId = cId;
+                }
+              }).catch((e) => console.warn('WOTD load error:', e))
+            ]);
+          } catch (e) {}
+        } else {
+          try {
+            const wordsRes = await getWords(false);
+            if (wordsRes && wordsRes.data && wordsRes.data.length > 0) {
+              allWords = wordsRes.data;
+            }
+          } catch (e) {
+            console.warn('Words load error:', e);
+          }
+          syncCloudDataInBackground().catch(() => {});
+        }
 
         try {
           userSettings = await getUserSettings();
@@ -3365,6 +3432,30 @@
         }
       };
 
+      window._openSmartPathForLevel = async function openSmartPathForLevel(levelId) {
+        const normLvl = String(levelId || '').toUpperCase().trim();
+        if (['A1', 'A2', 'B1', 'B2', 'C1'].includes(normLvl)) {
+          try { localStorage.setItem('myduo_smart_path_level', normLvl); } catch (_) {}
+        }
+        window._cancelSmartPathReturn?.();
+        window._returnToSmartPath = false;
+        clearNavReturn();
+        window._isCategorySelectOpen = false;
+        window._isInsideCollectionCards = false;
+        window._currentOpenCollectionId = null;
+        window._currentGrammarSection = null;
+        window._showHubScreen = true;
+        activeTab = 'training';
+        window._activeTab = 'training';
+        document.querySelectorAll('.nav-tab').forEach((tabEl) => {
+          tabEl.classList.toggle('active', tabEl.getAttribute('data-tab') === 'training');
+        });
+        await renderTrainingTab();
+        setTimeout(() => {
+          try { window._openSmartPathModal?.(); } catch (_) {}
+        }, 60);
+      };
+
       window._openLevelMatrixScreen = async function openLevelMatrixScreen(initialLevel = 'A1', initialMode = 'matrix') {
         removeHubFloatingFabs();
         const prevTab = activeTab;
@@ -3471,6 +3562,11 @@
         }
         if (activeTab === 'games' && tabName !== 'games') {
           try { window._unmountGamesTab?.(); } catch (_) {}
+          if (window.__gameKeepScreenOn) {
+            window.__gameKeepScreenOn = false;
+            try { window.AndroidDeviceBridge?.setKeepScreenOn?.(false); } catch (_) {}
+            try { window.AndroidDeviceBridge?.setScreenOrientation?.('unspecified'); } catch (_) {}
+          }
         }
 
         activeTab = tabName;
@@ -3589,6 +3685,28 @@
             isCustomKeyboardEnabled: kbMod.isCustomKeyboardEnabled,
             trackScreen: window.trackScreen,
             trackEvent: window.trackEvent,
+            setKeepScreenOn: (enabled) => {
+              const keepOn = Boolean(enabled);
+              window.__gameKeepScreenOn = keepOn;
+              try { window.AndroidDeviceBridge?.setKeepScreenOn?.(keepOn); } catch (_) {}
+              try {
+                if (keepOn) requestScreenWakeLock();
+                else releaseScreenWakeLock();
+              } catch (_) {}
+            },
+            lockPortraitOrientation: (locked) => {
+              const isLocked = Boolean(locked);
+              try {
+                window.AndroidDeviceBridge?.setScreenOrientation?.(isLocked ? 'portrait' : 'unspecified');
+              } catch (_) {}
+              try {
+                if (isLocked) {
+                  screen.orientation?.lock?.('portrait')?.catch?.(() => {});
+                } else {
+                  screen.orientation?.unlock?.();
+                }
+              } catch (_) {}
+            },
             awardGlobalXp: (delta) => {
               const safeDelta = Math.max(0, Math.floor(Number(delta) || 0));
               if (safeDelta <= 0) return;
@@ -3935,11 +4053,11 @@
         activeTab = 'training';
         window._showHubScreen = true;
 
-        // 3. Load initial data and render complete DOM before hiding splash screen
-        const splashMinTimePromise = new Promise((r) => setTimeout(r, 600));
+        // 3. Load fast local data and render initial screen immediately (cloud sync continues in background)
+        const splashMinTimePromise = new Promise((r) => setTimeout(r, 450));
 
         try {
-          await loadData();
+          await loadData({ awaitCloud: false });
         } catch (err) {
           console.warn('Initial loadData error:', err);
         }

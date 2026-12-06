@@ -22,6 +22,11 @@ export function showResultOverlay(
 
   const mapIdx = MAPS_CONFIG.findIndex((m) => m.id === stats.mapId);
   const nextMap = mapIdx >= 0 && mapIdx + 1 < MAPS_CONFIG.length ? MAPS_CONFIG[mapIdx + 1] : null;
+  const nextMapBtnLabel = nextMap
+    ? nextMap.id === 'citadel'
+      ? strings.secretMapUnlocked.replace('{map}', strings.maps[nextMap.id])
+      : `${strings.nextMap}: ${strings.maps[nextMap.id]}`
+    : '';
   const totalGold = stats.goldFromWords + stats.goldFromEnemies + stats.goldFromWaves;
 
   overlay.innerHTML = `
@@ -34,8 +39,6 @@ export function showResultOverlay(
         <div class="wd-stats-row"><span>${strings.wave}</span><b>${stats.waveReached}/${stats.totalWaves}</b></div>
         <div class="wd-stats-row"><span>${strings.enemies}</span><b>${stats.enemiesKilled}</b></div>
         <div class="wd-stats-row"><span>${strings.wordsUsed}</span><b>${stats.wordsCorrect}</b></div>
-        <div class="wd-stats-row"><span>${strings.uniqueWords}</span><b>${stats.uniqueWordsUsed}</b></div>
-        <div class="wd-stats-row"><span>${strings.bestStreak}</span><b>${stats.bestStreak}</b></div>
         <div class="wd-stats-row"><span>${strings.goldEarned}</span><b>🪙 ${totalGold}</b></div>
         ${
           stats.victory && stats.xpAwarded > 0
@@ -47,11 +50,11 @@ export function showResultOverlay(
       <div style="display:flex; flex-direction:column; gap:8px;">
         ${
           stats.victory && nextMap
-            ? `<button type="button" class="wd-play-btn" data-wd-res="next">${strings.nextMap}: ${strings.maps[nextMap.id]}</button>`
+            ? `<button type="button" class="wd-play-btn${nextMap.id === 'citadel' ? ' wd-secret-map-btn' : ''}" data-wd-res="next">${nextMapBtnLabel}</button>`
             : ''
         }
         <button type="button" class="wd-play-btn" style="background:linear-gradient(180deg,#3b82f6,#2563eb); border-bottom-color:#1d4ed8;" data-wd-res="retry">↻ ${strings.retry}</button>
-        <button type="button" class="wd-back-app-btn" style="justify-content:center;" data-wd-res="menu">${strings.mainMenu}</button>
+        <button type="button" class="wd-result-menu-btn" data-wd-res="menu">${strings.mainMenu}</button>
       </div>
     </div>
   `;

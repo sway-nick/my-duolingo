@@ -102,6 +102,7 @@ export class GameEngine {
 
     if (this.state.status !== 'playing') return;
 
+    this.enemySystem.updateBossTowerStrikes(dt, this.state, this.mapConfig, this.towerSystem, this.bus);
     this.towerSystem.updateBuffsAndTargets(dt, this.state);
     this.combatSystem.update(dt, this.state, this.economySystem, this.bus);
   }

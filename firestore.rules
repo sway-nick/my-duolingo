@@ -95,6 +95,31 @@ service cloud.firestore {
     //       * lastActiveAt: timestamp (must equal request.time)
     //     - Read/List/Delete: denied for all clients (Admin SDK only)
     //     - Create/Update: allowed for valid country+locale pair matching pairId with strict schema and server timestamp
+    //
+    // 12. Monthly Leaderboard: /leaderboards_monthly/{monthKey}/players/{userId}
+    //     - monthKey: string matching '^[0-9]{4}-(0[1-9]|1[0-2])$'
+    //     - userId: string matching authenticated request.auth.uid
+    //     - Fields:
+    //       * userId: string (must match document ID)
+    //       * monthKey: string (must match document path monthKey)
+    //       * name: string (length <= 50)
+    //       * xp: int (>= 0)
+    //       * monthStartMs: int (valid month window relative to request.time)
+    //       * updatedAt: timestamp (must equal request.time)
+    //     - Constraints & Security:
+    //       * Auth requirement: request.auth.token.email_verified == true
+    //       * Read: get allowed; list restricted to request.query.limit <= 120
+    //       * Delete: owner only
+    //       * create: xp <= 25000 (allows initial migration/restore XP)
+    //       * update: (reconcile from 0 / uninitialized <= 25000) || (delta <= 10000 && isAcceptableGrowthRate (3 XP/s + 150 margin))
+    //
+    // 13. Story Polls: /story_polls/{pollId}
+    //     - pollId: string matching '^[a-z0-9_]{3,60}$'
+    //     - Fields: opt_0 (int >= 0), opt_1 (int >= 0), opt_2 (int >= 0), opt_3 (int >= 0), updatedAt (timestamp == request.time)
+    //     - Read: get allowed for all (including guests and unauthenticated Google Play Billing PRO users); list denied
+    //     - Create: strict schema, each opt_0..opt_3 int in [0, 1], sum == 1, updatedAt == request.time
+    //     - Update: strict schema, each opt_0..opt_3 monotonic +0 or +1, total delta across all 4 options == 1, updatedAt == request.time
+    //     - Delete: denied
     // ===============================================================
 
     function isAuthenticated() {
@@ -177,6 +202,22 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    function isValidMonthlyPlayer(userId, monthKey) {
+      return monthKey.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && isOwner(userId)
+        && request.auth.token.email_verified == true
+        && request.resource.data.userId == userId
+        && request.resource.data.monthKey == monthKey
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 50
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= 0
+        && request.resource.data.monthStartMs is int
+        && request.time.toMillis() >= request.resource.data.monthStartMs
+        && request.time.toMillis() <= request.resource.data.monthStartMs + (31 * 86400000) + 3600000
+        && request.resource.data.updatedAt == request.time;
+    }
+
     function isValidAlltimePlayer(userId) {
       return isOwner(userId)
         && request.auth.token.email_verified == true
@@ -220,6 +261,43 @@ service cloud.firestore {
         && pairId == request.resource.data.country + '_' + request.resource.data.locale
         && request.resource.data.lastActiveAt is timestamp
         && request.resource.data.lastActiveAt == request.time;
+    }
+
+    function isValidStoryPollBase(pollId) {
+      return pollId.matches('^[a-z0-9_]{3,60}$')
+        && request.resource.data.keys().hasOnly(['opt_0', 'opt_1', 'opt_2', 'opt_3', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['opt_0', 'opt_1', 'opt_2', 'opt_3', 'updatedAt'])
+        && request.resource.data.opt_0 is int && request.resource.data.opt_0 >= 0
+        && request.resource.data.opt_1 is int && request.resource.data.opt_1 >= 0
+        && request.resource.data.opt_2 is int && request.resource.data.opt_2 >= 0
+        && request.resource.data.opt_3 is int && request.resource.data.opt_3 >= 0
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidStoryPollCreate(pollId) {
+      return isValidStoryPollBase(pollId)
+        && request.resource.data.opt_0 <= 1
+        && request.resource.data.opt_1 <= 1
+        && request.resource.data.opt_2 <= 1
+        && request.resource.data.opt_3 <= 1
+        && (request.resource.data.opt_0 + request.resource.data.opt_1 + request.resource.data.opt_2 + request.resource.data.opt_3) == 1;
+    }
+
+    function isValidStoryPollUpdate(pollId) {
+      return isValidStoryPollBase(pollId)
+        && resource.data.opt_0 is int && resource.data.opt_0 >= 0
+        && resource.data.opt_1 is int && resource.data.opt_1 >= 0
+        && resource.data.opt_2 is int && resource.data.opt_2 >= 0
+        && resource.data.opt_3 is int && resource.data.opt_3 >= 0
+        && request.resource.data.opt_0 >= resource.data.opt_0 && request.resource.data.opt_0 <= resource.data.opt_0 + 1
+        && request.resource.data.opt_1 >= resource.data.opt_1 && request.resource.data.opt_1 <= resource.data.opt_1 + 1
+        && request.resource.data.opt_2 >= resource.data.opt_2 && request.resource.data.opt_2 <= resource.data.opt_2 + 1
+        && request.resource.data.opt_3 >= resource.data.opt_3 && request.resource.data.opt_3 <= resource.data.opt_3 + 1
+        && ((request.resource.data.opt_0 - resource.data.opt_0)
+          + (request.resource.data.opt_1 - resource.data.opt_1)
+          + (request.resource.data.opt_2 - resource.data.opt_2)
+          + (request.resource.data.opt_3 - resource.data.opt_3)) == 1;
     }
 
     // 1. Weekly Leaderboard
@@ -332,6 +410,33 @@ service cloud.firestore {
     match /news_active_locales/{pairId} {
       allow get, list, delete: if false;
       allow create, update: if isValidNewsActiveLocaleWrite(pairId);
+    }
+
+    // 12. Monthly Leaderboard
+    match /leaderboards_monthly/{monthKey}/players/{userId} {
+      allow get: if true;
+      allow list: if request.query.limit <= 120;
+      allow delete: if isOwner(userId);
+
+      allow create: if isValidMonthlyPlayer(userId, monthKey)
+        && request.resource.data.xp <= 25000;
+
+      allow update: if isValidMonthlyPlayer(userId, monthKey)
+        && (
+          ((resource.data.xp == 0 || getPrevUpdatedAtMillis() == 0) && request.resource.data.xp <= 25000)
+          || (
+            math.abs(request.resource.data.xp - resource.data.xp) <= 10000
+            && isAcceptableGrowthRate(request.resource.data.xp, resource.data.xp)
+          )
+        );
+    }
+
+    // 13. Story Polls (aggregate anonymous poll counters for fairy tale reader)
+    match /story_polls/{pollId} {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create: if isValidStoryPollCreate(pollId);
+      allow update: if isValidStoryPollUpdate(pollId);
     }
 
     // Default deny for all other paths

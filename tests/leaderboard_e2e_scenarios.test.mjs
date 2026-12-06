@@ -80,12 +80,16 @@ test('E2E-1: Real fast increments (+1, +1, +5, +3, +1...) execute with atomic tr
   assert.equal(finalLocalXp, 11);
 
   // Each write must transform xp by the specific increment
-  assert.equal(capturedWrites.length, increments.length * 3); // 3 writes per commit (weekly, user-copy, alltime)
+  assert.equal(capturedWrites.length, increments.length * 4); // 4 writes per commit (weekly, user-copy, alltime, monthly)
   const weeklyTransforms = capturedWrites
     .filter(w => w.update?.name?.includes(`/leaderboards/${weekKey}/players/`))
     .map(w => Number(w.updateTransforms?.find(t => t.fieldPath === 'xp')?.increment?.integerValue));
+  const monthlyTransforms = capturedWrites
+    .filter(w => w.update?.name?.includes('/leaderboards_monthly/'))
+    .map(w => Number(w.updateTransforms?.find(t => t.fieldPath === 'xp')?.increment?.integerValue));
 
   assert.deepEqual(weeklyTransforms, increments);
+  assert.deepEqual(monthlyTransforms, increments);
 });
 
 test('E2E-2: Big delta (+5001, +10000, +12000) is clamped to single write limit and handles errors cleanly', async () => {
@@ -243,7 +247,8 @@ test('E2E-4: Offline play -> Online recovery syncs without duplicate points', as
   assert.equal(inc, '30');
 });
 
-test('E2E-5: Week transition (Sunday -> Monday UTC): weekly starts at 0, all-time preserved', async () => {
+test('E2E-5: Week transition resets weekly XP to 0; month transition resets Monthly League to 0 without leaking old weeks', async () => {
+  const { getIsoMonthKey, checkAndApplyMonthlyLeaderboardReset, getUserMonthlyXP } = await import('../frontend/services/api.js');
   storage.clear();
   const testUid = 'UserTransition1234567890abc';
 
@@ -260,19 +265,29 @@ test('E2E-5: Week transition (Sunday -> Monday UTC): weekly starts at 0, all-tim
 
   const week1 = '2026-W41';
   const week2 = '2026-W42';
+  const curMonth = getIsoMonthKey();
 
-  // User played in week 1
+  // User played in week 1 & earned 450 XP in current month
   localStorage.setItem(`xp_${testUid}_${week1}`, '450');
+  localStorage.setItem(`xp_${testUid}_month_${curMonth}`, '450');
+  localStorage.setItem('myduo_leaderboard_month_key', curMonth);
 
-  // Week 2 arrives
+  // Week 2 arrives inside the same month
   const week2Xp = getUserWeeklyXP(testUid, week2);
   assert.equal(week2Xp, 0, 'In new week, weekly XP must start at 0');
 
-  // All-time score in cache or calculated from local keys must sum all weeks
+  // Same-month Monthly League keeps 450
   const cachedAll = getCachedLeaderboard(null, 'all');
   const me = cachedAll.data.find(p => p.isCurrentUser);
-  assert.ok(me, 'Current user must be in all-time leaderboard');
-  assert.equal(me.xp, 450, 'All-time score must retain week 1 score');
+  assert.ok(me, 'Current user must be in monthly leaderboard');
+  assert.equal(me.xp, 450, 'Monthly score must retain XP within the same month');
+
+  // Transition to a new month (e.g. 2026-12): old-month weekly & monthly XP must NOT leak!
+  localStorage.setItem(`xp_${testUid}_month_2026-11`, '999');
+  localStorage.setItem('myduo_leaderboard_month_key', '2026-11');
+  const wasReset = checkAndApplyMonthlyLeaderboardReset(new Date('2026-12-01T00:00:00.000Z'));
+  assert.equal(wasReset, true);
+  assert.equal(getUserMonthlyXP(testUid, '2026-12'), 0, 'New month must start at 0 XP with no leak from previous weeks');
 });
 
 test('E2E-6: Penalties (-5 XP) do not decrement all-time totalXp', async () => {
@@ -373,19 +388,27 @@ test('E2E-9: Rank calculation with ties, bots, current user, and 0 XP', () => {
   assert.equal(getUserWeeklyRank(testUid, weekKey), userIdx + 1);
 });
 
-test('E2E-10: Bots in All-time scale predictably by 3.5x multiplier', () => {
+test('E2E-10: Bots in Monthly League grow by calendar day of month and reset to 0 on 1st of month', async () => {
+  const { checkAndApplyMonthlyLeaderboardReset } = await import('../frontend/services/api.js');
   storage.clear();
   const weekKey = '2026-W41';
 
   const weeklyBoard = getCachedLeaderboard(weekKey, 'week');
-  const alltimeBoard = getCachedLeaderboard(weekKey, 'all');
+  const monthlyBoard = getCachedLeaderboard(weekKey, 'all');
 
   const weeklyBot = weeklyBoard.data.find(p => p.isBot);
-  const alltimeBot = alltimeBoard.data.find(p => p.userId === weeklyBot.userId);
+  const monthlyBot = monthlyBoard.data.find(p => p.userId === weeklyBot.userId);
 
   assert.ok(weeklyBot, 'Must have dynamic bots in weekly leaderboard');
-  assert.ok(alltimeBot, 'Must have dynamic bots in all-time leaderboard');
-  assert.equal(alltimeBot.xp, Math.floor(weeklyBot.xp * 3.5), 'All-time bot XP scales predictably by 3.5x');
+  assert.ok(monthlyBot, 'Must have dynamic bots in monthly leaderboard');
+  assert.ok(Number.isFinite(monthlyBot.xp) && monthlyBot.xp >= 0, 'Monthly bot XP must be non-negative');
+
+  // Simulate month rollover to 1st of month: bots must be forced to 0
+  localStorage.setItem('myduo_leaderboard_month_key', '2026-11');
+  checkAndApplyMonthlyLeaderboardReset(new Date('2026-12-01T00:00:00.000Z'));
+  const resetBoard = getCachedLeaderboard(weekKey, 'all');
+  const resetBots = resetBoard.data.filter(p => p.isBot);
+  assert.ok(resetBots.length > 0 && resetBots.every(b => b.xp === 0), 'All bots must start at 0 on monthly reset');
 });
 
 test('E2E-11: All-Time leaderboard is unified and caches cleanly in cache_leaderboard_all', () => {

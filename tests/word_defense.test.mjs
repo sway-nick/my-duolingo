@@ -16,7 +16,7 @@ async function loadGameEngineTestBundle() {
   const entryCode = `
     export { GAME_CONFIG } from './src/games/word-defense/config/game.config';
     export { MAPS_CONFIG, getMapConfig } from './src/games/word-defense/config/maps.config';
-    export { TOWERS_CONFIG, BASE_TOWER_IDS, MASTER_TOWER_IDS, getEffectiveTowerStats } from './src/games/word-defense/config/towers.config';
+    export { TOWERS_CONFIG, BASE_TOWER_IDS, MASTER_TOWER_IDS, LEVEL2_UPGRADE_MULTIPLIERS, getEffectiveTowerStats } from './src/games/word-defense/config/towers.config';
     export { ENEMIES_CONFIG, ALL_ENEMY_TYPES } from './src/games/word-defense/config/enemies.config';
     export { WAVES_CONFIG } from './src/games/word-defense/config/waves.config';
     export { computeWordBaseGold, getStreakBonusRate } from './src/games/word-defense/config/economy.config';
@@ -141,6 +141,15 @@ test('Word Defense: Config integrity — 5 maps, 16 turrets, 10 enemies, 20 wave
     }
   }
   const byId = Object.fromEntries(wd.MAPS_CONFIG.map((m) => [m.id, m]));
+  assert.equal(byId.meadow.difficultyMultiplier, 1.0);
+  assert.equal(byId.river.difficultyMultiplier, 1.176);
+  assert.equal(byId.canyon.difficultyMultiplier, 1.364);
+  assert.equal(byId.frost.difficultyMultiplier, 1.5525);
+  assert.equal(byId.citadel.difficultyMultiplier, 1.776);
+  assert.equal(byId.citadel.finalBossTowerStrikeInterval, 3, 'Citadel finalboss must strike towers every 3s');
+  for (const mId of ['meadow', 'river', 'canyon', 'frost']) {
+    assert.ok(!byId[mId].finalBossTowerStrikeInterval, `${mId} must not strike towers`);
+  }
   assert.equal(byId.meadow.paths.length, 1);
   assert.equal(byId.river.paths.length, 2, 'River must fork into 2 bridge branches');
   assert.equal(byId.canyon.paths.length, 2, 'Canyon must have 2 entrances around roundabout');
@@ -568,6 +577,8 @@ test('Word Defense: Critical Rule #1 — EXACTLY 36 locales in game i18n and hos
       assert.notEqual(s.backToBattle, en.backToBattle, `${loc}.backToBattle must be natively translated`);
       assert.notEqual(s.victoryTitle, en.victoryTitle, `${loc}.victoryTitle must be natively translated`);
       assert.notEqual(s.defeatTitle, en.defeatTitle, `${loc}.defeatTitle must be natively translated`);
+      assert.ok(s.secretMapUnlocked.includes('{map}'), `${loc}.secretMapUnlocked must contain {map} placeholder`);
+      assert.notEqual(s.secretMapUnlocked, en.secretMapUnlocked, `${loc}.secretMapUnlocked must be natively translated`);
       for (const mapKey of Object.keys(en.maps)) {
         assert.notEqual(s.maps[mapKey], en.maps[mapKey], `${loc}.maps.${mapKey} must be natively translated`);
       }
@@ -634,7 +645,27 @@ test('Word Defense: Critical Rule #1 — EXACTLY 36 locales in game i18n and hos
   assert.ok(wdMenu.includes('MAPS_CONFIG.slice(0, 4)'), 'MenuScene must render 4 map tiles');
   assert.ok(wdEntry.includes("'wd-active-screen'") || wdEntry.includes('"wd-active-screen"'), 'word-defense entry must toggle wd-active-screen on mount/unmount');
   assert.ok(wdEntry.includes("'wd-battle-active'") || wdEntry.includes('"wd-battle-active"'), 'word-defense entry must toggle wd-battle-active for full-screen battle');
+  assert.ok(wdEntry.includes('setKeepScreenOn?.(true)') && wdEntry.includes('setKeepScreenOn?.(false)'), 'word-defense entry must toggle keepScreenOn on mount/unmount');
+  assert.ok(wdEntry.includes('lockPortraitOrientation?.(true)') && wdEntry.includes('lockPortraitOrientation?.(false)'), 'word-defense entry must lock portrait orientation on mount and unlock on unmount');
   assert.ok(wdRenderer.includes('MAP_BLEED_X') && wdRenderer.includes('availW'), 'PixiRenderer must resize canvas to full viewport and use overscan bleed');
+
+  const resultSceneSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/ResultScene.ts'), 'utf8');
+  assert.equal(wd.WORD_DEFENSE_I18N.ru.secretMapUnlocked, 'Вы открыли секретную карту "{map}"');
+  assert.ok(resultSceneSrc.includes('strings.secretMapUnlocked'), 'ResultScene must show secretMapUnlocked label for Citadel');
+  assert.equal(resultSceneSrc.includes('strings.uniqueWords'), false, 'ResultScene must not display uniqueWords row');
+  assert.equal(resultSceneSrc.includes('strings.bestStreak'), false, 'ResultScene must not display bestStreak row');
+  assert.ok(resultSceneSrc.includes('class="wd-result-menu-btn"'), 'ResultScene Main Menu button must use wd-result-menu-btn');
+  assert.equal(wdSceneSrc.includes('str.pausedTitle'), false, 'GameScene pause overlay must not render pausedTitle heading');
+  assert.ok(wdSceneSrc.includes('class="wd-result-menu-btn" data-wd-p="quit"'), 'GameScene pause Quit button must use wd-result-menu-btn');
+  assert.ok(
+    wdCss.includes('.wd-result-menu-btn') && wdCss.includes('padding: 14px 16px') && wdCss.includes('font-size: 16.5px'),
+    'word-defense.css must size .wd-result-menu-btn identically to .wd-play-btn'
+  );
+  assert.ok(
+    wdCss.includes('.wd-gold-fab.is-above-tray') && wdCss.includes('--wd-tray-offset'),
+    'word-defense.css must position .wd-gold-fab above open bottom tray'
+  );
+  assert.ok(wdSceneSrc.includes('syncGoldFabPosition'), 'GameScene must lift Gold FAB above open bottom tray');
 });
 
 test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration gates', () => {
@@ -651,6 +682,17 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
   assert.ok(
     indexHtml.includes('awardGlobalXp:') && indexHtml.includes('addWeeklyXP(safeDelta') && indexHtml.includes('updateHeaderUser()'),
     'hostBridge must expose awardGlobalXp wired to addWeeklyXP & updateHeaderUser with positive guard'
+  );
+  assert.ok(
+    indexHtml.includes('setKeepScreenOn:') && indexHtml.includes('lockPortraitOrientation:'),
+    'hostBridge must expose setKeepScreenOn and lockPortraitOrientation'
+  );
+  const mainActivitySrc = fs.readFileSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/englishbreakfast/app/MainActivity.java'), 'utf8');
+  assert.ok(
+    mainActivitySrc.includes('AndroidDeviceBridge') &&
+      mainActivitySrc.includes('FLAG_KEEP_SCREEN_ON') &&
+      mainActivitySrc.includes('SCREEN_ORIENTATION_PORTRAIT'),
+    'MainActivity must expose AndroidDeviceBridge with keep-screen-on and portrait orientation lock'
   );
   const gameSceneSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/GameScene.ts'), 'utf8');
   assert.ok(
@@ -708,4 +750,112 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
   // Verify build.cjs synced to docs/ and root games/
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'docs/games/dist/word-defense.bundle.js')), 'docs/games must be synced');
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'games/dist/word-defense.bundle.js')), 'root games/ must be synced');
+});
+
+test('Word Defense: Obsidian Citadel super-boss destroys 1 whole tower every 3s', async () => {
+  const wd = await loadGameEngineTestBundle();
+  globalThis.localStorage = createMemoryStorage();
+
+  const host = makeMockHost();
+  const progSys = new wd.ProgressSystem(new wd.SaveService(host));
+  const wcs = new wd.WordChallengeSystem(new wd.WordService(host));
+  const engine = new wd.GameEngine(wcs, progSys);
+
+  engine.startMatch('citadel');
+  engine.economySystem.addGold(engine.state, 3000);
+  const slots = engine.getMapConfig().slots;
+  const built = engine.buildTower(slots[0].id, 'archer');
+  assert.ok(built, 'Tower must build on Citadel slot 0');
+  assert.equal(engine.upgradeTowerL2(built.uid), true);
+  assert.equal(engine.upgradeTowerMastery(built.uid, 'crossbow'), true);
+  assert.equal(built.level, 3);
+  assert.equal(built.defId, 'crossbow');
+
+  const secondTower = engine.buildTower(slots[1].id, 'cannon');
+  assert.ok(secondTower, 'Second tower must build on Citadel slot 1');
+  assert.equal(engine.upgradeTowerL2(secondTower.uid), true);
+  assert.equal(secondTower.level, 2);
+
+  engine.state.selectedTowerUid = built.uid;
+
+  const boss = wd.createEnemyInstance('finalboss', built.x, built.y, 1, 0);
+  boss.hp = 999999;
+  boss.maxHp = 999999;
+  boss.baseSpeed = 0; // Keep stationary during unit test
+  engine.state.enemies.push(boss);
+
+  const strikes = [];
+  engine.bus.on('boss:towerStruck', (ev) => strikes.push(ev));
+
+  const stepSec = (totalSec) => {
+    const steps = Math.round(totalSec * 10);
+    for (let i = 0; i < steps; i++) engine.stepSimulation(0.1);
+  };
+
+  stepSec(2.9);
+  assert.equal(strikes.length, 0, 'Must not strike before 3 seconds');
+  assert.equal(engine.state.towers.length, 2);
+  assert.equal(built.level, 3);
+
+  stepSec(0.2);
+  assert.equal(strikes.length, 1, '1st strike fires at 3s and destroys L3 tower completely');
+  assert.equal(strikes[0].previousLevel, 3);
+  assert.equal(strikes[0].newLevel, 0);
+  assert.equal(strikes[0].destroyed, true);
+  assert.equal(engine.state.towers.length, 1);
+  assert.equal(engine.state.selectedTowerUid, null);
+
+  stepSec(3.0);
+  assert.equal(strikes.length, 2, '2nd strike fires at 6s and destroys L2 tower completely');
+  assert.equal(strikes[1].previousLevel, 2);
+  assert.equal(strikes[1].newLevel, 0);
+  assert.equal(strikes[1].destroyed, true);
+  assert.equal(engine.state.towers.length, 0);
+
+  // Freed slot allows rebuilding
+  const rebuilt = engine.buildTower(slots[0].id, 'cannon');
+  assert.ok(rebuilt, 'Destroyed slot can be rebuilt');
+  engine.destroy();
+
+  // Verify frost map finalboss does NOT strike towers
+  const engineFrost = new wd.GameEngine(
+    new wd.WordChallengeSystem(new wd.WordService(host)),
+    new wd.ProgressSystem(new wd.SaveService(host))
+  );
+  engineFrost.startMatch('frost');
+  engineFrost.economySystem.addGold(engineFrost.state, 500);
+  const frostTower = engineFrost.buildTower(engineFrost.getMapConfig().slots[0].id, 'archer');
+  assert.ok(frostTower);
+  const frostBoss = wd.createEnemyInstance('finalboss', frostTower.x, frostTower.y, 1, 0);
+  frostBoss.hp = 999999;
+  frostBoss.maxHp = 999999;
+  frostBoss.baseSpeed = 0;
+  engineFrost.state.enemies.push(frostBoss);
+  const frostStrikes = [];
+  engineFrost.bus.on('boss:towerStruck', (ev) => frostStrikes.push(ev));
+  for (let i = 0; i < 150; i++) engineFrost.stepSimulation(0.1);
+  assert.equal(frostStrikes.length, 0, 'Frost map finalboss must never strike towers');
+  assert.equal(engineFrost.state.towers.length, 1);
+  assert.equal(frostTower.level, 1);
+  engineFrost.destroy();
+});
+
+test('Word Defense: organic rounded lake shorelines with Chaikin smoothing', async () => {
+  const spriteSrc = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/games/word-defense/rendering/CartoonSpriteFactory.ts'),
+    'utf8'
+  );
+  assert.ok(
+    spriteSrc.includes('smoothClosedPolygon'),
+    'CartoonSpriteFactory.ts must define smoothClosedPolygon for organic rounded lake shores'
+  );
+
+  const wd = await loadGameEngineTestBundle();
+  for (const mapId of ['meadow', 'frost', 'citadel']) {
+    const cfg = wd.MAPS_CONFIG.find((m) => m.id === mapId);
+    assert.ok(cfg && Array.isArray(cfg.waterPolygons) && cfg.waterPolygons.length > 0, `${mapId} must define waterPolygons`);
+    for (const poly of cfg.waterPolygons) {
+      assert.ok(Array.isArray(poly) && poly.length >= 6, `${mapId} lake polygon must have >= 6 vertices for organic shores (got ${poly?.length})`);
+    }
+  }
 });

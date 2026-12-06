@@ -1920,10 +1920,10 @@ function releaseScreenWakeLock() {
   }
 }
 
-// Automatically re-acquire wake lock if page visibility returns while autoplay is active
+// Automatically re-acquire wake lock if page visibility returns while autoplay or mini-game is active
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && typeof window !== 'undefined' && window.__favsAutoplayRunning) {
+    if (document.visibilityState === 'visible' && typeof window !== 'undefined' && (window.__favsAutoplayRunning || window.__gameKeepScreenOn)) {
       requestScreenWakeLock();
     }
   });

@@ -71,7 +71,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
 
         <div class="form-group">
           <label>${t('auth_field_email')}</label>
-          <input type="email" id="auth-email" placeholder="example@mail.com" required maxlength="40" />
+          <input type="email" id="auth-email" placeholder="example@mail.com" required maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" />
         </div>
 
         <div class="form-group">
@@ -103,9 +103,14 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
   const errorBox = modal.querySelector('#auth-error');
   const closeBtn = modal.querySelector('#modal-close-btn');
 
+  const passInput = modal.querySelector('#auth-password');
+
   const switchTab = (newMode) => {
     mode = newMode;
     errorBox.style.display = 'none';
+    if (passInput) {
+      passInput.setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+    }
     if (mode === 'login') {
       tabLogin.classList.add('active');
       tabRegister.classList.remove('active');
@@ -216,6 +221,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
       errorBox.textContent = errMsg || t('auth_err_failed');
       errorBox.style.display = 'block';
     } finally {
+      isSubmitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = mode === 'login' ? t('auth_btn_login') : t('auth_btn_register');
     }
@@ -301,6 +307,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
       errorBox.textContent = errMsg || t('auth_err_failed');
       errorBox.style.display = 'block';
     } finally {
+      isSubmitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = mode === 'login' ? t('auth_btn_login') : t('auth_btn_register');
     }
@@ -432,22 +439,54 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
   }
 
   const form = modal.querySelector('#auth-form');
-  
+  const emailInput = modal.querySelector('#auth-email');
+  let isSubmitting = false;
+
+  function cleanEmailInput(val) {
+    return String(val || '')
+      .replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, '')
+      .slice(0, 254);
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener('input', () => {
+      const cleaned = cleanEmailInput(emailInput.value);
+      if (emailInput.value !== cleaned) {
+        emailInput.value = cleaned;
+      }
+    });
+    emailInput.addEventListener('blur', () => {
+      emailInput.value = cleanEmailInput(emailInput.value).toLowerCase();
+    });
+  }
+
   function sanitizeInput(str) {
     if (!str) return '';
-    // Strip HTML/script tags
-    const clean = str.replace(/<[^>]*>?/gm, '');
+    // Strip HTML/script tags, zero-width and control chars, collapse spaces
+    const clean = String(str)
+      .replace(/<[^>]*>?/gm, '')
+      .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
     return clean.slice(0, 40);
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     errorBox.style.display = 'none';
 
-    const email = (modal.querySelector('#auth-email').value || '').trim();
+    const email = cleanEmailInput(emailInput?.value).toLowerCase();
+    if (emailInput) emailInput.value = email;
     const password = modal.querySelector('#auth-password').value || '';
     const passwordConfirm = modal.querySelector('#auth-password-confirm').value || '';
-    const name = sanitizeInput(modal.querySelector('#auth-name').value.trim());
+    const name = sanitizeInput(modal.querySelector('#auth-name').value);
+
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      errorBox.textContent = t('auth_err_invalid_email') || t('auth_err_failed');
+      errorBox.style.display = 'block';
+      return;
+    }
 
     if (mode === 'register') {
       if (!name) {
@@ -460,13 +499,14 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
         errorBox.style.display = 'block';
         return;
       }
-      if (password.length < 6) {
+      if (password.trim().length === 0 || password.length < 6) {
         errorBox.textContent = t('auth_err_password_length') || 'Password must be at least 6 characters';
         errorBox.style.display = 'block';
         return;
       }
     }
 
+    isSubmitting = true;
     submitBtn.disabled = true;
     submitBtn.textContent = t('auth_loading');
 
@@ -579,6 +619,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
       errorBox.textContent = errMsg || t('auth_err_failed');
       errorBox.style.display = 'block';
     } finally {
+      isSubmitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = mode === 'login' ? t('auth_btn_login') : t('auth_btn_register');
     }

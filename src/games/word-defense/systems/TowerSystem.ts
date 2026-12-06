@@ -115,6 +115,70 @@ export class TowerSystem {
     return maxProg;
   }
 
+  findNearestTower(state: GameState, x: number, y: number): TowerInstance | null {
+    let best: TowerInstance | null = null;
+    let bestDistSq = Infinity;
+    for (const t of state.towers) {
+      const dx = t.x - x;
+      const dy = t.y - y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq < bestDistSq) {
+        bestDistSq = distSq;
+        best = t;
+      }
+    }
+    return best;
+  }
+
+  destroyTower(
+    state: GameState,
+    towerUid: string,
+    bus: EventBus
+  ): { tower: TowerInstance; previousLevel: 1 | 2 | 3; newLevel: 0; destroyed: true } | null {
+    const idx = state.towers.findIndex((t) => t.uid === towerUid);
+    if (idx < 0) return null;
+    const tower = state.towers[idx];
+    const previousLevel = tower.level;
+    state.towers.splice(idx, 1);
+    if (state.selectedTowerUid === towerUid) state.selectedTowerUid = null;
+    bus.emit('tower:destroyed', { tower, previousLevel, newLevel: 0 });
+    return { tower, previousLevel, newLevel: 0, destroyed: true };
+  }
+
+  downgradeOrDestroyTower(
+    state: GameState,
+    towerUid: string,
+    bus: EventBus
+  ): { tower: TowerInstance; previousLevel: 1 | 2 | 3; newLevel: 0 | 1 | 2; destroyed: boolean } | null {
+    const idx = state.towers.findIndex((t) => t.uid === towerUid);
+    if (idx < 0) return null;
+    const tower = state.towers[idx];
+    const previousLevel = tower.level;
+
+    if (tower.level === 3) {
+      tower.level = 2;
+      tower.defId = tower.archetype;
+      tower.beamTargetUid = null;
+      tower.beamRampTime = 0;
+      tower.totalInvestedGold =
+        TOWERS_CONFIG[tower.archetype].cost + LEVEL2_UPGRADE_MULTIPLIERS[tower.archetype].cost;
+      bus.emit('tower:downgraded', { tower, previousLevel, newLevel: 2 });
+      return { tower, previousLevel, newLevel: 2, destroyed: false };
+    }
+
+    if (tower.level === 2) {
+      tower.level = 1;
+      tower.defId = tower.archetype;
+      tower.beamTargetUid = null;
+      tower.beamRampTime = 0;
+      tower.totalInvestedGold = TOWERS_CONFIG[tower.archetype].cost;
+      bus.emit('tower:downgraded', { tower, previousLevel, newLevel: 1 });
+      return { tower, previousLevel, newLevel: 1, destroyed: false };
+    }
+
+    return this.destroyTower(state, towerUid, bus);
+  }
+
   updateBuffsAndTargets(dt: number, state: GameState): void {
     // 1. Reset aura buffs, then apply Chrono Beacon buffs
     for (const t of state.towers) {

@@ -484,3 +484,43 @@ test('12. Built-in avatars use existing .webp assets and auto-heal legacy .png U
   );
 });
 
+test('13. Monthly League queries /leaderboards_monthly/{monthKey} and never falls back to all-time XP', async () => {
+  storage.clear();
+  const curMonth = getIsoMonthKey();
+  const testUid = 'UserMonthlyIsolation123456';
+  localStorage.setItem('myduo_current_user', JSON.stringify({
+    id: testUid,
+    email: 'monthly@example.com',
+    name: 'MonthlyPlayer'
+  }));
+  localStorage.setItem('myduo_leaderboard_month_key', curMonth);
+  // Pre-seed old weekly XP from previous months
+  localStorage.setItem(`xp_${testUid}_2026-W44`, '3200');
+
+  const queriedUrls = [];
+  globalThis.fetch = async (url) => {
+    queriedUrls.push(String(url));
+    // Simulate brand new month in Firestore with 0 player docs yet
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ([])
+    };
+  };
+
+  const res = await getLeaderboard(null, 'all', true);
+  assert.equal(res.period, 'all');
+  assert.ok(
+    queriedUrls.some(u => u.includes(`/leaderboards_monthly/${curMonth}:runQuery`)),
+    'Monthly leaderboard must query /leaderboards_monthly/{monthKey}:runQuery'
+  );
+  assert.equal(
+    queriedUrls.some(u => u.includes('leaderboard_alltime')),
+    false,
+    'Monthly leaderboard must NOT query unreset leaderboard_alltime'
+  );
+  const me = res.data.find(p => p.isCurrentUser);
+  assert.ok(me);
+  assert.equal(me.xp, 0, 'Player with no XP in current month must have 0 XP even with old weekly XP');
+});
+

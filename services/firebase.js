@@ -1,7 +1,7 @@
 // Firebase Integration for English Breakfast (Universal Web & Android Capacitor)
 // Uses direct native Google Identity & Firestore REST APIs (100% reliable in all WebViews with zero CDN dependency)
 
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs } from './weekKey.js?v=428.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getIsoMonthStartMs, getRecentMonthKeys } from './weekKey.js?v=428.0';
 import { isProActive } from './proState.js?v=428.0';
 
 const DEFAULT_FIREBASE_CONFIG = {
@@ -364,6 +364,8 @@ export async function loginWithGoogle() {
 }
 
 export async function logoutFirebase() {
+  deadRefreshToken = null;
+  lastRefreshFailure = null;
   localStorage.removeItem('myduo_firebase_user');
   if (window.AndroidAuthBridge && typeof window.AndroidAuthBridge.signOutGoogle === 'function') {
     try {
@@ -464,6 +466,16 @@ export async function deleteAllUserFirestoreData(userId, idToken) {
     }
   } catch (e) {
     console.warn('deleteAllUserFirestoreData: leaderboard cleanup error', e);
+  }
+
+  // 8. Удаляем записи в месячной лиге за последние 4 месяца
+  try {
+    const monthKeys = getRecentMonthKeys(4);
+    for (const mKey of monthKeys) {
+      await delDoc(`${getFirestoreBase()}/leaderboards_monthly/${encodeURIComponent(mKey)}/players/${uid}`);
+    }
+  } catch (e) {
+    console.warn('deleteAllUserFirestoreData: monthly leaderboard cleanup error', e);
   }
 
   // 8. Очищаем локальные кэши рейтингов
@@ -581,6 +593,7 @@ const SYNC_NOTICE_COOLDOWN_MS = 60 * 1000;
 let refreshInFlight = null;
 // null | 'network' (временно, токен не трогаем) | 'permanent' (сессия мертва, нужен повторный вход)
 let lastRefreshFailure = null;
+let deadRefreshToken = null;
 const lastSyncNoticeAt = {};
 
 function readJson(key) {
@@ -679,6 +692,8 @@ function hasFirebaseSession() {
 
 // Кладём свежий токен во ВСЕ места, откуда его читают остальные части приложения.
 function persistFreshToken(idToken, refreshToken, expiresAt) {
+  deadRefreshToken = null;
+  lastRefreshFailure = null;
   const fb = readJson(FB_USER_KEY) || {};
   fb.idToken = idToken;
   if (refreshToken) fb.refreshToken = refreshToken;
@@ -709,6 +724,10 @@ async function doRefreshIdToken() {
 
   // 1. Email / Google (web, AndroidAuthBridge): обновление через securetoken
   if (refreshToken) {
+    if (refreshToken === deadRefreshToken) {
+      lastRefreshFailure = 'permanent';
+      return null;
+    }
     try {
       const res = await fetch(`${SECURETOKEN_URL}?key=${getFirebaseConfig().apiKey}`, {
         method: 'POST',
@@ -722,7 +741,12 @@ async function doRefreshIdToken() {
         return data.id_token;
       }
       // 400: TOKEN_EXPIRED / USER_DISABLED / USER_NOT_FOUND / INVALID_REFRESH_TOKEN — сессия мертва
-      lastRefreshFailure = res.status >= 400 && res.status < 500 ? 'permanent' : 'network';
+      if (res.status >= 400 && res.status < 500) {
+        deadRefreshToken = refreshToken;
+        lastRefreshFailure = 'permanent';
+      } else {
+        lastRefreshFailure = 'network';
+      }
       console.warn('Firebase token refresh rejected:', data?.error?.message || res.status);
     } catch (e) {
       lastRefreshFailure = 'network';
@@ -891,13 +915,24 @@ export async function firestoreFetch(url, options = {}) {
   };
 
   let token = await getValidIdToken();
-  if (isWrite && !skipSyncIssue && !token && hasFirebaseSession() && lastRefreshFailure === 'network') {
-    return {
-      ok: false,
-      status: 0,
-      text: async () => 'network_refresh_failed',
-      json: async () => ({}),
-    };
+  if (isWrite && !skipSyncIssue && !token && hasFirebaseSession()) {
+    if (lastRefreshFailure === 'network') {
+      return {
+        ok: false,
+        status: 0,
+        text: async () => 'network_refresh_failed',
+        json: async () => ({}),
+      };
+    }
+    if (lastRefreshFailure === 'permanent') {
+      reportSyncIssue('relogin', 401);
+      return {
+        ok: false,
+        status: 401,
+        text: async () => 'permanent_auth_refresh_failed',
+        json: async () => ({}),
+      };
+    }
   }
 
   let res = await send(token);
@@ -1247,6 +1282,10 @@ async function sendCommitXpDeltaSingle(userId, weekKey, weeklyDelta, userName, u
   const weeklyDocPath = `${dbDocPrefix}/leaderboards/${encodeURIComponent(weekKey)}/players/${encodeURIComponent(uid)}`;
   const alltimeDocPath = `${dbDocPrefix}/leaderboard_alltime/${encodeURIComponent(uid)}`;
   const userWeeklyDocPath = `${dbDocPrefix}/users/${encodeURIComponent(uid)}/data/weekly_xp_${encodeURIComponent(weekKey)}`;
+  const monthKey = getIsoMonthKey();
+  const monthStartMs = getIsoMonthStartMs(monthKey);
+  const monthlyDocPath = `${dbDocPrefix}/leaderboards_monthly/${encodeURIComponent(monthKey)}/players/${encodeURIComponent(uid)}`;
+  const expireAtMonthlyIso = new Date(nowMs + 70 * 86400000).toISOString();
 
   const weekStartMs = getIsoWeekStartMs(weekKey);
 
@@ -1328,6 +1367,35 @@ async function sendCommitXpDeltaSingle(userId, weekKey, weeklyDelta, userName, u
           increment: { integerValue: String(totalDelta) }
         }
       ]
+    },
+    // 4. Monthly league leaderboard doc (/leaderboards_monthly/{monthKey}/players/{uid}):
+    // Resets automatically each calendar month (YYYY-MM UTC) for all players
+    {
+      update: {
+        name: monthlyDocPath,
+        fields: {
+          userId: { stringValue: String(uid) },
+          name: { stringValue: cleanName },
+          avatar: { stringValue: cleanAvatar },
+          monthKey: { stringValue: String(monthKey) },
+          monthStartMs: { integerValue: String(monthStartMs) },
+          expireAt: { timestampValue: expireAtMonthlyIso },
+          isPro: { booleanValue: proStatus }
+        }
+      },
+      updateMask: {
+        fieldPaths: ['userId', 'name', 'avatar', 'monthKey', 'monthStartMs', 'expireAt', 'isPro']
+      },
+      updateTransforms: [
+        {
+          fieldPath: 'updatedAt',
+          setToServerValue: 'REQUEST_TIME'
+        },
+        {
+          fieldPath: 'xp',
+          increment: { integerValue: String(totalDelta) }
+        }
+      ]
     }
   ];
 
@@ -1340,6 +1408,19 @@ async function sendCommitXpDeltaSingle(userId, weekKey, weeklyDelta, userName, u
       headers: getAuthHeaders(),
       body: JSON.stringify({ writes })
     });
+
+    // Fallback for transitional environments where server rules do not yet support leaderboards_monthly:
+    if (res.status === 403 && writes.length > 3) {
+      const noMonthlyWrites = writes.slice(0, 3);
+      const retryMonthlyRes = await firestoreFetch(commitUrl, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ writes: noMonthlyWrites })
+      });
+      if (retryMonthlyRes.ok) {
+        res = retryMonthlyRes;
+      }
+    }
 
     // Fallback for transitional environments where server rules do not yet support leaderboard_alltime:
     // Retry with weekly-only writes so weekly XP sync is not blocked!
@@ -1399,6 +1480,7 @@ export async function commitXpDeltaFirestore(userId, weekKey, weeklyDelta, userN
 
 const activeWeeklyReconciles = new Map();
 const activeAllTimeReconciles = new Map();
+const activeMonthlyReconciles = new Map();
 
 export async function reconcileWeeklyXpFirestore(userId, weekKey, localXp, userName, userAvatar) {
   if (!userId || !weekKey) return null;
@@ -1614,6 +1696,115 @@ export async function reconcileAllTimeXpFirestore(userId, userName, userAvatar) 
   }
 }
 
+export async function reconcileMonthlyXpFirestore(userId, monthKey, localXp, userName, userAvatar) {
+  if (!userId || !monthKey) return null;
+  const uid = getEffectiveFirestoreUid(userId);
+  if (!uid) return null;
+
+  const key = `${uid}_${monthKey}`;
+  if (activeMonthlyReconciles.has(key)) {
+    return activeMonthlyReconciles.get(key);
+  }
+
+  const promise = (async () => {
+    if (hasPendingLeaderboardIncrements()) {
+      return { skipped: true, reason: 'pending_increments' };
+    }
+
+    const cleanLocalXp = Math.max(0, Math.round(Number(localXp) || 0));
+    const cleanName = (userName != null) ? String(userName).slice(0, 50) : 'Гость';
+    const cleanAvatar = (userAvatar != null) ? String(userAvatar) : '';
+
+    const config = getFirebaseConfig();
+    const projectId = config.projectId || DEFAULT_FIREBASE_CONFIG.projectId;
+    const docUrl = `${getFirestoreBase()}/leaderboards_monthly/${encodeURIComponent(monthKey)}/players/${encodeURIComponent(uid)}?key=${config.apiKey}`;
+
+    let serverXp = 0;
+    try {
+      const res = await firestoreFetch(docUrl, { headers: getAuthHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        serverXp = Number(data.fields?.xp?.integerValue || data.fields?.xp?.doubleValue || 0);
+      } else if (res.status === 404) {
+        serverXp = 0;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      return null;
+    }
+
+    if (cleanLocalXp > serverXp) {
+      const diff = Math.min(cleanLocalXp - serverXp, 1000);
+      const monthStartMs = getIsoMonthStartMs(monthKey);
+      const nowMs = Date.now();
+      const expireAtMonthlyIso = new Date(nowMs + 70 * 86400000).toISOString();
+      const monthlyDocName = `projects/${projectId}/databases/(default)/documents/leaderboards_monthly/${encodeURIComponent(monthKey)}/players/${encodeURIComponent(uid)}`;
+      const incWrite = {
+        update: {
+          name: monthlyDocName,
+          fields: {
+            userId: { stringValue: String(uid) },
+            name: { stringValue: cleanName },
+            avatar: { stringValue: cleanAvatar },
+            monthKey: { stringValue: String(monthKey) },
+            monthStartMs: { integerValue: String(monthStartMs) },
+            expireAt: { timestampValue: expireAtMonthlyIso },
+            isPro: { booleanValue: Boolean(isProActive()) }
+          }
+        },
+        updateMask: {
+          fieldPaths: ['userId', 'name', 'avatar', 'monthKey', 'monthStartMs', 'expireAt', 'isPro']
+        },
+        updateTransforms: [
+          {
+            fieldPath: 'updatedAt',
+            setToServerValue: 'REQUEST_TIME'
+          },
+          {
+            fieldPath: 'xp',
+            increment: { integerValue: String(diff) }
+          }
+        ]
+      };
+
+      pendingLeaderboardIncrementsCount++;
+      try {
+        const commitUrl = `${getFirestoreBase()}:commit?key=${config.apiKey}`;
+        const cRes = await firestoreFetch(commitUrl, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ writes: [incWrite] })
+        });
+        if (!cRes.ok) {
+          const errText = await cRes.text().catch(() => '');
+          return { reconciled: false, localXp: cleanLocalXp, serverXp, error: errText };
+        }
+      } finally {
+        pendingLeaderboardIncrementsCount = Math.max(0, pendingLeaderboardIncrementsCount - 1);
+      }
+      return { reconciled: true, localXp: cleanLocalXp, serverXp: serverXp + diff };
+    } else if (serverXp > cleanLocalXp) {
+      try {
+        localStorage.setItem(`xp_${uid}_month_${monthKey}`, String(serverXp));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('myduo:xp_changed', { detail: { xp: serverXp, delta: 0 } }));
+        }
+      } catch (e) {}
+      return { reconciled: true, localXp: serverXp, serverXp };
+    }
+
+    return { reconciled: false, localXp: cleanLocalXp, serverXp };
+  })();
+
+  activeMonthlyReconciles.set(key, promise);
+  try {
+    return await promise;
+  } finally {
+    activeMonthlyReconciles.delete(key);
+  }
+}
+
 export async function syncLeaderboardScoreFirestore(userId, weekKey, xp, userName, userAvatar) {
   if (!userId || !weekKey) return;
   const uid = getEffectiveFirestoreUid(userId);
@@ -1698,6 +1889,62 @@ export async function getWeeklyLeaderboardFirestore(weekKey, limitCount = 100) {
     }
   } catch (err) {
     console.warn('Distributed Firestore weekly leaderboard runQuery warning:', err);
+  }
+
+  return null;
+}
+
+export async function getMonthlyLeaderboardFirestore(monthKey = getIsoMonthKey(), limitCount = 100) {
+  if (!monthKey) return null;
+
+  try {
+    const url = getFirestoreUrl(`/leaderboards_monthly/${encodeURIComponent(monthKey)}:runQuery`);
+    const queryBody = {
+      structuredQuery: {
+        from: [{ collectionId: 'players' }],
+        orderBy: [{ field: { fieldPath: 'xp' }, direction: 'DESCENDING' }],
+        limit: Math.max(10, limitCount + 10)
+      }
+    };
+
+    const res = await firestoreFetch(url, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(queryBody)
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const docs = (Array.isArray(data) ? data : [])
+        .map(item => item && item.document)
+        .filter(Boolean);
+
+      if (docs.length > 0) {
+        const players = docs.map((doc) => {
+          const obj = {};
+          for (const [k, f] of Object.entries(doc.fields || {})) {
+            if ('stringValue' in f) obj[k] = f.stringValue;
+            else if ('integerValue' in f) obj[k] = Number(f.integerValue);
+            else if ('doubleValue' in f) obj[k] = Number(f.doubleValue);
+            else if ('booleanValue' in f) obj[k] = f.booleanValue;
+          }
+          return obj;
+        });
+
+        const validPlayers = players.filter(p => {
+          if (!p || !p.userId) return false;
+          if (p.name === 'Deleted') return false;
+          if (Number(p.xp || 0) <= 0) return false;
+          return true;
+        });
+
+        validPlayers.sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+        return validPlayers.slice(0, limitCount);
+      }
+      return [];
+    }
+  } catch (err) {
+    console.warn('Distributed Firestore monthly leaderboard runQuery warning:', err);
   }
 
   return null;
@@ -2897,6 +3144,66 @@ export async function reportActiveNewsLocaleFirestore(country, locale) {
     return res.ok;
   } catch (_) {
     return false;
+  }
+}
+
+export async function getStoryPollCountsFirestore(pollId) {
+  try {
+    const cleanId = String(pollId || '').trim();
+    if (!/^[a-z0-9_]{3,60}$/.test(cleanId)) return null;
+    const url = getFirestoreUrl(`/story_polls/${encodeURIComponent(cleanId)}`);
+    const res = await firestoreFetch(url, { method: 'GET', skipSyncIssue: true, cache: 'no-store' });
+    if (!res.ok) return null;
+    const doc = await res.json();
+    const f = doc?.fields || {};
+    return {
+      opt_0: Math.max(0, Number(f.opt_0?.integerValue || 0)),
+      opt_1: Math.max(0, Number(f.opt_1?.integerValue || 0)),
+      opt_2: Math.max(0, Number(f.opt_2?.integerValue || 0)),
+      opt_3: Math.max(0, Number(f.opt_3?.integerValue || 0)),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+export async function submitStoryPollVoteFirestore(pollId, optionIndex) {
+  try {
+    const cleanId = String(pollId || '').trim();
+    const idx = Number(optionIndex);
+    if (!/^[a-z0-9_]{3,60}$/.test(cleanId) || !Number.isInteger(idx) || idx < 0 || idx > 3) {
+      return null;
+    }
+    const config = getFirebaseConfig();
+    const projectId = config.projectId || DEFAULT_FIREBASE_CONFIG.projectId;
+    const docPath = `projects/${projectId}/databases/(default)/documents/story_polls/${encodeURIComponent(cleanId)}`;
+    const base = getFirestoreBase();
+    const commitUrl = `${base}:commit?key=${encodeURIComponent(config.apiKey)}`;
+    const fieldTransforms = [0, 1, 2, 3].map((i) => ({
+      fieldPath: `opt_${i}`,
+      increment: { integerValue: i === idx ? '1' : '0' },
+    }));
+    fieldTransforms.push({ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' });
+
+    const res = await firestoreFetch(commitUrl, {
+      method: 'POST',
+      skipSyncIssue: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        writes: [
+          {
+            transform: {
+              document: docPath,
+              fieldTransforms,
+            },
+          },
+        ],
+      }),
+    });
+    if (!res.ok) return null;
+    return await getStoryPollCountsFirestore(cleanId);
+  } catch (_) {
+    return null;
   }
 }
 

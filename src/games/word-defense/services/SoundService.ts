@@ -12,6 +12,7 @@ export type SoundEventId =
   | 'tower_upgrade'
   | 'coin_collect'
   | 'base_hit'
+  | 'boss_tower_blast'
   | 'boss_defeat'
   | 'victory'
   | 'defeat';
@@ -111,6 +112,11 @@ export class SoundService {
           break;
         case 'base_hit':
           this.sweep(ctx, 220, 75, 0.22, t0, 0.08, 'sawtooth');
+          this.host.triggerHaptic?.('error');
+          break;
+        case 'boss_tower_blast':
+          this.sweep(ctx, 240, 42, 0.28, t0, 0.085, 'sawtooth');
+          this.sweep(ctx, 130, 36, 0.24, t0 + 0.04, 0.06, 'triangle');
           this.host.triggerHaptic?.('error');
           break;
         case 'boss_defeat':

@@ -7,6 +7,23 @@ import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/ap
 import { AdService } from '../../services/adService.js?v=428.0';
 import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=428.0';
 import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=428.0';
+import { getStoryPollCountsFirestore, submitStoryPollVoteFirestore } from '../../services/firebase.js?v=428.0';
+
+export function computePollPercentages(counts = [0, 0, 0, 0]) {
+  const safe = Array.isArray(counts) ? counts.map((v) => Math.max(0, Number(v) || 0)) : [0, 0, 0, 0];
+  const sum = safe.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return safe.map(() => 0);
+  const raw = safe.map((c) => (c / sum) * 100);
+  const floored = raw.map((v) => Math.floor(v));
+  const remainder = 100 - floored.reduce((a, b) => a + b, 0);
+  const order = raw
+    .map((v, i) => ({ i, frac: v - floored[i] }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  for (let k = 0; k < remainder; k++) {
+    floored[order[k % order.length].i] += 1;
+  }
+  return floored;
+}
 
 export const MILESTONE_STORIES = {
   "0": {
@@ -423,6 +440,89 @@ export const MILESTONE_STORIES = {
           "Aladdin quickly stepped out from behind a curtain, took the magic lamp from the sorcerer’s belt, and rubbed it. The Genie of the Lamp appeared, delighted to serve his true master again. Aladdin wished for the palace to be returned to its rightful place, leaving the wicked sorcerer behind in the desert forever.",
           "The next morning, the Sultan looked out his window and saw the marble palace shining in the sun once more. Aladdin and Jasmine were reunited with their family, and they lived in peace and happiness for the rest of their lives."
     ]
+  },
+  "2": {
+    "milestone": 2,
+    "titleKey": "storyTitle2",
+    "translationKey": "storyFull2",
+    "badgeKey": "badge2",
+    "title": "The Elves and the Shoemaker",
+    "coverImage": "assets/images/elves_and_the_shoemaker.webp",
+    "hideFullTranslation": true,
+    "isBonus": true,
+    "isProOnly": false,
+    "isAdUnlockable": true,
+    "adUnlockStorageKey": "myduo_story_2_ad_unlocked",
+    "audioUrl": "assets/audio/stories/elves_and_the_shoemaker.mp3",
+    "remoteAudioUrls": [
+      "https://cdn.jsdelivr.net/gh/sway-nick/my-duolingo@main/docs/assets/audio/stories/elves_and_the_shoemaker.mp3",
+      "https://raw.githubusercontent.com/sway-nick/my-duolingo/main/docs/assets/audio/stories/elves_and_the_shoemaker.mp3",
+      "https://sway-nick.github.io/my-duolingo/assets/audio/stories/elves_and_the_shoemaker.mp3"
+    ],
+    "audioDuration": 191.43,
+    "paragraphTimings": [
+      { "pIndex": 0, "start": 2.54, "end": 16.13 },
+      { "pIndex": 1, "start": 16.13, "end": 24.85 },
+      { "pIndex": 2, "start": 24.85, "end": 39.83 },
+      { "pIndex": 3, "start": 39.83, "end": 53.62 },
+      { "pIndex": 4, "start": 53.62, "end": 67.47 },
+      { "pIndex": 5, "start": 67.47, "end": 79.79 },
+      { "pIndex": 6, "start": 79.79, "end": 89.16 },
+      { "pIndex": 7, "start": 89.16, "end": 97.1 },
+      { "pIndex": 8, "start": 97.1, "end": 109.42 },
+      { "pIndex": 9, "start": 109.42, "end": 126.35 },
+      { "pIndex": 10, "start": 126.35, "end": 144.47 },
+      { "pIndex": 11, "start": 144.47, "end": 156.31 },
+      { "pIndex": 12, "start": 156.31, "end": 181.27 },
+      { "pIndex": 13, "start": 181.27, "end": 191.43 }
+    ],
+    "paragraphs": [
+      "Once upon a time, there was a poor shoemaker who worked very hard, yet he still could not earn enough money to live. At last, he had nothing left in his shop except enough leather to make just one pair of shoes.",
+      "In the evening, he cut out the leather so that he could sew the shoes the next morning. Then he said his prayers and went peacefully to sleep.",
+      "Early the next morning, the shoemaker went to his workbench—and could hardly believe his eyes! There stood the pair of shoes, completely finished. Not a single stitch was out of place; they were a true masterpiece.",
+      "Soon after, a customer walked into the shop. He liked the shoes so much that he paid more than the usual price for them. With that money, the shoemaker was able to buy enough leather for two pairs of shoes.",
+      "That evening, he cut out the leather again and went to bed. In the morning, two pairs of beautiful shoes were waiting on his table! They sold quickly, and with the money, he bought leather for four pairs.",
+      "This went on for weeks. Whatever the shoemaker cut out in the evening was neatly sewn into wonderful shoes by morning. Soon, the shoemaker and his wife were no longer poor.",
+      "One snowy evening just before Christmas, the shoemaker said to his wife, \"How would it be if we stayed up tonight to see who has been helping us so kindly?\"",
+      "His wife thought it was a wonderful idea. She lit a candle, and they hid behind the coats hanging in the corner of the room.",
+      "At midnight, the door quietly opened, and in came two tiny, cheerful elves. They wore no clothes at all—only ragged little aprons—and they were shivering from the cold.",
+      "They jumped onto the workbench, picked up the cut leather, and began to stitch, sew, and hammer with their tiny fingers so fast that the shoemaker could barely follow their movements. Before dawn, all the shoes were finished, and the two little elves ran away into the night.",
+      "The next morning, the wife said, \"The little elves have made us rich, and we must show our gratitude. They are running around in the cold with nothing to wear! I will make them little shirts, coats, trousers, and warm socks, and you can make each of them a tiny pair of shoes.\"",
+      "The shoemaker happily agreed. On Christmas Eve, instead of laying out leather on the workbench, they placed the tiny new clothes and little shoes on the table, and hid again to watch.",
+      "At midnight, the elves skipped in, ready to work. When they saw the tiny clothes instead of leather, they looked surprised at first, and then burst into laughter of pure delight! They quickly put on the warm coats, trousers, and little shoes, danced happily around the workbench, and sang:\n\"Now we are boys so fine to see,\nWhy should we longer cobblers be?\"",
+      "They danced right out the door and never came back again. Yet from that Christmas onward, good luck stayed with the shoemaker and his wife for the rest of their lives."
+    ],
+    "poll": {
+      "id": "elves_shoemaker",
+      "heading": "📊 Reader Poll",
+      "question": "What is the main takeaway from \"The Elves and the Shoemaker\" that resonates with you most?",
+      "options": [
+        {
+          "shortLabel": "Sincere gratitude always comes back (Soul's view)",
+          "text": "Sincere gratitude always comes back — by giving gifts to the elves, the couple showed true humanity and secured their good fortune for life.",
+          "responseTitle": "The Soul's View — Classic Moral",
+          "responseBody": "You are right on the mark, and your intuition hits the very heart of this story. You see the world through humanity, trust, and harmony. In your view, miracles do not happen out of calculation — they arrive as a response to pure intentions. The shoemaker and his wife were neither greedy nor eager to hold onto their magical helpers by force. Seeing that the little creatures were freezing, they answered warmth with warmth. That selfless gesture lifted their relationship with the world to a higher level: the magic vanished, yet something far more lasting remained — blessing and good fortune independent of outer circumstances. You know how to value what truly matters: human dignity and the grace to say thank you in time."
+        },
+        {
+          "shortLabel": "Don't fix what works (Leader's view)",
+          "text": "Don't fix what already works — by giving clothes, the shoemaker broke an ideal business model and lost the chance to scale with talented helpers.",
+          "responseTitle": "The Leader's View — Business Logic",
+          "responseBody": "Your choice reflects the mindset of a sharp strategist and pragmatist. In this tale, you see not merely a charming legend, but a clear case study in resource management. From a business standpoint, the shoemaker possessed a unique system: overnight production with zero labor cost, flawless quality, and high margins. Instead of studying the workers' motivation, organizing the process, or scaling success, the hero acted on emotion, disrupted a smoothly running engine, and lost the asset completely. You know how to separate personal impulses from systemic results and understand the golden rule of management: before changing a system, make sure you know what keeps it running."
+        },
+        {
+          "shortLabel": "A tale of immaturity and exploitation (Critic's view)",
+          "text": "A tale of immaturity and exploitation — a grown master simply profited from the unpaid night labor of tiny elves instead of acting like a real professional.",
+          "responseTitle": "The Critic's View — Labor & Responsibility",
+          "responseBody": "You look straight to the root and refuse to be fooled by pretty packaging. Your perspective is that of a grounded adult who values professionalism, fair boundaries, and accountability. You accurately spotted what is usually hidden behind the word \"magic\": a grown craftsman shifted his work onto smaller, weaker beings, claimed the fruits of someone else's labor, and never tried to grow in his own trade. And the final \"gift\" of tiny clothes looks like a belated, meager payment for weeks of heavy night work — after which the \"employees\" understandably walked out. You know how to spot hidden manipulation, respect others' work, and never mistake immaturity for virtue."
+        },
+        {
+          "shortLabel": "What's left unsaid says more (Philosopher's view)",
+          "text": "What's left unsaid matters more — who the elves really were, why they left, and what happened to the shoemaker afterward is for each reader to decide.",
+          "responseTitle": "The Philosopher's View — Hidden Subtext",
+          "responseBody": "Your choice reveals depth of thought and an eye for the bigger picture. You refuse ready-made labels because you understand that real stories begin where the text ends. In your reading, \"The Elves and the Shoemaker\" is a mirror in which everyone sees themselves, while the deepest questions remain off the page. Why did the elves come to that particular house? Were they truly free in their labor or paying off an ancient debt? And was the shoemaker really happy after they left, or did his workshop slowly grow empty again? You are comfortable with uncertainty, unafraid of awkward questions, and skilled at finding hidden meaning where most see only the surface."
+        }
+      ]
+    }
   },
   "50": {
     "milestone": 50,
@@ -1201,6 +1301,22 @@ export const FUNCTION_WORDS_MAP = {
   "unsure": {"en":"unsure, uncertain","ru":"неуверенный","uk":"невпевнений","de":"unsicher","es":"inseguro","fr":"incertain","pl":"niepewny","it":"insicuro, incerto","tr":"emin olmayan","pt":"inseguro","ro":"nesigur","bg":"несигурен","cs":"nejistý","sk":"neistý","hu":"bizonytalan","el":"αβέβαιος","sl":"negotov","et":"ebakindel","lt":"neužtikrintas","da":"usikker","fi":"epävarma","sv":"osäker","hr":"nesiguran","lv":"nedrošs","hi":"अनिश्चित","ar":"غير متأكد","id":"tidak yakin","vi":"không chắc chắn","th":"ไม่แน่ใจ","ko":"확신하지 못하는","ja":"不確かな","bn":"অনিশ্চিত","fa":"نامطمئن","zh":"不确定的","ur":"غیر یقینی","kk":"сенімсіз"},
   "worries": {"en":"worries","ru":"тревоги, волнения","uk":"хвилювання, тривоги","de":"Sorgen","es":"preocupaciones","fr":"inquiétudes","pl":"zmartwienia","it":"preoccupazioni","tr":"endişeler","pt":"preocupações","ro":"griji","bg":"притеснения","cs":"obavy, starosti","sk":"obavy","hu":"aggodalmak","el":"ανησυχίες","sl":"skrbi","et":"mured","lt":"rūpesčiai","da":"bekymringer","fi":"huolet","sv":"bekymmer","hr":"brige","lv":"rūpes","hi":"चिंताएं","ar":"مخاوف, قلق","id":"kekhawatiran","vi":"lo lắng","th":"ความกังวล","ko":"걱정거리들","ja":"心配事","bn":"উদ্বেগ","fa":"نگرانی‌ها","zh":"担忧，烦恼","ur":"فکریں","kk":"алаңдаушылықтар"},
   "worry": {"en":"worry","ru":"беспокоиться, волноваться","uk":"хвилюватися, непокоїтися","de":"sich sorgen","es":"preocuparse","fr":"s’inquiéter","pl":"martwić się","it":"preoccuparsi","tr":"endişelenmek","pt":"preocupar-se","ro":"a se îngrijora","bg":"безпокоя се","cs":"obávat se","sk":"obávať sa","hu":"aggódni","el":"ανησυχώ","sl":"skrbeti","et":"muretsema","lt":"jaudintis","da":"bekymre sig","fi":"huolehtia","sv":"oroa sig","hr":"brinuti se","lv":"uztraukties","hi":"चिंता करना","ar":"يقلق","id":"khawatir","vi":"lo lắng","th":"กังวล","ko":"걱정하다","ja":"心配する","bn":"চিন্তা করা","fa":"نگران بودن","zh":"担心，发愁","ur":"فکر کرنا","kk":"алаңдау"},
+  "aprons": {"ru":"фартуки, передники","uk":"фартухи, фартушки","en":"aprons","de":"Schürzen","es":"delantales","fr":"tabliers","pl":"fartuchy","tr":"önlükler","it":"grembiuli","ro":"șorțuri","bg":"престилки","hu":"kötények","el":"ποδιές","da":"forklæder","lv":"priekšauti","lt":"prijuostės","pt":"aventais","sk":"zástery","sl":"predpasniki","fi":"esiliinat","hr":"pregače","cs":"zástěry","sv":"förkläden","et":"põlled","hi":"एप्रन","bn":"অ্যাপ্রন","ar":"مآزر","fa":"پیش‌بندها","ur":"ایپرن","id":"celemek","vi":"tạp dề","th":"ผ้ากันเปื้อน","ko":"앞치마","ja":"エプロン","zh":"围裙","kk":"алжапқыштар"},
+  "beneath": {"ru":"под, ниже","uk":"під, нижче","en":"beneath, under","de":"unter, unterhalb","es":"debajo de","fr":"sous, au-dessous de","pl":"pod, poniżej","tr":"altında","it":"sotto, al di sotto","ro":"sub, dedesubt","bg":"под","hu":"alatt","el":"κάτω από","da":"under, nedenunder","lv":"zem, apakšā","lt":"po, žemiau","pt":"sob, abaixo de","sk":"pod","sl":"pod","fi":"alla","hr":"ispod","cs":"pod","sv":"under, nedanför","et":"all, allpool","hi":"के नीचे","bn":"নিচে","ar":"تحت, أسفل","fa":"در زیر","ur":"کے نیچے","id":"di bawah","vi":"bên dưới","th":"ข้างใต้, ภายใต้","ko":"아래에","ja":"〜の下に","zh":"在…下面","kk":"астында"},
+  "cobblers": {"ru":"сапожники, башмачники","uk":"шевці, чоботарі","en":"cobblers, shoemakers","de":"Schuster","es":"zapateros","fr":"cordonniers","pl":"szewcy","tr":"ayakkabıcılar","it":"calzolai","ro":"cizmari","bg":"обущари","hu":"cipészek","el":"υποδηματοποιοί, τσαγκάρηδες","da":"skomagere","lv":"kurpnieki","lt":"batsiuviai","pt":"sapateiros","sk":"obuvníci","sl":"čevljarji","fi":"suutarit","hr":"postolari","cs":"ševci, obuvníci","sv":"skomakare","et":"kingsepad","hi":"मोची","bn":"মুচি","ar":"إسكافيون","fa":"پینه‌دوزها, کفاش‌ها","ur":"موچی","id":"tukang sepatu","vi":"thợ đóng giày","th":"ช่างทำรองเท้า","ko":"구두장이들","ja":"靴職人たち","zh":"补鞋匠","kk":"етікшілер"},
+  "delight": {"ru":"восторг, радость","uk":"захват, радість","en":"delight, joy","de":"Freude, Entzücken","es":"deleite, alegría","fr":"joie, ravissement","pl":"zachwyt, radość","tr":"sevinç, keyif","it":"gioia, delizia","ro":"încântare, bucurie","bg":"възторг, радост","hu":"öröm, gyönyör","el":"χαρά, ευχαρίστηση","da":"glæde, henrykkelse","lv":"sajūsma, prieks","lt":"džiaugsmas, pasigėrėjimas","pt":"alegria, encanto","sk":"radosť, nadšenie","sl":"navdušenje, veselje","fi":"ilo, ihastus","hr":"oduševljenje, radost","cs":"radost, potěšení","sv":"förtjusning, glädje","et":"rõõm, vaimustus","hi":"आनंद, खुशी","ar":"بهجة, سرور","fa":"شادی, شعف","ur":"خوشی، مسرت","id":"kegembiraan","vi":"niềm vui sướng","th":"ความปีติยินดี","ko":"기쁨, 환희","ja":"喜び、大喜び","bn":"আনন্দ","zh":"欣喜，快乐","kk":"қуаныш, шаттық"},
+  "elves": {"ru":"эльфы","uk":"ельфи","en":"elves","de":"Elfen, Wichtelmännchen","es":"duendes, elfos","fr":"lutins, elfes","pl":"elfy, skrzaty","tr":"elfler, cinler","it":"elfi, folletti","ro":"elfi, spiriduși","bg":"елфи","hu":"manók, tündék","el":"ξωτικά","da":"alfer, nisser","lv":"elfi, rūķi","lt":"elfai, nykštukai","pt":"duendes, elfos","sk":"škriatkovia, elfovia","sl":"škratje, vilini","fi":"tontut, haltiat","hr":"vilenjaci","cs":"skřítkové, elfové","sv":"tomtar, alver","et":"päkapikud, haldjad","hi":"बौने, कल्पित बौने","bn":"এলফ, বামন","ar":"أقزام، جنّ","fa":"جن‌ها, کوتوله‌ها","ur":"بونے، پُراسرار بونے","id":"kurcaci, peri","vi":"yêu tinh, chú lùn","th":"เอลฟ์, ภูตจิ๋ว","ko":"요정들","ja":"小人たち、エルフ","zh":"小精灵","kk":"эльфтер"},
+  "eve": {"ru":"канун","uk":"переддень","en":"eve","de":"Vorabend","es":"víspera","fr":"veille","pl":"wigilia, przeddzień","tr":"arife, önceki akşam","it":"vigilia","ro":"ajun","bg":"навечерие","hu":"előeste","el":"παραμονή","da":"aften, dagen før","lv":"priekšvakars","lt":"išvakarės","pt":"véspera","sk":"predvečer","sl":"predvečer","fi":"aatto","hr":"uoči, badnjak","cs":"předvečer","sv":"afton","et":"eelõhtu","hi":"पूर्व संध्या","ar":"عشية, ليلة","bn":"আগের সন্ধ্যা","fa":"شبِ قبل, آستانه","ur":"شام، پہلی رات","id":"malam menjelang","vi":"đêm trước","th":"คืนก่อนวันสำคัญ","ko":"전날 밤, 이브","ja":"前夜、イブ","zh":"前夕","kk":"қарсаң"},
+  "hanging": {"ru":"висящий, вешающий","uk":"висячий, вішаючи","en":"hanging","de":"hängend","es":"colgando","fr":"pendu, accroché","pl":"wiszący","tr":"asılı, asan","it":"appeso","ro":"atârnat","bg":"висящ","hu":"lógó, akasztott","el":"κρεμασμένος","da":"hængende","lv":"karājas, piekārts","lt":"kabantis","pt":"pendurado","sk":"visiaci","sl":"viseč","fi":"riippuva","hr":"viseći","cs":"visící","sv":"hängande","et":"rippuv","hi":"लटकता हुआ","bn":"ঝুলন্ত","ar":"معلق","fa":"آویزان","ur":"لٹکتا ہوا","id":"menggantung","vi":"treo, đang treo","th":"ห้อย, แขวน","ko":"걸려 있는","ja":"ぶら下がっている","zh":"悬挂着的","kk":"ілінген, ілулі"},
+  "masterpiece": {"ru":"шедевр","uk":"шедевр","en":"masterpiece","de":"Meisterwerk","es":"obra maestra","fr":"chef-d'œuvre","pl":"arcydzieło","tr":"şaheser, başyapıt","it":"capolavoro","ro":"capodoperă","bg":"шедьовър","hu":"remekmű","el":"αριστούργημα","da":"mesterværk","lv":"meistardarbs","lt":"šedevras","pt":"obra-prima","sk":"majstrovské dielo","sl":"mojstrovina","fi":"mestariteos","hr":"remek-djelo","cs":"mistrovské dílo","sv":"mästerverk","et":"meistriteos","hi":"उत्कृष्ट कृति","bn":"মাস্টারপিস, সেরা সৃষ্টি","ar":"تحفة فنية","fa":"شاهکار","ur":"شاہکار","id":"mahakarya","vi":"kiệt tác","th":"ผลงานชิ้นเอก","ko":"걸작","ja":"傑作","zh":"杰作","kk":"шедевр, жауһар туынды"},
+  "onward": {"ru":"вперёд, впредь","uk":"вперед, надалі","en":"onward, forward","de":"vorwärts, fortan","es":"en adelante, hacia adelante","fr":"en avant, désormais","pl":"naprzód, odtąd","tr":"ileriye doğru, bundan sonra","it":"avanti, in poi","ro":"înainte, de atunci","bg":"напред, нататък","hu":"tovább, előre","el":"εμπρός, έκτοτε","da":"fremad","fi":"eteenpäin","sv":"framåt","hr":"naprijed, nadalje","lv":"uz priekšu","lt":"tolyn, pirmyn","pt":"em diante","sk":"ďalej, vpred","sl":"naprej","et":"edasi","cs":"kupředu, nadále","hi":"आगे, इसके बाद","bn":"সামনে, এরপর থেকে","ar":"إلى الأمام, فصاعدا","fa":"به پیش, از آن پس","ur":"آگے، اس کے بعد","id":"ke depan, seterusnya","vi":"trở đi, về phía trước","th":"ไปข้างหน้า, เป็นต้นไป","ko":"앞으로, 그 이후로","ja":"前へ、以降","zh":"向前，此后","kk":"алға, бұдан былай"},
+  "ragged": {"ru":"рваный, в лохмотьях","uk":"обірваний, рваний","en":"ragged, tattered","de":"zerlumpt","es":"harapiento, raído","fr":"en haillons, déchiré","pl":"obszarpany, podarty","tr":"yırtık pırtık","it":"lacero, stracciato","ro":"zdrențuit","bg":"дрипав, скъсан","hu":"rongyos","el":"κουρελιασμένος","da":"pjaltet, laset","lv":"noskrandis, saplēsts","lt":"suplyšęs, apdriskęs","pt":"esfarrapado, rasgado","sk":"roztrhaný","sl":"raztrgan, cunjast","fi":"ryysyinen","hr":"poderan, otrcan","cs":"rozedraný, otrhaný","sv":"trasig, sliten","et":"räbaldunud, katkine","hi":"फटा-पुराना","bn":"ছেঁড়াখোঁড়া","ar":"رث، ممزق","fa":"ژنده, پاره","ur":"پھٹا پرانا","id":"compang-camping","vi":"rách rưới","th":"ขาดวิ่น, ปะชุน","ko":"누더기의, 낡은","ja":"ぼろぼろの","zh":"破烂的","kk":"жыртық, алба-жұлба"},
+  "sew": {"ru":"шить","uk":"шити","en":"sew","de":"nähen","es":"coser","fr":"coudre","pl":"szyć","tr":"dikmek","it":"cucire","ro":"a coase","bg":"шия","hu":"varrni","el":"ράβω","da":"sy","lv":"šūt","lt":"siūti","pt":"costurar","sk":"šiť","sl":"šivati","fi":"ommella","hr":"šivati","cs":"šít","sv":"sy","et":"õmblema","hi":"सिलना","bn":"সেলাই করা","ar":"يخيط","fa":"دوختن","ur":"سینا","id":"menjahit","vi":"khâu, may","th":"เย็บ","ko":"바느질하다","ja":"縫う","zh":"缝制","kk":"тігу"},
+  "sewn": {"ru":"сшитый","uk":"зшитий, пошитий","en":"sewn, stitched","de":"genäht","es":"cosido","fr":"cousu","pl":"zszyty, uszyty","tr":"dikilmiş","it":"cucito","ro":"cusut","bg":"ушит","hu":"varrott","el":"ραμμένος","da":"syet","lv":"sašūts","lt":"siūtas","pt":"costurado","sk":"zošitý, ušitý","sl":"sešit","fi":"ommeltu","hr":"sašiven","cs":"sešitý, ušitý","sv":"sydd","et":"õmmeldud","hi":"सिला हुआ","bn":"সেলাই করা","ar":"مخيط","fa":"دوخته شده","ur":"سِلا ہوا","id":"dijahit","vi":"được khâu","th":"เย็บแล้ว","ko":"꿰매진","ja":"縫われた","zh":"缝好的","kk":"тігілген"},
+  "shivering": {"ru":"дрожащий, дрожа от холода","uk":"тремтячий, тремтячи","en":"shivering","de":"zitternd","es":"temblando","fr":"frissonnant","pl":"drżący","tr":"titreyen","it":"tremante","ro":"tremurând","bg":"треперещ","hu":"reszkető","el":"τρέμοντας","da":"rystende","lv":"trīcošs","lt":"drebantis","pt":"tremendo","sk":"trasúci sa","sl":"drgetajoč","fi":"vapiseva","hr":"drhtav","cs":"třesoucí se","sv":"huttrande","et":"värisev","hi":"कांपता हुआ","bn":"কাঁপতে থাকা","ar":"يرتجف","fa":"لرزان","ur":"کانپتا ہوا","id":"menggigil","vi":"run rẩy","th":"ตัวสั่น","ko":"떨고 있는","ja":"震えている","zh":"发抖的","kk":"дірілдеген"},
+  "shoemaker": {"ru":"сапожник, башмачник","uk":"швець, чоботар","en":"shoemaker","de":"Schuhmacher","es":"zapatero","fr":"cordonnier","pl":"szewc","tr":"ayakkabıcı","it":"calzolaio","ro":"cizmar","bg":"обущар","hu":"cipész","el":"τσαγκάρης","da":"skomager","lv":"kurpnieks","lt":"batsiuvys","pt":"sapateiro","sk":"obuvník","sl":"čevljar","fi":"suutari","hr":"postolar","cs":"obuvník, švec","sv":"skomakare","et":"kingsepp","hi":"मोची, जूता बनाने वाला","bn":"মুচি, জুতার কারিগর","ar":"صانع أحذية، إسكافي","fa":"کفاش","ur":"موچی، جوتا ساز","id":"pembuat sepatu","vi":"thợ đóng giày","th":"ช่างทำรองเท้า","ko":"구두장이","ja":"靴屋、靴職人","zh":"鞋匠","kk":"етікші"},
+  "stitch": {"ru":"стежок, шов","uk":"стібок, шов","en":"stitch","de":"Stich, Naht","es":"puntada","fr":"point de couture","pl":"ścieg","tr":"dikiş","it":"punto","ro":"cusătură","bg":"бод, шев","hu":"öltés","el":"βελονιά","da":"sting","lv":"dūriens, vīle","lt":"dygsnis","pt":"ponto","sk":"steh","sl":"šiv","fi":"pisto, ommel","hr":"šav, bod","cs":"steh","sv":"stygn","et":"piste","hi":"टांका, सिलाई","bn":"সেলাইয়ের ফোঁড়","ar":"غرزة","fa":"کوک, بخیه","ur":"ٹانکا","id":"jahitan","vi":"mũi khâu","th":"ฝีเข็ม, ตะเข็บ","ko":"바늘땀","ja":"縫い目","zh":"针脚，缝线","kk":"тігіс, шанду"},
+  "workbench": {"ru":"верстак, рабочий стол","uk":"верстат, робочий стіл","en":"workbench","de":"Werkbank","es":"banco de trabajo","fr":"établi","pl":"stół warsztatowy","tr":"çalışma tezgahı","it":"banco da lavoro","ro":"banc de lucru","bg":"работна маса","hu":"munkapad","el":"πάγκος εργασίας","da":"arbejdsbænk","lv":"darbagalds","lt":"darbastalis","pt":"bancada de trabalho","sk":"pracovný stôl","sl":"delovna miza","fi":"työpöytä","hr":"radni stol","cs":"pracovní stůl","sv":"arbetsbänk","et":"töölaud","hi":"कार्य-मेज़","bn":"কাজের টেবিল","ar":"طاولة عمل","fa":"میز کار","ur":"کام کی میز","id":"meja kerja","vi":"bàn làm việc","th":"โต๊ะทำงาน","ko":"작업대","ja":"作業台","zh":"工作台","kk":"жұмыс үстелі"}
 };
 
 const IRREGULAR_VERBS_MAP = {
@@ -1643,14 +1759,28 @@ export async function showMilestoneStoryModal(milestone = 0) {
   const currentMilestone = Number.isFinite(Number(milestone)) ? Number(milestone) : 0;
   const storyData = MILESTONE_STORIES[currentMilestone] || MILESTONE_STORIES[0];
   const story = storyData;
-  const storySlug = currentMilestone === 1
-    ? 'aladdin'
-    : currentMilestone === 0
-      ? 'japanese_fairy_tale'
-      : `milestone_${currentMilestone}`;
+  const storySlug = currentMilestone === 2
+    ? 'elves_shoemaker'
+    : currentMilestone === 1
+      ? 'aladdin'
+      : currentMilestone === 0
+        ? 'japanese_fairy_tale'
+        : `milestone_${currentMilestone}`;
 
   if (storyData.isProOnly && !isProActive()) {
     ProService.openPaywall('aladdin_story_pro');
+    return;
+  }
+
+  if (storyData.isAdUnlockable && !isProActive() && localStorage.getItem(storyData.adUnlockStorageKey) !== 'true') {
+    AdService.showStoryTranslationRewardedAd(storyData.title).then((adRes) => {
+      if (adRes && (adRes.success || adRes.rewardEarned)) {
+        try { localStorage.setItem(storyData.adUnlockStorageKey, 'true'); } catch (_) {}
+        showMilestoneStoryModal(currentMilestone);
+      } else if (adRes && adRes.isOffline) {
+        showStoryToast(t('ad_offline_notice') || 'No internet connection');
+      }
+    }).catch(() => {});
     return;
   }
 
@@ -2224,6 +2354,140 @@ export async function showMilestoneStoryModal(milestone = 0) {
         color: #cbd5e1;
         font-style: italic;
       }
+      .story-poll-section {
+        margin-top: 24px;
+        padding: 18px 16px;
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.78) 0%, rgba(15, 23, 42, 0.88) 100%);
+        border: 1.5px solid rgba(245, 158, 11, 0.38);
+        border-radius: 16px;
+      }
+      .story-poll-heading {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #fbbf24;
+      }
+      .story-poll-question {
+        margin: 0 0 14px;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.45;
+        color: #f8fafc;
+      }
+      .story-poll-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .story-poll-option-btn {
+        width: 100%;
+        text-align: left;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
+        background: rgba(15, 23, 42, 0.65);
+        color: #e2e8f0;
+        font-size: 14.5px;
+        line-height: 1.45;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      }
+      .story-poll-option-btn:hover {
+        border-color: rgba(245, 158, 11, 0.7);
+        background: rgba(245, 158, 11, 0.1);
+      }
+      .story-poll-option-btn:active {
+        transform: scale(0.99);
+      }
+      .story-poll-num {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+        font-size: 12.5px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+      }
+      .story-poll-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .story-poll-bar-card {
+        position: relative;
+        overflow: hidden;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid rgba(148, 163, 184, 0.24);
+        background: rgba(15, 23, 42, 0.6);
+      }
+      .story-poll-bar-card.is-selected {
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.25);
+      }
+      .story-poll-bar-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        background: rgba(56, 189, 248, 0.14);
+        transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+      }
+      .story-poll-bar-card.is-selected .story-poll-bar-fill {
+        background: rgba(245, 158, 11, 0.22);
+      }
+      .story-poll-bar-row {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .story-poll-bar-label {
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #e2e8f0;
+      }
+      .story-poll-bar-pct {
+        flex-shrink: 0;
+        font-size: 15px;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        color: #38bdf8;
+      }
+      .story-poll-bar-card.is-selected .story-poll-bar-pct {
+        color: #fbbf24;
+      }
+      .story-poll-response {
+        margin-top: 16px;
+        padding: 14px 14px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.72);
+        border-left: 3px solid #22c55e;
+      }
+      .story-poll-response-title {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 800;
+        color: #86efac;
+      }
+      .story-poll-response-body {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.58;
+        color: #e2e8f0;
+      }
     </style>
 
     <div class="milestone-story-card" role="dialog" aria-modal="true">
@@ -2281,6 +2545,7 @@ export async function showMilestoneStoryModal(milestone = 0) {
         <div class="story-text-container" id="story-tokens-wrapper">
           ${paragraphsHtml}
         </div>
+        ${story.poll ? `<div class="story-poll-section" id="story-poll-section" dir="ltr"></div>` : ''}
 
         <!-- Full translation block toggled by button -->
         <div class="story-full-translation-card" id="story-full-translation" style="display: none;">
@@ -2376,9 +2641,24 @@ export async function showMilestoneStoryModal(milestone = 0) {
     }
   }
 
+  function tokenizeEnglishSegment(text, pIdxBase = 900) {
+    const normalizedP = String(text || '').replace(/[\u2018\u2019\u02BC\u02BB]/g, "'");
+    const tokens = normalizedP.match(/[a-zA-Z'-]+|[^a-zA-Z'-]+/g) || [normalizedP];
+    return tokens.map((token, tIdx) => {
+      if (!/[a-zA-Z]/.test(token)) {
+        return `<span class="story-punct">${escapeHtml(token)}</span>`;
+      }
+      return `<span class="story-word-token" data-word="${escapeHtml(token)}" data-pidx="${pIdxBase}" data-tidx="${tIdx}">${escapeHtml(token)}</span>`;
+    }).join('');
+  }
+
   // Token click binding: clicking toggles highlight
-  overlay.querySelectorAll('.story-word-token').forEach(tokenEl => {
-    tokenEl.addEventListener('click', async (e) => {
+  function bindStoryWordTokens(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.story-word-token').forEach(tokenEl => {
+      if (tokenEl.dataset.wordBound === '1') return;
+      tokenEl.dataset.wordBound = '1';
+      tokenEl.addEventListener('click', async (e) => {
       e.stopPropagation();
       const rawText = tokenEl.getAttribute('data-word') || tokenEl.textContent;
       const map = (dictMap && dictMap.size > 0) ? dictMap : await dictPromise;
@@ -2431,6 +2711,141 @@ export async function showMilestoneStoryModal(milestone = 0) {
       speakWord(resolved.word, resolved.id);
     });
   });
+  }
+
+  bindStoryWordTokens(overlay);
+
+  // Interactive English Poll (percentages only, persisted locally + aggregated in Firestore)
+  const pollContainer = overlay.querySelector('#story-poll-section');
+  if (story.poll && pollContainer) {
+    const pollDef = story.poll;
+    const pollVoteKey = `myduo_story_poll_${pollDef.id}`;
+    const pollCacheKey = `myduo_story_poll_cache_${pollDef.id}`;
+
+    const readSavedVote = () => {
+      try {
+        const raw = localStorage.getItem(pollVoteKey);
+        if (raw === null || raw === '') return null;
+        const n = Number(raw);
+        return Number.isInteger(n) && n >= 0 && n < pollDef.options.length ? n : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const readCachedCounts = (fallbackChoice = null) => {
+      try {
+        const raw = localStorage.getItem(pollCacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              opt_0: Math.max(0, Number(parsed.opt_0) || 0),
+              opt_1: Math.max(0, Number(parsed.opt_1) || 0),
+              opt_2: Math.max(0, Number(parsed.opt_2) || 0),
+              opt_3: Math.max(0, Number(parsed.opt_3) || 0),
+            };
+          }
+        }
+      } catch (_) {}
+      const init = { opt_0: 0, opt_1: 0, opt_2: 0, opt_3: 0 };
+      if (fallbackChoice !== null && fallbackChoice >= 0 && fallbackChoice <= 3) {
+        init[`opt_${fallbackChoice}`] = 1;
+      }
+      return init;
+    };
+
+    const renderPollResults = (selectedIdx, countsObj) => {
+      const countsArr = [
+        countsObj?.opt_0 || 0,
+        countsObj?.opt_1 || 0,
+        countsObj?.opt_2 || 0,
+        countsObj?.opt_3 || 0,
+      ];
+      const pcts = computePollPercentages(countsArr);
+      const chosenOpt = pollDef.options[selectedIdx] || pollDef.options[0];
+      pollContainer.innerHTML = `
+        <div class="story-poll-heading">${escapeHtml(pollDef.heading || '📊 Reader Poll')}</div>
+        <div class="story-poll-question">${tokenizeEnglishSegment(pollDef.question, 950)}</div>
+        <div class="story-poll-bars">
+          ${pollDef.options.map((opt, idx) => {
+            const pct = pcts[idx] ?? 0;
+            const isSel = idx === selectedIdx;
+            return `
+              <div class="story-poll-bar-card ${isSel ? 'is-selected' : ''}" data-poll-bar="${idx}">
+                <div class="story-poll-bar-fill" style="width: ${pct}%;"></div>
+                <div class="story-poll-bar-row">
+                  <span class="story-poll-bar-label">${isSel ? '✓ ' : ''}${escapeHtml(opt.shortLabel || opt.text)}</span>
+                  <span class="story-poll-bar-pct">${pct}%</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="story-poll-response">
+          <h4 class="story-poll-response-title">${tokenizeEnglishSegment(chosenOpt.responseTitle, 951)}</h4>
+          <p class="story-poll-response-body">${tokenizeEnglishSegment(chosenOpt.responseBody, 952)}</p>
+        </div>
+      `;
+      bindStoryWordTokens(pollContainer);
+    };
+
+    const renderPollVoteOptions = () => {
+      pollContainer.innerHTML = `
+        <div class="story-poll-heading">${escapeHtml(pollDef.heading || '📊 Reader Poll')}</div>
+        <div class="story-poll-question">${tokenizeEnglishSegment(pollDef.question, 950)}</div>
+        <div class="story-poll-options">
+          ${pollDef.options.map((opt, idx) => `
+            <button type="button" class="story-poll-option-btn" data-poll-opt="${idx}">
+              <span class="story-poll-num">${idx + 1}</span>
+              <span>${escapeHtml(opt.text)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      pollContainer.querySelectorAll('[data-poll-opt]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const chosenIdx = Number(btn.getAttribute('data-poll-opt'));
+          if (!Number.isInteger(chosenIdx) || chosenIdx < 0 || chosenIdx > 3) return;
+          try { localStorage.setItem(pollVoteKey, String(chosenIdx)); } catch (_) {}
+
+          const baseCounts = readCachedCounts(null);
+          baseCounts[`opt_${chosenIdx}`] = (baseCounts[`opt_${chosenIdx}`] || 0) + 1;
+          try { localStorage.setItem(pollCacheKey, JSON.stringify(baseCounts)); } catch (_) {}
+          renderPollResults(chosenIdx, baseCounts);
+
+          if (typeof window !== 'undefined' && window.trackEvent) {
+            window.trackEvent('story_poll_vote', {
+              milestone: currentMilestone,
+              story_id: storySlug,
+              poll_id: pollDef.id,
+              option_idx: chosenIdx,
+            });
+          }
+
+          const serverCounts = await submitStoryPollVoteFirestore(pollDef.id, chosenIdx);
+          if (serverCounts) {
+            try { localStorage.setItem(pollCacheKey, JSON.stringify(serverCounts)); } catch (_) {}
+            renderPollResults(chosenIdx, serverCounts);
+          }
+        });
+      });
+    };
+
+    const savedVote = readSavedVote();
+    if (savedVote !== null) {
+      renderPollResults(savedVote, readCachedCounts(savedVote));
+      getStoryPollCountsFirestore(pollDef.id).then((liveCounts) => {
+        if (liveCounts && document.body.contains(pollContainer)) {
+          try { localStorage.setItem(pollCacheKey, JSON.stringify(liveCounts)); } catch (_) {}
+          renderPollResults(savedVote, liveCounts);
+        }
+      }).catch(() => {});
+    } else {
+      renderPollVoteOptions();
+    }
+  }
 
   // Audio button in popover
   if (popoverAudio) popoverAudio.addEventListener('click', (e) => {
