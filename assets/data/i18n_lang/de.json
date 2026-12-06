@@ -373,5 +373,8 @@
   "scan_translation_title": "Übersetzung",
   "scan_original_label": "Original",
   "scan_back_to_crop_btn": "Zurück",
-  "games": "Spiele"
+  "games": "Spiele",
+  "train_cat_completed_title": "Du hast alle Wörter in der Kategorie „{category}“ gelernt!",
+  "train_cat_download_next": "Audio für „{next}“ herunterladen",
+  "train_cat_switch_next": "Zu „{next}“ wechseln"
 }

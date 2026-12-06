@@ -373,5 +373,8 @@
   "scan_translation_title": "Bản dịch",
   "scan_original_label": "Nguyên bản",
   "scan_back_to_crop_btn": "Quay lại",
-  "games": "Trò chơi"
+  "games": "Trò chơi",
+  "train_cat_completed_title": "Bạn đã học hết tất cả các từ trong danh mục \"{category}\"!",
+  "train_cat_download_next": "Tải âm thanh danh mục \"{next}\"",
+  "train_cat_switch_next": "Chuyển sang danh mục \"{next}\""
 }

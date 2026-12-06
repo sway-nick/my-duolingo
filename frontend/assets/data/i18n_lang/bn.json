@@ -373,5 +373,8 @@
   "scan_translation_title": "অনুবাদ",
   "scan_original_label": "মূল টেক্সট",
   "scan_back_to_crop_btn": "ফিরে যান",
-  "games": "গেমস"
+  "games": "গেমস",
+  "train_cat_completed_title": "আপনি \"{category}\" বিভাগের সব শব্দ শিখে ফেলেছেন!",
+  "train_cat_download_next": "\"{next}\" বিভাগের অডিও ডাউনলোড করুন",
+  "train_cat_switch_next": "\"{next}\" বিভাগে যান"
 }

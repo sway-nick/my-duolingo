@@ -387,5 +387,8 @@
   "scan_translation_title": "翻译",
   "scan_original_label": "原文",
   "scan_back_to_crop_btn": "返回",
-  "games": "游戏"
+  "games": "游戏",
+  "train_cat_completed_title": "你已学完“{category}”分类中的所有单词！",
+  "train_cat_download_next": "下载“{next}”分类音频",
+  "train_cat_switch_next": "切换到“{next}”分类"
 }

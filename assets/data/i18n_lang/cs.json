@@ -373,5 +373,8 @@
   "scan_translation_title": "Překlad",
   "scan_original_label": "Originál",
   "scan_back_to_crop_btn": "Zpět",
-  "games": "Hry"
+  "games": "Hry",
+  "train_cat_completed_title": "Naučili jste se všechna slova v kategorii „{category}“!",
+  "train_cat_download_next": "Stáhnout zvuk pro „{next}“",
+  "train_cat_switch_next": "Přejít na „{next}“"
 }

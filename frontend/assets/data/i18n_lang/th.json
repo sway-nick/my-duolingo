@@ -373,5 +373,8 @@
   "scan_translation_title": "คำแปล",
   "scan_original_label": "ต้นฉบับ",
   "scan_back_to_crop_btn": "ย้อนกลับ",
-  "games": "เกม"
+  "games": "เกม",
+  "train_cat_completed_title": "คุณเรียนรู้คำศัพท์ทั้งหมดในหมวดหมู่ \"{category}\" แล้ว!",
+  "train_cat_download_next": "ดาวน์โหลดเสียงของหมวดหมู่ \"{next}\"",
+  "train_cat_switch_next": "ไปยังหมวดหมู่ \"{next}\""
 }

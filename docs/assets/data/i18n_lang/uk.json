@@ -373,5 +373,8 @@
   "scan_translation_title": "Переклад",
   "scan_original_label": "Оригінал",
   "scan_back_to_crop_btn": "Назад",
-  "games": "Ігри"
+  "games": "Ігри",
+  "train_cat_completed_title": "Ви вивчили всі слова в категорії «{category}»!",
+  "train_cat_download_next": "Завантажити аудіо категорії «{next}»",
+  "train_cat_switch_next": "Перейти до категорії «{next}»"
 }

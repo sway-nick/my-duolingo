@@ -373,5 +373,8 @@
   "scan_translation_title": "الترجمة",
   "scan_original_label": "النص الأصلي",
   "scan_back_to_crop_btn": "رجوع",
-  "games": "ألعاب"
+  "games": "ألعاب",
+  "train_cat_completed_title": "لقد تعلمت جميع الكلمات في فئة «{category}»!",
+  "train_cat_download_next": "تنزيل صوت فئة «{next}»",
+  "train_cat_switch_next": "الانتقال إلى فئة «{next}»"
 }

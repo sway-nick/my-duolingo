@@ -373,5 +373,8 @@
   "scan_translation_title": "번역",
   "scan_original_label": "원문",
   "scan_back_to_crop_btn": "뒤로",
-  "games": "게임"
+  "games": "게임",
+  "train_cat_completed_title": "\"{category}\" 카테고리의 모든 단어를 학습했습니다!",
+  "train_cat_download_next": "\"{next}\" 카테고리 오디오 다운로드",
+  "train_cat_switch_next": "\"{next}\" 카테고리로 이동"
 }

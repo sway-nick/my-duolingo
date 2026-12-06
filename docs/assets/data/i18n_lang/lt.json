@@ -373,5 +373,8 @@
   "scan_translation_title": "Vertimas",
   "scan_original_label": "Originalas",
   "scan_back_to_crop_btn": "Atgal",
-  "games": "Žaidimai"
+  "games": "Žaidimai",
+  "train_cat_completed_title": "Išmokote visus žodžius kategorijoje „{category}“!",
+  "train_cat_download_next": "Atsisiųsti „{next}“ garsą",
+  "train_cat_switch_next": "Pereiti į „{next}“"
 }

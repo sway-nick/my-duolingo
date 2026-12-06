@@ -373,5 +373,8 @@
   "scan_translation_title": "Oversættelse",
   "scan_original_label": "Original",
   "scan_back_to_crop_btn": "Tilbage",
-  "games": "Spil"
+  "games": "Spil",
+  "train_cat_completed_title": "Du har lært alle ordene i kategorien \"{category}\"!",
+  "train_cat_download_next": "Download lyd til \"{next}\"",
+  "train_cat_switch_next": "Skift til \"{next}\""
 }

@@ -373,5 +373,8 @@
   "scan_translation_title": "ترجمه",
   "scan_original_label": "متن اصلی",
   "scan_back_to_crop_btn": "بازگشت",
-  "games": "بازی‌ها"
+  "games": "بازی‌ها",
+  "train_cat_completed_title": "شما همه کلمات دسته «{category}» را یاد گرفتید!",
+  "train_cat_download_next": "دانلود صوت دسته «{next}»",
+  "train_cat_switch_next": "رفتن به دسته «{next}»"
 }

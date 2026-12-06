@@ -373,5 +373,8 @@
   "scan_translation_title": "Μετάφραση",
   "scan_original_label": "Πρωτότυπο",
   "scan_back_to_crop_btn": "Πίσω",
-  "games": "Παιχνίδια"
+  "games": "Παιχνίδια",
+  "train_cat_completed_title": "Έμαθες όλες τις λέξεις στην κατηγορία «{category}»!",
+  "train_cat_download_next": "Λήψη ήχου για «{next}»",
+  "train_cat_switch_next": "Μετάβαση σε «{next}»"
 }

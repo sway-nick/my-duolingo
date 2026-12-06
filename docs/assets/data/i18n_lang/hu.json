@@ -373,5 +373,8 @@
   "scan_translation_title": "Fordítás",
   "scan_original_label": "Eredeti",
   "scan_back_to_crop_btn": "Vissza",
-  "games": "Játékok"
+  "games": "Játékok",
+  "train_cat_completed_title": "Minden szót megtanultál a(z) „{category}” kategóriában!",
+  "train_cat_download_next": "„{next}” kategória hanganyagainak letöltése",
+  "train_cat_switch_next": "Váltás a(z) „{next}” kategóriára"
 }

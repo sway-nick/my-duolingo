@@ -373,5 +373,8 @@
   "scan_translation_title": "Översättning",
   "scan_original_label": "Original",
   "scan_back_to_crop_btn": "Tillbaka",
-  "games": "Spel"
+  "games": "Spel",
+  "train_cat_completed_title": "Du har lärt dig alla ord i kategorin \"{category}\"!",
+  "train_cat_download_next": "Ladda ner ljud för \"{next}\"",
+  "train_cat_switch_next": "Byt till \"{next}\""
 }

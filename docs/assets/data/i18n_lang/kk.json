@@ -714,5 +714,8 @@
   "scan_translation_title": "Аударма",
   "scan_original_label": "Түпнұсқа",
   "scan_back_to_crop_btn": "Артқа",
-  "games": "Ойындар"
+  "games": "Ойындар",
+  "train_cat_completed_title": "Сіз «{category}» санатындағы барлық сөздерді үйрендіңіз!",
+  "train_cat_download_next": "«{next}» санатының аудиосын жүктеу",
+  "train_cat_switch_next": "«{next}» санатына өту"
 }

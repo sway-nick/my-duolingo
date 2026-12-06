@@ -373,5 +373,8 @@
   "scan_translation_title": "翻訳",
   "scan_original_label": "原文",
   "scan_back_to_crop_btn": "戻る",
-  "games": "ゲーム"
+  "games": "ゲーム",
+  "train_cat_completed_title": "「{category}」カテゴリーの単語をすべて学習しました！",
+  "train_cat_download_next": "「{next}」の音声をダウンロード",
+  "train_cat_switch_next": "「{next}」カテゴリーへ進む"
 }

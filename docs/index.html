@@ -1006,18 +1006,37 @@
           activeWords = testQueue;
         }
 
-        // Check if all words in category are mastered (3x in Test) — Favorites practice is exempt (can be repeated infinitely)
-        const unmasteredCount = categoryWords.filter((w) => !isWordMastered(userProgress[w.id])).length;
+        // Check if all conveyor-eligible words in category are mastered — Favorites are kept independent
+        const allowPatternInCat = categoryWords.length > 0 && categoryWords.every((w) => isPatternWord(w));
+        const unmasteredCount = isFavPracticeActive
+          ? categoryWords.filter((w) => !isWordMastered(userProgress[w.id] || userProgress[String(w.id)])).length
+          : categoryWords.filter((w) => {
+              if (isExcludedFromConveyor(w)) return false;
+              if (!allowPatternInCat && isPatternWord(w)) return false;
+              if (favSet.has(String(w.id))) return false;
+              const p = userProgress[w.id] || userProgress[String(w.id)];
+              return !isWordMastered(p);
+            }).length;
         if (!window._showHubScreen && !isFavPracticeActive && unmasteredCount === 0 && categoryWords.length > 0) {
           const nextCategory = isFavPracticeActive ? null : getNextSequentialCategory(selectedCategory, categories);
-          const title = isFavPracticeActive ? t('train_mastered_all_favs') : t('train_mastered_title');
+          const completedTitle = getCategoryDetails(selectedCategory)?.title || selectedCategory;
+          const nextTitle = nextCategory ? (getCategoryDetails(nextCategory)?.title || nextCategory) : '';
+          const currentAccent = getSavedVoiceAccent ? getSavedVoiceAccent() : 'us';
+          const isNextBundled = nextCategory && String(nextCategory).toLowerCase().includes('elementary') && !['uk', 'gb', 'male'].includes(currentAccent);
+          const isNextDownloaded = nextCategory && (isNextBundled || isCategoryAudioDownloaded(currentAccent, nextCategory));
+          const title = isFavPracticeActive
+            ? t('train_mastered_all_favs')
+            : t('train_cat_completed_title', { category: completedTitle });
           const description = isFavPracticeActive ? t('train_mastered_sub_favs') : t('train_mastered_sub_cat');
 
           let nextCatBtnHtml = '';
           if (nextCategory) {
+            const nextBtnLabel = isNextDownloaded
+              ? `🚀 ${t('train_cat_switch_next', { next: nextTitle })}`
+              : `📥 ${t('train_cat_download_next', { next: nextTitle })}`;
             nextCatBtnHtml = `
               <button class="primary-button btn-green" id="next-category-btn" style="min-height: 46px; font-weight: 700;">
-                ${nextCategory} 🚀
+                ${nextBtnLabel}
               </button>
             `;
           }
@@ -1050,14 +1069,16 @@
           const nextCatBtn = content.querySelector('#next-category-btn');
           if (nextCatBtn && nextCategory) {
             nextCatBtn.addEventListener('click', () => {
-              clearActiveConveyorBatch();
-              window._pausedRoundState = null;
-              localStorage.setItem('myduo_dict_category', nextCategory);
-              userSettings.category = nextCategory;
-              userSettings.preferredMethod = 'cards';
-              saveUserSettings(userSettings);
-              currentWordIndex = 0;
-              renderTrainingTab();
+              selectCategoryWithVoiceCheck(nextCategory, () => {
+                localStorage.setItem('myduo_dict_category', nextCategory);
+                userSettings.category = nextCategory;
+                userSettings.preferredMethod = 'cards';
+                saveUserSettings(userSettings);
+                window._showHubScreen = false;
+                window._trainingRoundJustCompleted = false;
+                currentWordIndex = 0;
+                renderTrainingTab();
+              });
             });
           }
 
@@ -1093,6 +1114,7 @@
                   userProgress[w.id].seenInCards = true;
                   userProgress[w.id].mastered = false;
                   userProgress[w.id].learning = true;
+                  userProgress[w.id].known = false;
                 }
               });
               const userId = userSettings.userId || 'guest';
@@ -1455,7 +1477,7 @@
             `
             : '';
 
-          const continueCardsBtnHtml = unmasteredCount > 0
+          const continueCardsBtnHtml = (unmasteredCount > 0 || categoryWords.length > 0)
             ? `
               <button class="primary-button btn-green hub-choice-btn" id="go-continue-cards-btn" style="position: relative; min-height: ${hasWotdCard ? '48px' : '52px'}; font-size: clamp(15.5px, 4.2vw, 18px); font-weight: 700; display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box;">
                 <span class="hub-btn-icon" style="position: absolute; left: 16px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;">${capSvg}</span>
@@ -1463,6 +1485,69 @@
               </button>
             `
             : '';
+
+          const handleContinueCardsClick = () => {
+            favoritePracticeWords = null;
+            favoritePracticeMethod = 'cards';
+            window._activePracticeCollectionId = null;
+            window._activePracticeCollectionTitle = null;
+
+            if (unmasteredCount === 0 && categoryWords.length > 0) {
+              const nextCategory = getNextSequentialCategory(selectedCategory, categories);
+              showCategoryCompletedModal(selectedCategory, nextCategory, categoryWords);
+              return;
+            }
+
+            window._showHubScreen = false;
+            window._trainingRoundJustCompleted = false;
+
+            // Ensure batch is active or initialize fresh batch
+            getActiveConveyorBatch(categoryWords, getUserProgress(), favList);
+            const curCards = getQueueForCards(categoryWords, getUserProgress(), favList);
+            const curQuiz = getQueueForQuiz(categoryWords, getUserProgress(), favList);
+            const curPairs = getQueueForPairs(categoryWords, getUserProgress(), favList);
+            const curTest = getQueueForTest(categoryWords, getUserProgress(), favList);
+
+            const paused = window._pausedRoundState;
+            const queueByMethod = { cards: curCards, quiz: curQuiz, pairs: curPairs, input: curTest };
+
+            if (paused && paused.category === selectedCategory && queueByMethod[paused.method] && queueByMethod[paused.method].length > 0) {
+              userSettings.preferredMethod = paused.method;
+              currentWordIndex = Math.min(paused.wordIndex || 0, Math.max(0, queueByMethod[paused.method].length - 1));
+            } else if (curCards.length > 0) {
+              userSettings.preferredMethod = 'cards';
+              currentWordIndex = 0;
+            } else if (curQuiz.length > 0) {
+              userSettings.preferredMethod = 'quiz';
+              currentWordIndex = 0;
+            } else if (curPairs.length > 0) {
+              userSettings.preferredMethod = 'pairs';
+              currentWordIndex = 0;
+            } else if (curTest.length > 0) {
+              userSettings.preferredMethod = 'input';
+              currentWordIndex = 0;
+            } else {
+              // If all queues are empty, clear and create fresh batch to start with cards
+              clearActiveConveyorBatch();
+              window._pausedRoundState = null;
+              getActiveConveyorBatch(categoryWords, getUserProgress(), favList);
+              const freshCards = getQueueForCards(categoryWords, getUserProgress(), favList);
+              const freshQuiz = getQueueForQuiz(categoryWords, getUserProgress(), favList);
+              const freshPairs = getQueueForPairs(categoryWords, getUserProgress(), favList);
+              const freshTest = getQueueForTest(categoryWords, getUserProgress(), favList);
+              if (freshCards.length === 0 && freshQuiz.length === 0 && freshPairs.length === 0 && freshTest.length === 0) {
+                window._showHubScreen = true;
+                const nextCategory = getNextSequentialCategory(selectedCategory, categories);
+                showCategoryCompletedModal(selectedCategory, nextCategory, categoryWords);
+                return;
+              }
+              userSettings.preferredMethod = 'cards';
+              currentWordIndex = 0;
+            }
+
+            saveUserSettings(userSettings);
+            renderTrainingTab();
+          };
 
           const attachBonusBtnListener = (btn) => {
             if (!btn || btn._bonusListenerAttached) return;
@@ -1554,7 +1639,7 @@
             }
 
             const curContinueBtn = content.querySelector('#go-continue-cards-btn');
-            if (unmasteredCount > 0 && !curContinueBtn) {
+            if ((unmasteredCount > 0 || categoryWords.length > 0) && !curContinueBtn) {
               const buttonsStack = content.querySelector('.hub-buttons-stack');
               if (buttonsStack) {
                 const tempDiv = document.createElement('div');
@@ -1563,50 +1648,15 @@
                   buttonsStack.insertBefore(tempDiv.firstElementChild, buttonsStack.firstChild);
                   const newContinueBtn = content.querySelector('#go-continue-cards-btn');
                   if (newContinueBtn) {
-                    newContinueBtn.addEventListener('click', () => {
-                      favoritePracticeWords = null;
-                      favoritePracticeMethod = 'cards';
-                      window._activePracticeCollectionId = null;
-                      window._activePracticeCollectionTitle = null;
-                      window._showHubScreen = false;
-                      window._trainingRoundJustCompleted = false;
-                      getActiveConveyorBatch(categoryWords, getUserProgress(), favList);
-                      const curCards = getQueueForCards(categoryWords, getUserProgress(), favList);
-                      const curQuiz = getQueueForQuiz(categoryWords, getUserProgress(), favList);
-                      const curPairs = getQueueForPairs(categoryWords, getUserProgress(), favList);
-                      const curTest = getQueueForTest(categoryWords, getUserProgress(), favList);
-                      const paused = window._pausedRoundState;
-                      const queueByMethod = { cards: curCards, quiz: curQuiz, pairs: curPairs, input: curTest };
-                      if (paused && paused.category === selectedCategory && queueByMethod[paused.method] && queueByMethod[paused.method].length > 0) {
-                        userSettings.preferredMethod = paused.method;
-                        currentWordIndex = Math.min(paused.wordIndex || 0, Math.max(0, queueByMethod[paused.method].length - 1));
-                      } else if (curCards.length > 0) {
-                        userSettings.preferredMethod = 'cards';
-                        currentWordIndex = 0;
-                      } else if (curQuiz.length > 0) {
-                        userSettings.preferredMethod = 'quiz';
-                        currentWordIndex = 0;
-                      } else if (curPairs.length > 0) {
-                        userSettings.preferredMethod = 'pairs';
-                        currentWordIndex = 0;
-                      } else if (curTest.length > 0) {
-                        userSettings.preferredMethod = 'input';
-                        currentWordIndex = 0;
-                      } else {
-                        clearActiveConveyorBatch();
-                        window._pausedRoundState = null;
-                        getActiveConveyorBatch(categoryWords, getUserProgress(), favList);
-                        userSettings.preferredMethod = 'cards';
-                        currentWordIndex = 0;
-                      }
-                      saveUserSettings(userSettings);
-                      renderTrainingTab();
-                    });
+                    newContinueBtn.addEventListener('click', handleContinueCardsClick);
                   }
                 }
               }
-            } else if (unmasteredCount === 0 && curContinueBtn) {
-              curContinueBtn.remove();
+            } else if (curContinueBtn) {
+              // Refresh click handler in-place so updated category/unmastered state is always reflected
+              const clonedBtn = curContinueBtn.cloneNode(true);
+              curContinueBtn.replaceWith(clonedBtn);
+              clonedBtn.addEventListener('click', handleContinueCardsClick);
             }
             return;
           }
@@ -1752,6 +1802,17 @@
                   } else {
                     clearActiveConveyorBatch();
                     getActiveConveyorBatch(pool, progMap, favList);
+                    const freshCards = getQueueForCards(pool, progMap, favList);
+                    const freshQuiz = getQueueForQuiz(pool, progMap, favList);
+                    const freshPairs = getQueueForPairs(pool, progMap, favList);
+                    const freshTest = getQueueForTest(pool, progMap, favList);
+                    if (freshCards.length === 0 && freshQuiz.length === 0 && freshPairs.length === 0 && freshTest.length === 0) {
+                      window._returnToSmartPath = false;
+                      window._showHubScreen = true;
+                      const nextCat = getNextSequentialCategory(chosenCat, categories);
+                      showCategoryCompletedModal(chosenCat, nextCat, pool);
+                      return;
+                    }
                     userSettings.preferredMethod = 'cards';
                     window._explicitCardsOpened = true;
                   }
@@ -2201,51 +2262,7 @@
 
           const continueCardsBtn = content.querySelector('#go-continue-cards-btn');
           if (continueCardsBtn) {
-            continueCardsBtn.addEventListener('click', () => {
-              favoritePracticeWords = null;
-              favoritePracticeMethod = 'cards';
-              window._activePracticeCollectionId = null;
-              window._activePracticeCollectionTitle = null;
-              window._showHubScreen = false;
-              window._trainingRoundJustCompleted = false;
-
-              // Ensure batch is active or initialize fresh batch
-              getActiveConveyorBatch(categoryWords, getUserProgress(), favList);
-              const curCards = getQueueForCards(categoryWords, getUserProgress(), favList);
-              const curQuiz = getQueueForQuiz(categoryWords, getUserProgress(), favList);
-              const curPairs = getQueueForPairs(categoryWords, getUserProgress(), favList);
-              const curTest = getQueueForTest(categoryWords, getUserProgress(), favList);
-
-              const paused = window._pausedRoundState;
-              const queueByMethod = { cards: curCards, quiz: curQuiz, pairs: curPairs, input: curTest };
-
-              if (paused && paused.category === selectedCategory && queueByMethod[paused.method] && queueByMethod[paused.method].length > 0) {
-                userSettings.preferredMethod = paused.method;
-                currentWordIndex = Math.min(paused.wordIndex || 0, Math.max(0, queueByMethod[paused.method].length - 1));
-              } else if (curCards.length > 0) {
-                userSettings.preferredMethod = 'cards';
-                currentWordIndex = 0;
-              } else if (curQuiz.length > 0) {
-                userSettings.preferredMethod = 'quiz';
-                currentWordIndex = 0;
-              } else if (curPairs.length > 0) {
-                userSettings.preferredMethod = 'pairs';
-                currentWordIndex = 0;
-              } else if (curTest.length > 0) {
-                userSettings.preferredMethod = 'input';
-                currentWordIndex = 0;
-              } else {
-                // If all queues are empty, clear and create fresh batch to start with cards
-                clearActiveConveyorBatch();
-                window._pausedRoundState = null;
-                getActiveConveyorBatch(categoryWords, getUserProgress(), favList);
-                userSettings.preferredMethod = 'cards';
-                currentWordIndex = 0;
-              }
-
-              saveUserSettings(userSettings);
-              renderTrainingTab();
-            });
+            continueCardsBtn.addEventListener('click', handleContinueCardsClick);
           }
 
           const goBtn = content.querySelector('#go-next-mode-btn');
@@ -2716,6 +2733,102 @@
       }
 
       let tabHistory = ['training'];
+
+      function showCategoryCompletedModal(completedCat, nextCat, catWords = []) {
+        document.getElementById('cat-completed-modal')?.remove();
+
+        const completedTitle = getCategoryDetails(completedCat)?.title || completedCat;
+        const nextTitle = nextCat ? (getCategoryDetails(nextCat)?.title || nextCat) : '';
+        const currentAccent = getSavedVoiceAccent ? getSavedVoiceAccent() : 'us';
+        const isNextBundled = nextCat && String(nextCat).toLowerCase().includes('elementary') && !['uk', 'gb', 'male'].includes(currentAccent);
+        const isNextDownloaded = nextCat && (isNextBundled || isCategoryAudioDownloaded(currentAccent, nextCat));
+
+        const titleText = t('train_cat_completed_title', { category: completedTitle });
+        const nextBtnLabel = nextCat
+          ? (isNextDownloaded
+              ? `🚀 ${t('train_cat_switch_next', { next: nextTitle })}`
+              : `📥 ${t('train_cat_download_next', { next: nextTitle })}`)
+          : '';
+
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.id = 'cat-completed-modal';
+        modal.style.cssText = 'position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 16px; box-sizing: border-box;';
+        modal.innerHTML = `
+          <div class="modal-content" style="text-align: center; max-width: 350px; width: 100%; padding: 26px 20px; border-radius: 20px; box-sizing: border-box; animation: scaleUp 0.2s ease; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+            <div style="font-size: 52px; margin-bottom: 12px; line-height: 1;">🎉</div>
+            <h3 style="font-size: 18px; font-weight: 700; margin: 0 0 18px; color: var(--text-main); line-height: 1.4;">
+              ${titleText}
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              ${
+                nextCat
+                  ? `<button class="primary-button btn-green" id="cat-completed-next-btn" style="min-height: 46px; font-size: 15px; font-weight: 700; width: 100%; border-radius: 12px;">${nextBtnLabel}</button>`
+                  : `<button class="primary-button btn-green" id="cat-completed-review-btn" style="min-height: 46px; font-size: 15px; font-weight: 700; width: 100%; border-radius: 12px;">${t('train_review_again')}</button>`
+              }
+              <button class="secondary-button" id="cat-completed-close-btn" style="min-height: 40px; font-size: 14px; width: 100%; border-radius: 12px;">
+                ${t('modal_close') || 'Закрыть'}
+              </button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.remove();
+        });
+
+        const closeBtn = modal.querySelector('#cat-completed-close-btn');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => modal.remove());
+        }
+
+        const nextBtn = modal.querySelector('#cat-completed-next-btn');
+        if (nextBtn && nextCat) {
+          nextBtn.addEventListener('click', () => {
+            modal.remove();
+            selectCategoryWithVoiceCheck(nextCat, () => {
+              localStorage.setItem('myduo_dict_category', nextCat);
+              userSettings.category = nextCat;
+              userSettings.preferredMethod = 'cards';
+              saveUserSettings(userSettings);
+              window._showHubScreen = false;
+              window._trainingRoundJustCompleted = false;
+              currentWordIndex = 0;
+              renderTrainingTab();
+            });
+          });
+        }
+
+        const reviewBtn = modal.querySelector('#cat-completed-review-btn');
+        if (reviewBtn) {
+          reviewBtn.addEventListener('click', () => {
+            modal.remove();
+            const prog = getUserProgress();
+            (catWords || []).forEach((w) => {
+              if (prog[w.id]) {
+                prog[w.id].inputCorrect = 0;
+                prog[w.id].quizCorrect = 0;
+                prog[w.id].pairsCorrect = 0;
+                prog[w.id].seenInCards = true;
+                prog[w.id].mastered = false;
+                prog[w.id].learning = true;
+                prog[w.id].known = false;
+              }
+            });
+            const userId = getEffectiveUserId();
+            localStorage.setItem(`progress_${userId}`, JSON.stringify(prog));
+            clearActiveConveyorBatch();
+            window._pausedRoundState = null;
+            window._showHubScreen = false;
+            window._trainingRoundJustCompleted = false;
+            userSettings.preferredMethod = 'cards';
+            saveUserSettings(userSettings);
+            currentWordIndex = 0;
+            renderTrainingTab();
+          });
+        }
+      }
 
       async function selectCategoryWithVoiceCheck(chosenCat, onSelected) {
         if (!chosenCat) return;

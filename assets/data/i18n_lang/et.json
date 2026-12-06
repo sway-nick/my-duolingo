@@ -373,5 +373,8 @@
   "scan_translation_title": "Tõlge",
   "scan_original_label": "Originaal",
   "scan_back_to_crop_btn": "Tagasi",
-  "games": "Mängud"
+  "games": "Mängud",
+  "train_cat_completed_title": "Oled ära õppinud kõik sõnad kategoorias „{category}“!",
+  "train_cat_download_next": "Laadi alla „{next}“ heli",
+  "train_cat_switch_next": "Liigu kategooriasse „{next}“"
 }

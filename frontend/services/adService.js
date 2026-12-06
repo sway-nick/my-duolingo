@@ -706,6 +706,10 @@ class AdServiceImpl {
    * Show Rewarded Ad to download a language or audio pack
    */
   async showLanguagePackRewardedAd(packTitle = mockAdText('pack')) {
+    if (isProActive() && packTitle !== 'PRO 24h') {
+      return { success: true, rewardEarned: true, isOffline: false, skippedForPro: true };
+    }
+
     if (typeof window !== 'undefined' && window.trackEvent) {
       window.trackEvent('ad_pack_requested', { pack: packTitle });
     }

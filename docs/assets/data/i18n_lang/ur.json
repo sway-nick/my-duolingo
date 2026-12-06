@@ -510,5 +510,8 @@
   "scan_translation_title": "ترجمہ",
   "scan_original_label": "اصل متن",
   "scan_back_to_crop_btn": "واپس",
-  "games": "گیمز"
+  "games": "گیمز",
+  "train_cat_completed_title": "آپ نے \"{category}\" زمرے کے تمام الفاظ سیکھ لیے ہیں!",
+  "train_cat_download_next": "\"{next}\" زمرے کی آڈیو ڈاؤن لوڈ کریں",
+  "train_cat_switch_next": "\"{next}\" زمرے پر جائیں"
 }

@@ -373,5 +373,8 @@
   "scan_translation_title": "Terjemahan",
   "scan_original_label": "Teks Asli",
   "scan_back_to_crop_btn": "Kembali",
-  "games": "Game"
+  "games": "Game",
+  "train_cat_completed_title": "Kamu telah mempelajari semua kata di kategori \"{category}\"!",
+  "train_cat_download_next": "Unduh audio kategori \"{next}\"",
+  "train_cat_switch_next": "Pindah ke kategori \"{next}\""
 }
