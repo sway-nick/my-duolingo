@@ -2,26 +2,30 @@ name: Generate Daily News (Active PRO Regions)
 
 on:
   schedule:
-    # Primary daily run at 04:17 UTC (:17 bypasses top-of-the-hour GitHub queue delays)
-    # (06:17 AM Kyiv / 07:17 AM Moscow / 09:17 AM Almaty)
-    - cron: '17 4 * * *'
-    # Backup/recovery runs at off-peak minutes in case GitHub delays or drops earlier runs.
-    # If today's edition is already generated, the script exits cleanly without spending Gemini API calls.
-    - cron: '17 5 * * *'
-    - cron: '37 8 * * *'
-    - cron: '43 12 * * *'
-    # Western-hemisphere slot (15:31 UTC = 09:31 MX, 10:31 US/CO/PE, 12:31 AR/CL/BR) for same-day editions
-    - cron: '31 15 * * *'
+    # Single daily run at 05:23 UTC (:23 off-peak minute)
+    # = 07:23 Kyiv / 08:23 Moscow / 10:23 Almaty / 00:23 NY & Bogota / 02:23 Sao Paulo & Buenos Aires.
+    # Uses a single global UTC edition date so all active countries update synchronously once per 24h.
+    - cron: '23 5 * * *'
   workflow_dispatch:
     inputs:
       force_countries:
         description: 'Optional comma-separated COUNTRY:lang+lang (e.g. KZ:ru+kk,UA:uk+ru,US:en)'
         required: false
         default: ''
+      force_all:
+        description: 'Regenerate today edition even for countries already updated today'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: generate-daily-news
+  cancel-in-progress: false
 
 jobs:
   generate-daily-news:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,5 +41,6 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
           FIREBASE_PROJECT_ID: english-breakfast-181ba
-          FORCE_COUNTRIES: ${{ github.event.inputs.force_countries || '' }}
+          FORCE_COUNTRIES: ${{ inputs.force_countries || '' }}
+          FORCE_ALL: ${{ inputs.force_all && 'true' || 'false' }}
         run: node scripts/generate_daily_news.mjs

@@ -122,7 +122,16 @@ export const TIMEZONE_TO_COUNTRY = {
   'America/Bogota': 'CO',
   'America/Santiago': 'CL',
   'America/Lima': 'PE',
-  // Asia / Middle East / Oceania
+  'America/La_Paz': 'BO',
+  'America/Guayaquil': 'EC',
+  'America/Montevideo': 'UY',
+  'America/Asuncion': 'PY',
+  'America/Guatemala': 'GT',
+  'America/Costa_Rica': 'CR',
+  'America/Panama': 'PA',
+  'America/Santo_Domingo': 'DO',
+  'America/Caracas': 'VE',
+  // Asia / Middle East / Africa / Oceania
   'Asia/Kolkata': 'IN',
   'Asia/Calcutta': 'IN',
   'Asia/Dhaka': 'BD',
@@ -130,20 +139,31 @@ export const TIMEZONE_TO_COUNTRY = {
   'Asia/Tehran': 'IR',
   'Asia/Dubai': 'AE',
   'Asia/Riyadh': 'SA',
+  'Asia/Baghdad': 'IQ',
+  'Asia/Qatar': 'QA',
+  'Asia/Kuwait': 'KW',
   'Africa/Cairo': 'EG',
+  'Africa/Algiers': 'DZ',
+  'Africa/Casablanca': 'MA',
+  'Africa/Lagos': 'NG',
+  'Africa/Johannesburg': 'ZA',
   'Asia/Jakarta': 'ID',
   'Asia/Makassar': 'ID',
   'Asia/Ho_Chi_Minh': 'VN',
   'Asia/Saigon': 'VN',
   'Asia/Bangkok': 'TH',
+  'Asia/Manila': 'PH',
+  'Asia/Kuala_Lumpur': 'MY',
   'Asia/Seoul': 'KR',
   'Asia/Tokyo': 'JP',
   'Asia/Shanghai': 'CN',
   'Asia/Chongqing': 'CN',
   'Asia/Hong_Kong': 'HK',
+  'Asia/Macau': 'MO',
   'Asia/Singapore': 'SG',
   'Australia/Sydney': 'AU',
   'Australia/Melbourne': 'AU',
+  'Pacific/Auckland': 'NZ',
 };
 
 export const LOCALE_DEFAULT_COUNTRY = {
@@ -455,6 +475,21 @@ export function getStarterDemoEdition(locale, country = null) {
   };
 }
 
+const STALE_FETCH_COOLDOWN_MS = 10 * 60 * 1000;
+export const PRO_PING_COOLDOWN_MS = 3 * 86400 * 1000; // Refresh PRO locale heartbeat once every 3 days (within 7-day server window)
+const recentRemoteFetchMemory = new Map();
+
+export function isNewsEditionStale(editionDate, todayKey, maxAgeDays = 2) {
+  const m1 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(editionDate || '').trim());
+  const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(todayKey || '').trim());
+  if (!m1 || !m2) return true;
+  const t1 = Date.UTC(Number(m1[1]), Number(m1[2]) - 1, Number(m1[3]));
+  const t2 = Date.UTC(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]));
+  if (Number.isNaN(t1) || Number.isNaN(t2)) return true;
+  const diffDays = (t2 - t1) / 86400000;
+  return diffDays > maxAgeDays;
+}
+
 function readCachedEdition(country, todayKey) {
   try {
     if (typeof localStorage === 'undefined') return null;
@@ -465,6 +500,10 @@ function readCachedEdition(country, todayKey) {
       return parsed;
     }
   } catch (_) {}
+  const mem = recentRemoteFetchMemory.get(country);
+  if (mem && Date.now() - mem.fetchedAt < STALE_FETCH_COOLDOWN_MS) {
+    return mem.edition;
+  }
   return null;
 }
 
@@ -476,17 +515,29 @@ function writeCachedEdition(country, edition) {
 }
 
 /**
- * Reports that an active reader in `country` uses interface language `locale` (once per day),
- * so the hourly generator fetches `country`'s regional news and builds `glossaries[locale]` at 6:00 AM.
+ * Reports that an active PRO subscriber in `country` uses interface language `locale`
+ * (throttled to once every 3 days to minimize Firestore writes while staying inside the 7-day active window).
+ * Free users never send heartbeats so curiosity clicks do not inflate daily Gemini API generation.
  */
 export function pingActiveNewsLocale(rawLocale, explicitCountry = null) {
+  if (!isProActive()) {
+    return Promise.resolve(false);
+  }
   const locale = normalizeNewsLocale(rawLocale);
   const country = explicitCountry || detectUserNewsCountry(locale);
   const today = getLocalDateKey();
+  const nowMs = Date.now();
   const pingKey = `${ACTIVE_PING_PREFIX}${country}_${locale}`;
   try {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem(pingKey) === today) {
-      return Promise.resolve(true);
+    if (typeof localStorage !== 'undefined') {
+      const existing = localStorage.getItem(pingKey);
+      if (existing === today) {
+        return Promise.resolve(true);
+      }
+      const ts = Number(existing);
+      if (Number.isFinite(ts) && ts > 0 && nowMs - ts < PRO_PING_COOLDOWN_MS) {
+        return Promise.resolve(true);
+      }
     }
   } catch (_) {}
 
@@ -495,7 +546,7 @@ export function pingActiveNewsLocale(rawLocale, explicitCountry = null) {
       if (ok) {
         try {
           if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(pingKey, today);
+            localStorage.setItem(pingKey, String(nowMs));
           }
         } catch (_) {}
       }
@@ -526,7 +577,10 @@ export async function fetchDailyNews(rawLocale, { forceRefresh = false, countryO
 
   // 1. Try user's detected country from Firestore (e.g., KZ, UA, RU, DE, US)
   const remote = await fetchDailyNewsFirestore(country);
-  if (remote && Array.isArray(remote.articles) && remote.articles.length > 0) {
+  const remoteValid = remote && Array.isArray(remote.articles) && remote.articles.length > 0;
+  const remoteStale = remoteValid ? isNewsEditionStale(remote.date, today, 2) : true;
+
+  if (remoteValid && !remoteStale) {
     const edition = {
       ...remote,
       country,
@@ -534,24 +588,48 @@ export async function fetchDailyNews(rawLocale, { forceRefresh = false, countryO
       isFallbackEdition: false,
       isDemoEdition: false,
     };
-    if (remote.date === today) {
+    if (remote.date >= today) {
       writeCachedEdition(country, edition);
+      recentRemoteFetchMemory.delete(country);
+    } else {
+      recentRemoteFetchMemory.set(country, { edition, fetchedAt: Date.now() });
     }
     return edition;
   }
 
-  // 2. Fallback to global US edition in Firestore
+  // 2. Fallback to global US edition in Firestore (also used when a regional doc is stale >2 days)
   if (country !== 'US') {
     const fallbackUs = await fetchDailyNewsFirestore('US');
     if (fallbackUs && Array.isArray(fallbackUs.articles) && fallbackUs.articles.length > 0) {
-      return {
-        ...fallbackUs,
-        country: 'US',
-        locale,
-        isFallbackEdition: true,
-        isDemoEdition: false,
-      };
+      if (!remoteValid || (fallbackUs.date && (!remote.date || fallbackUs.date > remote.date))) {
+        const fallbackEdition = {
+          ...fallbackUs,
+          country: 'US',
+          locale,
+          isFallbackEdition: true,
+          isDemoEdition: false,
+        };
+        if (fallbackUs.date >= today) {
+          writeCachedEdition(country, fallbackEdition);
+          recentRemoteFetchMemory.delete(country);
+        } else {
+          recentRemoteFetchMemory.set(country, { edition: fallbackEdition, fetchedAt: Date.now() });
+        }
+        return fallbackEdition;
+      }
     }
+  }
+
+  if (remoteValid) {
+    const edition = {
+      ...remote,
+      country,
+      locale,
+      isFallbackEdition: false,
+      isDemoEdition: false,
+    };
+    recentRemoteFetchMemory.set(country, { edition, fetchedAt: Date.now() });
+    return edition;
   }
 
   // 3. Offline / unseeded fallback

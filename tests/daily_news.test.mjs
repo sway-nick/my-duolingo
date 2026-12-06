@@ -9,16 +9,28 @@ import {
   detectUserNewsCountry,
   getArticleGlossaryForLocale,
   getStarterDemoEdition,
+  isNewsEditionStale,
+  pingActiveNewsLocale,
+  PRO_PING_COOLDOWN_MS,
+  TIMEZONE_TO_COUNTRY,
+  LOCALE_DEFAULT_COUNTRY,
 } from '../frontend/services/newsService.js';
 import {
+  ACTIVE_WINDOW_DAYS,
+  MAX_DYNAMIC_PRO_COUNTRIES,
+  MIN_REQUEST_PACING_MS,
+  GEMINI_MODEL_CONFIGS,
   LOCALE_LANGUAGE_NAMES,
   COUNTRY_NEWS_CONFIG,
   DEFAULT_ACTIVE_COUNTRIES,
+  getEditionDateKey,
   isMorningWindowForCountry,
   isEligibleGenerationTimeForCountry,
   getLocalTimeForOffset,
   parseRssHeadlines,
   normalizeGeneratedArticles,
+  extractInteractionOutputText,
+  parseJsonLenient,
   parseForcedCountriesSpec,
   buildGeminiPrompt,
   getExistingNewsDoc,
@@ -26,6 +38,8 @@ import {
   WAR_AND_POLITICS_STOPWORDS_REGEX,
   BANNED_OUTPUT_KEYWORDS_REGEX,
 } from '../scripts/generate_daily_news.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
 
 test('NEWS_I18N covers all 36 supported locales with Finance category and complete UI strings', () => {
   assert.equal(SUPPORTED_LOCALE_CODES.length, 36);
@@ -277,4 +291,86 @@ test('normalizeGeneratedArticles drops articles containing banned war or militar
   assert.equal(out.length, 1);
   assert.equal(out[0].title, 'New Solar Powered Bicycle');
 });
+
+test('getEditionDateKey returns a single canonical UTC YYYY-MM-DD date across timezones', () => {
+  // Even late on Dec 5 UTC (when UTC+5/+9 have crossed local midnight), global edition date stays 2026-12-05
+  assert.equal(getEditionDateKey(new Date('2026-12-05T22:25:09Z')), '2026-12-05');
+  assert.equal(getEditionDateKey(new Date('2026-12-06T05:23:00Z')), '2026-12-06');
+});
+
+test('GEMINI_MODEL_CONFIGS uses non-deprecated Gemini 3.5+ / 4 models and valid thinking levels', () => {
+  assert.ok(GEMINI_MODEL_CONFIGS.length >= 2);
+  for (const cfg of GEMINI_MODEL_CONFIGS) {
+    assert.ok(!cfg.model.startsWith('gemini-2.'), `Deprecated model ${cfg.model} must not be used`);
+    assert.ok(!cfg.model.startsWith('gemini-1.'), `Deprecated model ${cfg.model} must not be used`);
+    if (cfg.model.startsWith('gemini-4-')) {
+      assert.notEqual(cfg.thinkingLevel, 'minimal', 'Gemini 4 models reject minimal thinking_level');
+    }
+    assert.ok(cfg.maxOutputTokens >= 32768);
+  }
+});
+
+test('extractInteractionOutputText and parseJsonLenient handle Interactions API steps and code fences', () => {
+  const interactionPayload = {
+    id: 'inter_123',
+    status: 'completed',
+    steps: [
+      { type: 'thought', signature: 'sig_1', summary: 'Selecting peaceful tech/finance/science stories' },
+      {
+        type: 'model_output',
+        content: [
+          {
+            type: 'text',
+            text: '```json\n{"articles":[{"category":"tech","title":"Clean Chip","paragraphs":["Fast chip."],"sourceName":"Wired","glossaries":{"en":{"chip":"processor"}}}]}\n```',
+          },
+        ],
+      },
+    ],
+  };
+  const raw = extractInteractionOutputText(interactionPayload);
+  const parsed = parseJsonLenient(raw);
+  assert.equal(parsed.articles.length, 1);
+  assert.equal(parsed.articles[0].title, 'Clean Chip');
+});
+
+test('every mapped country in TIMEZONE_TO_COUNTRY and LOCALE_DEFAULT_COUNTRY has COUNTRY_NEWS_CONFIG', () => {
+  const allCountries = new Set([
+    ...Object.values(TIMEZONE_TO_COUNTRY),
+    ...Object.values(LOCALE_DEFAULT_COUNTRY),
+  ]);
+  for (const c of allCountries) {
+    assert.ok(COUNTRY_NEWS_CONFIG[c], `Missing COUNTRY_NEWS_CONFIG entry for "${c}"`);
+    assert.ok(COUNTRY_NEWS_CONFIG[c].name.length > 2, `Expected full country name for "${c}"`);
+  }
+});
+
+test('isNewsEditionStale flags zombie editions older than 2 days while keeping today and yesterday valid', () => {
+  assert.equal(isNewsEditionStale('2026-12-06', '2026-12-06', 2), false);
+  assert.equal(isNewsEditionStale('2026-12-05', '2026-12-06', 2), false);
+  assert.equal(isNewsEditionStale('2026-12-04', '2026-12-06', 2), false);
+  assert.equal(isNewsEditionStale('2026-11-22', '2026-12-06', 2), true);
+  assert.equal(isNewsEditionStale('', '2026-12-06', 2), true);
+});
+
+test('generate_daily_news.yml defines exactly one daily cron schedule and concurrency guard', () => {
+  const wf = fs.readFileSync(path.resolve('.github/workflows/generate_daily_news.yml'), 'utf8');
+  const cronMatches = wf.match(/^\s*-\s*cron:\s*['"][^'"]+['"]/gm) || [];
+  assert.equal(cronMatches.length, 1, `Expected exactly 1 cron schedule, found ${cronMatches.length}`);
+  assert.ok(wf.includes('concurrency:'), 'Expected concurrency lock in generate_daily_news.yml');
+});
+
+test('Free Tier quota guards: PRO-only locale pings, 3-day heartbeat cooldown, 7-day window, and <=15 RPM pacing', async () => {
+  assert.equal(ACTIVE_WINDOW_DAYS, 7);
+  assert.ok(MAX_DYNAMIC_PRO_COUNTRIES <= 16, 'Dynamic PRO countries cap keeps total daily requests <= 25');
+  assert.ok(MIN_REQUEST_PACING_MS >= 4000, 'Pacing >= 4s keeps throughput safely below 15 RPM Free Tier limit');
+  assert.equal(PRO_PING_COOLDOWN_MS, 3 * 86400 * 1000);
+  assert.equal(GEMINI_MODEL_CONFIGS[0].model, 'gemini-3.5-flash-lite');
+  assert.equal(GEMINI_MODEL_CONFIGS[1].model, 'gemini-3.1-flash-lite');
+
+  // Non-PRO users must NEVER trigger news_active_locales Firestore writes or inflate country generation
+  const freePingResult = await pingActiveNewsLocale('zh', 'MO');
+  assert.equal(freePingResult, false);
+});
+
+
 
