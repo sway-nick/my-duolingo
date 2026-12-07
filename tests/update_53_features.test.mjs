@@ -102,8 +102,12 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
   assertAll36Locales(amidPlace.note, 'prep note "place:amid"', SUPPORTED_LOCALE_CODES);
   assert.equal(amongPlace.note.ru, 'С исчисляемыми предметами или людьми во множественном числе.');
   assert.equal(amidPlace.note.ru, 'С неисчисляемыми существительными, абстрактными понятиями и событиями.');
+  const againstPlace = placeGroup.items.find((x) => x.word === 'against');
+  assert.ok(againstPlace, 'place preposition "against" must exist');
+  assert.equal(againstPlace.tr.ru, 'вплотную к (прислонясь)');
   const { syncRemotePrepositionsOta } = await import('../frontend/components/favorites/prepositionsData.js');
   const otaJson = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/prepositions_ota.json'), 'utf8'));
+  assertAll36Locales(otaJson.translations['place|against'], 'OTA tr "place|against"', SUPPORTED_LOCALE_CODES);
   assertAll36Locales(otaJson.notes['place|among'], 'OTA note "place|among"', SUPPORTED_LOCALE_CODES);
   assertAll36Locales(otaJson.notes['place|amid'], 'OTA note "place|amid"', SUPPORTED_LOCALE_CODES);
   await syncRemotePrepositionsOta(async () => ({ ok: true, json: async () => otaJson }), true);

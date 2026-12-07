@@ -950,12 +950,12 @@ export const PREPOSITIONS_GROUPS = [
         'bortom', 'พ้น / เลยออกไป', 'ötesinde', 'поза / за межами', 'کے پار / پرے', 'phía bên kia / vượt ra ngoài',
       ], 'Mountains rise beyond the river.'),
       item('against', [
-        'مستنداً إلى / بمواجهة', 'গা ঘেঁষে / ঠেস দিয়ে', 'подпрян на / срещу', '靠着 / 顶着（表面）', 'uz / prislonjeno na', 'o / opřený o',
-        'op ad / imod', 'touching or leaning on', 'vastu', 'vasten', 'contre', 'gegen / an (angelehnt)',
-        'ακουμπισμένος σε / κόντρα σε', 'से सटकर / के सहारे', 'nekidőlve / ellen', 'bersandar pada / menempel di', 'contro / appoggiato a', '〜に寄りかかって／ぶつかって',
-        'сүйеніп / қарсы', '~에 기대어 / ~에 맞닿아', 'pret / atspiedies pret', 'į / atsirėmęs į', 'تکیه داده به / روبرویِ', 'o / oparty o',
-        'encostado em / contra', 'sprijinit de / contra', 'к / о / вплотную к (прислонясь)', 'o / opretý o', 'ob / naslonjen na', 'contra / apoyado en',
-        'mot (lutad mot)', 'พิงกับ / ชนกับ', '-e yaslı / karşı', 'до / об (спершись)', 'کے سہارے / سے لگ کر', 'tựa vào / dựa vào',
+        'ملاصقاً لـ (مستنداً إلى)', 'গা ঘেঁষে (ঠেস দিয়ে)', 'плътно до (подпрян на)', '紧靠着（斜倚在表面）', 'tik uz (prislonjeno na)', 'těsně u (opřený o)',
+        'tæt op ad (lænet mod)', 'tight against (leaning on)', 'tihedalt vastu (toetudes)', 'kiinni vasten (nojaten)', 'tout contre (appuyé sur)', 'dicht an (angelehnt an)',
+        'κολλητά σε (ακουμπισμένος σε)', 'से सटकर (के सहारे टिककर)', 'szorosan hozzáérve (nekidőlve)', 'menempel rapat pada (bersandar)', 'a contatto con (appoggiato a)', '〜にぴったり接して（寄りかかって）',
+        'тығыз тақалып (сүйеніп)', '~에 바짝 붙어 (기대어)', 'cieši pie (atspiedies pret)', 'glaudžiai prie (atsirėmęs į)', 'چسبیده به (تکیه‌داده به)', 'tuż przy (oparty o)',
+        'encostado em (apoiado)', 'lipit de (sprijinit de)', 'вплотную к (прислонясь)', 'tesne pri (opretý o)', 'tesno ob (naslonjen na)', 'pegado a (apoyado contra)',
+        'tätt intill (lutad mot)', 'ชิดติดกับ (พิงอยู่)', 'bitişik (yaslanmış olarak)', 'упритул до (спершись)', 'بالکل لگ کر (سہارے سے ٹک کر)', 'sát vào (tựa vào)',
       ], 'Lean the bike against the wall.'),
       item('around', [
         'حول', 'চারপাশে', 'около / наоколо', '在……周围 / 环绕', 'oko / okolo', 'kolem / okolo',
@@ -2708,23 +2708,43 @@ let _lastPrepositionsOtaSyncAt = 0;
 let _prepositionsOtaInFlight = null;
 
 export function applyPrepositionsOtaPayload(payload, persist = true) {
-  if (!payload || typeof payload !== 'object' || typeof payload.notes !== 'object' || !payload.notes) {
+  if (!payload || typeof payload !== 'object') {
+    return false;
+  }
+  const hasNotes = typeof payload.notes === 'object' && payload.notes !== null;
+  const hasTr = typeof payload.translations === 'object' && payload.translations !== null;
+  if (!hasNotes && !hasTr) {
     return false;
   }
   let changed = false;
   for (const grp of PREPOSITIONS_GROUPS) {
     if (!grp || !Array.isArray(grp.items)) continue;
     for (const it of grp.items) {
-      const remoteNote = payload.notes[`${grp.id}|${it.word}`];
-      if (!remoteNote || typeof remoteNote !== 'object') continue;
-      if (!it.note || typeof it.note !== 'object') {
-        it.note = {};
+      const itemKey = `${grp.id}|${it.word}`;
+      if (hasTr) {
+        const remoteTr = payload.translations[itemKey];
+        if (remoteTr && typeof remoteTr === 'object' && it.tr && typeof it.tr === 'object') {
+          for (const loc of LOCS) {
+            const val = remoteTr[loc];
+            if (typeof val === 'string' && val.trim().length > 0 && !val.includes('\uFFFD') && it.tr[loc] !== val) {
+              it.tr[loc] = val;
+              changed = true;
+            }
+          }
+        }
       }
-      for (const loc of LOCS) {
-        const val = remoteNote[loc];
-        if (typeof val === 'string' && val.trim().length > 0 && !val.includes('\uFFFD') && it.note[loc] !== val) {
-          it.note[loc] = val;
-          changed = true;
+      if (hasNotes) {
+        const remoteNote = payload.notes[itemKey];
+        if (!remoteNote || typeof remoteNote !== 'object') continue;
+        if (!it.note || typeof it.note !== 'object') {
+          it.note = {};
+        }
+        for (const loc of LOCS) {
+          const val = remoteNote[loc];
+          if (typeof val === 'string' && val.trim().length > 0 && !val.includes('\uFFFD') && it.note[loc] !== val) {
+            it.note[loc] = val;
+            changed = true;
+          }
         }
       }
     }
@@ -2768,7 +2788,7 @@ export async function syncRemotePrepositionsOta(customFetch, force = false) {
           const res = await fetchFn(url, { cache: 'no-store' });
           if (!res || !res.ok) continue;
           const json = await res.json();
-          if (json && typeof json.notes === 'object') {
+          if (json && (typeof json.notes === 'object' || typeof json.translations === 'object')) {
             _lastPrepositionsOtaSyncAt = Date.now();
             return applyPrepositionsOtaPayload(json, true);
           }
