@@ -851,17 +851,18 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
         rowChanged = true;
       }
       if (currentLang === 'ru' && typeof u.notes === 'string' && u.notes.trim()) {
+        const cleanRemoteNote = u.notes.replace(/^[\s,，،、]+/, '').trim();
         if (existing._origNotes !== undefined) {
-          if (existing._origNotes !== u.notes) {
-            existing._origNotes = u.notes;
+          if (existing._origNotes !== cleanRemoteNote) {
+            existing._origNotes = cleanRemoteNote;
             rowChanged = true;
           }
-        } else if (existing.notes !== u.notes) {
-          existing.notes = u.notes;
+        } else if (existing.notes !== cleanRemoteNote) {
+          existing.notes = cleanRemoteNote;
           rowChanged = true;
         }
       } else if (currentLang !== 'ru' && u.all_notes && typeof u.all_notes === 'object' && typeof u.all_notes[currentLang] === 'string' && u.all_notes[currentLang].trim()) {
-        const remoteNote = u.all_notes[currentLang];
+        const remoteNote = u.all_notes[currentLang].replace(/^[\s,，،、]+/, '').trim();
         if (existing.all_notes?.[currentLang] !== remoteNote) {
           existing.all_notes = { ...(existing.all_notes || {}), [currentLang]: remoteNote };
           if (existing._origNotes !== undefined) {

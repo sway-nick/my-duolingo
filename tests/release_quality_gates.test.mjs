@@ -334,6 +334,25 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
       assert.ok(typeof p === 'string' && p.trim().length > 0 && !p.includes('\uFFFD'), `Invalid paragraph in ${loc}.storyFull2`);
     }
   }
+
+  // 8. Verify Elves story poll translations cover all 36 locales
+  const { STORY_POLL_TRANSLATIONS, getStoryPollStrings } = await import('../frontend/components/modals/storyPollTranslations.js');
+  const elvesPollMap = STORY_POLL_TRANSLATIONS.elves_shoemaker;
+  assert.ok(elvesPollMap, 'STORY_POLL_TRANSLATIONS.elves_shoemaker must exist');
+  assert.equal(Object.keys(elvesPollMap).length, 36, 'Elves poll translations must cover all 36 locales');
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    const p = getStoryPollStrings('elves_shoemaker', loc, MILESTONE_STORIES[2].poll);
+    assert.ok(p?.heading && !p.heading.includes('\uFFFD'), `Elves poll missing heading for ${loc}`);
+    assert.ok(p?.question && !p.question.includes('\uFFFD'), `Elves poll missing question for ${loc}`);
+    assert.ok(p?.changeAnswerBtn && !p.changeAnswerBtn.includes('\uFFFD'), `Elves poll missing changeAnswerBtn for ${loc}`);
+    assert.equal(p?.options?.length, 4, `Elves poll must have 4 options for ${loc}`);
+    for (const opt of p.options) {
+      assert.ok(opt.shortLabel && !opt.shortLabel.includes('\uFFFD'), `Elves poll missing shortLabel for ${loc}`);
+      assert.ok(opt.text && !opt.text.includes('\uFFFD'), `Elves poll missing text for ${loc}`);
+      assert.ok(opt.responseTitle && !opt.responseTitle.includes('\uFFFD'), `Elves poll missing responseTitle for ${loc}`);
+      assert.ok(opt.responseBody && !opt.responseBody.includes('\uFFFD'), `Elves poll missing responseBody for ${loc}`);
+    }
+  }
   assert.equal(STORY_TRANSLATIONS.ru.modalTitle, 'Поздравляем! Вы открыли следующий текст');
 });
 

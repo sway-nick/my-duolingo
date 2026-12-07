@@ -1753,7 +1753,7 @@ test('Sync Resilience & Progress Sharding: bloat stripping, compaction, multi-sh
 });
 
 test('Regression Tasks 1, 2, 4, 5: Elves poll percentages, auth input hardening, instant startup, DailyNews instant heart', async () => {
-  const { computePollPercentages, MILESTONE_STORIES } = await import('../frontend/components/modals/MilestoneStoryModal.js');
+  const { computePollPercentages, adjustPollCountsForVoteChange, MILESTONE_STORIES } = await import('../frontend/components/modals/MilestoneStoryModal.js');
 
   // Task 1: Elves Poll percentages sum to 100 and never expose raw counts
   assert.deepEqual(computePollPercentages([0, 0, 0, 0]), [0, 0, 0, 0]);
@@ -1764,10 +1764,50 @@ test('Regression Tasks 1, 2, 4, 5: Elves poll percentages, auth input hardening,
   assert.equal(MILESTONE_STORIES[2].isProOnly, false);
   assert.equal(MILESTONE_STORIES[2].isAdUnlockable, true);
 
+  // Changing poll answer shifts user vote without inflating total count
+  const firstVote = adjustPollCountsForVoteChange({ opt_0: 4, opt_1: 3, opt_2: 2, opt_3: 0 }, null, 0);
+  assert.deepEqual(firstVote, { opt_0: 5, opt_1: 3, opt_2: 2, opt_3: 0 });
+  const changedVote = adjustPollCountsForVoteChange(firstVote, 0, 3);
+  assert.deepEqual(changedVote, { opt_0: 4, opt_1: 3, opt_2: 2, opt_3: 1 });
+  const soloChanged = adjustPollCountsForVoteChange({ opt_0: 1, opt_1: 0, opt_2: 0, opt_3: 0 }, 0, 2);
+  assert.deepEqual(soloChanged, { opt_0: 0, opt_1: 0, opt_2: 1, opt_3: 0 });
+
+  // Elves cover image proportions match Aladdin cover image proportions
+  const readWebpDims = (relPath) => {
+    const buf = fs.readFileSync(path.resolve(relPath));
+    const chunk = buf.toString('ascii', 12, 16);
+    if (chunk === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const bits = buf.readUInt32LE(21);
+      return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+  };
+  const aladdinDims = readWebpDims('frontend/assets/images/aladdin_and_the_magic_lamp.webp');
+  const elvesDims = readWebpDims('frontend/assets/images/elves_and_the_shoemaker.webp');
+  assert.ok(
+    Math.abs((elvesDims.w / elvesDims.h) - (aladdinDims.w / aladdinDims.h)) < 0.002,
+    `Elves cover aspect ratio (${elvesDims.w}x${elvesDims.h}) must match Aladdin (${aladdinDims.w}x${aladdinDims.h})`
+  );
+
   const modalSrc = fs.readFileSync(path.resolve('frontend/components/modals/MilestoneStoryModal.js'), 'utf8');
   assert.ok(modalSrc.includes('const pcts = computePollPercentages(countsArr);'), 'renderPollResults uses computePollPercentages');
   assert.ok(modalSrc.includes('<span class="story-poll-bar-pct">${pct}%</span>'), 'poll bar renders percentages only');
+  assert.ok(modalSrc.includes('id="story-poll-change-btn"'), 'poll results render change-answer button');
+  assert.ok(modalSrc.includes('getStoryPollStrings('), 'poll resolves localized strings');
   assert.equal(/\$\{countsArr\[idx\]\}|\$\{totalVotes\}/.test(modalSrc), false, 'poll must not render raw vote counts');
+
+  // LevelMatrixView Back button matches mode pills rounding (border-radius: 999px)
+  const lmViewSrc = fs.readFileSync(path.resolve('frontend/components/favorites/LevelMatrixView.js'), 'utf8');
+  assert.match(lmViewSrc, /\.lm-back-btn\s*\{[^}]*border-radius:\s*999px;/, '.lm-back-btn must use pill border-radius: 999px matching .lm-mode-pills');
+
+  // Dictionary notes (including lamb) have no leading comma, and getWordNotes sanitizes legacy leading commas
+  const { getWordNotes } = await import('../frontend/services/i18n.js');
+  const lambEntry = wordsData.find((w) => w.id === 4338 || w.word === 'lamb');
+  assert.ok(lambEntry, 'lamb must exist in words.json');
+  assert.equal(lambEntry.notes, 'мясо молодого барана');
+  assert.equal(getWordNotes({ id: 999999, word: 'test', notes: ', мясо молодого барана' }, 'ru'), 'мясо молодого барана');
+  assert.equal(getWordNotes({ id: 999999, word: 'test', all_notes: { uk: ", м'ясо молодого барана" } }, 'uk'), "м'ясо молодого барана");
 
   // Task 2: AuthModal input hardening
   const authSrc = fs.readFileSync(path.resolve('frontend/components/auth/AuthModal.js'), 'utf8');

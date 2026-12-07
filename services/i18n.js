@@ -846,18 +846,22 @@ export function getWordNotes(wordObj, explicitLang, options = {}) {
     return '';
   }
 
+  const sanitizeDictNote = (str) =>
+    typeof str === 'string' ? str.replace(/^[\s,，،、]+/, '').trim() : '';
+
   const lang = explicitLang || getInterfaceLanguage();
   if (wordObj.all_notes && typeof wordObj.all_notes === 'object') {
-    const n = wordObj.all_notes[lang];
-    if (n && typeof n === 'string' && n.trim().length > 0) return n.trim();
+    const n = sanitizeDictNote(wordObj.all_notes[lang]);
+    if (n.length > 0) return n;
   }
   // Check direct column properties (e.g. notes for ru, notes_uk, notes_de, notes_es, etc.)
   if (lang === 'ru') {
-    return (wordObj.notes && typeof wordObj.notes === 'string') ? wordObj.notes.trim() : '';
+    return sanitizeDictNote(wordObj.notes);
   }
   const langKey = `notes_${lang}`;
-  if (wordObj[langKey] && typeof wordObj[langKey] === 'string' && wordObj[langKey].trim().length > 0) {
-    return wordObj[langKey].trim();
+  const localizedNote = sanitizeDictNote(wordObj[langKey]);
+  if (localizedNote.length > 0) {
+    return localizedNote;
   }
   return '';
 }

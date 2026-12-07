@@ -8,6 +8,26 @@ import { AdService } from '../../services/adService.js?v=429.0';
 import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=429.0';
 import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=429.0';
 import { getStoryPollCountsFirestore, submitStoryPollVoteFirestore } from '../../services/firebase.js?v=429.0';
+import { getStoryPollStrings } from './storyPollTranslations.js?v=429.0';
+import { isRtlLocale } from '../../config/locales.js?v=429.0';
+
+export function adjustPollCountsForVoteChange(countsObj, fromIdx = null, toIdx = null) {
+  const next = {
+    opt_0: Math.max(0, Number(countsObj?.opt_0) || 0),
+    opt_1: Math.max(0, Number(countsObj?.opt_1) || 0),
+    opt_2: Math.max(0, Number(countsObj?.opt_2) || 0),
+    opt_3: Math.max(0, Number(countsObj?.opt_3) || 0),
+  };
+  const validFrom = Number.isInteger(fromIdx) && fromIdx >= 0 && fromIdx <= 3;
+  const validTo = Number.isInteger(toIdx) && toIdx >= 0 && toIdx <= 3;
+  if (validFrom && validTo && fromIdx !== toIdx) {
+    next[`opt_${fromIdx}`] = Math.max(0, next[`opt_${fromIdx}`] - 1);
+    next[`opt_${toIdx}`] = next[`opt_${toIdx}`] + 1;
+  } else if (!validFrom && validTo) {
+    next[`opt_${toIdx}`] = next[`opt_${toIdx}`] + 1;
+  }
+  return next;
+}
 
 export function computePollPercentages(counts = [0, 0, 0, 0]) {
   const safe = Array.isArray(counts) ? counts.map((v) => Math.max(0, Number(v) || 0)) : [0, 0, 0, 0];
@@ -2383,7 +2403,7 @@ export async function showMilestoneStoryModal(milestone = 0) {
       }
       .story-poll-option-btn {
         width: 100%;
-        text-align: left;
+        text-align: start;
         padding: 12px 14px;
         border-radius: 12px;
         border: 1.5px solid rgba(148, 163, 184, 0.28);
@@ -2400,6 +2420,10 @@ export async function showMilestoneStoryModal(milestone = 0) {
       .story-poll-option-btn:hover {
         border-color: rgba(245, 158, 11, 0.7);
         background: rgba(245, 158, 11, 0.1);
+      }
+      .story-poll-option-btn.is-current {
+        border-color: #fbbf24;
+        background: rgba(245, 158, 11, 0.14);
       }
       .story-poll-option-btn:active {
         transform: scale(0.99);
@@ -2430,6 +2454,11 @@ export async function showMilestoneStoryModal(milestone = 0) {
         border-radius: 12px;
         border: 1.5px solid rgba(148, 163, 184, 0.24);
         background: rgba(15, 23, 42, 0.6);
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .story-poll-bar-card:hover {
+        border-color: rgba(245, 158, 11, 0.55);
       }
       .story-poll-bar-card.is-selected {
         border-color: #fbbf24;
@@ -2441,6 +2470,9 @@ export async function showMilestoneStoryModal(milestone = 0) {
         background: rgba(56, 189, 248, 0.14);
         transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
         pointer-events: none;
+      }
+      [dir="rtl"] .story-poll-bar-fill {
+        inset: 0 0 0 auto;
       }
       .story-poll-bar-card.is-selected .story-poll-bar-fill {
         background: rgba(245, 158, 11, 0.22);
@@ -2476,6 +2508,10 @@ export async function showMilestoneStoryModal(milestone = 0) {
         background: rgba(15, 23, 42, 0.72);
         border-left: 3px solid #22c55e;
       }
+      [dir="rtl"] .story-poll-response {
+        border-left: none;
+        border-right: 3px solid #22c55e;
+      }
       .story-poll-response-title {
         margin: 0 0 8px;
         font-size: 15px;
@@ -2487,6 +2523,32 @@ export async function showMilestoneStoryModal(milestone = 0) {
         font-size: 14.5px;
         line-height: 1.58;
         color: #e2e8f0;
+      }
+      .story-poll-actions {
+        margin-top: 14px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .story-poll-change-btn {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.42);
+        color: #fcd34d;
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      }
+      .story-poll-change-btn:hover {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: rgba(251, 191, 36, 0.75);
+      }
+      .story-poll-change-btn:active {
+        transform: scale(0.98);
       }
     </style>
 
@@ -2545,7 +2607,7 @@ export async function showMilestoneStoryModal(milestone = 0) {
         <div class="story-text-container" id="story-tokens-wrapper">
           ${paragraphsHtml}
         </div>
-        ${story.poll ? `<div class="story-poll-section" id="story-poll-section" dir="ltr"></div>` : ''}
+        ${story.poll ? `<div class="story-poll-section" id="story-poll-section" dir="${isRtlLocale(String(lang || 'ru').toLowerCase().split(/[-_]/)[0]) ? 'rtl' : 'ltr'}"></div>` : ''}
 
         <!-- Full translation block toggled by button -->
         <div class="story-full-translation-card" id="story-full-translation" style="display: none;">
@@ -2715,16 +2777,18 @@ export async function showMilestoneStoryModal(milestone = 0) {
 
   bindStoryWordTokens(overlay);
 
-  // Interactive English Poll (percentages only, persisted locally + aggregated in Firestore)
+  // Interactive Localized Poll (percentages only, persisted locally + aggregated in Firestore, answer changeable)
   const pollContainer = overlay.querySelector('#story-poll-section');
   if (story.poll && pollContainer) {
-    const pollDef = story.poll;
+    const pollDef = getStoryPollStrings(story.poll.id, lang, story.poll);
     const pollVoteKey = `myduo_story_poll_${pollDef.id}`;
+    const pollServerVoteKey = `myduo_story_poll_srv_${pollDef.id}`;
     const pollCacheKey = `myduo_story_poll_cache_${pollDef.id}`;
+    let pollMode = 'options';
 
-    const readSavedVote = () => {
+    const readIntOption = (storageKey) => {
       try {
-        const raw = localStorage.getItem(pollVoteKey);
+        const raw = localStorage.getItem(storageKey);
         if (raw === null || raw === '') return null;
         const n = Number(raw);
         return Number.isInteger(n) && n >= 0 && n < pollDef.options.length ? n : null;
@@ -2732,6 +2796,9 @@ export async function showMilestoneStoryModal(milestone = 0) {
         return null;
       }
     };
+
+    const readSavedVote = () => readIntOption(pollVoteKey);
+    const readServerVote = () => readIntOption(pollServerVoteKey);
 
     const readCachedCounts = (fallbackChoice = null) => {
       try {
@@ -2755,7 +2822,49 @@ export async function showMilestoneStoryModal(milestone = 0) {
       return init;
     };
 
+    const handleSelectPollOption = async (chosenIdx) => {
+      if (!Number.isInteger(chosenIdx) || chosenIdx < 0 || chosenIdx >= pollDef.options.length) return;
+      const prevVote = readSavedVote();
+      if (prevVote === chosenIdx) {
+        renderPollResults(chosenIdx, readCachedCounts(chosenIdx));
+        return;
+      }
+
+      try { localStorage.setItem(pollVoteKey, String(chosenIdx)); } catch (_) {}
+
+      const prevCounts = readCachedCounts(prevVote);
+      const updatedCounts = adjustPollCountsForVoteChange(prevCounts, prevVote, chosenIdx);
+      try { localStorage.setItem(pollCacheKey, JSON.stringify(updatedCounts)); } catch (_) {}
+      renderPollResults(chosenIdx, updatedCounts);
+
+      if (typeof window !== 'undefined' && window.trackEvent) {
+        window.trackEvent('story_poll_vote', {
+          milestone: currentMilestone,
+          story_id: storySlug,
+          poll_id: pollDef.id,
+          option_idx: chosenIdx,
+          previous_option_idx: prevVote,
+          changed: prevVote !== null,
+        });
+      }
+
+      const srvVote = readServerVote();
+      if (srvVote === null) {
+        const serverCounts = await submitStoryPollVoteFirestore(pollDef.id, chosenIdx);
+        if (serverCounts) {
+          try { localStorage.setItem(pollServerVoteKey, String(chosenIdx)); } catch (_) {}
+          const latestVote = readSavedVote() ?? chosenIdx;
+          const effectiveCounts = adjustPollCountsForVoteChange(serverCounts, chosenIdx, latestVote);
+          try { localStorage.setItem(pollCacheKey, JSON.stringify(effectiveCounts)); } catch (_) {}
+          if (pollMode === 'results' && document.body.contains(pollContainer)) {
+            renderPollResults(latestVote, effectiveCounts);
+          }
+        }
+      }
+    };
+
     const renderPollResults = (selectedIdx, countsObj) => {
+      pollMode = 'results';
       const countsArr = [
         countsObj?.opt_0 || 0,
         countsObj?.opt_1 || 0,
@@ -2764,15 +2873,16 @@ export async function showMilestoneStoryModal(milestone = 0) {
       ];
       const pcts = computePollPercentages(countsArr);
       const chosenOpt = pollDef.options[selectedIdx] || pollDef.options[0];
+      const changeLabel = pollDef.changeAnswerBtn || '↺ Изменить ответ';
       pollContainer.innerHTML = `
         <div class="story-poll-heading">${escapeHtml(pollDef.heading || '📊 Reader Poll')}</div>
-        <div class="story-poll-question">${tokenizeEnglishSegment(pollDef.question, 950)}</div>
+        <div class="story-poll-question">${escapeHtml(pollDef.question)}</div>
         <div class="story-poll-bars">
           ${pollDef.options.map((opt, idx) => {
             const pct = pcts[idx] ?? 0;
             const isSel = idx === selectedIdx;
             return `
-              <div class="story-poll-bar-card ${isSel ? 'is-selected' : ''}" data-poll-bar="${idx}">
+              <div class="story-poll-bar-card ${isSel ? 'is-selected' : ''}" data-poll-bar="${idx}" role="button" tabindex="0">
                 <div class="story-poll-bar-fill" style="width: ${pct}%;"></div>
                 <div class="story-poll-bar-row">
                   <span class="story-poll-bar-label">${isSel ? '✓ ' : ''}${escapeHtml(opt.shortLabel || opt.text)}</span>
@@ -2783,67 +2893,87 @@ export async function showMilestoneStoryModal(milestone = 0) {
           }).join('')}
         </div>
         <div class="story-poll-response">
-          <h4 class="story-poll-response-title">${tokenizeEnglishSegment(chosenOpt.responseTitle, 951)}</h4>
-          <p class="story-poll-response-body">${tokenizeEnglishSegment(chosenOpt.responseBody, 952)}</p>
+          <h4 class="story-poll-response-title">${escapeHtml(chosenOpt.responseTitle)}</h4>
+          <p class="story-poll-response-body">${escapeHtml(chosenOpt.responseBody)}</p>
+        </div>
+        <div class="story-poll-actions">
+          <button type="button" class="story-poll-change-btn" id="story-poll-change-btn">${escapeHtml(changeLabel)}</button>
         </div>
       `;
-      bindStoryWordTokens(pollContainer);
+
+      const changeBtn = pollContainer.querySelector('#story-poll-change-btn');
+      if (changeBtn) {
+        changeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          renderPollVoteOptions(selectedIdx);
+        });
+      }
+
+      pollContainer.querySelectorAll('[data-poll-bar]').forEach((barEl) => {
+        const activateBar = (e) => {
+          e.stopPropagation();
+          const barIdx = Number(barEl.getAttribute('data-poll-bar'));
+          if (Number.isInteger(barIdx) && barIdx !== selectedIdx) {
+            handleSelectPollOption(barIdx);
+          }
+        };
+        barEl.addEventListener('click', activateBar);
+        barEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activateBar(e);
+          }
+        });
+      });
     };
 
-    const renderPollVoteOptions = () => {
+    const renderPollVoteOptions = (currentSelectedIdx = null) => {
+      pollMode = 'options';
       pollContainer.innerHTML = `
         <div class="story-poll-heading">${escapeHtml(pollDef.heading || '📊 Reader Poll')}</div>
-        <div class="story-poll-question">${tokenizeEnglishSegment(pollDef.question, 950)}</div>
+        <div class="story-poll-question">${escapeHtml(pollDef.question)}</div>
         <div class="story-poll-options">
-          ${pollDef.options.map((opt, idx) => `
-            <button type="button" class="story-poll-option-btn" data-poll-opt="${idx}">
-              <span class="story-poll-num">${idx + 1}</span>
-              <span>${escapeHtml(opt.text)}</span>
-            </button>
-          `).join('')}
+          ${pollDef.options.map((opt, idx) => {
+            const isCur = idx === currentSelectedIdx;
+            return `
+              <button type="button" class="story-poll-option-btn ${isCur ? 'is-current' : ''}" data-poll-opt="${idx}">
+                <span class="story-poll-num">${isCur ? '✓' : idx + 1}</span>
+                <span>${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
       `;
       pollContainer.querySelectorAll('[data-poll-opt]').forEach((btn) => {
-        btn.addEventListener('click', async (e) => {
+        btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const chosenIdx = Number(btn.getAttribute('data-poll-opt'));
-          if (!Number.isInteger(chosenIdx) || chosenIdx < 0 || chosenIdx > 3) return;
-          try { localStorage.setItem(pollVoteKey, String(chosenIdx)); } catch (_) {}
-
-          const baseCounts = readCachedCounts(null);
-          baseCounts[`opt_${chosenIdx}`] = (baseCounts[`opt_${chosenIdx}`] || 0) + 1;
-          try { localStorage.setItem(pollCacheKey, JSON.stringify(baseCounts)); } catch (_) {}
-          renderPollResults(chosenIdx, baseCounts);
-
-          if (typeof window !== 'undefined' && window.trackEvent) {
-            window.trackEvent('story_poll_vote', {
-              milestone: currentMilestone,
-              story_id: storySlug,
-              poll_id: pollDef.id,
-              option_idx: chosenIdx,
-            });
-          }
-
-          const serverCounts = await submitStoryPollVoteFirestore(pollDef.id, chosenIdx);
-          if (serverCounts) {
-            try { localStorage.setItem(pollCacheKey, JSON.stringify(serverCounts)); } catch (_) {}
-            renderPollResults(chosenIdx, serverCounts);
-          }
+          handleSelectPollOption(chosenIdx);
         });
       });
     };
 
     const savedVote = readSavedVote();
     if (savedVote !== null) {
+      if (readServerVote() === null) {
+        try { localStorage.setItem(pollServerVoteKey, String(savedVote)); } catch (_) {}
+      }
       renderPollResults(savedVote, readCachedCounts(savedVote));
       getStoryPollCountsFirestore(pollDef.id).then((liveCounts) => {
         if (liveCounts && document.body.contains(pollContainer)) {
-          try { localStorage.setItem(pollCacheKey, JSON.stringify(liveCounts)); } catch (_) {}
-          renderPollResults(savedVote, liveCounts);
+          const latestVote = readSavedVote();
+          const srvVote = readServerVote();
+          const effectiveCounts = (srvVote !== null && latestVote !== null)
+            ? adjustPollCountsForVoteChange(liveCounts, srvVote, latestVote)
+            : liveCounts;
+          try { localStorage.setItem(pollCacheKey, JSON.stringify(effectiveCounts)); } catch (_) {}
+          if (pollMode === 'results' && latestVote !== null) {
+            renderPollResults(latestVote, effectiveCounts);
+          }
         }
       }).catch(() => {});
     } else {
-      renderPollVoteOptions();
+      renderPollVoteOptions(null);
     }
   }
 

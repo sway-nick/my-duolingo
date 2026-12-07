@@ -82,8 +82,8 @@ function getStylesHtml() {
         background: var(--card-bg, #ffffff);
         border: 1.5px solid var(--border-color, #e2e8f0);
         color: var(--text-main, #0f172a);
-        border-radius: 12px;
-        padding: 7px 14px;
+        border-radius: 999px;
+        padding: 7px 18px;
         font-size: 14px;
         font-weight: 700;
         cursor: pointer;
