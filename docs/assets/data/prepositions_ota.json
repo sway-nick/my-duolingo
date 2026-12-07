@@ -1,6 +1,9 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-07T12:35:00Z",
+  "version": 3,
+  "updatedAt": "2026-12-07T12:40:00Z",
+  "removed": [
+    "place|atop"
+  ],
   "translations": {
     "place|against": {
       "ar": "ملاصقاً لـ (مستنداً إلى)",

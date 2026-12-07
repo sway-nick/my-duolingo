@@ -64,7 +64,7 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
   assert.equal(PREPOSITIONS_GROUPS.length, 9);
   const expectedCounts = {
     time: 27,
-    place: 33,
+    place: 32,
     direction: 24,
     cause: 15,
     manner: 14,
@@ -111,7 +111,7 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
   assertAll36Locales(otaJson.notes['place|among'], 'OTA note "place|among"', SUPPORTED_LOCALE_CODES);
   assertAll36Locales(otaJson.notes['place|amid'], 'OTA note "place|amid"', SUPPORTED_LOCALE_CODES);
   await syncRemotePrepositionsOta(async () => ({ ok: true, json: async () => otaJson }), true);
-  assert.equal(total, 169);
+  assert.equal(total, 168);
 });
 
 test('Item 2: Pronouns matrix (8x5) and 7 groups (59 items) cover all 36 locales', async () => {
@@ -596,8 +596,8 @@ test('Item 16: CEFR Level Readiness Matrix, 2-3 Q/Topic Exams, Topic %, PRO Gati
   const byId = (r, id) => r.blocks.find((b) => b.id === id);
   assert.deepEqual(
     { c: byId(a1Initial, 'gref:prepositions:place').current, t: byId(a1Initial, 'gref:prepositions:place').target, d: byId(a1Initial, 'gref:prepositions:place').done },
-    { c: 0, t: 33, d: false },
-    'gref:prepositions:place reports 0/33 initially'
+    { c: 0, t: 32, d: false },
+    'gref:prepositions:place reports 0/32 initially'
   );
   assert.equal(byId(a1Initial, 'gref:prepositions:time').target, 27, 'gref:prepositions:time target === 27');
   assert.equal(byId(a1Initial, 'gref:prepositions:direction').target, 24, 'gref:prepositions:direction target === 24');
@@ -616,8 +616,8 @@ test('Item 16: CEFR Level Readiness Matrix, 2-3 Q/Topic Exams, Topic %, PRO Gati
   const a1AfterGref = computeLevelReadiness('A1', wordsData, 'ru');
   assert.deepEqual(
     { c: byId(a1AfterGref, 'gref:prepositions:place').current, t: byId(a1AfterGref, 'gref:prepositions:place').target, d: byId(a1AfterGref, 'gref:prepositions:place').done },
-    { c: 5, t: 33, d: false },
-    'gref:prepositions:place reflects 5/33 mastered items'
+    { c: 5, t: 32, d: false },
+    'gref:prepositions:place reflects 5/32 mastered items'
   );
   assert.deepEqual(
     { c: byId(a1AfterGref, 'gref:conjunctions:coordinating').current, t: byId(a1AfterGref, 'gref:conjunctions:coordinating').target, d: byId(a1AfterGref, 'gref:conjunctions:coordinating').done },
@@ -1342,7 +1342,7 @@ test('UX & Content Fixes (1-8): exam threshold, smart level selector, days/month
     ...CONJUNCTIONS_SECTIONS.flatMap((s) => s.items || (s.groups || []).flatMap((g) => g.items || [])),
   ];
   assert.equal(allGrammarItems.some((it) => /\(|\)/.test(it.word)), false, 'No grammar item heading contains parentheses');
-  for (const removed of ['beneath', 'upon', 'vis-à-vis', 'notwithstanding', 'save', 'in lieu of', 'whomever', 'inasmuch as', 'lest']) {
+  for (const removed of ['atop', 'beneath', 'upon', 'vis-à-vis', 'notwithstanding', 'save', 'in lieu of', 'whomever', 'inasmuch as', 'lest']) {
     assert.equal(allGrammarItems.some((it) => it.word === removed), false, `Bookish item "${removed}" removed from grammar reference`);
   }
   const prepSrc = fs.readFileSync(path.resolve('frontend/components/favorites/prepositionsData.js'), 'utf8');

@@ -1,4 +1,4 @@
-// 36-locale reference data for English Prepositions (9 semantic groups, 175 items)
+// 36-locale reference data for English Prepositions (9 semantic groups, 168 items)
 
 const LOCS = [
   'ar', 'bn', 'bg', 'zh', 'hr', 'cs', 'da', 'en', 'et', 'fi', 'fr', 'de',
@@ -23,229 +23,229 @@ function item(word, vals, example, noteVals = null) {
 export const PREPOSITIONS_META_I18N = {
   ar: {
     tileTitle: 'حروف الجر',
-    tileSubtitle: '9 مجموعات · 175 حرف جر',
+    tileSubtitle: '9 مجموعات · 168 حرف جر',
     hubTitle: 'حروف الجر في الإنجليزية',
     hubSubtitle: 'الزمان والمكان والاتجاه والسبب والوسيلة وغيرها مع أمثلة ونطق',
   },
   bn: {
     tileTitle: 'Prepositions (পদান্বয়ী অব্যয়)',
-    tileSubtitle: '9টি দল · 175টি অব্যয়',
+    tileSubtitle: '9টি দল · 168টি অব্যয়',
     hubTitle: 'ইংরেজি Prepositions',
     hubSubtitle: 'সময়, স্থান, দিক, কারণ, পদ্ধতি ও অন্যান্য ব্যবহার উদাহরণসহ',
   },
   bg: {
     tileTitle: 'Предлози',
-    tileSubtitle: '9 групи · 175 предлога',
+    tileSubtitle: '9 групи · 168 предлога',
     hubTitle: 'Английски предлози',
     hubSubtitle: 'Време, място, посока, причина, начин и други с примери и озвучаване',
   },
   zh: {
     tileTitle: '介词大全',
-    tileSubtitle: '9大类别 · 175个介词',
+    tileSubtitle: '9大类别 · 168个介词',
     hubTitle: '英语介词系统指南',
     hubSubtitle: '时间、地点、方向、原因、方式等 9 类介词及例句发音',
   },
   hr: {
     tileTitle: 'Prijedlozi',
-    tileSubtitle: '9 skupina · 175 prijedloga',
+    tileSubtitle: '9 skupina · 168 prijedloga',
     hubTitle: 'Engleski prijedlozi',
     hubSubtitle: 'Vrijeme, mjesto, smjer, uzrok, način i ostalo s primjerima i zvukom',
   },
   cs: {
     tileTitle: 'Předložky',
-    tileSubtitle: '9 skupin · 175 předložek',
+    tileSubtitle: '9 skupin · 168 předložek',
     hubTitle: 'Anglické předložky',
     hubSubtitle: 'Čas, místo, směr, příčina, způsob a další s příklady a výslovností',
   },
   da: {
     tileTitle: 'Præpositioner',
-    tileSubtitle: '9 grupper · 175 præpositioner',
+    tileSubtitle: '9 grupper · 168 præpositioner',
     hubTitle: 'Engelske præpositioner',
     hubSubtitle: 'Tid, sted, retning, årsag, måde og mere med eksempler og lyd',
   },
   en: {
     tileTitle: 'Prepositions',
-    tileSubtitle: '9 groups · 175 prepositions',
+    tileSubtitle: '9 groups · 168 prepositions',
     hubTitle: 'English Prepositions',
     hubSubtitle: 'Time, place, direction, cause, manner & more with examples and audio',
   },
   et: {
     tileTitle: 'Eessõnad',
-    tileSubtitle: '9 rühma · 175 eessõna',
+    tileSubtitle: '9 rühma · 168 eessõna',
     hubTitle: 'Inglise keele eessõnad',
     hubSubtitle: 'Aeg, koht, suund, põhjus, viis ja muu koos näidete ja hääldusega',
   },
   fi: {
     tileTitle: 'Prepositiot',
-    tileSubtitle: '9 ryhmää · 175 prepositiota',
+    tileSubtitle: '9 ryhmää · 168 prepositiota',
     hubTitle: 'Englannin prepositiot',
     hubSubtitle: 'Aika, paikka, suunta, syy, tapa ja muut esimerkkien sekä ääntämisen kera',
   },
   fr: {
     tileTitle: 'Prépositions',
-    tileSubtitle: '9 groupes · 175 prépositions',
+    tileSubtitle: '9 groupes · 168 prépositions',
     hubTitle: 'Prépositions anglaises',
     hubSubtitle: 'Temps, lieu, direction, cause, manière et plus avec exemples et audio',
   },
   de: {
     tileTitle: 'Präpositionen',
-    tileSubtitle: '9 Gruppen · 175 Präpositionen',
+    tileSubtitle: '9 Gruppen · 168 Präpositionen',
     hubTitle: 'Englische Präpositionen',
     hubSubtitle: 'Zeit, Ort, Richtung, Grund, Art & Weise mit Beispielen und Audio',
   },
   el: {
     tileTitle: 'Προθέσεις',
-    tileSubtitle: '9 ομάδες · 175 προθέσεις',
+    tileSubtitle: '9 ομάδες · 168 προθέσεις',
     hubTitle: 'Αγγλικές προθέσεις',
     hubSubtitle: 'Χρόνος, τόπος, κατεύθυνση, αιτία, τρόπος και άλλα με παραδείγματα',
   },
   hi: {
     tileTitle: 'Prepositions (संबंधबोधक)',
-    tileSubtitle: '9 समूह · 175 Prepositions',
+    tileSubtitle: '9 समूह · 168 Prepositions',
     hubTitle: 'अंग्रेज़ी Prepositions गाइड',
     hubSubtitle: 'समय, स्थान, दिशा, कारण, तरीका आदि — उदाहरण और उच्चारण सहित',
   },
   hu: {
     tileTitle: 'Elöljárószók',
-    tileSubtitle: '9 csoport · 175 elöljárószó',
+    tileSubtitle: '9 csoport · 168 elöljárószó',
     hubTitle: 'Angol elöljárószók',
     hubSubtitle: 'Idő, hely, irány, ok, mód és egyebek példákkal és hanganyaggal',
   },
   id: {
     tileTitle: 'Preposisi',
-    tileSubtitle: '9 kelompok · 175 preposisi',
+    tileSubtitle: '9 kelompok · 168 preposisi',
     hubTitle: 'Preposisi Bahasa Inggris',
     hubSubtitle: 'Waktu, tempat, arah, sebab, cara & lainnya dengan contoh dan audio',
   },
   it: {
     tileTitle: 'Preposizioni',
-    tileSubtitle: '9 gruppi · 175 preposizioni',
+    tileSubtitle: '9 gruppi · 168 preposizioni',
     hubTitle: 'Preposizioni inglesi',
     hubSubtitle: 'Tempo, luogo, direzione, causa, modo e altro con esempi e audio',
   },
   ja: {
     tileTitle: '前置詞',
-    tileSubtitle: '9グループ · 175語',
+    tileSubtitle: '9グループ · 168語',
     hubTitle: '英語の前置詞ガイド',
     hubSubtitle: '時間・場所・方向・原因・手段などを例文と音声で整理',
   },
   kk: {
     tileTitle: 'Демеуліктер',
-    tileSubtitle: '9 топ · 175 демеулік',
+    tileSubtitle: '9 топ · 168 демеулік',
     hubTitle: 'Ағылшын демеуліктері',
     hubSubtitle: 'Уақыт, орын, бағыт, себеп, тәсіл және т.б. мысалдар мен дыбыстаумен',
   },
   ko: {
     tileTitle: '전치사',
-    tileSubtitle: '9개 그룹 · 175개',
+    tileSubtitle: '9개 그룹 · 168개',
     hubTitle: '영어 전치사 가이드',
     hubSubtitle: '시간, 장소, 방향, 원인, 수단 등 예문 및 발음 포함',
   },
   lv: {
     tileTitle: 'Prievārdi',
-    tileSubtitle: '9 grupas · 175 prievārdi',
+    tileSubtitle: '9 grupas · 168 prievārdi',
     hubTitle: 'Angļu valodas prievārdi',
     hubSubtitle: 'Laiks, vieta, virziens, cēlonis, veids un citi ar piemēriem un audio',
   },
   lt: {
     tileTitle: 'Prielinksniai',
-    tileSubtitle: '9 grupės · 175 prielinksniai',
+    tileSubtitle: '9 grupės · 168 prielinksniai',
     hubTitle: 'Anglų kalbos prielinksniai',
     hubSubtitle: 'Laikas, vieta, kryptis, priežastis, būdas ir kita su pavyzdžiais',
   },
   fa: {
     tileTitle: 'حروف اضافه',
-    tileSubtitle: '۹ گروه · ۱۷۵ حرف اضافه',
+    tileSubtitle: '۹ گروه · ۱۶۸ حرف اضافه',
     hubTitle: 'حروف اضافه انگلیسی',
     hubSubtitle: 'زمان، مکان، جهت، علت، روش و موارد دیگر همراه با مثال و تلفظ',
   },
   pl: {
     tileTitle: 'Przyimki',
-    tileSubtitle: '9 grup · 175 przyimków',
+    tileSubtitle: '9 grup · 168 przyimków',
     hubTitle: 'Angielskie przyimki',
     hubSubtitle: 'Czas, miejsce, kierunek, przyczyna, sposób i inne z przykładami',
   },
   pt: {
     tileTitle: 'Preposições',
-    tileSubtitle: '9 grupos · 175 preposições',
+    tileSubtitle: '9 grupos · 168 preposições',
     hubTitle: 'Preposições em inglês',
     hubSubtitle: 'Tempo, lugar, direção, causa, modo e mais com exemplos e áudio',
   },
   'pt-br': {
     tileTitle: 'Preposições',
-    tileSubtitle: '9 grupos · 175 preposições',
+    tileSubtitle: '9 grupos · 168 preposições',
     hubTitle: 'Preposições em inglês',
     hubSubtitle: 'Tempo, lugar, direção, causa, modo e mais com exemplos e áudio',
   },
   ro: {
     tileTitle: 'Prepoziții',
-    tileSubtitle: '9 grupuri · 175 prepoziții',
+    tileSubtitle: '9 grupuri · 168 prepoziții',
     hubTitle: 'Prepozițiile în engleză',
     hubSubtitle: 'Timp, loc, direcție, cauză, mod și altele cu exemple și audio',
   },
   ru: {
     tileTitle: 'Предлоги',
-    tileSubtitle: '9 групп · 175 предлогов',
+    tileSubtitle: '9 групп · 168 предлогов',
     hubTitle: 'Предлоги в английском',
     hubSubtitle: 'Время, место, направление, причина, способ и другие с примерами и озвучкой',
   },
   sk: {
     tileTitle: 'Predložky',
-    tileSubtitle: '9 skupín · 175 predložiek',
+    tileSubtitle: '9 skupín · 168 predložiek',
     hubTitle: 'Anglické predložky',
     hubSubtitle: 'Čas, miesto, smer, príčina, spôsob a ďalšie s príkladmi a zvukom',
   },
   sl: {
     tileTitle: 'Predlogi',
-    tileSubtitle: '9 skupin · 175 predlogov',
+    tileSubtitle: '9 skupin · 168 predlogov',
     hubTitle: 'Angleški predlogi',
     hubSubtitle: 'Čas, kraj, smer, vzrok, način in drugo s primeri ter izgovorjavo',
   },
   es: {
     tileTitle: 'Preposiciones',
-    tileSubtitle: '9 grupos · 175 preposiciones',
+    tileSubtitle: '9 grupos · 168 preposiciones',
     hubTitle: 'Preposiciones en inglés',
     hubSubtitle: 'Tiempo, lugar, dirección, causa, modo y más con ejemplos y audio',
   },
   'es-mx': {
     tileTitle: 'Preposiciones',
-    tileSubtitle: '9 grupos · 175 preposiciones',
+    tileSubtitle: '9 grupos · 168 preposiciones',
     hubTitle: 'Preposiciones en inglés',
     hubSubtitle: 'Tiempo, lugar, dirección, causa, modo y más con ejemplos y audio',
   },
   sv: {
     tileTitle: 'Prepositioner',
-    tileSubtitle: '9 grupper · 175 prepositioner',
+    tileSubtitle: '9 grupper · 168 prepositioner',
     hubTitle: 'Engelska prepositioner',
     hubSubtitle: 'Tid, plats, riktning, orsak, sätt och mer med exempel och ljud',
   },
   th: {
     tileTitle: 'คำบุพบท',
-    tileSubtitle: '9 กลุ่ม · 175 คำ',
+    tileSubtitle: '9 กลุ่ม · 168 คำ',
     hubTitle: 'คำบุพบทภาษาอังกฤษ',
     hubSubtitle: 'เวลา สถานที่ ทิศทาง สาเหตุ วิธีการ และอื่นๆ พร้อมตัวอย่างและเสียง',
   },
   tr: {
     tileTitle: 'Edatlar',
-    tileSubtitle: '9 grup · 175 edat',
+    tileSubtitle: '9 grup · 168 edat',
     hubTitle: 'İngilizce Edatlar',
     hubSubtitle: 'Zaman, yer, yön, sebep, biçim ve daha fazlası — örnekler ve ses ile',
   },
   uk: {
     tileTitle: 'Прийменники',
-    tileSubtitle: '9 груп · 175 прийменників',
+    tileSubtitle: '9 груп · 168 прийменників',
     hubTitle: 'Прийменники в англійській',
     hubSubtitle: 'Час, місце, напрямок, причина, спосіб та інші з прикладами й озвучкою',
   },
   ur: {
     tileTitle: 'حروفِ جار',
-    tileSubtitle: '9 گروپ · 175 حروفِ جار',
+    tileSubtitle: '9 گروپ · 168 حروفِ جار',
     hubTitle: 'انگریزی حروفِ جار',
     hubSubtitle: 'وقت، جگہ، سمت، وجہ، طریقہ اور دیگر مثالوں اور آڈیو کے ساتھ',
   },
   vi: {
     tileTitle: 'Giới từ',
-    tileSubtitle: '9 nhóm · 175 giới từ',
+    tileSubtitle: '9 nhóm · 168 giới từ',
     hubTitle: 'Giới từ tiếng Anh',
     hubSubtitle: 'Thời gian, nơi chốn, phương hướng, nguyên nhân, cách thức kèm ví dụ và âm thanh',
   },
@@ -981,14 +981,6 @@ export const PREPOSITIONS_GROUPS = [
         'em meio a', 'în mijlocul', 'посреди / среди', 'uprostred', 'sredi', 'en medio de',
         'mitt i / bland', 'ท่ามกลาง', 'ortasında / arasında', 'посеред / серед', 'کے عین بیچ / درمیان', 'giữa (bao quanh bởi)',
       ], 'The cottage stood amid tall grass.'),
-      item('atop', [
-        'على قمة / فوق رأس', 'একেবারে চূড়ায় / মাথায়', 'на върха на', '在……顶端', 'na vrhu', 'na vrcholu',
-        'øverst på / på toppen af', 'on the very top of', 'tipus / otsas', 'huipulla / päällä', 'au sommet de', 'oben auf / auf dem Gipfel von',
-        'στην κορυφή', 'के शिखर पर / शीर्ष पर', 'tetején', 'di puncak / di atas sekali', 'in cima a', '〜の頂上に',
-        'төбесінде / басында', '~꼭대기에', 'pašā virsotnē / galā', 'viršūnėje / ant viršaus', 'بر فرازِ / روی قلهِ', 'na szczycie',
-        'no topo de / no alto de', 'în vârful', 'на вершине / поверх', 'na vrchole', 'na vrhu', 'en la cima de / sobre',
-        'högst upp på', 'บนยอดของ', 'tepesinde / zirvesinde', 'на вершині / зверху на', 'کی چوٹی پر', 'trên đỉnh của',
-      ], 'A flag waved atop the tower.'),
       item('throughout', [
         'في كل أنحاء', 'সর্বত্র / জুড়ে', 'из цялата / навсякъде в', '遍及……各地', 'diljem / po cijelom', 'po celém / všude v',
         'overalt i / gennem hele', 'in every part of a place', 'kogu (alas)', 'koko (alueella)', 'partout dans', 'überall in / im ganzen',
@@ -2713,12 +2705,21 @@ export function applyPrepositionsOtaPayload(payload, persist = true) {
   }
   const hasNotes = typeof payload.notes === 'object' && payload.notes !== null;
   const hasTr = typeof payload.translations === 'object' && payload.translations !== null;
-  if (!hasNotes && !hasTr) {
+  const hasRemoved = Array.isArray(payload.removed) && payload.removed.length > 0;
+  if (!hasNotes && !hasTr && !hasRemoved) {
     return false;
   }
+  const removedSet = hasRemoved ? new Set(payload.removed.map(String)) : null;
   let changed = false;
   for (const grp of PREPOSITIONS_GROUPS) {
     if (!grp || !Array.isArray(grp.items)) continue;
+    if (removedSet) {
+      const beforeLen = grp.items.length;
+      grp.items = grp.items.filter((it) => !removedSet.has(`${grp.id}|${it.word}`));
+      if (grp.items.length !== beforeLen) {
+        changed = true;
+      }
+    }
     for (const it of grp.items) {
       const itemKey = `${grp.id}|${it.word}`;
       if (hasTr) {
@@ -2788,7 +2789,7 @@ export async function syncRemotePrepositionsOta(customFetch, force = false) {
           const res = await fetchFn(url, { cache: 'no-store' });
           if (!res || !res.ok) continue;
           const json = await res.json();
-          if (json && (typeof json.notes === 'object' || typeof json.translations === 'object')) {
+          if (json && (typeof json.notes === 'object' || typeof json.translations === 'object' || Array.isArray(json.removed))) {
             _lastPrepositionsOtaSyncAt = Date.now();
             return applyPrepositionsOtaPayload(json, true);
           }
