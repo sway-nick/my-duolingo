@@ -111,6 +111,9 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
   assert.ok(acrossFromPlace && acrossFromPlace.note, 'place preposition "across from" must include localized note');
   assertAll36Locales(oppositePlace.note, 'prep note "place:opposite"', SUPPORTED_LOCALE_CODES);
   assertAll36Locales(acrossFromPlace.note, 'prep note "place:across from"', SUPPORTED_LOCALE_CODES);
+  const throughoutPlace = placeGroup.items.find((x) => x.word === 'throughout');
+  assert.ok(throughoutPlace && throughoutPlace.note, 'place preposition "throughout" must include localized note');
+  assertAll36Locales(throughoutPlace.note, 'prep note "place:throughout"', SUPPORTED_LOCALE_CODES);
   const { syncRemotePrepositionsOta } = await import('../frontend/components/favorites/prepositionsData.js');
   const otaJson = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/prepositions_ota.json'), 'utf8'));
   assertAll36Locales(otaJson.translations['place|against'], 'OTA tr "place|against"', SUPPORTED_LOCALE_CODES);
@@ -118,6 +121,7 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
   assertAll36Locales(otaJson.notes['place|amid'], 'OTA note "place|amid"', SUPPORTED_LOCALE_CODES);
   assertAll36Locales(otaJson.notes['place|opposite'], 'OTA note "place|opposite"', SUPPORTED_LOCALE_CODES);
   assertAll36Locales(otaJson.notes['place|across from'], 'OTA note "place|across from"', SUPPORTED_LOCALE_CODES);
+  assertAll36Locales(otaJson.notes['place|throughout'], 'OTA note "place|throughout"', SUPPORTED_LOCALE_CODES);
   await syncRemotePrepositionsOta(async () => ({ ok: true, json: async () => otaJson }), true);
   assert.equal(total, 168);
 });
