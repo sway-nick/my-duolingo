@@ -36,6 +36,8 @@ export interface MusicTrackSpec {
   audioUrl?: string;
   /** Optional volume multiplier (0.05..2.0) when playing audioUrl */
   audioVolume?: number;
+  /** Whether feedback delay/echo bus is active for this track (default true; false = dry mix) */
+  echo?: boolean;
 }
 
 export interface RemoteMapMusicEntry {
@@ -49,6 +51,7 @@ export interface RemoteMapMusicEntry {
   lead?: readonly (readonly [number, number, number])[];
   audioUrl?: string;
   audioVolume?: number;
+  echo?: boolean;
 }
 
 export interface RemoteMusicConfig {
@@ -225,6 +228,7 @@ export const LOTTO_ZAHLEN_TRACK: Omit<MusicTrackSpec, 'id'> = {
   leadInst: 'marimba',
   arpInst: 'banjo_chop',
   drumType: 'western',
+  echo: false,
   chords: [
     [N.F3, N.C4, N.F4, N.A4, N.C5],
     [N.F3, N.C4, N.F4, N.A4, N.C5],
@@ -353,6 +357,7 @@ export function parseRemoteMusicConfig(
         typeof p.audioVolume === 'number' && p.audioVolume >= 0.05 && p.audioVolume <= 2
           ? p.audioVolume
           : undefined;
+      const echo = typeof p.echo === 'boolean' ? p.echo : undefined;
 
       if (bpm && leadInst && arpInst && drumType && isValidChordsArray(p.chords) && isValidLeadArray(p.lead, totalSteps)) {
         presetPool[presetName] = {
@@ -365,6 +370,7 @@ export function parseRemoteMusicConfig(
           lead: p.lead,
           ...(audioUrl ? { audioUrl } : {}),
           ...(audioVolume !== undefined ? { audioVolume } : {}),
+          ...(echo !== undefined ? { echo } : {}),
         };
       }
     }
@@ -411,6 +417,7 @@ export function parseRemoteMusicConfig(
         typeof e.audioVolume === 'number' && e.audioVolume >= 0.05 && e.audioVolume <= 2
           ? e.audioVolume
           : presetBase.audioVolume;
+      const echo = typeof e.echo === 'boolean' ? e.echo : presetBase.echo;
 
       tracks[mapId] = {
         id: mapId,
@@ -423,6 +430,7 @@ export function parseRemoteMusicConfig(
         lead,
         ...(audioUrl ? { audioUrl } : {}),
         ...(audioVolume !== undefined ? { audioVolume } : {}),
+        ...(echo !== undefined ? { echo } : {}),
       };
     }
   }
@@ -435,6 +443,8 @@ export class MusicService {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private dryBus: GainNode | null = null;
+  private wetBus: GainNode | null = null;
+  private fbBus: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
 
   private localEnabled: boolean;
@@ -634,6 +644,8 @@ export class MusicService {
       this.ctx = null;
       this.master = null;
       this.dryBus = null;
+      this.wetBus = null;
+      this.fbBus = null;
       this.noiseBuf = null;
     }
   }
@@ -665,6 +677,7 @@ export class MusicService {
     this.stopAudioElement();
     const ctx = this.ensureCtx();
     if (!ctx || !this.master) return;
+    this.syncEchoBusForTrack(track);
 
     if (isResume) {
       this.fadeMasterTo(this.getTargetGain(), 0.08);
@@ -820,6 +833,8 @@ export class MusicService {
         this.ctx = ctx;
         this.master = master;
         this.dryBus = dryBus;
+        this.wetBus = wet;
+        this.fbBus = fb;
         this.noiseBuf = noiseBuf;
       } catch {
         return null;
@@ -833,6 +848,21 @@ export class MusicService {
       this.detachUnlockListeners();
     }
     return this.ctx;
+  }
+
+  private syncEchoBusForTrack(track: MusicTrackSpec): void {
+    if (!this.ctx || !this.wetBus || !this.fbBus) return;
+    const enableEcho = track.echo !== false;
+    const now = this.ctx.currentTime;
+    try {
+      this.wetBus.gain.cancelScheduledValues(now);
+      this.wetBus.gain.setValueAtTime(enableEcho ? 0.26 : 0, now);
+      this.fbBus.gain.cancelScheduledValues(now);
+      this.fbBus.gain.setValueAtTime(enableEcho ? 0.28 : 0, now);
+    } catch {
+      this.wetBus.gain.value = enableEcho ? 0.26 : 0;
+      this.fbBus.gain.value = enableEcho ? 0.28 : 0;
+    }
   }
 
   private startLoop(): void {

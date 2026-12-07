@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "baseGain": 0.16,
   "presets": {
     "wheels": {
@@ -35,6 +35,7 @@
       "leadInst": "marimba",
       "arpInst": "banjo_chop",
       "drumType": "western",
+      "echo": false,
       "chords": [
         [53, 60, 65, 69, 72],
         [53, 60, 65, 69, 72],
@@ -153,7 +154,12 @@
   },
   "maps": {
     "meadow": { "preset": "wheels" },
-    "river": { "preset": "lotto_zahlen" },
+    "river": {
+      "preset": "lotto_zahlen",
+      "echo": false,
+      "audioUrl": "river-lotto-zahlen-dry.ogg",
+      "audioVolume": 0.46
+    },
     "canyon": { "preset": "canyon_western" },
     "frost": { "preset": "canyon_western" },
     "citadel": { "preset": "canyon_western" }
