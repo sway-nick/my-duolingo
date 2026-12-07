@@ -1,31 +1,31 @@
-import { getInterfaceLanguage } from '../../services/i18n.js?v=429.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=429.0';
-import { isProActive } from '../../services/proState.js?v=429.0';
-import { ProService } from '../../services/proService.js?v=429.0';
-import { showProPaywall } from '../pro/ProPaywallModal.js?v=429.0';
-import { getNewsStrings } from '../../services/newsI18n.js?v=429.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=430.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=430.0';
+import { isProActive } from '../../services/proState.js?v=430.0';
+import { ProService } from '../../services/proService.js?v=430.0';
+import { showProPaywall } from '../pro/ProPaywallModal.js?v=430.0';
+import { getNewsStrings } from '../../services/newsI18n.js?v=430.0';
 import {
   fetchDailyNews,
   lookupGlossaryWord,
   getArticleGlossaryForLocale,
   normalizeNewsLocale,
-} from '../../services/newsService.js?v=429.0';
+} from '../../services/newsService.js?v=430.0';
 import {
   getOrBuildDictionary,
   resolveWord,
-} from '../modals/MilestoneStoryModal.js?v=429.0';
+} from '../modals/MilestoneStoryModal.js?v=430.0';
 import {
   speakWordAsync,
   stopAllAudio,
   getSavedVoiceAccent,
   triggerHaptic,
-} from '../../services/audioService.js?v=429.0';
+} from '../../services/audioService.js?v=430.0';
 import {
   addCustomWord,
   toggleFavoriteApi,
   getUserFavorites,
   getLoadedWordsSnapshot,
-} from '../../services/api.js?v=429.0';
+} from '../../services/api.js?v=430.0';
 
 let activeNewsAudioRunId = 0;
 let activeNewsTtsTimer = null;

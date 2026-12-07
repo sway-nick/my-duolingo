@@ -7,22 +7,22 @@ import {
   savePassedCefrExam,
   loadPassedCefrExams,
   isCefrExamPassed,
-} from './levelMatrixData.js?v=429.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=429.0';
-import { addWeeklyXP } from '../../services/api.js?v=429.0';
+} from './levelMatrixData.js?v=430.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=430.0';
+import { addWeeklyXP } from '../../services/api.js?v=430.0';
 import {
   playSuccessSound,
   playErrorSound,
   triggerHaptic,
-} from '../../services/audioService.js?v=429.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=429.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=429.0';
-import { setSelectedSmartPathLevel } from '../../services/smartPathService.js?v=429.0';
-import { isProActive } from '../../services/proState.js?v=429.0';
-import { ProService } from '../../services/proService.js?v=429.0';
-import { MICRO_RULES, getLocalizedMicroRule } from './microRulesData.js?v=429.0';
-import { MISTAKE_CARD_LABELS_I18N, RULE_MISTAKE_CARDS } from './ruleMistakeCardsData.js?v=429.0';
-import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=429.0';
+} from '../../services/audioService.js?v=430.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=430.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=430.0';
+import { setSelectedSmartPathLevel } from '../../services/smartPathService.js?v=430.0';
+import { isProActive } from '../../services/proState.js?v=430.0';
+import { ProService } from '../../services/proService.js?v=430.0';
+import { MICRO_RULES, getLocalizedMicroRule } from './microRulesData.js?v=430.0';
+import { MISTAKE_CARD_LABELS_I18N, RULE_MISTAKE_CARDS } from './ruleMistakeCardsData.js?v=430.0';
+import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=430.0';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 

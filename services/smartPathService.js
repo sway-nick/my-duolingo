@@ -3,11 +3,11 @@ import {
   computeLevelReadiness,
   loadPassedCefrExams,
   getLevelMatrixStrings,
-} from '../components/favorites/levelMatrixData.js?v=429.0';
-import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=429.0';
-import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=429.0';
-import { getUserProgress, isWordMastered, isExcludedFromConveyor } from './api.js?v=429.0';
-import { isProActive, getTestLearnedCount, PRO_LIMITS, getMicroRuleQuota } from './proState.js?v=429.0';
+} from '../components/favorites/levelMatrixData.js?v=430.0';
+import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=430.0';
+import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=430.0';
+import { getUserProgress, isWordMastered, isExcludedFromConveyor } from './api.js?v=430.0';
+import { isProActive, getTestLearnedCount, PRO_LIMITS, getMicroRuleQuota } from './proState.js?v=430.0';
 
 const STORAGE_KEY_MICRORULES_DONE = 'myduo_microrules_done';
 const STORAGE_KEY_MICRORULES_UNLOCKED = 'myduo_microrules_unlocked';

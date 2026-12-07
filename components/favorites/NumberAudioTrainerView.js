@@ -8,16 +8,16 @@ import {
   playSuccessSound,
   playErrorSound,
   playFanfareSound,
-} from '../../services/audioService.js?v=429.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=429.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=429.0';
-import { getCollectionWords } from '../../services/collectionsService.js?v=429.0';
+} from '../../services/audioService.js?v=430.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=430.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=430.0';
+import { getCollectionWords } from '../../services/collectionsService.js?v=430.0';
 import {
   getEffectiveUserId,
   getUserProgress,
   addWeeklyXP,
   pushUserDataToCloud,
-} from '../../services/api.js?v=429.0';
+} from '../../services/api.js?v=430.0';
 
 export const NUMBER_AUDIO_ROUND_SIZE = 20;
 

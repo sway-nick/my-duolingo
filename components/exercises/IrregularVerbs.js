@@ -1,5 +1,5 @@
-import AudioService from '../../services/audioService.js?v=429.0';
-import { t, getWordTranslation } from '../../services/i18n.js?v=429.0';
+import AudioService from '../../services/audioService.js?v=430.0';
+import { t, getWordTranslation } from '../../services/i18n.js?v=430.0';
 
 let currentKeyHandler = null;
 

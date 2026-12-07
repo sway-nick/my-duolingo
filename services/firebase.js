@@ -1,8 +1,8 @@
 // Firebase Integration for English Breakfast (Universal Web & Android Capacitor)
 // Uses direct native Google Identity & Firestore REST APIs (100% reliable in all WebViews with zero CDN dependency)
 
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getIsoMonthStartMs, getRecentMonthKeys } from './weekKey.js?v=429.0';
-import { isProActive } from './proState.js?v=429.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getIsoMonthStartMs, getRecentMonthKeys } from './weekKey.js?v=430.0';
+import { isProActive } from './proState.js?v=430.0';
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyD_-Zrs0NEhIerHyg3S6jlNsXVt5RevABc",
