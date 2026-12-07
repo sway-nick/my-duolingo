@@ -25,6 +25,8 @@ const ALL_MAP_IDS: readonly MapId[] = ['meadow', 'river', 'canyon', 'frost', 'ci
 export interface MusicTrackSpec {
   id: MusicTrackId | MapId | string;
   bpm: number;
+  /** Steps per quarter-note beat: 2 = eighth-note grid (64 steps), 4 = sixteenth-note grid (128 steps) */
+  stepsPerBeat?: 2 | 4;
   leadInst: LeadInstrument;
   arpInst: ArpInstrument;
   drumType: DrumType;
@@ -39,6 +41,7 @@ export interface MusicTrackSpec {
 export interface RemoteMapMusicEntry {
   preset?: string;
   bpm?: number;
+  stepsPerBeat?: 2 | 4;
   leadInst?: LeadInstrument;
   arpInst?: ArpInstrument;
   drumType?: DrumType;
@@ -186,7 +189,7 @@ const CANYON_TRACK: Omit<MusicTrackSpec, 'id'> = {
   ],
 };
 
-const RIVER_TRACK: Omit<MusicTrackSpec, 'id'> = {
+const RIVER_CALM_TRACK: Omit<MusicTrackSpec, 'id'> = {
   bpm: 96,
   leadInst: 'ocarina',
   arpInst: 'harp',
@@ -213,16 +216,64 @@ const RIVER_TRACK: Omit<MusicTrackSpec, 'id'> = {
   ],
 };
 
+/**
+ * Klaus Wunderlich - "Lotto-Zahlen" (0:08..0:22 8-bar main theme in F major, 128 BPM, 16th-note grid, Marimba + Banjo)
+ */
+export const LOTTO_ZAHLEN_TRACK: Omit<MusicTrackSpec, 'id'> = {
+  bpm: 128,
+  stepsPerBeat: 4,
+  leadInst: 'marimba',
+  arpInst: 'banjo_chop',
+  drumType: 'western',
+  chords: [
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.G3, N.C4, N.E4, N.Bb4, N.C5],
+    [N.C3, N.G3, N.E4, N.G4, N.Bb4],
+    [N.C3, N.G3, N.E4, N.G4, N.Bb4],
+    [N.C3, N.G3, N.E4, N.G4, N.Bb4],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+    [N.D3, N.A3, N.F4, N.A4, N.D5],
+    [N.G3, N.D4, N.F4, N.B4, N.D5],
+    [N.A3, N.E4, N.G4, N.C5, N.E5],
+    [N.C3, N.G3, N.E4, N.Bb4, N.D5],
+    [N.F3, N.C4, N.F4, N.A4, N.C5],
+  ],
+  lead: [
+    [0, N.A4, 1], [1, N.C4, 1], [2, N.F4, 1], [3, N.A4, 1], [4, N.D5, 1], [5, N.C5, 1], [6, N.A4, 1], [7, N.F4, 1],
+    [8, N.A4, 1], [9, N.C4, 1], [10, N.F4, 1], [11, N.A4, 1], [12, N.D5, 1], [13, N.C5, 1], [14, N.A4, 1], [15, N.F4, 1],
+    [16, N.A4, 1], [17, N.C4, 1], [18, N.F4, 1], [19, N.A4, 1], [20, N.D5, 1], [21, N.C5, 1], [22, N.A4, 1], [23, N.C5, 1],
+    [24, N.Bb4, 2], [26, N.A4, 2], [28, N.G4, 3], [31, N.C4, 1],
+    [32, N.Bb4, 1], [33, N.E4, 1], [34, N.G4, 1], [35, N.Bb4, 1], [36, N.D5, 1], [37, N.C5, 1], [38, N.Bb4, 1], [39, N.A4, 1],
+    [40, N.Bb4, 1], [41, N.E4, 1], [42, N.G4, 1], [43, N.Bb4, 1], [44, N.D5, 1], [45, N.C5, 1], [46, N.Bb4, 1], [47, N.A4, 1],
+    [48, N.Bb4, 1], [49, N.E4, 1], [50, N.G4, 1], [51, N.Bb4, 1], [52, N.D5, 1], [53, N.C5, 1], [54, N.Bb4, 1], [55, N.C5, 1],
+    [56, N.A4, 1], [57, N.G4, 2], [59, N.F4, 4], [63, N.C4, 1],
+    [64, N.A4, 1], [65, N.C4, 1], [66, N.F4, 1], [67, N.A4, 1], [68, N.D5, 1], [69, N.C5, 1], [70, N.A4, 1], [71, N.F4, 1],
+    [72, N.A4, 1], [73, N.C4, 1], [74, N.F4, 1], [75, N.A4, 1], [76, N.D5, 1], [77, N.C5, 1], [78, N.A4, 1], [79, N.F4, 1],
+    [80, N.A4, 1], [81, N.C4, 1], [82, N.F4, 1], [83, N.A4, 1], [84, N.D5, 1], [85, N.C5, 1], [86, N.A4, 1], [87, N.F4, 1],
+    [88, N.D5, 4], [92, N.A4, 2], [94, N.F4, 2],
+    [96, N.D4, 1], [97, N.Cs4, 1], [98, N.D4, 1], [99, N.E4, 1], [100, N.F4, 1], [101, N.E4, 1], [102, N.F4, 1], [103, N.G4, 1],
+    [104, N.A4, 1], [105, N.Gs4, 1], [106, N.A4, 1], [107, N.Bb4, 1], [108, N.C5, 1], [109, N.B4, 1], [110, N.C5, 1], [111, N.Cs5, 1],
+    [112, N.D5, 1], [113, N.Cs5, 1], [114, N.D5, 1], [115, N.Eb5, 1], [116, N.E5, 1], [117, N.D5, 1], [118, N.E5, 1], [119, N.F5, 1],
+    [120, N.F5, 3], [124, N.C4, 1], [125, N.F4, 1], [126, N.G4, 2],
+  ],
+};
+
 export const BUILTIN_MUSIC_PRESETS: Record<string, Omit<MusicTrackSpec, 'id'>> = {
   wheels: WHEELS_TRACK,
+  lotto_zahlen: LOTTO_ZAHLEN_TRACK,
   meadow_folk: MEADOW_FOLK_TRACK,
-  river_calm: RIVER_TRACK,
+  river_calm: RIVER_CALM_TRACK,
   canyon_western: CANYON_TRACK,
 };
 
 export const MAP_MUSIC_TRACKS: Record<MusicTrackId, MusicTrackSpec> = {
   meadow: { id: 'meadow', ...WHEELS_TRACK },
-  river: { id: 'river', ...RIVER_TRACK },
+  river: { id: 'river', ...LOTTO_ZAHLEN_TRACK },
   canyon: { id: 'canyon', ...CANYON_TRACK },
   frost: { id: 'frost', ...CANYON_TRACK },
 };
@@ -240,7 +291,7 @@ export function resolveAudioAssetUrl(rawUrl: string): string {
 }
 
 function isValidChordsArray(chords: unknown): chords is readonly (readonly number[])[] {
-  if (!Array.isArray(chords) || chords.length !== 8) return false;
+  if (!Array.isArray(chords) || (chords.length !== 8 && chords.length !== 16)) return false;
   return chords.every(
     (bar) =>
       Array.isArray(bar) &&
@@ -250,21 +301,24 @@ function isValidChordsArray(chords: unknown): chords is readonly (readonly numbe
   );
 }
 
-function isValidLeadArray(lead: unknown): lead is readonly (readonly [number, number, number])[] {
-  if (!Array.isArray(lead) || lead.length === 0 || lead.length > 128) return false;
+function isValidLeadArray(
+  lead: unknown,
+  totalSteps = 128
+): lead is readonly (readonly [number, number, number])[] {
+  if (!Array.isArray(lead) || lead.length === 0 || lead.length > 256) return false;
   return lead.every(
     (item) =>
       Array.isArray(item) &&
       item.length === 3 &&
       typeof item[0] === 'number' &&
       item[0] >= 0 &&
-      item[0] < 64 &&
+      item[0] < totalSteps &&
       typeof item[1] === 'number' &&
       item[1] >= 24 &&
       item[1] <= 108 &&
       typeof item[2] === 'number' &&
       item[2] > 0 &&
-      item[2] <= 64
+      item[2] <= totalSteps
   );
 }
 
@@ -289,6 +343,8 @@ export function parseRemoteMusicConfig(
       if (!pVal || typeof pVal !== 'object') continue;
       const p = pVal as Record<string, unknown>;
       const bpm = typeof p.bpm === 'number' && p.bpm >= 50 && p.bpm <= 240 ? p.bpm : null;
+      const stepsPerBeat: 2 | 4 = p.stepsPerBeat === 4 ? 4 : 2;
+      const totalSteps = stepsPerBeat === 4 ? 128 : 64;
       const leadInst = VALID_LEAD_INST.has(p.leadInst as LeadInstrument) ? (p.leadInst as LeadInstrument) : null;
       const arpInst = VALID_ARP_INST.has(p.arpInst as ArpInstrument) ? (p.arpInst as ArpInstrument) : null;
       const drumType = VALID_DRUM_TYPES.has(p.drumType as DrumType) ? (p.drumType as DrumType) : null;
@@ -298,9 +354,10 @@ export function parseRemoteMusicConfig(
           ? p.audioVolume
           : undefined;
 
-      if (bpm && leadInst && arpInst && drumType && isValidChordsArray(p.chords) && isValidLeadArray(p.lead)) {
+      if (bpm && leadInst && arpInst && drumType && isValidChordsArray(p.chords) && isValidLeadArray(p.lead, totalSteps)) {
         presetPool[presetName] = {
           bpm,
+          ...(stepsPerBeat === 4 ? { stepsPerBeat: 4 } : {}),
           leadInst,
           arpInst,
           drumType,
@@ -327,6 +384,13 @@ export function parseRemoteMusicConfig(
 
       const bpm =
         typeof e.bpm === 'number' && e.bpm >= 50 && e.bpm <= 240 ? e.bpm : presetBase.bpm;
+      const stepsPerBeat: 2 | 4 =
+        e.stepsPerBeat === 4 || e.stepsPerBeat === 2
+          ? e.stepsPerBeat
+          : presetBase.stepsPerBeat === 4
+            ? 4
+            : 2;
+      const totalSteps = stepsPerBeat === 4 ? 128 : 64;
       const leadInst = VALID_LEAD_INST.has(e.leadInst as LeadInstrument)
         ? (e.leadInst as LeadInstrument)
         : presetBase.leadInst;
@@ -337,7 +401,7 @@ export function parseRemoteMusicConfig(
         ? (e.drumType as DrumType)
         : presetBase.drumType;
       const chords = isValidChordsArray(e.chords) ? e.chords : presetBase.chords;
-      const lead = isValidLeadArray(e.lead) ? e.lead : presetBase.lead;
+      const lead = isValidLeadArray(e.lead, totalSteps) ? e.lead : presetBase.lead;
       const rawAudio =
         typeof e.audioUrl === 'string'
           ? e.audioUrl.trim()
@@ -351,6 +415,7 @@ export function parseRemoteMusicConfig(
       tracks[mapId] = {
         id: mapId,
         bpm,
+        ...(stepsPerBeat === 4 ? { stepsPerBeat: 4 } : {}),
         leadInst,
         arpInst,
         drumType,
@@ -773,7 +838,8 @@ export class MusicService {
   private startLoop(): void {
     if (!this.activeMapId || this.timer) return;
     const track = this.getResolvedTrack(this.activeMapId);
-    const stepMs = (60 / track.bpm / 2) * 1000;
+    const spb = track.stepsPerBeat === 4 ? 4 : 2;
+    const stepMs = (60 / track.bpm / spb) * 1000;
     this.timer = setInterval(() => this.tick(), stepMs);
   }
 
@@ -789,20 +855,99 @@ export class MusicService {
     if (this.ctx.state !== 'running') return;
 
     const track = this.getResolvedTrack(this.activeMapId);
-    const stepDur = 60 / track.bpm / 2;
+    const spb = track.stepsPerBeat === 4 ? 4 : 2;
+    const totalSteps = spb === 4 ? 128 : 64;
+    const stepDur = 60 / track.bpm / spb;
     const t = this.ctx.currentTime + 0.02;
-    const s = this.step % 64;
-    const bar = Math.floor(s / 8);
-    const stepInBar = s % 8;
-    const chord = track.chords[bar];
+    const s = this.step % totalSteps;
 
     // 1. Lead voice
-    const leadGate = track.leadInst === 'marimba' ? 0.84 : track.leadInst === 'accordion' ? 0.85 : 0.94;
+    const leadGate =
+      track.leadInst === 'marimba'
+        ? spb === 4
+          ? 0.88
+          : 0.84
+        : track.leadInst === 'accordion'
+          ? 0.85
+          : 0.94;
     for (const [noteStep, nMidi, lenSteps] of track.lead) {
       if (noteStep === s) {
         this.playVoice(track.leadInst, midi(nMidi), t, lenSteps * stepDur * leadGate);
       }
     }
+
+    if (spb === 4) {
+      // 16th-note grid (128 steps = 16 half-bars of 8 sixteenths each, matching preview player 1:1)
+      const halfBar = Math.floor(s / 8);
+      const stepInHalf = s % 8;
+      const chord = track.chords[halfBar % track.chords.length];
+      const durMult = 1.7;
+
+      // 2. Accompaniment on 2-beat half-bars
+      if (track.arpInst === 'harp') {
+        if (stepInHalf % 2 === 0) {
+          const arpNote = chord[(stepInHalf / 2) % chord.length];
+          this.playVoice('harp', midi(arpNote), t, stepDur * 2.2, 0.13);
+        }
+        if (stepInHalf === 0) {
+          this.playVoice('pad', midi(chord[0] + 12), t, stepDur * 7.5, 0.08);
+        }
+      } else if (track.arpInst === 'lute') {
+        if (stepInHalf % 2 === 0) {
+          const idx = Math.floor(stepInHalf / 2) % chord.length;
+          this.playVoice('lute', midi(chord[idx]), t, stepDur * 2.4, 0.13);
+        }
+      } else if (track.arpInst === 'banjo_chop') {
+        if (stepInHalf === 2 || stepInHalf === 6) {
+          for (const c of chord.slice(2)) {
+            this.playVoice('banjo', midi(c), t, stepDur * 1.15, 0.065);
+          }
+        }
+      } else if (track.arpInst === 'oompah') {
+        if (stepInHalf === 2 || stepInHalf === 6) {
+          for (const c of chord.slice(2)) {
+            this.playVoice('accordion', midi(c), t, stepDur * 1.2, 0.055);
+          }
+        }
+      } else if (track.arpInst === 'oud_arp') {
+        if (stepInHalf === 0 || stepInHalf === 3 || stepInHalf === 6) {
+          const idx = stepInHalf === 0 ? 1 : stepInHalf === 3 ? 2 : 3;
+          this.playVoice('lute', midi(chord[idx % chord.length]), t, stepDur * (1.3 * durMult), 0.14);
+        }
+      }
+
+      // 3. Bouncy alternating bass on quarter beats 0 and 4
+      if (stepInHalf === 0 || stepInHalf === 4) {
+        const raw = (stepInHalf === 0 ? chord[0] : chord[1]) - 12;
+        const bNote = raw < 41 ? raw + 12 : raw;
+        this.playBass(midi(bNote), t, stepDur * 3.1, 0.2);
+      }
+
+      // 4. Crisp percussion on quarter beats (0, 4) and eighth off-beats (2, 6)
+      if (track.drumType === 'western') {
+        if (stepInHalf === 0) this.kick(t, 145, 52, 0.16, 0.11);
+        if (stepInHalf === 4) this.shaker(t, 0.065, 2900);
+        if (stepInHalf === 2 || stepInHalf === 6) this.kick(t, 920, 760, 0.04, 0.03);
+      } else if (track.drumType === 'polka') {
+        if (stepInHalf === 0) this.kick(t, 155, 55, 0.17, 0.12);
+        if (stepInHalf === 4) {
+          this.kick(t, 280, 130, 0.08, 0.06);
+          this.shaker(t, 0.055);
+        }
+        if (stepInHalf === 2 || stepInHalf === 6) this.shaker(t, 0.032);
+      } else {
+        if (stepInHalf === 0) this.kick(t, 130, 52, 0.14);
+        if (stepInHalf === 4) this.shaker(t, 0.042);
+        if (stepInHalf === 2 || stepInHalf === 6) this.shaker(t, 0.022);
+      }
+
+      this.step = (this.step + 1) % totalSteps;
+      return;
+    }
+
+    const bar = Math.floor(s / 8);
+    const stepInBar = s % 8;
+    const chord = track.chords[bar % track.chords.length];
 
     // 2. Arpeggio / chord accompaniment
     if (track.arpInst === 'harp') {

@@ -30,6 +30,7 @@ async function loadGameEngineTestBundle() {
     export {
       MAP_MUSIC_TRACKS,
       WHEELS_TRACK,
+      LOTTO_ZAHLEN_TRACK,
       BUILTIN_MUSIC_PRESETS,
       MusicService,
       parseRemoteMusicConfig,
@@ -872,12 +873,20 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   const wd = await loadGameEngineTestBundle();
   globalThis.localStorage = createMemoryStorage();
 
-  // 1. Default Meadow track is Wheels (124 BPM, marimba + banjo_chop + western)
+  // 1. Default Meadow track is Wheels (124 BPM), River track is Lotto-Zahlen (128 BPM, 16th-note 128-step grid, marimba + banjo_chop + western)
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.bpm, 124);
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.leadInst, 'marimba');
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.arpInst, 'banjo_chop');
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.drumType, 'western');
   assert.deepEqual(wd.MAP_MUSIC_TRACKS.meadow.lead, wd.WHEELS_TRACK.lead);
+
+  assert.equal(wd.MAP_MUSIC_TRACKS.river.bpm, 128);
+  assert.equal(wd.MAP_MUSIC_TRACKS.river.stepsPerBeat, 4);
+  assert.equal(wd.MAP_MUSIC_TRACKS.river.leadInst, 'marimba');
+  assert.equal(wd.MAP_MUSIC_TRACKS.river.arpInst, 'banjo_chop');
+  assert.equal(wd.MAP_MUSIC_TRACKS.river.drumType, 'western');
+  assert.equal(wd.MAP_MUSIC_TRACKS.river.chords.length, 16);
+  assert.deepEqual(wd.MAP_MUSIC_TRACKS.river.lead, wd.LOTTO_ZAHLEN_TRACK.lead);
 
   // 2. Validate shipped frontend/games/assets/music-config.json
   const rawCfgJson = JSON.parse(
@@ -887,6 +896,9 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   assert.ok(parsedShipped, 'Shipped music-config.json must parse cleanly');
   assert.equal(parsedShipped.tracks.meadow.bpm, 124);
   assert.equal(parsedShipped.tracks.meadow.leadInst, 'marimba');
+  assert.equal(parsedShipped.tracks.river.bpm, 128);
+  assert.equal(parsedShipped.tracks.river.stepsPerBeat, 4);
+  assert.equal(parsedShipped.tracks.river.leadInst, 'marimba');
 
   // 3. Verify OTA hot-swap of map presets, custom synth notes, and optional external .mp3/.ogg loop URLs
   const host = makeMockHost();
