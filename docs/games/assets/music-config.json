@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "baseGain": 0.16,
   "presets": {
     "wheels": {
@@ -157,13 +157,13 @@
     "meadow": {
       "preset": "wheels",
       "delayMix": 0.5,
-      "audioUrl": "meadow-wheels-halfdelay.ogg",
+      "audioUrl": "meadow-wheels-v2.ogg",
       "audioVolume": 0.46
     },
     "river": {
       "preset": "lotto_zahlen",
       "echo": false,
-      "audioUrl": "river-lotto-zahlen-dry.ogg",
+      "audioUrl": "river-lotto-zahlen-v2.ogg",
       "audioVolume": 0.46
     },
     "canyon": { "preset": "canyon_western" },

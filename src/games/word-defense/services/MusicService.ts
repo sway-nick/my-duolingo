@@ -474,6 +474,10 @@ export class MusicService {
   private trackOverrides: Partial<Record<MapId, MusicTrackSpec>> = {};
   private audioEl: HTMLAudioElement | null = null;
   private activeAudioUrl: string | null = null;
+  private decodedBuffers = new Map<string, AudioBuffer>();
+  private bufferSource: AudioBufferSourceNode | null = null;
+  private bufferGain: GainNode | null = null;
+  private bufferLoadToken = 0;
   private failedAudioUrls = new Set<string>();
   private disposed = false;
 
@@ -680,8 +684,8 @@ export class MusicService {
     if (!this.activeMapId) return;
     const track = this.getResolvedTrack(this.activeMapId);
 
-    // Optional external .mp3 / .ogg loop mode (automatically falls back to Web Audio synth if offline/error)
-    if (track.audioUrl && !this.failedAudioUrls.has(track.audioUrl) && typeof Audio !== 'undefined') {
+    // Optional external .mp3 / .ogg loop mode (decoded into Web Audio AudioBufferSourceNode for 0ms gapless looping)
+    if (track.audioUrl && !this.failedAudioUrls.has(track.audioUrl) && (typeof fetch === 'function' || typeof Audio !== 'undefined')) {
       this.clearLoop();
       this.fadeMasterTo(0.0001, 0.03);
       this.startAudioElement(track, isResume);
@@ -708,8 +712,46 @@ export class MusicService {
 
   private startAudioElement(track: MusicTrackSpec, isResume: boolean): void {
     const url = track.audioUrl;
-    if (!url || typeof Audio === 'undefined') return;
+    if (!url) return;
 
+    const ctx = this.ensureCtx();
+    if (ctx && typeof fetch === 'function') {
+      if (isResume && this.bufferSource && this.activeAudioUrl === url) {
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        this.syncAudioElementVolume();
+        return;
+      }
+      this.stopBufferSourceOnly();
+      this.activeAudioUrl = url;
+      const cached = this.decodedBuffers.get(url);
+      if (cached) {
+        this.playDecodedBuffer(ctx, cached, url);
+        return;
+      }
+      const token = ++this.bufferLoadToken;
+      fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.arrayBuffer();
+        })
+        .then((ab) => ctx.decodeAudioData(ab))
+        .then((audioBuf) => {
+          this.decodedBuffers.set(url, audioBuf);
+          if (this.disposed || token !== this.bufferLoadToken || this.paused || !this.canPlay()) return;
+          if (!this.activeMapId || this.getResolvedTrack(this.activeMapId).audioUrl !== url) return;
+          this.playDecodedBuffer(ctx, audioBuf, url);
+        })
+        .catch(() => {
+          this.failedAudioUrls.add(url);
+          if (token === this.bufferLoadToken && this.activeMapId && !this.paused && this.canPlay()) {
+            this.stopAudioElement();
+            this.startCurrentMapPlayback(false);
+          }
+        });
+      return;
+    }
+
+    if (typeof Audio === 'undefined') return;
     try {
       if (!this.audioEl || this.activeAudioUrl !== url) {
         this.stopAudioElement();
@@ -741,14 +783,60 @@ export class MusicService {
     }
   }
 
+  private playDecodedBuffer(ctx: AudioContext, buf: AudioBuffer, url: string): void {
+    this.stopBufferSourceOnly();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = ctx.createGain();
+    src.connect(g);
+    g.connect(ctx.destination);
+    this.bufferSource = src;
+    this.bufferGain = g;
+    this.activeAudioUrl = url;
+    this.syncAudioElementVolume();
+    src.start(0);
+  }
+
+  private stopBufferSourceOnly(): void {
+    if (this.bufferSource) {
+      try {
+        this.bufferSource.stop();
+        this.bufferSource.disconnect();
+      } catch {}
+      this.bufferSource = null;
+    }
+    if (this.bufferGain) {
+      try {
+        this.bufferGain.disconnect();
+      } catch {}
+      this.bufferGain = null;
+    }
+  }
+
   private syncAudioElementVolume(): void {
-    if (!this.audioEl || !this.activeMapId) return;
+    if (!this.activeMapId) return;
     const track = this.getResolvedTrack(this.activeMapId);
     const mult = track.audioVolume ?? 1.0;
-    this.audioEl.volume = Math.max(0, Math.min(1, this.getTargetGain() * 2.2 * mult));
+    const targetVol = Math.max(0, Math.min(1, this.getTargetGain() * 2.2 * mult));
+    if (this.bufferGain && this.ctx) {
+      try {
+        this.bufferGain.gain.setTargetAtTime(targetVol, this.ctx.currentTime, 0.05);
+      } catch {
+        this.bufferGain.gain.value = targetVol;
+      }
+    }
+    if (this.audioEl) {
+      this.audioEl.volume = targetVol;
+    }
   }
 
   private pauseAudioElement(): void {
+    if (this.bufferGain && this.ctx) {
+      try {
+        this.bufferGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.03);
+      } catch {}
+    }
     if (this.audioEl) {
       try {
         this.audioEl.pause();
@@ -757,14 +845,16 @@ export class MusicService {
   }
 
   private stopAudioElement(): void {
+    this.bufferLoadToken++;
+    this.stopBufferSourceOnly();
     if (this.audioEl) {
       try {
         this.audioEl.pause();
         this.audioEl.src = '';
       } catch {}
       this.audioEl = null;
-      this.activeAudioUrl = null;
     }
+    this.activeAudioUrl = null;
   }
 
   private getTargetGain(): number {

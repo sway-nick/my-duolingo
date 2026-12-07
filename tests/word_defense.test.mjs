@@ -900,24 +900,24 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   assert.equal(parsedShipped.tracks.meadow.leadInst, 'marimba');
   assert.equal(parsedShipped.tracks.meadow.delayMix, 0.5, 'OTA music-config meadow must set delayMix: 0.5');
   assert.ok(
-    parsedShipped.tracks.meadow.audioUrl?.endsWith('/frontend/games/assets/meadow-wheels-halfdelay.ogg'),
+    parsedShipped.tracks.meadow.audioUrl?.endsWith('/frontend/games/assets/meadow-wheels-v2.ogg'),
     'OTA music-config meadow must point to 50%-delay gapless Ogg loop for already-installed APKs'
   );
   assert.ok(
-    fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/meadow-wheels-halfdelay.ogg')),
-    'frontend/games/assets/meadow-wheels-halfdelay.ogg must exist'
+    fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/meadow-wheels-v2.ogg')),
+    'frontend/games/assets/meadow-wheels-v2.ogg must exist'
   );
   assert.equal(parsedShipped.tracks.river.bpm, 128);
   assert.equal(parsedShipped.tracks.river.stepsPerBeat, 4);
   assert.equal(parsedShipped.tracks.river.leadInst, 'marimba');
   assert.equal(parsedShipped.tracks.river.echo, false, 'OTA music-config river must disable echo');
   assert.ok(
-    parsedShipped.tracks.river.audioUrl?.endsWith('/frontend/games/assets/river-lotto-zahlen-dry.ogg'),
+    parsedShipped.tracks.river.audioUrl?.endsWith('/frontend/games/assets/river-lotto-zahlen-v2.ogg'),
     'OTA music-config river must point to dry gapless Ogg loop for already-installed APKs'
   );
   assert.ok(
-    fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/river-lotto-zahlen-dry.ogg')),
-    'frontend/games/assets/river-lotto-zahlen-dry.ogg must exist'
+    fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/river-lotto-zahlen-v2.ogg')),
+    'frontend/games/assets/river-lotto-zahlen-v2.ogg must exist'
   );
 
   // 3. Verify OTA hot-swap of map presets, custom synth notes, and optional external .mp3/.ogg loop URLs
