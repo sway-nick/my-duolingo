@@ -1,4 +1,4 @@
-import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from './prepositionsData.js?v=429.0';
+import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N, syncRemotePrepositionsOta } from './prepositionsData.js?v=429.0';
 import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from './pronounsData.js?v=429.0';
 import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from './conjunctionsData.js?v=429.0';
 import { speakWord } from '../../services/audioService.js?v=429.0';
@@ -2786,4 +2786,14 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
   }
 
   render();
+
+  if (normalizedKind === 'prepositions' && typeof document !== 'undefined') {
+    syncRemotePrepositionsOta()
+      .then((changed) => {
+        if (changed && container && container.isConnected !== false) {
+          render();
+        }
+      })
+      .catch(() => {});
+  }
 }

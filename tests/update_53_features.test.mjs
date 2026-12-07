@@ -94,6 +94,19 @@ test('Item 1: Prepositions data covers 9 groups (175 items) across all 36 locale
     ruProximitySet.add(it.tr.ru);
   }
   assert.equal(ruProximitySet.size, proximityWords.length, 'Russian translations for proximity prepositions must all be distinct');
+  const amongPlace = placeGroup.items.find((x) => x.word === 'among');
+  const amidPlace = placeGroup.items.find((x) => x.word === 'amid');
+  assert.ok(amongPlace && amongPlace.note, 'place preposition "among" must include localized note');
+  assert.ok(amidPlace && amidPlace.note, 'place preposition "amid" must include localized note');
+  assertAll36Locales(amongPlace.note, 'prep note "place:among"', SUPPORTED_LOCALE_CODES);
+  assertAll36Locales(amidPlace.note, 'prep note "place:amid"', SUPPORTED_LOCALE_CODES);
+  assert.equal(amongPlace.note.ru, 'С исчисляемыми предметами или людьми во множественном числе.');
+  assert.equal(amidPlace.note.ru, 'С неисчисляемыми существительными, абстрактными понятиями и событиями.');
+  const { syncRemotePrepositionsOta } = await import('../frontend/components/favorites/prepositionsData.js');
+  const otaJson = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/prepositions_ota.json'), 'utf8'));
+  assertAll36Locales(otaJson.notes['place|among'], 'OTA note "place|among"', SUPPORTED_LOCALE_CODES);
+  assertAll36Locales(otaJson.notes['place|amid'], 'OTA note "place|amid"', SUPPORTED_LOCALE_CODES);
+  await syncRemotePrepositionsOta(async () => ({ ok: true, json: async () => otaJson }), true);
   assert.equal(total, 169);
 });
 
@@ -1540,7 +1553,7 @@ test('syncRemoteVocabularyUpdates: prevents +1 index shift when remote update is
 
   const apiSrc = fs.readFileSync(path.resolve('frontend/services/api.js'), 'utf8');
   assert.ok(
-    apiSrc.includes("const WORDS_CACHE_VERSION = 'v428_dict_fix_3_7566';"),
+    apiSrc.includes("const WORDS_CACHE_VERSION = 'v429_prep_notes_7566';"),
     'WORDS_CACHE_VERSION must be bumped to invalidate poisoned localStorage caches'
   );
 });

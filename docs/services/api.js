@@ -127,7 +127,7 @@ function saveLocalUser(user) {
   localStorage.setItem('myduo_registered_users', JSON.stringify(users));
 }
 
-const WORDS_CACHE_VERSION = 'v428_dict_fix_3_7566';
+const WORDS_CACHE_VERSION = 'v429_prep_notes_7566';
 const VOCAB_UPDATES_SYNC_TTL = 10 * 60 * 1000; // 10 minutes cooldown for /shared/vocabulary_updates
 let _lastVocabUpdatesSyncAt = 0;
 
@@ -849,6 +849,28 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
       if (u.excludeFromTraining !== undefined && existing.excludeFromTraining !== u.excludeFromTraining) {
         existing.excludeFromTraining = u.excludeFromTraining;
         rowChanged = true;
+      }
+      if (currentLang === 'ru' && typeof u.notes === 'string' && u.notes.trim()) {
+        if (existing._origNotes !== undefined) {
+          if (existing._origNotes !== u.notes) {
+            existing._origNotes = u.notes;
+            rowChanged = true;
+          }
+        } else if (existing.notes !== u.notes) {
+          existing.notes = u.notes;
+          rowChanged = true;
+        }
+      } else if (currentLang !== 'ru' && u.all_notes && typeof u.all_notes === 'object' && typeof u.all_notes[currentLang] === 'string' && u.all_notes[currentLang].trim()) {
+        const remoteNote = u.all_notes[currentLang];
+        if (existing.all_notes?.[currentLang] !== remoteNote) {
+          existing.all_notes = { ...(existing.all_notes || {}), [currentLang]: remoteNote };
+          if (existing._origNotes !== undefined) {
+            existing._origNotes = remoteNote;
+          } else {
+            existing.notes = remoteNote;
+          }
+          rowChanged = true;
+        }
       }
       if (rowChanged) hasChanges = true;
     } else {

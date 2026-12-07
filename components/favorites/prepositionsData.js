@@ -2422,42 +2422,80 @@ const PREPOSITION_USAGE_NOTES = {
     "kk": "Оқиға не кезең атауының алдында тұрады (during the meeting), ал сағат/күн санының алдында for қолданылады."
   },
   "place|among": {
-    "ru": "«Среди» группы или массы без выделения каждого отдельно (в отличие от between).",
-    "en": "Within a group or crowd as a whole (unlike between for distinct items).",
-    "uk": "«Серед» групи чи маси без виділення кожного окремо (на відміну від between).",
-    "de": "„Unter / inmitten“ einer Gruppe als Ganzes (anders als between für einzelne Elemente).",
-    "es": "«Entre» un grupo o multitud en conjunto (a diferencia de between para elementos concretos).",
-    "fr": "« Parmi » un groupe dans son ensemble (contrairement à between pour des éléments distincts).",
-    "pl": "„Wśród” grupy jako całości (w przeciwieństwie do between dla odrębnych elementów).",
-    "tr": "Bir grup veya kalabalık içinde (ayrı öğeler için between kullanılır).",
-    "it": "«Tra / fra» un gruppo nel suo insieme (a differenza di between per singoli elementi).",
-    "pt": "“Entre” um grupo como um todo (diferente de between para itens distintos).",
-    "ro": "„Printre” un grup ca întreg (spre deosebire de between pentru elemente distincte).",
-    "bg": "„Сред“ група или множество като цяло (за разлика от between).",
-    "hu": "Egy csoport vagy tömeg „között” (ellentétben a between-nel).",
-    "el": "«Ανάμεσα» σε μια ομάδα συνολικά (σε αντίθεση με το between).",
-    "da": "”Blandt” en gruppe som helhed (modsat between for adskilte ting).",
-    "lv": "“Starp / vidū” grupā kopumā (atšķirībā no between).",
-    "lt": "„Tarp“ grupės kaip visumos (skirtingai nei between).",
-    "sk": "„Medzi“ skupinou ako celkom (na rozdiel od between).",
-    "sl": "»Med« skupino kot celoto (za razliko od between).",
-    "fi": "”Joukossa” ryhmän sisällä (toisin kuin between).",
-    "hr": "„Među“ skupinom kao cjelinom (za razliko od between).",
-    "cs": "„Mezi“ skupinou jako celkem (na rozdíl od between).",
-    "sv": "”Bland” en grupp som helhet (till skillnad från between).",
-    "et": "„Seas“ rühma kui terviku sees (erinevalt between-ist).",
-    "hi": "किसी समूह या भीड़ के “बीच में” (अलग-अलग वस्तुओं के लिए between)।",
-    "bn": "একটি দল বা ভিড়ের “মধ্যে” (আলাদা বস্তুর জন্য between)।",
-    "ar": "«بين / وسط» مجموعة ككل (بخلاف between للعناصر المحددة).",
-    "fa": "«در میان» یک گروه به‌طور کلی (برخلاف between برای موارد مجزا).",
-    "ur": "کسی گروہ یا ہجوم کے “درمیان” (الگ الگ چیزوں کے لیے between)۔",
-    "id": "“Di antara” suatu kelompok secara keseluruhan (berbeda dari between).",
-    "vi": "“Ở giữa” một nhóm hoặc đám đông nói chung (khác với between).",
-    "th": "“ท่ามกลาง” กลุ่มหรือฝูงชนโดยรวม (ต่างจาก between)",
-    "ko": "집단이나 무리 “사이에” 쓰입니다(개별 대상은 between).",
-    "ja": "集団・群衆の「中で」を表します（個別の対象には between）。",
-    "zh": "表示在群体或人群“之中”（区别于针对独立个体的 between）。",
-    "kk": "Топ немесе көпшілік «арасында» (жеке нысандар үшін between)."
+    "ru": "С исчисляемыми предметами или людьми во множественном числе.",
+    "uk": "Із злічуваними предметами або людьми у множині.",
+    "en": "Used with plural countable items or people.",
+    "de": "Mit zählbaren Gegenständen oder Personen im Plural.",
+    "es": "Con objetos o personas contables en plural.",
+    "fr": "Avec des objets ou des personnes comptables au pluriel.",
+    "pl": "Z rzeczami policzalnymi lub ludźmi w liczbie mnogiej.",
+    "tr": "Çoğul sayılabilir nesneler veya insanlarla kullanılır.",
+    "it": "Con oggetti o persone numerabili al plurale.",
+    "pt": "Com objetos ou pessoas contáveis no plural.",
+    "ro": "Cu obiecte sau persoane numărabile la plural.",
+    "bg": "С броими предмети или хора в множествено число.",
+    "hu": "Megszámlálható tárgyakkal vagy személyekkel többes számban.",
+    "el": "Με μετρήσιμα αντικείμενα ή πρόσωπα στον πληθυντικό.",
+    "da": "Med tællelige ting eller personer i flertal.",
+    "lv": "Ar skaitāmiem priekšmetiem vai cilvēkiem daudzskaitlī.",
+    "lt": "Su skaičiuojamais daiktais arba žmonėmis daugiskaita.",
+    "sk": "S počítateľnými predmetmi alebo ľuďmi v množnom čísle.",
+    "sl": "S števnimi predmeti ali ljudmi v množini.",
+    "fi": "Monikollisten laskettavien esineiden tai ihmisten kanssa.",
+    "hr": "S brojivim predmetima ili ljudima u množini.",
+    "cs": "S počitatelnými předměty nebo lidmi v množném čísle.",
+    "sv": "Med räknebara föremål eller personer i plural.",
+    "et": "Mitmuses loendatavate esemete või inimestega.",
+    "hi": "बहुवचन गणनीय वस्तुओं या लोगों के साथ।",
+    "bn": "বহুবচন গণনাযোগ্য বস্তু বা মানুষের সাথে ব্যবহৃত হয়।",
+    "ar": "مع الأشياء أو الأشخاص المعدودين في صيغة الجمع.",
+    "fa": "با اشیا یا افراد قابل‌شمارش در حالت جمع به کار می‌رود.",
+    "ur": "جمع قابلِ شمار چیزوں یا لوگوں کے ساتھ استعمال ہوتا ہے۔",
+    "id": "Digunakan dengan benda atau orang yang dapat dihitung dalam bentuk jamak.",
+    "vi": "Dùng với đồ vật hoặc người đếm được ở số nhiều.",
+    "th": "ใช้กับสิ่งของหรือคนที่นับได้ในรูปพหูพจน์",
+    "ko": "셀 수 있는 복수 사물이나 사람과 함께 씁니다.",
+    "ja": "数えられる複数形の物や人と一緒に使います。",
+    "zh": "用于复数可数物品或人。",
+    "kk": "Көпше түрдегі саналатын заттармен немесе адамдармен қолданылады."
+  },
+  "place|amid": {
+    "ru": "С неисчисляемыми существительными, абстрактными понятиями и событиями.",
+    "uk": "Із незлічуваними іменниками, абстрактними поняттями та подіями.",
+    "en": "Used with uncountable nouns, abstract concepts, and events.",
+    "de": "Mit unzählbaren Substantiven, abstrakten Begriffen und Ereignissen.",
+    "es": "Con sustantivos incontables, conceptos abstractos y eventos.",
+    "fr": "Avec des noms indénombrables, des concepts abstraits et des événements.",
+    "pl": "Z rzeczownikami niepoliczalnymi, pojęciami abstrakcyjnymi i wydarzeniami.",
+    "tr": "Sayılamayan isimler, soyut kavramlar ve olaylarla kullanılır.",
+    "it": "Con sostantivi non numerabili, concetti astratti ed eventi.",
+    "pt": "Com substantivos incontáveis, conceitos abstratos e eventos.",
+    "ro": "Cu substantive nenumărabile, concepte abstracte și evenimente.",
+    "bg": "С неброими съществителни, абстрактни понятия и събития.",
+    "hu": "Megszámlálhatatlan főnevekkel, elvont fogalmakkal és eseményekkel.",
+    "el": "Με μη μετρήσιμα ουσιαστικά, αφηρημένες έννοιες και γεγονότα.",
+    "da": "Med utællelige navneord, abstrakte begreber og begivenheder.",
+    "lv": "Ar neskaitāmiem lietvārdiem, abstraktiem jēdzieniem un notikumiem.",
+    "lt": "Su neskaičiuojamais daiktavardžiais, abstrakčiomis sąvokomis ir įvykiais.",
+    "sk": "S nepočítateľnými podstatnými menami, abstraktnými pojmami a udalosťami.",
+    "sl": "Z neštevnimi samostalniki, abstraktnimi pojmi in dogodki.",
+    "fi": "Laskemattomien substantiivien, abstraktien käsitteiden ja tapahtumien kanssa.",
+    "hr": "S nebrojivim imenicama, apstraktnim pojmovima i događajima.",
+    "cs": "S nepočitatelnými podstatnými jmény, abstraktními pojmy a událostmi.",
+    "sv": "Med oräknebara substantiv, abstrakta begrepp och händelser.",
+    "et": "Loendamatute nimisõnade, abstraktsete mõistete ja sündmustega.",
+    "hi": "अगणनीय संज्ञाओं, अमूर्त अवधारणाओं और घटनाओं के साथ।",
+    "bn": "অগণনাযোগ্য বিশেষ্য, বিমূর্ত ধারণা এবং ঘটনার সাথে ব্যবহৃত হয়।",
+    "ar": "مع الأسماء غير المعدودة والمفاهيم المجردة والأحداث.",
+    "fa": "با اسم‌های غیرقابل‌شمارش، مفاهیم انتزاعی و رویدادها به کار می‌رود.",
+    "ur": "ناقابلِ شمار اسموں، تجریدی تصورات اور واقعات کے ساتھ استعمال ہوتا ہے۔",
+    "id": "Digunakan dengan kata benda tak terhitung, konsep abstrak, dan peristiwa.",
+    "vi": "Dùng với danh từ không đếm được, khái niệm trừu tượng và sự kiện.",
+    "th": "ใช้กับคำนามนับไม่ได้ แนวคิดนามธรรม และเหตุการณ์",
+    "ko": "셀 수 없는 명사, 추상적 개념 및 사건과 함께 씁니다.",
+    "ja": "不可算名詞、抽象的な概念、出来事と一緒に使います。",
+    "zh": "用于不可数名词、抽象概念和事件。",
+    "kk": "Саналмайтын зат есімдермен, дерексіз ұғымдармен және оқиғалармен қолданылады."
   },
   "direction|towards": {
     "ru": "Указывает направление движения («по направлению к / в сторону» чего-либо).",
@@ -2659,4 +2697,88 @@ for (const _grp of PREPOSITIONS_GROUPS) {
       _it.note = _note;
     }
   }
+}
+
+export const REMOTE_PREPOSITIONS_OTA_URL =
+  'https://raw.githubusercontent.com/sway-nick/my-duolingo/main/frontend/assets/data/prepositions_ota.json';
+export const LOCAL_PREPOSITIONS_OTA_URL = './assets/data/prepositions_ota.json';
+export const PREPOSITIONS_OTA_CACHE_KEY = 'myduo_prepositions_ota_v1';
+const PREPOSITIONS_OTA_TTL_MS = 10 * 60 * 1000;
+let _lastPrepositionsOtaSyncAt = 0;
+let _prepositionsOtaInFlight = null;
+
+export function applyPrepositionsOtaPayload(payload, persist = true) {
+  if (!payload || typeof payload !== 'object' || typeof payload.notes !== 'object' || !payload.notes) {
+    return false;
+  }
+  let changed = false;
+  for (const grp of PREPOSITIONS_GROUPS) {
+    if (!grp || !Array.isArray(grp.items)) continue;
+    for (const it of grp.items) {
+      const remoteNote = payload.notes[`${grp.id}|${it.word}`];
+      if (!remoteNote || typeof remoteNote !== 'object') continue;
+      if (!it.note || typeof it.note !== 'object') {
+        it.note = {};
+      }
+      for (const loc of LOCS) {
+        const val = remoteNote[loc];
+        if (typeof val === 'string' && val.trim().length > 0 && !val.includes('\uFFFD') && it.note[loc] !== val) {
+          it.note[loc] = val;
+          changed = true;
+        }
+      }
+    }
+  }
+  if (persist) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(PREPOSITIONS_OTA_CACHE_KEY, JSON.stringify(payload));
+      }
+    } catch (_) {}
+  }
+  return changed;
+}
+
+try {
+  if (typeof localStorage !== 'undefined') {
+    const cachedRaw = localStorage.getItem(PREPOSITIONS_OTA_CACHE_KEY);
+    if (cachedRaw) {
+      applyPrepositionsOtaPayload(JSON.parse(cachedRaw), false);
+    }
+  }
+} catch (_) {}
+
+export async function syncRemotePrepositionsOta(customFetch, force = false) {
+  const fetchFn = customFetch ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+  if (!fetchFn) return false;
+  const now = Date.now();
+  if (!force && _lastPrepositionsOtaSyncAt > 0 && now - _lastPrepositionsOtaSyncAt < PREPOSITIONS_OTA_TTL_MS) {
+    return false;
+  }
+  if (_prepositionsOtaInFlight) return _prepositionsOtaInFlight;
+
+  _prepositionsOtaInFlight = (async () => {
+    try {
+      const urls = [
+        `${REMOTE_PREPOSITIONS_OTA_URL}?t=${now}`,
+        `${LOCAL_PREPOSITIONS_OTA_URL}?t=${now}`,
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetchFn(url, { cache: 'no-store' });
+          if (!res || !res.ok) continue;
+          const json = await res.json();
+          if (json && typeof json.notes === 'object') {
+            _lastPrepositionsOtaSyncAt = Date.now();
+            return applyPrepositionsOtaPayload(json, true);
+          }
+        } catch (_) {}
+      }
+      return false;
+    } finally {
+      _prepositionsOtaInFlight = null;
+    }
+  })();
+
+  return _prepositionsOtaInFlight;
 }

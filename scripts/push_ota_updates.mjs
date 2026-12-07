@@ -1218,9 +1218,11 @@ async function run() {
     3069, // asshole
     3074, // bastard
     3081, // bullshit
+    3267, // amid
     3781, // her
     3826, // and
     3832, // shit
+    3837, // among
     4270, // fuck away
     4279, // fart
     4562, // year
@@ -1237,7 +1239,10 @@ async function run() {
       id: localW.id,
       word: localW.word,
       translation: localW.translation,
-      translations: { ...(localW.translations || {}) }
+      translations: { ...(localW.translations || {}) },
+      ...((id === 3267 || id === 3837) && localW.notes
+        ? { notes: localW.notes, ...(localW.all_notes ? { all_notes: { ...localW.all_notes } } : {}) }
+        : {})
     };
     delete fsMap[idStr].updatedAt;
   }
