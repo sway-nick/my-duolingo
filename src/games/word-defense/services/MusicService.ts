@@ -38,6 +38,8 @@ export interface MusicTrackSpec {
   audioVolume?: number;
   /** Whether feedback delay/echo bus is active for this track (default true; false = dry mix) */
   echo?: boolean;
+  /** Multiplier (0..2) for delay wet level (default 1 => 0.26; 0.5 => 50% quieter delay 0.13) */
+  delayMix?: number;
 }
 
 export interface RemoteMapMusicEntry {
@@ -52,6 +54,7 @@ export interface RemoteMapMusicEntry {
   audioUrl?: string;
   audioVolume?: number;
   echo?: boolean;
+  delayMix?: number;
 }
 
 export interface RemoteMusicConfig {
@@ -115,6 +118,7 @@ export const WHEELS_TRACK: Omit<MusicTrackSpec, 'id'> = {
   leadInst: 'marimba',
   arpInst: 'banjo_chop',
   drumType: 'western',
+  delayMix: 0.5,
   chords: [
     [N.A3, N.E4, N.A4, N.Cs5, N.E5],
     [N.A3, N.E4, N.A4, N.Cs5, N.E5],
@@ -358,6 +362,10 @@ export function parseRemoteMusicConfig(
           ? p.audioVolume
           : undefined;
       const echo = typeof p.echo === 'boolean' ? p.echo : undefined;
+      const delayMix =
+        typeof p.delayMix === 'number' && Number.isFinite(p.delayMix) && p.delayMix >= 0 && p.delayMix <= 2
+          ? p.delayMix
+          : undefined;
 
       if (bpm && leadInst && arpInst && drumType && isValidChordsArray(p.chords) && isValidLeadArray(p.lead, totalSteps)) {
         presetPool[presetName] = {
@@ -371,6 +379,7 @@ export function parseRemoteMusicConfig(
           ...(audioUrl ? { audioUrl } : {}),
           ...(audioVolume !== undefined ? { audioVolume } : {}),
           ...(echo !== undefined ? { echo } : {}),
+          ...(delayMix !== undefined ? { delayMix } : {}),
         };
       }
     }
@@ -418,6 +427,10 @@ export function parseRemoteMusicConfig(
           ? e.audioVolume
           : presetBase.audioVolume;
       const echo = typeof e.echo === 'boolean' ? e.echo : presetBase.echo;
+      const delayMix =
+        typeof e.delayMix === 'number' && Number.isFinite(e.delayMix) && e.delayMix >= 0 && e.delayMix <= 2
+          ? e.delayMix
+          : presetBase.delayMix;
 
       tracks[mapId] = {
         id: mapId,
@@ -431,6 +444,7 @@ export function parseRemoteMusicConfig(
         ...(audioUrl ? { audioUrl } : {}),
         ...(audioVolume !== undefined ? { audioVolume } : {}),
         ...(echo !== undefined ? { echo } : {}),
+        ...(delayMix !== undefined ? { delayMix } : {}),
       };
     }
   }
@@ -852,16 +866,18 @@ export class MusicService {
 
   private syncEchoBusForTrack(track: MusicTrackSpec): void {
     if (!this.ctx || !this.wetBus || !this.fbBus) return;
-    const enableEcho = track.echo !== false;
+    const mix = track.echo === false ? 0 : (track.delayMix ?? 1);
+    const wetGain = 0.26 * mix;
+    const fbGain = mix > 0 ? 0.28 : 0;
     const now = this.ctx.currentTime;
     try {
       this.wetBus.gain.cancelScheduledValues(now);
-      this.wetBus.gain.setValueAtTime(enableEcho ? 0.26 : 0, now);
+      this.wetBus.gain.setValueAtTime(wetGain, now);
       this.fbBus.gain.cancelScheduledValues(now);
-      this.fbBus.gain.setValueAtTime(enableEcho ? 0.28 : 0, now);
+      this.fbBus.gain.setValueAtTime(fbGain, now);
     } catch {
-      this.wetBus.gain.value = enableEcho ? 0.26 : 0;
-      this.fbBus.gain.value = enableEcho ? 0.28 : 0;
+      this.wetBus.gain.value = wetGain;
+      this.fbBus.gain.value = fbGain;
     }
   }
 

@@ -878,6 +878,7 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.leadInst, 'marimba');
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.arpInst, 'banjo_chop');
   assert.equal(wd.MAP_MUSIC_TRACKS.meadow.drumType, 'western');
+  assert.equal(wd.MAP_MUSIC_TRACKS.meadow.delayMix, 0.5, 'Map 1 (meadow) must use 50% quieter delay (delayMix: 0.5)');
   assert.deepEqual(wd.MAP_MUSIC_TRACKS.meadow.lead, wd.WHEELS_TRACK.lead);
 
   assert.equal(wd.MAP_MUSIC_TRACKS.river.bpm, 128);
@@ -897,6 +898,15 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   assert.ok(parsedShipped, 'Shipped music-config.json must parse cleanly');
   assert.equal(parsedShipped.tracks.meadow.bpm, 124);
   assert.equal(parsedShipped.tracks.meadow.leadInst, 'marimba');
+  assert.equal(parsedShipped.tracks.meadow.delayMix, 0.5, 'OTA music-config meadow must set delayMix: 0.5');
+  assert.ok(
+    parsedShipped.tracks.meadow.audioUrl?.endsWith('/frontend/games/assets/meadow-wheels-halfdelay.ogg'),
+    'OTA music-config meadow must point to 50%-delay gapless Ogg loop for already-installed APKs'
+  );
+  assert.ok(
+    fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/meadow-wheels-halfdelay.ogg')),
+    'frontend/games/assets/meadow-wheels-halfdelay.ogg must exist'
+  );
   assert.equal(parsedShipped.tracks.river.bpm, 128);
   assert.equal(parsedShipped.tracks.river.stepsPerBeat, 4);
   assert.equal(parsedShipped.tracks.river.leadInst, 'marimba');

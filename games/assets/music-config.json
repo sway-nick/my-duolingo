@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "baseGain": 0.16,
   "presets": {
     "wheels": {
@@ -7,6 +7,7 @@
       "leadInst": "marimba",
       "arpInst": "banjo_chop",
       "drumType": "western",
+      "delayMix": 0.5,
       "chords": [
         [57, 64, 69, 73, 76],
         [57, 64, 69, 73, 76],
@@ -153,7 +154,12 @@
     }
   },
   "maps": {
-    "meadow": { "preset": "wheels" },
+    "meadow": {
+      "preset": "wheels",
+      "delayMix": 0.5,
+      "audioUrl": "meadow-wheels-halfdelay.ogg",
+      "audioVolume": 0.46
+    },
     "river": {
       "preset": "lotto_zahlen",
       "echo": false,
