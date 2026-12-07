@@ -3,21 +3,56 @@ import { HostBridge, MapId } from '../types/game.types';
 export const BASE_MUSIC_GAIN = 0.16;
 const DUCK_MULTIPLIER = 0.25;
 
-type LeadInstrument = 'flute' | 'ocarina' | 'oud' | 'accordion' | 'marimba';
-type ArpInstrument = 'lute' | 'harp' | 'oud_arp' | 'oompah' | 'banjo_chop';
-type DrumType = 'folk' | 'water' | 'darbuka' | 'polka' | 'western';
+export const REMOTE_MUSIC_CONFIG_URL =
+  'https://raw.githubusercontent.com/sway-nick/my-duolingo/main/frontend/games/assets/music-config.json';
+export const LOCAL_MUSIC_CONFIG_URL = './games/assets/music-config.json';
+export const REMOTE_MUSIC_ASSETS_BASE =
+  'https://raw.githubusercontent.com/sway-nick/my-duolingo/main/frontend/games/assets/';
+export const MUSIC_CONFIG_CACHE_KEY = 'myduo_wd_music_config_v1';
+
+export type LeadInstrument = 'flute' | 'ocarina' | 'oud' | 'accordion' | 'marimba';
+export type ArpInstrument = 'lute' | 'harp' | 'oud_arp' | 'oompah' | 'banjo_chop';
+export type DrumType = 'folk' | 'water' | 'darbuka' | 'polka' | 'western';
 type VoiceKind = LeadInstrument | 'lute' | 'harp' | 'pad' | 'banjo';
 
 export type MusicTrackId = 'meadow' | 'river' | 'canyon' | 'frost';
 
+const VALID_LEAD_INST = new Set<LeadInstrument>(['flute', 'ocarina', 'oud', 'accordion', 'marimba']);
+const VALID_ARP_INST = new Set<ArpInstrument>(['lute', 'harp', 'oud_arp', 'oompah', 'banjo_chop']);
+const VALID_DRUM_TYPES = new Set<DrumType>(['folk', 'water', 'darbuka', 'polka', 'western']);
+const ALL_MAP_IDS: readonly MapId[] = ['meadow', 'river', 'canyon', 'frost', 'citadel'];
+
 export interface MusicTrackSpec {
-  id: MusicTrackId;
+  id: MusicTrackId | MapId | string;
   bpm: number;
   leadInst: LeadInstrument;
   arpInst: ArpInstrument;
   drumType: DrumType;
   chords: readonly (readonly number[])[];
   lead: readonly (readonly [number, number, number])[];
+  /** Optional external .mp3 / .ogg loop URL or filename inside frontend/games/assets/ */
+  audioUrl?: string;
+  /** Optional volume multiplier (0.05..2.0) when playing audioUrl */
+  audioVolume?: number;
+}
+
+export interface RemoteMapMusicEntry {
+  preset?: string;
+  bpm?: number;
+  leadInst?: LeadInstrument;
+  arpInst?: ArpInstrument;
+  drumType?: DrumType;
+  chords?: readonly (readonly number[])[];
+  lead?: readonly (readonly [number, number, number])[];
+  audioUrl?: string;
+  audioVolume?: number;
+}
+
+export interface RemoteMusicConfig {
+  version: number;
+  baseGain?: number;
+  presets?: Record<string, Omit<MusicTrackSpec, 'id'>>;
+  maps?: Partial<Record<MapId, RemoteMapMusicEntry>>;
 }
 
 function midi(n: number): number {
@@ -66,6 +101,64 @@ const N = {
   E6: 88,
 } as const;
 
+/**
+ * Billy Vaughn - "Wheels" (0:02..0:11 8-bar main theme in A major, seamlessly looped)
+ */
+export const WHEELS_TRACK: Omit<MusicTrackSpec, 'id'> = {
+  bpm: 124,
+  leadInst: 'marimba',
+  arpInst: 'banjo_chop',
+  drumType: 'western',
+  chords: [
+    [N.A3, N.E4, N.A4, N.Cs5, N.E5],
+    [N.A3, N.E4, N.A4, N.Cs5, N.E5],
+    [N.E3, N.B3, N.Gs4, N.B4, N.D5],
+    [N.E3, N.B3, N.Gs4, N.B4, N.D5],
+    [N.A3, N.E4, N.A4, N.Cs5, N.E5],
+    [N.A3, N.E4, N.A4, N.Cs5, N.E5],
+    [N.E3, N.B3, N.Gs4, N.B4, N.D5],
+    [N.A3, N.E4, N.A4, N.Cs5, N.E5],
+  ],
+  lead: [
+    [0, N.Cs5, 3], [3, N.A4, 1], [4, N.E5, 3], [7, N.Cs5, 1],
+    [8, N.A5, 2], [10, N.Gs5, 2], [12, N.Fs5, 1], [13, N.E5, 1], [14, N.Cs5, 1], [15, N.A4, 1],
+    [16, N.D5, 3], [19, N.Gs4, 1], [20, N.E5, 3], [23, N.Gs4, 1],
+    [24, N.Gs5, 2], [26, N.Fs5, 2], [28, N.E5, 1], [29, N.D5, 1], [30, N.Fs4, 1], [31, N.Gs4, 1],
+    [32, N.Cs5, 3], [35, N.A4, 1], [36, N.E5, 3], [39, N.Cs5, 1],
+    [40, N.A5, 2], [42, N.Gs5, 2], [44, N.Fs5, 1], [45, N.E5, 1], [46, N.Cs5, 1], [47, N.A4, 1],
+    [48, N.D5, 1], [49, N.Gs4, 1], [50, N.B4, 1], [51, N.D5, 1],
+    [52, N.Fs5, 1], [53, N.E5, 1], [54, N.Fs4, 1], [55, N.Gs4, 1],
+    [56, N.A4, 5], [62, N.A4, 1], [63, N.B4, 1],
+  ],
+};
+
+export const MEADOW_FOLK_TRACK: Omit<MusicTrackSpec, 'id'> = {
+  bpm: 112,
+  leadInst: 'flute',
+  arpInst: 'lute',
+  drumType: 'folk',
+  chords: [
+    [N.G3, N.B3, N.D4, N.G4],
+    [N.D3, N.A3, N.D4, N.Fs4],
+    [N.E3, N.B3, N.E4, N.G4],
+    [N.C3, N.G3, N.C4, N.E4],
+    [N.G3, N.B3, N.D4, N.G4],
+    [N.E3, N.B3, N.E4, N.G4],
+    [N.C3, N.G3, N.D4, N.Fs4],
+    [N.G3, N.B3, N.D4, N.G4],
+  ],
+  lead: [
+    [0, N.G4, 2], [2, N.A4, 1], [3, N.B4, 2], [5, N.D5, 3],
+    [8, N.E5, 2], [10, N.D5, 2], [12, N.B4, 2], [14, N.A4, 2],
+    [16, N.G4, 2], [18, N.B4, 2], [20, N.E5, 3], [23, N.D5, 1],
+    [24, N.C5, 2], [26, N.B4, 2], [28, N.A4, 4],
+    [32, N.G4, 2], [34, N.B4, 1], [35, N.D5, 2], [37, N.G5, 3],
+    [40, N.Fs5, 2], [42, N.E5, 2], [44, N.D5, 2], [46, N.B4, 2],
+    [48, N.C5, 2], [50, N.E5, 2], [52, N.D5, 2], [54, N.A4, 2],
+    [56, N.B4, 2], [58, N.A4, 2], [60, N.G4, 4],
+  ],
+};
+
 const CANYON_TRACK: Omit<MusicTrackSpec, 'id'> = {
   bpm: 142,
   leadInst: 'marimba',
@@ -93,64 +186,184 @@ const CANYON_TRACK: Omit<MusicTrackSpec, 'id'> = {
   ],
 };
 
+const RIVER_TRACK: Omit<MusicTrackSpec, 'id'> = {
+  bpm: 96,
+  leadInst: 'ocarina',
+  arpInst: 'harp',
+  drumType: 'water',
+  chords: [
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.G3, N.D4, N.G4, N.B4, N.D5],
+    [N.E3, N.B3, N.E4, N.Gs4, N.B4],
+    [N.A3, N.E4, N.A4, N.Cs5, N.E5],
+    [N.B3, N.Fs4, N.B4, N.D5, N.Fs5],
+    [N.G3, N.D4, N.G4, N.B4, N.D5],
+    [N.E3, N.B3, N.E4, N.G4, N.B4],
+    [N.A3, N.E4, N.A4, N.D5, N.Fs5],
+  ],
+  lead: [
+    [0, N.Fs5, 3], [3, N.E5, 1], [4, N.D5, 4],
+    [8, N.B4, 2], [10, N.D5, 2], [12, N.G5, 4],
+    [16, N.Fs5, 2], [18, N.E5, 2], [20, N.Gs4, 2], [22, N.B4, 2],
+    [24, N.A4, 3], [27, N.Cs5, 1], [28, N.E5, 4],
+    [32, N.Fs5, 2], [34, N.A5, 2], [36, N.G5, 2], [38, N.Fs5, 2],
+    [40, N.D5, 3], [43, N.B4, 1], [44, N.G5, 4],
+    [48, N.E5, 2], [50, N.D5, 2], [52, N.B4, 2], [54, N.D5, 2],
+    [56, N.E5, 4], [60, N.D5, 4],
+  ],
+};
+
+export const BUILTIN_MUSIC_PRESETS: Record<string, Omit<MusicTrackSpec, 'id'>> = {
+  wheels: WHEELS_TRACK,
+  meadow_folk: MEADOW_FOLK_TRACK,
+  river_calm: RIVER_TRACK,
+  canyon_western: CANYON_TRACK,
+};
+
 export const MAP_MUSIC_TRACKS: Record<MusicTrackId, MusicTrackSpec> = {
-  meadow: {
-    id: 'meadow',
-    bpm: 112,
-    leadInst: 'flute',
-    arpInst: 'lute',
-    drumType: 'folk',
-    chords: [
-      [N.G3, N.B3, N.D4, N.G4],
-      [N.D3, N.A3, N.D4, N.Fs4],
-      [N.E3, N.B3, N.E4, N.G4],
-      [N.C3, N.G3, N.C4, N.E4],
-      [N.G3, N.B3, N.D4, N.G4],
-      [N.E3, N.B3, N.E4, N.G4],
-      [N.C3, N.G3, N.D4, N.Fs4],
-      [N.G3, N.B3, N.D4, N.G4],
-    ],
-    lead: [
-      [0, N.G4, 2], [2, N.A4, 1], [3, N.B4, 2], [5, N.D5, 3],
-      [8, N.E5, 2], [10, N.D5, 2], [12, N.B4, 2], [14, N.A4, 2],
-      [16, N.G4, 2], [18, N.B4, 2], [20, N.E5, 3], [23, N.D5, 1],
-      [24, N.C5, 2], [26, N.B4, 2], [28, N.A4, 4],
-      [32, N.G4, 2], [34, N.B4, 1], [35, N.D5, 2], [37, N.G5, 3],
-      [40, N.Fs5, 2], [42, N.E5, 2], [44, N.D5, 2], [46, N.B4, 2],
-      [48, N.C5, 2], [50, N.E5, 2], [52, N.D5, 2], [54, N.A4, 2],
-      [56, N.B4, 2], [58, N.A4, 2], [60, N.G4, 4],
-    ],
-  },
-  river: {
-    id: 'river',
-    bpm: 96,
-    leadInst: 'ocarina',
-    arpInst: 'harp',
-    drumType: 'water',
-    chords: [
-      [N.D3, N.A3, N.D4, N.Fs4, N.A4],
-      [N.G3, N.D4, N.G4, N.B4, N.D5],
-      [N.E3, N.B3, N.E4, N.Gs4, N.B4],
-      [N.A3, N.E4, N.A4, N.Cs5, N.E5],
-      [N.B3, N.Fs4, N.B4, N.D5, N.Fs5],
-      [N.G3, N.D4, N.G4, N.B4, N.D5],
-      [N.E3, N.B3, N.E4, N.G4, N.B4],
-      [N.A3, N.E4, N.A4, N.D5, N.Fs5],
-    ],
-    lead: [
-      [0, N.Fs5, 3], [3, N.E5, 1], [4, N.D5, 4],
-      [8, N.B4, 2], [10, N.D5, 2], [12, N.G5, 4],
-      [16, N.Fs5, 2], [18, N.E5, 2], [20, N.Gs4, 2], [22, N.B4, 2],
-      [24, N.A4, 3], [27, N.Cs5, 1], [28, N.E5, 4],
-      [32, N.Fs5, 2], [34, N.A5, 2], [36, N.G5, 2], [38, N.Fs5, 2],
-      [40, N.D5, 3], [43, N.B4, 1], [44, N.G5, 4],
-      [48, N.E5, 2], [50, N.D5, 2], [52, N.B4, 2], [54, N.D5, 2],
-      [56, N.E5, 4], [60, N.D5, 4],
-    ],
-  },
+  meadow: { id: 'meadow', ...WHEELS_TRACK },
+  river: { id: 'river', ...RIVER_TRACK },
   canyon: { id: 'canyon', ...CANYON_TRACK },
   frost: { id: 'frost', ...CANYON_TRACK },
 };
+
+export function resolveAudioAssetUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('blob:') || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('./') || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  return `${REMOTE_MUSIC_ASSETS_BASE}${trimmed}`;
+}
+
+function isValidChordsArray(chords: unknown): chords is readonly (readonly number[])[] {
+  if (!Array.isArray(chords) || chords.length !== 8) return false;
+  return chords.every(
+    (bar) =>
+      Array.isArray(bar) &&
+      bar.length >= 2 &&
+      bar.length <= 8 &&
+      bar.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 24 && n <= 108)
+  );
+}
+
+function isValidLeadArray(lead: unknown): lead is readonly (readonly [number, number, number])[] {
+  if (!Array.isArray(lead) || lead.length === 0 || lead.length > 128) return false;
+  return lead.every(
+    (item) =>
+      Array.isArray(item) &&
+      item.length === 3 &&
+      typeof item[0] === 'number' &&
+      item[0] >= 0 &&
+      item[0] < 64 &&
+      typeof item[1] === 'number' &&
+      item[1] >= 24 &&
+      item[1] <= 108 &&
+      typeof item[2] === 'number' &&
+      item[2] > 0 &&
+      item[2] <= 64
+  );
+}
+
+/**
+ * Validates and resolves a remote music-config.json payload into safe per-map MusicTrackSpecs.
+ * Falls back cleanly to built-in tracks whenever a field is omitted or malformed.
+ */
+export function parseRemoteMusicConfig(
+  raw: unknown
+): { baseGain: number; tracks: Partial<Record<MapId, MusicTrackSpec>> } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+
+  let baseGain = BASE_MUSIC_GAIN;
+  if (typeof obj.baseGain === 'number' && Number.isFinite(obj.baseGain) && obj.baseGain > 0 && obj.baseGain <= 0.35) {
+    baseGain = obj.baseGain;
+  }
+
+  const presetPool: Record<string, Omit<MusicTrackSpec, 'id'>> = { ...BUILTIN_MUSIC_PRESETS };
+  if (obj.presets && typeof obj.presets === 'object') {
+    for (const [presetName, pVal] of Object.entries(obj.presets as Record<string, unknown>)) {
+      if (!pVal || typeof pVal !== 'object') continue;
+      const p = pVal as Record<string, unknown>;
+      const bpm = typeof p.bpm === 'number' && p.bpm >= 50 && p.bpm <= 240 ? p.bpm : null;
+      const leadInst = VALID_LEAD_INST.has(p.leadInst as LeadInstrument) ? (p.leadInst as LeadInstrument) : null;
+      const arpInst = VALID_ARP_INST.has(p.arpInst as ArpInstrument) ? (p.arpInst as ArpInstrument) : null;
+      const drumType = VALID_DRUM_TYPES.has(p.drumType as DrumType) ? (p.drumType as DrumType) : null;
+      const audioUrl = typeof p.audioUrl === 'string' && p.audioUrl.trim() ? resolveAudioAssetUrl(p.audioUrl) : undefined;
+      const audioVolume =
+        typeof p.audioVolume === 'number' && p.audioVolume >= 0.05 && p.audioVolume <= 2
+          ? p.audioVolume
+          : undefined;
+
+      if (bpm && leadInst && arpInst && drumType && isValidChordsArray(p.chords) && isValidLeadArray(p.lead)) {
+        presetPool[presetName] = {
+          bpm,
+          leadInst,
+          arpInst,
+          drumType,
+          chords: p.chords,
+          lead: p.lead,
+          ...(audioUrl ? { audioUrl } : {}),
+          ...(audioVolume !== undefined ? { audioVolume } : {}),
+        };
+      }
+    }
+  }
+
+  const tracks: Partial<Record<MapId, MusicTrackSpec>> = {};
+  if (obj.maps && typeof obj.maps === 'object') {
+    const mapsObj = obj.maps as Record<string, unknown>;
+    for (const mapId of ALL_MAP_IDS) {
+      const entry = mapsObj[mapId];
+      if (!entry || typeof entry !== 'object') continue;
+      const e = entry as Record<string, unknown>;
+
+      const fallbackBase = mapId === 'citadel' ? MAP_MUSIC_TRACKS.frost : MAP_MUSIC_TRACKS[mapId];
+      const presetBase =
+        typeof e.preset === 'string' && presetPool[e.preset] ? presetPool[e.preset] : fallbackBase;
+
+      const bpm =
+        typeof e.bpm === 'number' && e.bpm >= 50 && e.bpm <= 240 ? e.bpm : presetBase.bpm;
+      const leadInst = VALID_LEAD_INST.has(e.leadInst as LeadInstrument)
+        ? (e.leadInst as LeadInstrument)
+        : presetBase.leadInst;
+      const arpInst = VALID_ARP_INST.has(e.arpInst as ArpInstrument)
+        ? (e.arpInst as ArpInstrument)
+        : presetBase.arpInst;
+      const drumType = VALID_DRUM_TYPES.has(e.drumType as DrumType)
+        ? (e.drumType as DrumType)
+        : presetBase.drumType;
+      const chords = isValidChordsArray(e.chords) ? e.chords : presetBase.chords;
+      const lead = isValidLeadArray(e.lead) ? e.lead : presetBase.lead;
+      const rawAudio =
+        typeof e.audioUrl === 'string'
+          ? e.audioUrl.trim()
+          : presetBase.audioUrl || '';
+      const audioUrl = rawAudio ? resolveAudioAssetUrl(rawAudio) : undefined;
+      const audioVolume =
+        typeof e.audioVolume === 'number' && e.audioVolume >= 0.05 && e.audioVolume <= 2
+          ? e.audioVolume
+          : presetBase.audioVolume;
+
+      tracks[mapId] = {
+        id: mapId,
+        bpm,
+        leadInst,
+        arpInst,
+        drumType,
+        chords,
+        lead,
+        ...(audioUrl ? { audioUrl } : {}),
+        ...(audioVolume !== undefined ? { audioVolume } : {}),
+      };
+    }
+  }
+
+  return { baseGain, tracks };
+}
 
 export class MusicService {
   private readonly host: HostBridge;
@@ -168,11 +381,19 @@ export class MusicService {
   private unlockBound = false;
   private hiddenByVisibility = false;
 
+  private baseGain = BASE_MUSIC_GAIN;
+  private trackOverrides: Partial<Record<MapId, MusicTrackSpec>> = {};
+  private audioEl: HTMLAudioElement | null = null;
+  private activeAudioUrl: string | null = null;
+  private failedAudioUrls = new Set<string>();
+  private disposed = false;
+
   private readonly onVisibilityChange = () => {
     if (typeof document === 'undefined') return;
     if (document.hidden) {
       this.hiddenByVisibility = true;
       this.clearLoop();
+      this.pauseAudioElement();
       this.fadeMasterTo(0.0001, 0.03);
       if (this.ctx && this.ctx.state === 'running') {
         this.ctx.suspend().catch(() => {});
@@ -180,14 +401,15 @@ export class MusicService {
     } else if (this.hiddenByVisibility) {
       this.hiddenByVisibility = false;
       if (this.activeMapId && !this.paused && this.canPlay()) {
-        this.ensureCtx();
-        this.fadeMasterTo(this.getTargetGain(), 0.12);
-        this.startLoop();
+        this.startCurrentMapPlayback();
       }
     }
   };
 
   private readonly onUserGestureUnlock = () => {
+    if (this.audioEl && this.activeMapId && !this.paused && this.canPlay()) {
+      this.audioEl.play().catch(() => {});
+    }
     if (!this.ctx) return;
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -197,11 +419,15 @@ export class MusicService {
     }
   };
 
-  constructor(host: HostBridge, enabled = true) {
+  constructor(host: HostBridge, enabled = true, options?: { autoSyncRemote?: boolean }) {
     this.host = host;
     this.localEnabled = enabled;
+    this.hydrateCachedConfig();
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
+    if (options?.autoSyncRemote !== false) {
+      this.syncRemoteConfig().catch(() => {});
     }
   }
 
@@ -220,8 +446,62 @@ export class MusicService {
     this.ensureCtx();
   }
 
+  /**
+   * Applies a validated remote or custom music config object directly (also persists to localStorage cache).
+   */
+  applyRemoteConfig(raw: unknown, persist = true): boolean {
+    const parsed = parseRemoteMusicConfig(raw);
+    if (!parsed) return false;
+    this.baseGain = parsed.baseGain;
+    this.trackOverrides = parsed.tracks;
+    if (persist && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(MUSIC_CONFIG_CACHE_KEY, JSON.stringify(raw));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Fetches latest music-config.json over the air from GitHub raw CDN (with local asset fallback)
+   * so map melodies or optional .mp3/.ogg loops can be updated anytime without rebuilding AAB/APK.
+   */
+  async syncRemoteConfig(customFetch?: typeof fetch): Promise<boolean> {
+    const fetchFn = customFetch ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+    if (!fetchFn) return false;
+
+    const urls = [
+      `${REMOTE_MUSIC_CONFIG_URL}?t=${Date.now()}`,
+      `${LOCAL_MUSIC_CONFIG_URL}?t=${Date.now()}`,
+    ];
+
+    for (const url of urls) {
+      try {
+        const res = await fetchFn(url, { cache: 'no-store' });
+        if (!res || !res.ok) continue;
+        const json = await res.json();
+        if (this.disposed) return false;
+        if (this.applyRemoteConfig(json, true)) {
+          return true;
+        }
+      } catch {
+        // Try fallback URL or keep cached/built-in tracks
+      }
+    }
+    return false;
+  }
+
+  getResolvedTrack(mapId: MapId): MusicTrackSpec {
+    const override = this.trackOverrides[mapId];
+    if (override) return override;
+    return mapId === 'citadel' ? MAP_MUSIC_TRACKS.frost : MAP_MUSIC_TRACKS[mapId];
+  }
+
   playMap(mapId: MapId): void {
     this.clearLoop();
+    this.stopAudioElement();
     this.activeMapId = mapId;
     this.paused = false;
     this.step = 0;
@@ -229,21 +509,13 @@ export class MusicService {
     if (!this.canPlay()) return;
     if (typeof document !== 'undefined' && document.hidden) return;
 
-    const ctx = this.ensureCtx();
-    if (!ctx || !this.master) return;
-
-    const now = ctx.currentTime;
-    this.master.gain.cancelScheduledValues(now);
-    this.master.gain.setValueAtTime(0.0001, now);
-    this.master.gain.linearRampToValueAtTime(this.getTargetGain(), now + 0.25);
-
-    this.tick();
-    this.startLoop();
+    this.startCurrentMapPlayback();
   }
 
   pause(): void {
     this.paused = true;
     this.clearLoop();
+    this.pauseAudioElement();
     this.fadeMasterTo(0.0001, 0.04);
   }
 
@@ -251,14 +523,12 @@ export class MusicService {
     this.paused = false;
     if (!this.activeMapId || !this.canPlay()) return;
     if (typeof document !== 'undefined' && document.hidden) return;
-    this.ensureCtx();
-    this.fadeMasterTo(this.getTargetGain(), 0.08);
-    this.clearLoop();
-    this.startLoop();
+    this.startCurrentMapPlayback(true);
   }
 
   stop(): void {
     this.clearLoop();
+    this.stopAudioElement();
     this.activeMapId = null;
     this.paused = false;
     this.ducked = false;
@@ -269,6 +539,7 @@ export class MusicService {
     this.ducked = ducked;
     if (!this.paused && this.canPlay()) {
       this.fadeMasterTo(this.getTargetGain(), 0.08);
+      this.syncAudioElementVolume();
     }
   }
 
@@ -276,19 +547,18 @@ export class MusicService {
     this.localEnabled = enabled;
     if (!this.canPlay()) {
       this.clearLoop();
+      this.pauseAudioElement();
       this.fadeMasterTo(0.0001, 0.04);
       return;
     }
     if (this.activeMapId && !this.paused) {
       if (typeof document !== 'undefined' && document.hidden) return;
-      this.ensureCtx();
-      this.fadeMasterTo(this.getTargetGain(), 0.12);
-      this.clearLoop();
-      this.startLoop();
+      this.startCurrentMapPlayback(true);
     }
   }
 
   dispose(): void {
+    this.disposed = true;
     this.stop();
     this.detachUnlockListeners();
     if (typeof document !== 'undefined') {
@@ -303,12 +573,110 @@ export class MusicService {
     }
   }
 
-  private getTrack(mapId: MapId): MusicTrackSpec {
-    return mapId === 'citadel' ? MAP_MUSIC_TRACKS.frost : MAP_MUSIC_TRACKS[mapId];
+  private hydrateCachedConfig(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      const raw = localStorage.getItem(MUSIC_CONFIG_CACHE_KEY);
+      if (raw) {
+        this.applyRemoteConfig(JSON.parse(raw), false);
+      }
+    } catch {
+      // Ignore corrupted local cache
+    }
+  }
+
+  private startCurrentMapPlayback(isResume = false): void {
+    if (!this.activeMapId) return;
+    const track = this.getResolvedTrack(this.activeMapId);
+
+    // Optional external .mp3 / .ogg loop mode (automatically falls back to Web Audio synth if offline/error)
+    if (track.audioUrl && !this.failedAudioUrls.has(track.audioUrl) && typeof Audio !== 'undefined') {
+      this.clearLoop();
+      this.fadeMasterTo(0.0001, 0.03);
+      this.startAudioElement(track, isResume);
+      return;
+    }
+
+    this.stopAudioElement();
+    const ctx = this.ensureCtx();
+    if (!ctx || !this.master) return;
+
+    if (isResume) {
+      this.fadeMasterTo(this.getTargetGain(), 0.08);
+    } else {
+      const now = ctx.currentTime;
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setValueAtTime(0.0001, now);
+      this.master.gain.linearRampToValueAtTime(this.getTargetGain(), now + 0.25);
+      this.tick();
+    }
+    this.clearLoop();
+    this.startLoop();
+  }
+
+  private startAudioElement(track: MusicTrackSpec, isResume: boolean): void {
+    const url = track.audioUrl;
+    if (!url || typeof Audio === 'undefined') return;
+
+    try {
+      if (!this.audioEl || this.activeAudioUrl !== url) {
+        this.stopAudioElement();
+        const el = new Audio(url);
+        el.loop = true;
+        el.preload = 'auto';
+        el.crossOrigin = 'anonymous';
+        el.onerror = () => {
+          this.failedAudioUrls.add(url);
+          this.stopAudioElement();
+          if (this.activeMapId && !this.paused && this.canPlay()) {
+            this.startCurrentMapPlayback(false);
+          }
+        };
+        this.audioEl = el;
+        this.activeAudioUrl = url;
+      } else if (!isResume) {
+        this.audioEl.currentTime = 0;
+      }
+
+      this.syncAudioElementVolume();
+      this.audioEl.play().catch(() => {
+        this.attachUnlockListeners();
+      });
+    } catch {
+      this.failedAudioUrls.add(url);
+      this.stopAudioElement();
+      this.startCurrentMapPlayback(false);
+    }
+  }
+
+  private syncAudioElementVolume(): void {
+    if (!this.audioEl || !this.activeMapId) return;
+    const track = this.getResolvedTrack(this.activeMapId);
+    const mult = track.audioVolume ?? 1.0;
+    this.audioEl.volume = Math.max(0, Math.min(1, this.getTargetGain() * 2.2 * mult));
+  }
+
+  private pauseAudioElement(): void {
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+      } catch {}
+    }
+  }
+
+  private stopAudioElement(): void {
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+        this.audioEl.src = '';
+      } catch {}
+      this.audioEl = null;
+      this.activeAudioUrl = null;
+    }
   }
 
   private getTargetGain(): number {
-    return this.ducked ? BASE_MUSIC_GAIN * DUCK_MULTIPLIER : BASE_MUSIC_GAIN;
+    return this.ducked ? this.baseGain * DUCK_MULTIPLIER : this.baseGain;
   }
 
   private fadeMasterTo(target: number, timeConstant: number): void {
@@ -404,7 +772,7 @@ export class MusicService {
 
   private startLoop(): void {
     if (!this.activeMapId || this.timer) return;
-    const track = this.getTrack(this.activeMapId);
+    const track = this.getResolvedTrack(this.activeMapId);
     const stepMs = (60 / track.bpm / 2) * 1000;
     this.timer = setInterval(() => this.tick(), stepMs);
   }
@@ -420,7 +788,7 @@ export class MusicService {
     if (!this.activeMapId || this.paused || !this.ctx || !this.dryBus) return;
     if (this.ctx.state !== 'running') return;
 
-    const track = this.getTrack(this.activeMapId);
+    const track = this.getResolvedTrack(this.activeMapId);
     const stepDur = 60 / track.bpm / 2;
     const t = this.ctx.currentTime + 0.02;
     const s = this.step % 64;
@@ -429,7 +797,7 @@ export class MusicService {
     const chord = track.chords[bar];
 
     // 1. Lead voice
-    const leadGate = track.leadInst === 'marimba' ? 0.8 : track.leadInst === 'accordion' ? 0.82 : 0.94;
+    const leadGate = track.leadInst === 'marimba' ? 0.84 : track.leadInst === 'accordion' ? 0.85 : 0.94;
     for (const [noteStep, nMidi, lenSteps] of track.lead) {
       if (noteStep === s) {
         this.playVoice(track.leadInst, midi(nMidi), t, lenSteps * stepDur * leadGate);

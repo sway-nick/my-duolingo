@@ -27,7 +27,15 @@ async function loadGameEngineTestBundle() {
     export { SaveService, sanitizeSaveData } from './src/games/word-defense/services/SaveService';
     export { ProgressSystem } from './src/games/word-defense/systems/ProgressSystem';
     export { WORD_DEFENSE_I18N, ALL_36_GAME_LOCALES, getGameStrings } from './src/games/word-defense/i18n/wordDefenseI18n';
-    export { MAP_MUSIC_TRACKS } from './src/games/word-defense/services/MusicService';
+    export {
+      MAP_MUSIC_TRACKS,
+      WHEELS_TRACK,
+      BUILTIN_MUSIC_PRESETS,
+      MusicService,
+      parseRemoteMusicConfig,
+      resolveAudioAssetUrl,
+      MUSIC_CONFIG_CACHE_KEY,
+    } from './src/games/word-defense/services/MusicService';
   `;
   const result = await esbuild.build({
     stdin: {
@@ -732,10 +740,10 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
   assert.ok(fs.existsSync(entryPath), 'frontend/games/index.js must exist');
   assert.ok(fs.existsSync(bundlePath), 'frontend/games/dist/word-defense.bundle.js must exist');
 
-  // Verify 4 map card artworks exist across frontend/, docs/, and root games/assets/
+  // Verify 4 map card artworks and OTA music-config.json exist across frontend/, docs/, and root games/assets/
   const wdMenuSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/MenuScene.ts'), 'utf8');
   assert.ok(wdMenuSrc.includes('wd-map-art'), 'MenuScene must render full-bleed .wd-map-art artwork');
-  for (const mapImg of ['map-meadow.jpg', 'map-river.jpg', 'map-canyon.jpg', 'map-frost.jpg']) {
+  for (const mapImg of ['map-meadow.jpg', 'map-river.jpg', 'map-canyon.jpg', 'map-frost.jpg', 'music-config.json']) {
     for (const baseDir of ['frontend/games/assets', 'docs/games/assets', 'games/assets']) {
       assert.ok(fs.existsSync(path.join(ROOT_DIR, baseDir, mapImg)), `Missing ${baseDir}/${mapImg}`);
     }
@@ -858,4 +866,61 @@ test('Word Defense: organic rounded lake shorelines with Chaikin smoothing', asy
       assert.ok(Array.isArray(poly) && poly.length >= 6, `${mapId} lake polygon must have >= 6 vertices for organic shores (got ${poly?.length})`);
     }
   }
+});
+
+test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-config.json hot-swaps map tracks without AAB rebuild', async () => {
+  const wd = await loadGameEngineTestBundle();
+  globalThis.localStorage = createMemoryStorage();
+
+  // 1. Default Meadow track is Wheels (124 BPM, marimba + banjo_chop + western)
+  assert.equal(wd.MAP_MUSIC_TRACKS.meadow.bpm, 124);
+  assert.equal(wd.MAP_MUSIC_TRACKS.meadow.leadInst, 'marimba');
+  assert.equal(wd.MAP_MUSIC_TRACKS.meadow.arpInst, 'banjo_chop');
+  assert.equal(wd.MAP_MUSIC_TRACKS.meadow.drumType, 'western');
+  assert.deepEqual(wd.MAP_MUSIC_TRACKS.meadow.lead, wd.WHEELS_TRACK.lead);
+
+  // 2. Validate shipped frontend/games/assets/music-config.json
+  const rawCfgJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'frontend/games/assets/music-config.json'), 'utf8')
+  );
+  const parsedShipped = wd.parseRemoteMusicConfig(rawCfgJson);
+  assert.ok(parsedShipped, 'Shipped music-config.json must parse cleanly');
+  assert.equal(parsedShipped.tracks.meadow.bpm, 124);
+  assert.equal(parsedShipped.tracks.meadow.leadInst, 'marimba');
+
+  // 3. Verify OTA hot-swap of map presets, custom synth notes, and optional external .mp3/.ogg loop URLs
+  const host = makeMockHost();
+  const music = new wd.MusicService(host, true, { autoSyncRemote: false });
+  assert.equal(music.getResolvedTrack('meadow').bpm, 124);
+
+  const mockRemotePayload = {
+    version: 2,
+    baseGain: 0.18,
+    maps: {
+      meadow: { preset: 'meadow_folk', bpm: 118 },
+      river: { preset: 'wheels', leadInst: 'accordion', arpInst: 'oompah', drumType: 'polka' },
+      canyon: { preset: 'canyon_western', audioUrl: 'custom_loop.mp3', audioVolume: 0.9 },
+    },
+  };
+  const synced = await music.syncRemoteConfig(async () => ({
+    ok: true,
+    json: async () => mockRemotePayload,
+  }));
+  assert.equal(synced, true);
+  assert.equal(music.getResolvedTrack('meadow').leadInst, 'flute');
+  assert.equal(music.getResolvedTrack('meadow').bpm, 118);
+  assert.equal(music.getResolvedTrack('river').leadInst, 'accordion');
+  assert.equal(music.getResolvedTrack('river').bpm, 124);
+  assert.ok(
+    music.getResolvedTrack('canyon').audioUrl.endsWith('/frontend/games/assets/custom_loop.mp3'),
+    'Relative audioUrl filename must resolve to GitHub raw assets CDN'
+  );
+  assert.ok(globalThis.localStorage.getItem(wd.MUSIC_CONFIG_CACHE_KEY), 'Synced OTA music config must cache in localStorage');
+  music.dispose();
+
+  // 4. New instance hydrates immediately from localStorage cache even when offline
+  const offlineMusic = new wd.MusicService(host, true, { autoSyncRemote: false });
+  assert.equal(offlineMusic.getResolvedTrack('meadow').bpm, 118);
+  assert.equal(offlineMusic.getResolvedTrack('river').leadInst, 'accordion');
+  offlineMusic.dispose();
 });
