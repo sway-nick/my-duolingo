@@ -613,6 +613,9 @@ export function buildCourseBookHtml({
   const baseLang = effectiveLang.split(/[-_]/)[0];
   const isRtl = RTL_LOCALES.has(baseLang);
   const s = getCourseBookStrings(effectiveLang);
+  const normalizedWords = Array.isArray(allWords)
+    ? allWords
+    : (Array.isArray(allWords?.data) ? allWords.data : []);
 
   const selected = {
     tenses: sections.tenses !== false,
@@ -626,7 +629,7 @@ export function buildCourseBookHtml({
 
   let bodyHtml = '';
   if (isPreviewOnly) {
-    bodyHtml = renderPreviewBook(s, effectiveLang, allWords, userName);
+    bodyHtml = renderPreviewBook(s, effectiveLang, normalizedWords, userName);
   } else {
     const chapters = [];
     let num = 1;
@@ -640,9 +643,9 @@ export function buildCourseBookHtml({
     if (selected.tenses) pushChapter(s.book_sec_tenses, (n) => renderTensesChapter(s, effectiveLang, n));
     if (selected.microrules) pushChapter(s.book_sec_microrules, (n) => renderMicroRulesChapter(s, effectiveLang, n));
     if (selected.reference) pushChapter(s.book_sec_reference, (n) => renderReferenceChapter(s, effectiveLang, n));
-    if (selected.irregular) pushChapter(s.book_sec_irregular, (n) => renderIrregularChapter(s, effectiveLang, allWords, n));
+    if (selected.irregular) pushChapter(s.book_sec_irregular, (n) => renderIrregularChapter(s, effectiveLang, normalizedWords, n));
     if (selected.spoken) pushChapter(s.book_sec_spoken, (n) => renderSpokenChapter(s, effectiveLang, n));
-    if (selected.pairs) pushChapter(s.book_sec_pairs, (n) => renderPairsChapter(s, effectiveLang, allWords, n));
+    if (selected.pairs) pushChapter(s.book_sec_pairs, (n) => renderPairsChapter(s, effectiveLang, normalizedWords, n));
     if (selected.favorites) pushChapter(`${s.book_sec_favorites} (${favoriteWords.length})`, (n) => renderFavoritesChapter(s, effectiveLang, favoriteWords, n));
 
     const dateStr = new Date().toISOString().slice(0, 10);

@@ -26,10 +26,13 @@ export async function openCourseBookModal(options = {}) {
   const s = getCourseBookStrings(lang);
   const isPro = isProActive();
 
-  let allWords = Array.isArray(options.allWords) ? options.allWords : [];
+  let allWords = Array.isArray(options.allWords)
+    ? options.allWords
+    : (Array.isArray(options.allWords?.data) ? options.allWords.data : []);
   if (allWords.length === 0) {
     try {
-      allWords = await getWords();
+      const res = await getWords();
+      allWords = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
     } catch (_) {
       allWords = [];
     }

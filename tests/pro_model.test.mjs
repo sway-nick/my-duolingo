@@ -792,10 +792,31 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
 
   const appLayoutSrc = fs.readFileSync(path.resolve('frontend/components/layout/AppLayout.js'), 'utf8');
   const indexHtmlSrc = fs.readFileSync(path.resolve('frontend/index.html'), 'utf8');
+  const modalSrc = fs.readFileSync(path.resolve('frontend/components/pro/CourseBookModal.js'), 'utf8');
   assert.ok(appLayoutSrc.includes('id="drawer-course-pdf-btn"'), 'AppLayout burger drawer must include #drawer-course-pdf-btn');
   assert.ok(appLayoutSrc.includes('CourseBookModal.js'), 'AppLayout must lazily open CourseBookModal');
   assert.ok(appLayoutSrc.includes('drawer_course_pdf_click'), 'AppLayout must track drawer_course_pdf_click');
   const updateTrIdx = appLayoutSrc.indexOf('export function updateDrawerTranslations()');
   assert.ok(updateTrIdx >= 0 && appLayoutSrc.slice(updateTrIdx, updateTrIdx + 2600).includes('#drawer-course-pdf-btn'), 'updateDrawerTranslations must refresh #drawer-course-pdf-btn');
   assert.ok(indexHtmlSrc.includes('#drawer-course-pdf-btn'), 'index.html myduo:lang_changed must refresh #drawer-course-pdf-btn');
+  assert.ok(modalSrc.includes('res?.data'), 'CourseBookModal must unwrap { success, data } payload returned by getWords()');
+
+  // 6. Regression: buildCourseBookHtml unwraps { success: true, data: [...] } allWords payload
+  const wrappedWordsPayload = {
+    success: true,
+    data: [
+      ...sampleWords,
+      { id: 4, word: 'buy bought bought', translation: 'покупать', category: 'Irregular verbs' },
+      { id: 5, word: 'big', translation: 'большой' },
+      { id: 6, word: 'small', translation: 'маленький' },
+    ],
+  };
+  const wrappedPreview = buildCourseBookHtml({
+    lang: 'ru',
+    allWords: wrappedWordsPayload,
+    isPreviewOnly: true,
+  });
+  assert.ok(wrappedPreview.includes('buy bought bought'), 'Wrapped payload must render full 3 irregular verb forms');
+  assert.ok(wrappedPreview.includes('покупать'), 'Wrapped payload must render irregular verb locale translation');
+  assert.ok(wrappedPreview.includes('большой ↔ маленький'), 'Wrapped payload must render antonym locale translations');
 });
