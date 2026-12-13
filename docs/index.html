@@ -9,35 +9,18 @@
     <meta http-equiv="Expires" content="0" />
     <script>
       (function() {
-        function sanitize(str) {
-          return String(str || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40);
-        }
+        var q = (window.__ebAnalyticsQueue = window.__ebAnalyticsQueue || []);
         window.trackScreen = function(screenName, screenClass, params) {
-          try {
-            var sName = sanitize(screenName);
-            var sClass = screenClass || 'Screen';
-            if (window.AndroidAnalyticsBridge && typeof window.AndroidAnalyticsBridge.trackScreen === 'function') {
-              window.AndroidAnalyticsBridge.trackScreen(sName, sClass);
-              if (params && Object.keys(params).length > 0) {
-                window.AndroidAnalyticsBridge.logEvent('screen_' + sName, JSON.stringify(params));
-              }
-            }
-          } catch (e) {}
+          q.push({ type: 'screen', args: [screenName, screenClass, params] });
         };
         window.trackEvent = function(eventName, params) {
-          try {
-            var eName = sanitize(eventName);
-            if (window.AndroidAnalyticsBridge && typeof window.AndroidAnalyticsBridge.logEvent === 'function') {
-              window.AndroidAnalyticsBridge.logEvent(eName, JSON.stringify(params || {}));
-            }
-          } catch (e) {}
+          q.push({ type: 'event', args: [eventName, params] });
+        };
+        window.setAnalyticsUserId = function(userId) {
+          q.push({ type: 'userId', args: [userId] });
         };
         window.setAnalyticsUserProperty = function(name, value) {
-          try {
-            if (window.AndroidAnalyticsBridge && typeof window.AndroidAnalyticsBridge.setUserProperty === 'function') {
-              window.AndroidAnalyticsBridge.setUserProperty(String(name), value != null ? String(value) : null);
-            }
-          } catch (e) {}
+          q.push({ type: 'userProp', args: [name, value] });
         };
       })();
     </script>
@@ -232,6 +215,7 @@
     </style>
 
     <script type="module">
+      import './services/analyticsService.js?v=430.0';
       import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isIrregularVerbWord, isPatternWord, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=430.0';
       import { getRecentWeekKeys } from './services/weekKey.js?v=430.0';
       import { speakWord, preloadWordAudio, playFanfareSound, requestScreenWakeLock, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=430.0';
@@ -2645,6 +2629,11 @@
           };
         }
 
+        if (window.trackScreen) {
+          const activeModeKey = isBlocksStage ? 'training_blocks' : ('training_' + (currentMethod || 'cards'));
+          window.trackScreen(isFavPracticeActive ? ('fav_' + activeModeKey) : activeModeKey, 'TrainingMode');
+        }
+
         renderTrainingCard(currentWord, allWords, {
           currentMethod,
           selectedCategory,
@@ -3571,7 +3560,7 @@
 
         activeTab = tabName;
         window._activeTab = tabName;
-        if (window.trackScreen) {
+        if (window.trackScreen && tabName !== 'training' && tabName !== 'favorites' && tabName !== 'games') {
           window.trackScreen(tabName, 'MainTab');
         }
         const navTabs = document.querySelectorAll('.nav-tab');
@@ -3810,6 +3799,10 @@
             window.setAnalyticsUserProperty('interface_lang', getInterfaceLanguage() || 'ru');
             window.setAnalyticsUserProperty('is_pro', ProService.isPro() ? 'true' : 'false');
           }
+          const initialUser = getCurrentUser();
+          if (initialUser && initialUser.id && typeof window.setAnalyticsUserId === 'function') {
+            window.setAnalyticsUserId(String(initialUser.id));
+          }
           window.addEventListener('myduo:lang_changed', () => {
             try {
               if (typeof window.setAnalyticsUserProperty === 'function') {
@@ -3825,8 +3818,8 @@
           updateHeaderUser();
           if (user && user.id) {
             try {
-              if (window.AndroidAnalyticsBridge && typeof window.AndroidAnalyticsBridge.setUserId === 'function') {
-                window.AndroidAnalyticsBridge.setUserId(String(user.id));
+              if (typeof window.setAnalyticsUserId === 'function') {
+                window.setAnalyticsUserId(String(user.id));
               }
             } catch (e) {}
             try {

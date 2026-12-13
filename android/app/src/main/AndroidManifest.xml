@@ -86,6 +86,11 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-9917058160362744~9932614693"/>
+
+        <!-- Disable automatic Activity screen_view spam ((not set) / MainActivity / AdActivity) so only clean Russian screen names are tracked -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false"/>
     </application>
 
     <!-- Query Android TTS engines and external share apps on Android 11+ (API 30+) -->

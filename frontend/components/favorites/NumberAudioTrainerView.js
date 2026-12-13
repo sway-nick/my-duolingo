@@ -473,6 +473,9 @@ export function renderNumberAudioTrainerView(containerSelector = '#app-content',
 
   const rawLang = (getInterfaceLanguage() || 'ru').toLowerCase();
   const baseLang = rawLang.split('-')[0];
+  if (typeof window !== 'undefined' && window.trackScreen) {
+    window.trackScreen(`number_audio_${mode || 'cardinals'}`, 'NumberAudioTrainerView');
+  }
   const isRtl = RTL_LOCALES.has(baseLang);
   const s = getNumberAudioTrainerStrings(rawLang);
   const titleText = mode === 'ordinals'

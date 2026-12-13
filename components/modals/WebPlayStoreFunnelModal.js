@@ -466,7 +466,10 @@ export function showWebPlayStoreFunnelModal() {
     }
   });
 
-  // Track event in Google Analytics
+  // Track screen & event in Google Analytics
+  if (typeof window !== 'undefined' && window.trackScreen) {
+    window.trackScreen('modal_web_play_store', 'WebPlayStoreFunnelModal');
+  }
   if (typeof window !== 'undefined' && window.trackEvent) {
     window.trackEvent('web_100_words_gate_shown', { lang });
   }

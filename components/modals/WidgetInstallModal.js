@@ -4,6 +4,10 @@ export function openWidgetInstallModal() {
   const existing = document.querySelector('#widget-install-modal');
   if (existing) existing.remove();
 
+  if (typeof window !== 'undefined' && window.trackScreen) {
+    window.trackScreen('modal_widget_install', 'WidgetInstallModal');
+  }
+
   const modalOverlay = document.createElement('div');
   modalOverlay.id = 'widget-install-modal';
   modalOverlay.className = 'modal-backdrop';

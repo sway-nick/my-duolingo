@@ -641,6 +641,9 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     `;
 
     document.body.appendChild(modal);
+    if (typeof window !== 'undefined' && window.trackScreen) {
+      window.trackScreen('modal_account_manage', 'AccountManageModal');
+    }
 
     const closeModal = () => modal.remove();
     modal.addEventListener('click', (e) => {
@@ -767,6 +770,9 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
       </div>
     `;
     document.body.appendChild(modal);
+    if (typeof window !== 'undefined' && window.trackScreen) {
+      window.trackScreen('modal_site_stats', 'SiteStatsModal');
+    }
 
     const STORAGE_KEY_ADMIN_GH_PAT = 'myduo_admin_gh_pat';
     const GA4_STALE_MS = 10 * 60 * 1000;

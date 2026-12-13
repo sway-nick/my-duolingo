@@ -44,6 +44,9 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
   const isRtl = RTL_LOCALES.has(baseLang);
   const reasonText = getReasonBannerText(s, reason, wordsNeeded);
 
+  if (typeof window !== 'undefined' && window.trackScreen) {
+    window.trackScreen('pro_paywall', 'ProPaywallModal', { reason });
+  }
   if (typeof window !== 'undefined' && window.trackEvent) {
     window.trackEvent('pro_paywall_shown', { reason });
   }

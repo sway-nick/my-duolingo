@@ -477,6 +477,9 @@ export function showLevelMatrixNudgeModal(candidate, allWords = [], callbacks = 
   `;
 
   document.body.appendChild(overlay);
+  if (typeof window !== 'undefined' && window.trackScreen) {
+    window.trackScreen('modal_level_matrix_nudge', 'LevelMatrixNudgeModal', { level: levelId });
+  }
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {

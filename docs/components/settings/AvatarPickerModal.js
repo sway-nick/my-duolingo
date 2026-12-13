@@ -6,6 +6,10 @@ function renderAvatarPickerModal(onAvatarSelected = () => {}) {
   const existing = document.querySelector('#avatar-picker-modal');
   if (existing) existing.remove();
 
+  if (typeof window !== 'undefined' && window.trackScreen) {
+    window.trackScreen('modal_avatar_picker', 'AvatarPickerModal');
+  }
+
   const currentAvatar = getUserAvatar();
 
   const modalOverlay = document.createElement('div');

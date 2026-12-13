@@ -1071,9 +1071,6 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
     initialLevel = null,
     onNavigateLink = null,
   } = options;
-  if (typeof window !== 'undefined' && window.trackScreen) {
-    window.trackScreen('micro_rules', 'MicroRulesView');
-  }
   const rawLang = (getInterfaceLanguage() || 'ru').toLowerCase();
   const baseLang = rawLang.split('-')[0];
   const isRtl = RTL_LOCALES.has(baseLang);

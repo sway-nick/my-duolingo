@@ -446,7 +446,7 @@ test('Gate 5: Swipe Gestures and Dual Drawer Architecture (Burger Right & Leader
   assert.strictEqual(lbCount, 36, `leaderboard translation key must be present for all 36 locales (found ${lbCount})`);
 });
 
-test('Gate 6: Google Analytics & Firebase Production Configuration Integrity', () => {
+test('Gate 6: Google Analytics & Firebase Production Configuration Integrity', async () => {
   // 1. Verify production google-services.json has genuine App ID (not dummy placeholder)
   const gsPath = path.join(ROOT_DIR, 'android/app/google-services.json');
   assert.ok(fs.existsSync(gsPath), 'android/app/google-services.json must exist');
@@ -459,6 +459,15 @@ test('Gate 6: Google Analytics & Firebase Production Configuration Integrity', (
     'google-services.json must contain official production mobilesdk_app_id'
   );
 
+  // 1b. Verify AndroidManifest disables automatic Activity screen_view spam ((not set) / MainActivity)
+  const manifestPath = path.join(ROOT_DIR, 'android/app/src/main/AndroidManifest.xml');
+  const manifestXml = fs.readFileSync(manifestPath, 'utf-8');
+  assert.ok(
+    manifestXml.includes('google_analytics_automatic_screen_reporting_enabled') &&
+      manifestXml.includes('android:value="false"'),
+    'AndroidManifest.xml must disable google_analytics_automatic_screen_reporting_enabled to prevent (not set) / MainActivity spam'
+  );
+
   // 2. Verify Android native bridge in MainActivity
   const mainActivityPath = path.join(ROOT_DIR, 'android/app/src/main/java/com/englishbreakfast/app/MainActivity.java');
   assert.ok(fs.existsSync(mainActivityPath), 'MainActivity.java must exist');
@@ -468,7 +477,7 @@ test('Gate 6: Google Analytics & Firebase Production Configuration Integrity', (
     'MainActivity must expose AndroidAnalyticsBridge with FirebaseAnalytics'
   );
 
-  // 3. Verify frontend analyticsService dispatches to AndroidAnalyticsBridge
+  // 3. Verify frontend analyticsService dispatches Russian grouped screen names & Web gtag fallback
   const analyticsServicePath = path.join(ROOT_DIR, 'frontend/services/analyticsService.js');
   assert.ok(fs.existsSync(analyticsServicePath), 'analyticsService.js must exist');
   const analyticsServiceCode = fs.readFileSync(analyticsServicePath, 'utf-8');
@@ -478,6 +487,19 @@ test('Gate 6: Google Analytics & Firebase Production Configuration Integrity', (
       analyticsServiceCode.includes('AndroidAnalyticsBridge.trackScreen'),
     'analyticsService.js must bridge events to native AndroidAnalyticsBridge'
   );
+
+  const { resolveScreenMeta, sanitizeEventName } = await import('../frontend/services/analyticsService.js');
+  assert.deepEqual(
+    { title: resolveScreenMeta('training_hub').title, group: resolveScreenMeta('training_hub').group },
+    { title: 'Тренировка: Главная', group: 'Тренировка' }
+  );
+  assert.equal(resolveScreenMeta('training_quiz').title, 'Тренировка: Квиз');
+  assert.equal(resolveScreenMeta('collections_hub').title, 'Подборки: Список коллекций');
+  assert.equal(resolveScreenMeta('grammar_microrules').title, 'Грамматика: Микроправила');
+  assert.equal(resolveScreenMeta('word_defense_battle').title, 'Игра: Word Defense (Бой)');
+  assert.equal(resolveScreenMeta('pro_paywall').title, 'Магазин: Окно покупки PRO');
+  assert.equal(resolveScreenMeta('story_reader_milestone_200').title, 'Чтение и речь: Рассказ (200 слов)');
+  assert.equal(sanitizeEventName('pro_paywall_shown'), 'pro_paywall_shown');
 });
 
 test('Gate 7: Arabic & RTL Layout, SVG Logo Direction, and Dynamic Drawer Localization Integrity', async () => {
