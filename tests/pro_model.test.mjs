@@ -703,6 +703,7 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   assert.ok(fullHtml.includes(COURSE_BOOK_I18N.ru.book_open_app_cta), 'PRO cover CTA must show open-app heading');
   assert.ok(fullHtml.includes('https://play.google.com/store/apps/details?id=com.englishbreakfast.app'), 'PRO cover must include Play Store URL');
   assert.equal(/<img\b[^>]*src="https?:/i.test(fullHtml), false, 'Book HTML must not depend on external HTTP images');
+  assert.equal(/<li>\s*\d+\.\s/.test(fullHtml), false, 'PRO book TOC must not duplicate <ol> numbering');
   assert.equal(fullHtml.includes(COURSE_BOOK_I18N.ru.book_preview_badge), false, 'Full PRO book must NOT show Free Preview badge');
   assert.equal(/\bundefined\b/.test(fullHtml), false, 'Full book HTML must not contain literal undefined');
   assert.equal(/\bNaN\b/.test(fullHtml), false, 'Full book HTML must not contain literal NaN');
@@ -739,6 +740,7 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   assert.equal(previewHtml.includes(COURSE_BOOK_I18N.ru.book_btn_unlock_pro), false, 'Free preview PDF must NOT say Открыть всю книгу в PRO');
   assert.equal(previewHtml.includes('(+151)'), false, 'Free preview Page 3 must NOT render QR-less (+151) box');
   assert.equal(/<img\b[^>]*src="https?:/i.test(previewHtml), false, 'Free preview HTML must not depend on external HTTP images');
+  assert.equal(/<li>\s*\d+\.\s/.test(previewHtml), false, 'Free preview TOC must not duplicate <ol> numbering');
   assert.equal(previewHtml.includes('#157'), false, 'Free preview must NOT include all 157 micro-rules');
   assert.equal(/\bundefined\b/.test(previewHtml), false, 'Free preview HTML must not contain literal undefined');
   assert.equal(/\bNaN\b/.test(previewHtml), false, 'Free preview HTML must not contain literal NaN');

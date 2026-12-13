@@ -313,13 +313,13 @@ function renderPreviewBook(s, lang, allWords = [], userName = '') {
   const passiveStrings = getPassiveMatrixStrings(lang);
   const dateStr = new Date().toISOString().slice(0, 10);
   const tocLabels = [
-    { label: `1. ${s.book_sec_tenses}`, pro: false },
-    { label: `2. ${s.book_sec_microrules}`, pro: true },
-    { label: `3. ${s.book_sec_reference}`, pro: true },
-    { label: `4. ${s.book_sec_irregular}`, pro: true },
-    { label: `5. ${s.book_sec_spoken}`, pro: true },
-    { label: `6. ${s.book_sec_pairs}`, pro: true },
-    { label: `7. ${s.book_sec_favorites}`, pro: true },
+    { label: s.book_sec_tenses, pro: false },
+    { label: s.book_sec_microrules, pro: true },
+    { label: s.book_sec_reference, pro: true },
+    { label: s.book_sec_irregular, pro: true },
+    { label: s.book_sec_spoken, pro: true },
+    { label: s.book_sec_pairs, pro: true },
+    { label: s.book_sec_favorites, pro: true },
   ];
 
   // Page 1: Cover + Full Table of Contents
@@ -635,7 +635,7 @@ export function buildCourseBookHtml({
     let num = 1;
     const tocItems = [];
     const pushChapter = (label, renderFn) => {
-      tocItems.push(`${num}. ${label}`);
+      tocItems.push(label);
       chapters.push(renderFn(num));
       num++;
     };
