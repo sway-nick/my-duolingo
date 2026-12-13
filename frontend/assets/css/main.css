@@ -4608,6 +4608,28 @@ body:not(.dark-theme) .autoplay-favs-btn-bottom.is-playing:active {
   color: #7dd3fc !important;
 }
 
+.antonym-partner-pill {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(14, 165, 233, 0.34);
+  font-size: 14px;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+body.dark-theme .antonym-partner-pill,
+.dark-theme .antonym-partner-pill,
+[data-theme="dark"] .antonym-partner-pill {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+}
+
 .sound-button-sm {
   background: #f1f5f9;
   border: 1px solid var(--border-color);

@@ -7,6 +7,7 @@
 
 export const TRICKY_SOUNDS_ID = 'tricky_sounds';
 export const CONFUSING_WORDS_ID = 'confusing_words';
+export const ANTONYMS_ID = 'antonyms';
 
 export const TRICKY_SOUNDS_PAIRS = [
   // Page 1 — Top everyday A1 traps
@@ -134,10 +135,275 @@ export const CONFUSING_WORDS_PAIRS = [
   ['elicit', 'illicit'],
 ];
 
+export const ANTONYMS_PAIRS = [
+  // Batch 1 (A1)
+  ['big', 'small'],
+  ['hot', 'cold'],
+  ['happy', 'sad'],
+  ['fast', 'slow'],
+  ['open', 'close'],
+  // Batch 2 (A1)
+  ['good', 'bad'],
+  ['high', 'low'],
+  ['strong', 'weak'],
+  ['day', 'night'],
+  ['buy', 'sell'],
+  // Batch 3 (A1)
+  ['old', 'young'],
+  ['long', 'short'],
+  ['clean', 'dirty'],
+  ['rich', 'poor'],
+  ['give', 'take'],
+  // Batch 4 (A1)
+  ['easy', 'difficult'],
+  ['full', 'empty'],
+  ['black', 'white'],
+  ['start', 'finish'],
+  ['love', 'hate'],
+  // Batch 5 (A1)
+  ['first', 'last'],
+  ['best', 'worst'],
+  ['more', 'less'],
+  ['sit', 'stand'],
+  ['in', 'out'],
+  // Batch 6 (A1)
+  ['many', 'few'],
+  ['here', 'there'],
+  ['before', 'after'],
+  ['come', 'go'],
+  ['yes', 'no'],
+  // Batch 7 (A1)
+  ['early', 'late'],
+  ['near', 'far'],
+  ['left', 'right'],
+  ['up', 'down'],
+  ['teach', 'learn'],
+  // Batch 8 (A1–A2)
+  ['dark', 'bright'],
+  ['hard', 'soft'],
+  ['true', 'false'],
+  ['ask', 'reply'],
+  ['above', 'below'],
+  // Batch 9 (A1–A2)
+  ['loud', 'quiet'],
+  ['heavy', 'light'],
+  ['front', 'back'],
+  ['speak', 'listen'],
+  ['north', 'south'],
+  // Batch 10 (A1–A2)
+  ['top', 'bottom'],
+  ['summer', 'winter'],
+  ['east', 'west'],
+  ['sleep', 'wake'],
+  ['work', 'rest'],
+  // Batch 11 (A2)
+  ['thick', 'thin'],
+  ['wet', 'dry'],
+  ['warm', 'cool'],
+  ['push', 'pull'],
+  ['win', 'lose'],
+  // Batch 12 (A2)
+  ['deep', 'shallow'],
+  ['sweet', 'bitter'],
+  ['safe', 'dangerous'],
+  ['cheap', 'expensive'],
+  ['laugh', 'cry'],
+  // Batch 13 (A2)
+  ['beautiful', 'ugly'],
+  ['smart', 'stupid'],
+  ['kind', 'cruel'],
+  ['polite', 'rude'],
+  ['wide', 'narrow'],
+  // Batch 14 (A2)
+  ['interesting', 'boring'],
+  ['funny', 'serious'],
+  ['noisy', 'silent'],
+  ['huge', 'tiny'],
+  ['live', 'die'],
+  // Batch 15 (A2)
+  ['calm', 'nervous'],
+  ['alive', 'dead'],
+  ['awake', 'asleep'],
+  ['enter', 'exit'],
+  ['save', 'spend'],
+  // Batch 16 (A2)
+  ['fresh', 'stale'],
+  ['smooth', 'rough'],
+  ['loose', 'tight'],
+  ['straight', 'curved'],
+  ['healthy', 'sick'],
+  // Batch 17 (A2)
+  ['busy', 'free'],
+  ['real', 'fake'],
+  ['same', 'different'],
+  ['always', 'never'],
+  ['stop', 'continue'],
+  // Batch 18 (A2)
+  ['together', 'apart'],
+  ['join', 'leave'],
+  ['lead', 'follow'],
+  ['wait', 'hurry'],
+  ['like', 'dislike'],
+  // Batch 19 (A2–B1)
+  ['public', 'private'],
+  ['simple', 'complex'],
+  ['common', 'rare'],
+  ['modern', 'ancient'],
+  ['arrive', 'depart'],
+  // Batch 20 (A2–B1)
+  ['build', 'destroy'],
+  ['lock', 'unlock'],
+  ['adult', 'child'],
+  ['beginning', 'end'],
+  ['usual', 'unusual'],
+  // Batch 21 (B1)
+  ['agree', 'disagree'],
+  ['accept', 'refuse'],
+  ['appear', 'disappear'],
+  ['succeed', 'fail'],
+  ['borrow', 'lend'],
+  // Batch 22 (B1)
+  ['positive', 'negative'],
+  ['useful', 'useless'],
+  ['careful', 'careless'],
+  ['proud', 'ashamed'],
+  ['trust', 'doubt'],
+  // Batch 23 (B1)
+  ['comfortable', 'uncomfortable'],
+  ['fair', 'unfair'],
+  ['necessary', 'unnecessary'],
+  ['confident', 'shy'],
+  ['protect', 'harm'],
+  // Batch 24 (B1)
+  ['increase', 'decrease'],
+  ['freeze', 'melt'],
+  ['notice', 'ignore'],
+  ['friend', 'enemy'],
+  ['winner', 'loser'],
+  // Batch 25 (B1)
+  ['hire', 'fire'],
+  ['attack', 'defend'],
+  ['include', 'exclude'],
+  ['peace', 'war'],
+  ['guest', 'host'],
+  // Batch 26 (B1)
+  ['rise', 'fall'],
+  ['enjoy', 'suffer'],
+  ['victory', 'defeat'],
+  ['truth', 'lie'],
+  ['visible', 'invisible'],
+  // Batch 27 (B1)
+  ['birth', 'death'],
+  ['pleasure', 'pain'],
+  ['question', 'answer'],
+  ['strength', 'weakness'],
+  ['possible', 'impossible'],
+  // Batch 28 (B1)
+  ['formal', 'informal'],
+  ['guilty', 'innocent'],
+  ['patient', 'impatient'],
+  ['heal', 'hurt'],
+  ['problem', 'solution'],
+  // Batch 29 (B1–B2)
+  ['success', 'failure'],
+  ['reward', 'punishment'],
+  ['advantage', 'disadvantage'],
+  ['cause', 'effect'],
+  ['local', 'global'],
+  // Batch 30 (B1–B2)
+  ['legal', 'illegal'],
+  ['honest', 'dishonest'],
+  ['active', 'passive'],
+  ['physical', 'mental'],
+  ['fact', 'fiction'],
+];
+
 export const PAIR_COLLECTIONS = {
   [TRICKY_SOUNDS_ID]: TRICKY_SOUNDS_PAIRS,
   [CONFUSING_WORDS_ID]: CONFUSING_WORDS_PAIRS,
+  [ANTONYMS_ID]: ANTONYMS_PAIRS,
 };
+
+export function isAntonymsCollection(collectionId) {
+  return collectionId === ANTONYMS_ID;
+}
+
+export const ANTONYMS_DONE_PAIRS_KEY = 'myduo_antonyms_done_pairs_v1';
+
+export function getCompletedAntonymPairs() {
+  try {
+    if (typeof localStorage === 'undefined') return new Set();
+    const raw = localStorage.getItem(ANTONYMS_DONE_PAIRS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+export function markAntonymPairsCompleted(pairKeys = []) {
+  const doneSet = getCompletedAntonymPairs();
+  for (const key of pairKeys) {
+    if (key) doneSet.add(String(key));
+  }
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ANTONYMS_DONE_PAIRS_KEY, JSON.stringify([...doneSet]));
+    }
+  } catch (_) {}
+  return doneSet;
+}
+
+export function isAntonymsCollectionCompleted() {
+  const doneSet = getCompletedAntonymPairs();
+  return ANTONYMS_PAIRS.length > 0 && ANTONYMS_PAIRS.every(([a, b]) => doneSet.has(`${a}::${b}`));
+}
+
+export const ANTONYMS_PAIRS_TITLE_I18N = {
+  ru: 'Найдите антонимы',
+  uk: 'Знайдіть антоніми',
+  en: 'Match antonyms',
+  de: 'Finde die Antonyme',
+  es: 'Encuentra los antónimos',
+  'es-mx': 'Encuentra los antónimos',
+  fr: 'Trouvez les antonymes',
+  pl: 'Znajdź antonimy',
+  tr: 'Zıt anlamlıları eşleştir',
+  it: 'Trova i contrari',
+  ro: 'Găsește antonimele',
+  bg: 'Намерете антонимите',
+  hu: 'Keresd meg az ellentéteket',
+  el: 'Βρείτε τα αντώνυμα',
+  da: 'Find antonymerne',
+  lv: 'Atrodi antonīmus',
+  lt: 'Raskite antonimus',
+  pt: 'Encontre os antônimos',
+  'pt-br': 'Encontre os antônimos',
+  sk: 'Nájdite antonymá',
+  sl: 'Poišči protipomenke',
+  fi: 'Etsi vastakohdat',
+  hr: 'Pronađi antonime',
+  cs: 'Najděte antonyma',
+  sv: 'Hitta antonymerna',
+  et: 'Leia antonüümid',
+  hi: 'विलोम शब्द मिलाएँ',
+  bn: 'বিপরীত শব্দ মেলাও',
+  ar: 'طابق المتضادات',
+  fa: 'متضادها را پیدا کنید',
+  ur: 'متضاد الفاظ ملائیں',
+  id: 'Cocokkan antonim',
+  vi: 'Tìm từ trái nghĩa',
+  th: 'จับคู่คำตรงข้าม',
+  ko: '반의어 짝짓기',
+  ja: '対義語をマッチ',
+  zh: '匹配反义词',
+  kk: 'Антонимдерді табыңыз',
+};
+
+export function getAntonymsFindPairsTitle(lang = 'en') {
+  const raw = String(lang || 'en').toLowerCase().trim();
+  return ANTONYMS_PAIRS_TITLE_I18N[raw] || ANTONYMS_PAIRS_TITLE_I18N[raw.split(/[-_]/)[0]] || ANTONYMS_PAIRS_TITLE_I18N.en;
+}
 
 export function isPairCollection(collectionId) {
   return Object.prototype.hasOwnProperty.call(PAIR_COLLECTIONS, collectionId);

@@ -109,7 +109,7 @@
         }, 4000);
         if ('serviceWorker' in navigator && !document.documentElement.classList.contains('is-android-app')) {
           window.addEventListener('load', function() {
-            navigator.serviceWorker.register('./sw.js?v=431.0').catch(function() {});
+            navigator.serviceWorker.register('./sw.js?v=432.0').catch(function() {});
           });
         }
       })();
@@ -130,7 +130,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" /></noscript>
-    <link rel="stylesheet" href="./assets/css/main.css?v=431.0" />
+    <link rel="stylesheet" href="./assets/css/main.css?v=432.0" />
     <script>
       if (!document.documentElement.classList.contains('is-android-app')) {
         var gsi = document.createElement('script');
@@ -215,22 +215,23 @@
     </style>
 
     <script type="module">
-      import './services/analyticsService.js?v=431.0';
-      import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isIrregularVerbWord, isPatternWord, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=431.0';
-      import { getRecentWeekKeys } from './services/weekKey.js?v=431.0';
-      import { speakWord, preloadWordAudio, playFanfareSound, requestScreenWakeLock, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=431.0';
-      import { getCurrentUser, isGuestLimitReached, incrementGuestTrainingCount, GUEST_WORD_LIMIT, getEffectiveUserId } from './services/authService.js?v=431.0';
-      import { renderAppLayout, updateHeaderUser, updateMondayTickerTabVisibility } from './components/layout/AppLayout.js?v=431.0';
-      import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getCategoryDetails, getCategoryVoiceModalStrings, ensureLocaleLoaded } from './services/i18n.js?v=431.0';
-      import { renderTrainingCard } from './components/training/TrainingCard.js?v=431.0';
-      import { pushNavReturn, popNavReturn, hasNavReturn, clearNavReturn } from './services/navigationStack.js?v=431.0';
-      import { getCollectionTitle, getActiveCollectionId, syncCollectionToAndroidWidget, getCollectionWords } from './services/collectionsService.js?v=431.0';
-      import { StorageService } from './services/storageService.js?v=431.0';
-      import { AdService } from './services/adService.js?v=431.0';
-      import { ProService } from './services/proService.js?v=431.0';
-      import { resolveVideoUrl, syncRemoteVideos } from './services/videoService.js?v=431.0';
-      import { recordSiteVisitFirestore, saveUserGameDataFirestore, loadUserGameDataFirestore } from './services/firebase.js?v=431.0';
-      import { isWeb100WordsLimitReached, showWebPlayStoreFunnelModal, renderWebLimitCard, incrementWebTrainedCount } from './components/modals/WebPlayStoreFunnelModal.js?v=431.0';
+      import './services/analyticsService.js?v=432.0';
+      import { getWords, getUserSettings, getUserProgress, getUserFavorites, toggleFavoriteApi, saveUserSettings, isWordMastered, isWordLearning, isIrregularVerbWord, isPatternWord, isExcludedFromConveyor, getQueueForCards, getQueueForQuiz, getQueueForPairs, getQueueForTest, isWordProblematicForBlocks, prepareTrainingBatch, getActiveConveyorBatch, clearActiveConveyorBatch, getLeaderboard, getIsoWeekKey, fetchUserDataFromCloud, pushUserDataToCloud, getGlobalWordOfTheDay, getCloudWordOfTheDayId, syncPendingWidgetFavorites, addWeeklyXP, trackRoundCompleted, getMasteredWordsCount, saveProgress } from './services/api.js?v=432.0';
+      import { getRecentWeekKeys } from './services/weekKey.js?v=432.0';
+      import { speakWord, preloadWordAudio, playFanfareSound, requestScreenWakeLock, releaseScreenWakeLock, stopSilentAudioAnchor, stopNativeBackgroundPlayback, isCategoryAudioDownloaded, downloadCategoryVoicePack, verifyCategoryAudioInCache, getSavedVoiceAccent, isSfxMuted, triggerHaptic } from './services/audioService.js?v=432.0';
+      import { getCurrentUser, isGuestLimitReached, incrementGuestTrainingCount, GUEST_WORD_LIMIT, getEffectiveUserId } from './services/authService.js?v=432.0';
+      import { renderAppLayout, updateHeaderUser, updateMondayTickerTabVisibility } from './components/layout/AppLayout.js?v=432.0';
+      import { t, getInterfaceLanguage, getWordTranslation, getWordNotes, getCategoryDetails, getCategoryVoiceModalStrings, ensureLocaleLoaded } from './services/i18n.js?v=432.0';
+      import { renderTrainingCard } from './components/training/TrainingCard.js?v=432.0';
+      import { pushNavReturn, popNavReturn, hasNavReturn, clearNavReturn } from './services/navigationStack.js?v=432.0';
+      import { getCollectionTitle, getActiveCollectionId, syncCollectionToAndroidWidget, getCollectionWords } from './services/collectionsService.js?v=432.0';
+      import { getCompletedAntonymPairs, markAntonymPairsCompleted } from './services/confusablePairsData.js?v=432.0';
+      import { StorageService } from './services/storageService.js?v=432.0';
+      import { AdService } from './services/adService.js?v=432.0';
+      import { ProService } from './services/proService.js?v=432.0';
+      import { resolveVideoUrl, syncRemoteVideos } from './services/videoService.js?v=432.0';
+      import { recordSiteVisitFirestore, saveUserGameDataFirestore, loadUserGameDataFirestore } from './services/firebase.js?v=432.0';
+      import { isWeb100WordsLimitReached, showWebPlayStoreFunnelModal, renderWebLimitCard, incrementWebTrainedCount } from './components/modals/WebPlayStoreFunnelModal.js?v=432.0';
 
       const _lazyCache = new Map();
       function lazyMod(p) {
@@ -240,7 +241,7 @@
 
       let _dailyNewsMod = null;
       async function loadDailyNewsMod() {
-        const m = await lazyMod('./components/favorites/DailyNewsView.js?v=431.0');
+        const m = await lazyMod('./components/favorites/DailyNewsView.js?v=432.0');
         _dailyNewsMod = m;
         return m;
       }
@@ -256,11 +257,11 @@
       }
 
       window.showMilestoneStoryModal = async (...args) => {
-        const { showMilestoneStoryModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=431.0');
+        const { showMilestoneStoryModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=432.0');
         return showMilestoneStoryModal(...args);
       };
       window.showMilestoneUnlockedModal = async (...args) => {
-        const { showMilestoneUnlockedModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=431.0');
+        const { showMilestoneUnlockedModal } = await lazyMod('./components/modals/MilestoneStoryModal.js?v=432.0');
         return showMilestoneUnlockedModal(...args);
       };
       window.StorageService = StorageService;
@@ -276,7 +277,7 @@
         AdService.init().catch(() => {});
         ProService.init().catch(() => {});
         window.addEventListener('eb:pro-paywall', (ev) => {
-          lazyMod('./components/pro/ProPaywallModal.js?v=431.0')
+          lazyMod('./components/pro/ProPaywallModal.js?v=432.0')
             .then(({ showProPaywall }) => showProPaywall({
               reason: ev?.detail?.reason || 'settings',
               wordsNeeded: ev?.detail?.wordsNeeded || 0,
@@ -817,7 +818,7 @@
           const signupBtn = content.querySelector('#guest-signup-btn');
           if (signupBtn) {
             signupBtn.addEventListener('click', async () => {
-              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=431.0');
+              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=432.0');
               renderAuthModal(async () => {
                 updateHeaderUser();
                 await loadData();
@@ -829,7 +830,7 @@
           const loginBtn = content.querySelector('#guest-login-btn');
           if (loginBtn) {
             loginBtn.addEventListener('click', async () => {
-              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=431.0');
+              const { renderAuthModal } = await lazyMod('./components/auth/AuthModal.js?v=432.0');
               renderAuthModal(async () => {
                 updateHeaderUser();
                 await loadData();
@@ -967,6 +968,10 @@
 
         // Check if practicing favorites mode is active
         const isFavPracticeActive = Boolean(favoritePracticeWords && favoritePracticeWords.length > 0);
+        const isAntonymsPractice = Boolean(isFavPracticeActive && window._activePracticeCollectionId === 'antonyms');
+        if (isAntonymsPractice && favoritePracticeMethod !== 'cards' && favoritePracticeMethod !== 'pairs') {
+          favoritePracticeMethod = 'cards';
+        }
         let currentMethod = isFavPracticeActive
           ? (favoritePracticeMethod || 'cards')
           : (userSettings.preferredMethod || 'cards');
@@ -1359,7 +1364,7 @@
             getLeaderboard(completedWeekKey, 'week', true).then(async () => {
               const cCut = document.getElementById('wotd-top4-cut');
               if (cCut) {
-                const { renderMondayMemeTop4Cut } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=431.0');
+                const { renderMondayMemeTop4Cut } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=432.0');
                 renderMondayMemeTop4Cut(cCut, completedWeekKey);
               }
             }).catch(() => {});
@@ -1495,7 +1500,7 @@
                           <video id="wotd-card-video" playsinline preload="auto" muted src="assets/video/${currentWotdVideo}" style="width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit;"></video>
                           <video id="wotd-card-video-what" playsinline preload="auto" muted src="assets/video/meme_monday_what.mp4" style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: inherit;"></video>
                           <div id="wotd-top4-cut" style="display: none; pointer-events: none;">
-                            ${isMemeActive ? (await lazyMod('./components/leaderboard/LeaderboardView.js?v=431.0')).getMondayMemeTop4CutHtml(completedWeekKey) : ''}
+                            ${isMemeActive ? (await lazyMod('./components/leaderboard/LeaderboardView.js?v=432.0')).getMondayMemeTop4CutHtml(completedWeekKey) : ''}
                           </div>
                         </div>
 
@@ -1821,7 +1826,7 @@
               return true;
             };
             window._openSmartPathModal = async () => {
-              const { showSmartPathModal } = await lazyMod('./components/modals/SmartPathModal.js?v=431.0');
+              const { showSmartPathModal } = await lazyMod('./components/modals/SmartPathModal.js?v=432.0');
               if (activeTab !== 'training' || !window._showHubScreen || window._isCategorySelectOpen) {
                 return;
               }
@@ -1921,7 +1926,7 @@
                   window._returnToSmartPath = false;
                   window._isCategorySelectOpen = true;
                   window._currentGrammarSection = null;
-                  const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=431.0');
+                  const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=432.0');
                   renderLevelMatrixView(allWords, '#app-content', {
                     initialLevel: levelId || 'A1',
                     initialMode: 'matrix',
@@ -1942,7 +1947,7 @@
             cefrBtn.type = 'button';
             cefrBtn.id = 'hub-cefr-test-fab';
             cefrBtn.className = 'hub-dock-btn';
-            const { getLevelMatrixStrings } = await lazyMod('./components/favorites/levelMatrixData.js?v=431.0');
+            const { getLevelMatrixStrings } = await lazyMod('./components/favorites/levelMatrixData.js?v=432.0');
             if (renderSeq !== _trainingRenderSeq || activeTab !== 'training' || !window._showHubScreen || window._isCategorySelectOpen) {
               return;
             }
@@ -1956,7 +1961,7 @@
               }
               window._isCategorySelectOpen = true;
               window._currentGrammarSection = null;
-              const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=431.0');
+              const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=432.0');
               renderLevelMatrixView(allWords, '#app-content', {
                 onBack: backToMainHub,
                 onNavigateLink: window._navigateToTopicLink,
@@ -2157,7 +2162,7 @@
 
                     const top4Cut = document.getElementById('wotd-top4-cut');
                     if (isMemeActive && top4Cut) {
-                      lazyMod('./components/leaderboard/LeaderboardView.js?v=431.0')
+                      lazyMod('./components/leaderboard/LeaderboardView.js?v=432.0')
                         .then(({ renderMondayMemeTop4Cut }) => renderMondayMemeTop4Cut(top4Cut, completedWeekKey))
                         .catch(() => {});
                     }
@@ -2176,7 +2181,7 @@
                         // STEP 2: Show Top 4 Leaders screen cut for 1.8 seconds
                         cardVideo.style.display = 'none';
                         if (top4Cut) {
-                          lazyMod('./components/leaderboard/LeaderboardView.js?v=431.0')
+                          lazyMod('./components/leaderboard/LeaderboardView.js?v=432.0')
                             .then(({ renderMondayMemeTop4Cut }) => renderMondayMemeTop4Cut(top4Cut, completedWeekKey))
                             .catch(() => {});
                           top4Cut.style.display = 'flex';
@@ -2426,6 +2431,12 @@
             renderTrainingTab();
             return;
           }
+          if (currentMethod === 'cards' && isAntonymsPractice) {
+            favoritePracticeMethod = 'pairs';
+            currentWordIndex = 0;
+            renderTrainingTab();
+            return;
+          }
           if (currentMethod === 'cards') {
             favoritePracticeMethod = 'quiz';
             currentWordIndex = 0;
@@ -2445,6 +2456,70 @@
             favoritePracticeMethod = 'pairs';
             currentWordIndex = 0;
             renderTrainingTab();
+            return;
+          }
+          if (currentMethod === 'pairs' && isAntonymsPractice) {
+            const pairKeyOf = (a, b) => `${String(a?.word || '').toLowerCase().trim()}::${String(b?.word || '').toLowerCase().trim()}`;
+            const finishedKeys = [];
+            for (let i = 0; i + 1 < activeWords.length; i += 2) {
+              if (activeWords[i] && activeWords[i + 1]) {
+                finishedKeys.push(pairKeyOf(activeWords[i], activeWords[i + 1]));
+              }
+            }
+            const doneAntSet = markAntonymPairsCompleted(finishedKeys);
+            const fullAntWords = Array.isArray(window._favFullCollectionWords) && window._favFullCollectionWords.length > 0
+              ? window._favFullCollectionWords
+              : activeWords;
+            const remainingAntWords = [];
+            for (let i = 0; i + 1 < fullAntWords.length; i += 2) {
+              const wA = fullAntWords[i];
+              const wB = fullAntWords[i + 1];
+              if (wA && wB && !doneAntSet.has(pairKeyOf(wA, wB))) {
+                remainingAntWords.push(wA, wB);
+              }
+            }
+            if (remainingAntWords.length > 0) {
+              try { pushUserDataToCloud(null, null, true); } catch (e) {}
+              playFanfareSound();
+              const nextAntBatch = remainingAntWords.slice(0, 10);
+              favoritePracticeWords = [...nextAntBatch];
+              window._favOriginalPracticeWords = [...nextAntBatch];
+              window._favPracticeCompletedNonCardWord = false;
+              favoritePracticeMethod = 'cards';
+              currentWordIndex = 0;
+              window._explicitCardsOpened = true;
+              renderTrainingTab();
+              return;
+            }
+            try {
+              const rawDone = localStorage.getItem('myduo_completed_collections');
+              const parsedDone = rawDone ? JSON.parse(rawDone) : [];
+              const doneSet = new Set(Array.isArray(parsedDone) ? parsedDone.map(String) : []);
+              doneSet.add('antonyms');
+              localStorage.setItem('myduo_completed_collections', JSON.stringify([...doneSet]));
+            } catch (_) {}
+            try { pushUserDataToCloud(null, null, true); } catch (e) {}
+            playFanfareSound();
+            window._favPracticeCompletedNonCardWord = false;
+            favoritePracticeWords = null;
+            favoritePracticeMethod = 'cards';
+            window._favQuizPassIndex = 0;
+            window._favTestRetryGuard = 0;
+            window._favOriginalPracticeWords = null;
+            window._favFullCollectionWords = null;
+            window._activePracticeCollectionId = null;
+            window._activePracticeCollectionTitle = null;
+            currentWordIndex = 0;
+            activeTab = 'favorites';
+            window._activeTab = 'favorites';
+            document.querySelectorAll('.nav-tab').forEach((tabEl) => tabEl.classList.toggle('active', tabEl.getAttribute('data-tab') === 'favorites'));
+            if (Boolean(window._returnToSmartPath) && typeof window._completeSmartPathStep === 'function') {
+              window._completeSmartPathStep({ delayMs: 80 });
+            } else if (typeof hasNavReturn === 'function' && hasNavReturn()) {
+              popNavReturn();
+            } else {
+              renderTab('favorites', true);
+            }
             return;
           }
           if (currentMethod === 'pairs') {
@@ -2631,7 +2706,9 @@
             (currentWord.word && favSet.has(String(currentWord.word).toLowerCase().trim())));
 
         const availableModes = isFavPracticeActive
-          ? { cards: true, quiz: true, pairs: true, input: true }
+          ? (isAntonymsPractice
+              ? { cards: true, quiz: false, pairs: true, input: false }
+              : { cards: true, quiz: true, pairs: true, input: true })
           : {
               cards: currentMethod === 'cards',
               quiz: currentMethod === 'quiz',
@@ -2664,6 +2741,7 @@
           dailyGoal,
           availableModes,
           isFavPractice: isFavPracticeActive,
+          isAntonymsPractice,
           favQuizStage: (isFavPracticeActive && currentMethod === 'quiz')
             ? (((typeof isSfxMuted === 'function' && isSfxMuted()) ? [0, 2, 3] : [0, 1, 2, 3])[Math.min(window._favQuizPassIndex || 0, ((typeof isSfxMuted === 'function' && isSfxMuted()) ? 2 : 3))])
             : null,
@@ -2710,6 +2788,7 @@
               window.trackEvent('training_mode_select', { mode: newMethod });
             }
             if (isFavPracticeActive) {
+              if (isAntonymsPractice && newMethod !== 'cards' && newMethod !== 'pairs') return;
               favoritePracticeMethod = newMethod;
               if (newMethod === 'quiz') window._favQuizPassIndex = 0;
               if (newMethod === 'input') window._favTestRetryGuard = 0;
@@ -2792,6 +2871,8 @@
               currentWordIndex = 0;
             } else if (currentMethod === 'pairs' && !isFavPracticeActive) {
               currentWordIndex = 0;
+            } else if (currentMethod === 'pairs' && isAntonymsPractice) {
+              currentWordIndex = activeWords.length;
             } else if (currentMethod === 'pairs' && isFavPracticeActive) {
               currentWordIndex += 5;
             } else {
@@ -3068,7 +3149,29 @@
         // Split large collections / grammar groups into digestible 10-word batches (unmastered first)
         const FAV_BATCH_SIZE = 10;
         let practiceList = rawPracticeList;
-        if (Array.isArray(rawPracticeList) && rawPracticeList.length > FAV_BATCH_SIZE) {
+        if (targetId === 'antonyms' && Array.isArray(rawPracticeList) && rawPracticeList.length >= 2) {
+          const doneAntSet = getCompletedAntonymPairs();
+          const unfinishedAntWords = [];
+          for (let i = 0; i + 1 < rawPracticeList.length; i += 2) {
+            const wA = rawPracticeList[i];
+            const wB = rawPracticeList[i + 1];
+            if (!wA || !wB) continue;
+            const key = `${String(wA.word || '').toLowerCase().trim()}::${String(wB.word || '').toLowerCase().trim()}`;
+            if (!doneAntSet.has(key)) {
+              unfinishedAntWords.push(wA, wB);
+            }
+          }
+          if (unfinishedAntWords.length > 0) {
+            practiceList = unfinishedAntWords.slice(0, FAV_BATCH_SIZE);
+          } else if (rawPracticeList.length > FAV_BATCH_SIZE) {
+            const rotMap = window._favReviewBatchOffsets || (window._favReviewBatchOffsets = {});
+            const rawOffset = Number(rotMap[targetId] || 0);
+            const offset = (rawOffset - (rawOffset % 2)) % rawPracticeList.length;
+            const rotated = [...rawPracticeList.slice(offset), ...rawPracticeList.slice(0, offset)];
+            practiceList = rotated.slice(0, FAV_BATCH_SIZE);
+            rotMap[targetId] = (offset + FAV_BATCH_SIZE) % rawPracticeList.length;
+          }
+        } else if (Array.isArray(rawPracticeList) && rawPracticeList.length > FAV_BATCH_SIZE) {
           const progMapForBatch = getUserProgress() || {};
           const unmastered = rawPracticeList.filter((w) => {
             if (!w || w.id == null) return true;
@@ -3156,7 +3259,7 @@
         if (colId === 'numbers_hub') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=431.0');
+          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=432.0');
           renderNumbersFolderView(allWords, '#app-content', {
             onBack: backToFavOrStack,
             onOpenCollection: (subId) => openCollectionCardsHandler(subId),
@@ -3167,7 +3270,7 @@
         if (colId === 'grammar_prepositions') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=431.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=432.0');
           renderGrammarReferenceView('prepositions', '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3179,7 +3282,7 @@
         if (colId === 'grammar_pronouns') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=431.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=432.0');
           renderGrammarReferenceView('pronouns', '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3191,7 +3294,7 @@
         if (colId === 'grammar_conjunctions') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=431.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=432.0');
           renderGrammarReferenceView('conjunctions', '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3204,7 +3307,7 @@
         if (colId === 'irregular_verbs_packs') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=431.0');
+          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=432.0');
           renderIrregularVerbsPacksView(allWords, '#app-content', {
             onBack: backToFavOrStack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3219,7 +3322,7 @@
         if (colId === 'level_matrix_exams') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=431.0');
+          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=432.0');
           renderLevelMatrixView(allWords, '#app-content', {
             onBack: backToFavOrStack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3230,21 +3333,21 @@
         if (colId === 'milestone_stories') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=431.0');
+          const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=432.0');
           renderStoriesView('#app-content', { onBack: backToFavOrStack });
           return;
         }
         if (colId === 'time_trainer') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderTimeTrainerView } = await lazyMod('./components/favorites/TimeTrainerView.js?v=431.0');
+          const { renderTimeTrainerView } = await lazyMod('./components/favorites/TimeTrainerView.js?v=432.0');
           renderTimeTrainerView('#app-content', { onBack: backToFavOrStack });
           return;
         }
         if (colId === 'grammar_microrules') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=431.0');
+          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=432.0');
           renderMicroRulesView('#app-content', {
             onBack: backToFavOrStack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3256,7 +3359,7 @@
         if (colId === 'tense_constructions') {
           window._isInsideCollectionCards = true;
           window._currentOpenCollectionId = colId;
-          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=431.0');
+          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=432.0');
           renderTenseConstructionsView('#app-content', {
             onBack: backToFavOrStack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3277,7 +3380,7 @@
         if (window.trackEvent) {
           window.trackEvent('collection_view', { collection_id: colId, words_count: words.length });
         }
-        const { renderFavoritesView } = await lazyMod('./components/favorites/FavoritesView.js?v=431.0');
+        const { renderFavoritesView } = await lazyMod('./components/favorites/FavoritesView.js?v=432.0');
         renderFavoritesView(words, '#app-content', {
           collectionId: colId,
           collectionTitle: title,
@@ -3292,7 +3395,7 @@
           },
           onStartAudioTest: (colId === 'days_of_week' || colId === 'months')
             ? async () => {
-                const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=431.0');
+                const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=432.0');
                 renderNumberAudioTrainerView('#app-content', {
                   mode: colId,
                   allWords,
@@ -3308,7 +3411,7 @@
             : null,
           onStartFavoritePractice: async (practiceSet) => {
             if (colId === 'numbers' || colId === 'ordinal_numbers') {
-              const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=431.0');
+              const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=432.0');
               renderNumberAudioTrainerView('#app-content', {
                 mode: colId === 'ordinal_numbers' ? 'ordinals' : 'cardinals',
                 allWords,
@@ -3345,14 +3448,14 @@
         };
         const type = target.targetType;
         if (type === 'numbers_hub') {
-          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=431.0');
+          const { renderNumbersFolderView } = await lazyMod('./components/favorites/NumbersFolderView.js?v=432.0');
           renderNumbersFolderView(allWords, '#app-content', {
             onBack: goBack,
             onOpenCollection: (subId) => openCollectionCardsHandler(subId),
             onNavigateLink: window._navigateToTopicLink,
           });
         } else if (type === 'grammar_prepositions') {
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=431.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=432.0');
           renderGrammarReferenceView('prepositions', '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3360,7 +3463,7 @@
             initialGroup: target.targetGroup || 'all',
           });
         } else if (type === 'grammar_pronouns') {
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=431.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=432.0');
           renderGrammarReferenceView('pronouns', '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3375,7 +3478,7 @@
             : grp.startsWith('adv_') ? 'conjunctive_adverbs'
             : grp.startsWith('sub_') || grp === 'subordinating' ? 'subordinating'
             : 'all';
-          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=431.0');
+          const { renderGrammarReferenceView } = await lazyMod('./components/favorites/GrammarReferenceView.js?v=432.0');
           renderGrammarReferenceView('conjunctions', '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3384,7 +3487,7 @@
             initialSection: secHint,
           });
         } else if (type === 'irregular_verbs_packs') {
-          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=431.0');
+          const { renderIrregularVerbsPacksView } = await lazyMod('./components/favorites/IrregularVerbsPacksView.js?v=432.0');
           renderIrregularVerbsPacksView(allWords, '#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
@@ -3397,7 +3500,7 @@
         } else if (type === 'collection') {
           await openCollectionCardsHandler(target.targetId);
         } else if (type === 'grammar_microrules' || type === 'micro_rule') {
-          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=431.0');
+          const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=432.0');
           renderMicroRulesView('#app-content', {
             onBack: goBack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3405,7 +3508,7 @@
             initialLevel: target.level,
           });
         } else if (type === 'tense_construction') {
-          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=431.0');
+          const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=432.0');
           renderTenseConstructionsView('#app-content', {
             onBack: goBack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3413,14 +3516,14 @@
             initialTab: target.tab || (target.targetId ? 'list' : 'matrix'),
           });
         } else if (type === 'spoken_english') {
-          const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=431.0');
+          const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=432.0');
           renderSpokenEnglishView('#app-content', {
             onBack: goBack,
             onStartPractice: window._startOpenRoundPractice,
             initialCategory: target.category || 'reductions',
           });
         } else if (type === 'level_matrix_exams') {
-          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=431.0');
+          const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=432.0');
           renderLevelMatrixView(allWords, '#app-content', {
             onBack: goBack,
             onNavigateLink: window._navigateToTopicLink,
@@ -3431,7 +3534,7 @@
           if (target.category) {
             try { localStorage.setItem('myduo_dict_category', target.category); } catch (_) {}
           }
-          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=431.0');
+          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=432.0');
           renderDictionaryView(allWords, '#app-content', {
             favoriteIds: Array.from(favoriteIds),
             onFavoriteToggle: handleFavoriteToggle,
@@ -3470,7 +3573,7 @@
           label: 'stats_level_matrix',
           restore: () => renderTab(prevTab || 'stats', true),
         });
-        const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=431.0');
+        const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=432.0');
         renderLevelMatrixView(allWords, '#app-content', {
           initialLevel,
           initialMode,
@@ -3490,7 +3593,7 @@
           if (window._returnToSmartPath || document.getElementById('smart-path-modal-overlay')) {
             return false;
           }
-          const { maybeShowLevelMatrixNudge } = await lazyMod('./components/modals/LevelMatrixNudgeModal.js?v=431.0');
+          const { maybeShowLevelMatrixNudge } = await lazyMod('./components/modals/LevelMatrixNudgeModal.js?v=432.0');
           return maybeShowLevelMatrixNudge(allWords, {
             onOpenMatrix: (lvl) => window._openLevelMatrixScreen(lvl, 'matrix'),
             onStartExam: (lvl) => window._openLevelMatrixScreen(lvl, 'exam'),
@@ -3518,23 +3621,26 @@
             openGrammarHubScreen();
           };
           if (sectionId === 'milestone_stories') {
-            const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=431.0');
+            const { renderStoriesView } = await lazyMod('./components/favorites/StoriesView.js?v=432.0');
             renderStoriesView('#app-content', { onBack: backToHub });
           } else if (sectionId === 'grammar_microrules') {
-            const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=431.0');
+            const { renderMicroRulesView } = await lazyMod('./components/favorites/MicroRulesView.js?v=432.0');
             renderMicroRulesView('#app-content', { onBack: backToHub, onNavigateLink: window._navigateToTopicLink });
           } else if (sectionId === 'tense_constructions') {
-            const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=431.0');
+            const { renderTenseConstructionsView } = await lazyMod('./components/favorites/TenseConstructionsView.js?v=432.0');
             renderTenseConstructionsView('#app-content', { onBack: backToHub, onNavigateLink: window._navigateToTopicLink });
           } else if (sectionId === 'spoken_english') {
-            const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=431.0');
+            const { renderSpokenEnglishView } = await lazyMod('./components/favorites/SpokenEnglishView.js?v=432.0');
             renderSpokenEnglishView('#app-content', { onBack: backToHub, onStartPractice: window._startOpenRoundPractice });
           } else if (sectionId === 'level_matrix_exams') {
-            const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=431.0');
+            const { renderLevelMatrixView } = await lazyMod('./components/favorites/LevelMatrixView.js?v=432.0');
             renderLevelMatrixView(allWords, '#app-content', { onBack: backToHub, onNavigateLink: window._navigateToTopicLink });
+          } else if (sectionId === 'course_pdf_export') {
+            const { openCourseBookModal } = await lazyMod('./components/pro/CourseBookModal.js?v=432.0');
+            openCourseBookModal({ allWords });
           }
         };
-        const { renderGrammarHubView } = await lazyMod('./components/favorites/GrammarHubView.js?v=431.0');
+        const { renderGrammarHubView } = await lazyMod('./components/favorites/GrammarHubView.js?v=432.0');
         renderGrammarHubView('#app-content', {
           onBack: () => {
             window._isCategorySelectOpen = false;
@@ -3621,7 +3727,7 @@
           window._currentGrammarSection = null;
           await renderTrainingTab();
         } else if (tabName === 'stats') {
-          const { renderStatsView } = await lazyMod('./components/stats/StatsView.js?v=431.0');
+          const { renderStatsView } = await lazyMod('./components/stats/StatsView.js?v=432.0');
           const renderLevelTab = async () => {
             await renderStatsView(allWords, '#app-content', {
               currentCategory: userSettings.category || 'Elementary',
@@ -3641,14 +3747,14 @@
 
           window._isInsideCollectionCards = false;
           window._currentOpenCollectionId = null;
-          const { renderCollectionsHubView } = await lazyMod('./components/favorites/CollectionsHubView.js?v=431.0');
+          const { renderCollectionsHubView } = await lazyMod('./components/favorites/CollectionsHubView.js?v=432.0');
           renderCollectionsHubView(allWords, '#app-content', {
             onStartPractice: startPracticeHandler,
             onOpenCardsView: openCollectionCardsHandler,
           });
         } else if (tabName === 'leaderboard') {
           try {
-            const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=431.0');
+            const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=432.0');
             await renderLeaderboardView('#app-content', {
               onUserChange: async () => {
                 updateHeaderUser();
@@ -3659,15 +3765,15 @@
             console.error('Failed to render leaderboard:', leadErr);
           }
         } else if (tabName === 'dictionary') {
-          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=431.0');
+          const { renderDictionaryView } = await lazyMod('./components/dictionary/DictionaryView.js?v=432.0');
           renderDictionaryView(allWords, '#app-content', {
             favoriteIds: Array.from(favoriteIds),
             onFavoriteToggle: handleFavoriteToggle,
           });
         } else if (tabName === 'games') {
           const [gamesMod, kbMod] = await Promise.all([
-            lazyMod('./games/index.js?v=431.0'),
-            lazyMod('./components/training/EnglishKeyboard.js?v=431.0'),
+            lazyMod('./games/index.js?v=432.0'),
+            lazyMod('./components/training/EnglishKeyboard.js?v=432.0'),
           ]);
           window._unmountGamesTab = gamesMod.unmountGamesTab;
           window._handleGamesBackButton = gamesMod.handleGamesBackButton;
@@ -3745,7 +3851,7 @@
           };
           await gamesMod.mountGamesTab(content, hostBridge);
         } else if (tabName === 'settings') {
-          const { renderSettingsView } = await lazyMod('./components/settings/SettingsView.js?v=431.0');
+          const { renderSettingsView } = await lazyMod('./components/settings/SettingsView.js?v=432.0');
           await renderSettingsView(
             '#app-content',
             async () => {
@@ -3771,7 +3877,7 @@
 
       window._renderLeaderboardDrawerContent = async () => {
         try {
-          const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=431.0');
+          const { renderLeaderboardView } = await lazyMod('./components/leaderboard/LeaderboardView.js?v=432.0');
           await renderLeaderboardView('#leaderboard-drawer-content', {
             onUserChange: async () => {
               updateHeaderUser();
@@ -3789,7 +3895,7 @@
         window._explicitCardsOpened = false;
         window._trainingRoundJustCompleted = false;
         setTimeout(() => {
-          lazyMod('./components/modals/PrizePodiumModal.js?v=431.0')
+          lazyMod('./components/modals/PrizePodiumModal.js?v=432.0')
             .then((m) => m.initPrizePodiumListener())
             .catch(() => {});
         }, 1500);
@@ -3990,6 +4096,17 @@
               const challengeLabel = t('challenge_menu_item') || 'Challenge';
               if (textEl) textEl.textContent = challengeLabel;
               challengeBtn.title = challengeLabel;
+            }
+            const coursePdfBtn = drawer.querySelector('#drawer-course-pdf-btn');
+            if (coursePdfBtn) {
+              lazyMod('./components/pro/courseBookI18n.js?v=432.0')
+                .then(({ getCourseBookStrings }) => {
+                  const pdfLabel = getCourseBookStrings(getInterfaceLanguage()).book_nav_title;
+                  const textEl = coursePdfBtn.querySelector('.drawer-item-text');
+                  if (textEl) textEl.textContent = pdfLabel;
+                  coursePdfBtn.title = pdfLabel;
+                })
+                .catch(() => {});
             }
             const shareBtn = drawer.querySelector('#drawer-share-btn');
             if (shareBtn) {

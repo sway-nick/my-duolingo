@@ -1,9 +1,9 @@
-import { ProService } from '../../services/proService.js?v=431.0';
-import { getProStrings } from '../../services/proI18n.js?v=431.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=431.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=431.0';
-import { showToast } from '../layout/AppLayout.js?v=431.0';
-import { isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=431.0';
+import { ProService } from '../../services/proService.js?v=432.0';
+import { getProStrings } from '../../services/proI18n.js?v=432.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=432.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=432.0';
+import { showToast } from '../layout/AppLayout.js?v=432.0';
+import { isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=432.0';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -20,6 +20,8 @@ function getReasonBannerText(s, reason, wordsNeeded = 0) {
       return s.pro_fav_limit;
     case 'custom_pattern':
       return s.pro_pattern_only;
+    case 'course_pdf':
+      return s.pro_benefit_pdf;
     case 'tenses':
     case 'micro_rules':
     case 'stories':
@@ -86,6 +88,7 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           <li style="display:flex;gap:10px;align-items:flex-start;"><span>🎬</span><span>${escapeHtml(s.pro_benefit_noads)}</span></li>
           <li style="display:flex;gap:10px;align-items:flex-start;"><span>📚</span><span>${escapeHtml(s.pro_benefit_grammar)}</span></li>
           <li style="display:flex;gap:10px;align-items:flex-start;"><span>🛡️</span><span>${escapeHtml(s.pro_benefit_shields)}</span></li>
+          <li style="display:flex;gap:10px;align-items:flex-start;"><span>📄</span><span>${escapeHtml(s.pro_benefit_pdf)}</span></li>
         </ul>
 
         <div id="eb-pro-price-box" style="display:none;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;padding:10px;border-radius:12px;background:rgba(148,163,184,0.1);">

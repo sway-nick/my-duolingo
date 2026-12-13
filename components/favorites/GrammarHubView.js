@@ -1,11 +1,12 @@
-import { getStoryStrings } from '../modals/storyTranslations.js?v=431.0';
-import { getMicroRulesStrings, getTenseConstructionsStrings } from './grammarUiTranslations.js?v=431.0';
-import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=431.0';
-import { getSpokenUnlockedLimit } from './SpokenEnglishView.js?v=431.0';
-import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=431.0';
-import { getMasteredWordsCount } from '../../services/api.js?v=431.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=431.0';
-import { isProActive } from '../../services/proState.js?v=431.0';
+import { getStoryStrings } from '../modals/storyTranslations.js?v=432.0';
+import { getMicroRulesStrings, getTenseConstructionsStrings } from './grammarUiTranslations.js?v=432.0';
+import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=432.0';
+import { getSpokenUnlockedLimit } from './SpokenEnglishView.js?v=432.0';
+import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=432.0';
+import { getMasteredWordsCount } from '../../services/api.js?v=432.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=432.0';
+import { isProActive } from '../../services/proState.js?v=432.0';
+import { getCourseBookStrings } from '../pro/courseBookI18n.js?v=432.0';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -30,6 +31,7 @@ export function renderGrammarHubView(containerSelector = '#app-content', options
   const microStrings = getMicroRulesStrings(lang);
   const tenseStrings = getTenseConstructionsStrings(lang);
   const spokenStrings = getSpokenEnglishStrings(lang);
+  const bookStrings = getCourseBookStrings(lang);
 
   let unlockedStoriesCount = 0;
   try {
@@ -100,6 +102,16 @@ export function renderGrammarHubView(containerSelector = '#app-content', options
           <div class="col-tile-content">
             <h3 class="col-tile-name">${escapeHtml(storyStrings.storiesFolderTitle || 'Тексты')}</h3>
             <span class="col-tile-count">${escapeHtml(storiesCountLabel)}</span>
+          </div>
+        </div>
+
+        <div class="col-tile col-tile-pdf" data-grammar-id="course_pdf_export" role="button" tabindex="0">
+          <div class="col-tile-icon-box">
+            <span class="col-tile-icon">📄</span>
+          </div>
+          <div class="col-tile-content">
+            <h3 class="col-tile-name">${escapeHtml(bookStrings.book_tile_title)}</h3>
+            <span class="col-tile-count">${isProActive() ? escapeHtml(bookStrings.book_tile_subtitle) : `⭐ PRO • ${escapeHtml(bookStrings.book_tile_subtitle)}`}</span>
           </div>
         </div>
       </div>

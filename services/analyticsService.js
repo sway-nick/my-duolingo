@@ -100,6 +100,7 @@ export const SCREEN_CATALOG = {
 
   // Магазин, Аккаунт, Виджет, Опросы и Отзывы
   pro_paywall: { title: 'Магазин: Окно покупки PRO', group: 'Магазин', isModal: true },
+  course_pdf_modal: { title: 'Магазин: Экспорт курса в PDF', group: 'Магазин', isModal: true },
   auth_modal: { title: 'Аккаунт: Вход и регистрация', group: 'Аккаунт', isModal: true },
   modal_account_manage: { title: 'Аккаунт: Управление профилем', group: 'Аккаунт', isModal: true },
   modal_widget_config: { title: 'Виджет: Настройка на экран', group: 'Виджет', isModal: true },

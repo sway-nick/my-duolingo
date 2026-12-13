@@ -987,7 +987,7 @@ test('Word Defense: +5% enemy buff, 5% weaker Freeze & Shock on Super-Boss witho
   const wd = await loadGameEngineTestBundle();
   globalThis.localStorage = createMemoryStorage();
 
-  // 1. Regular/miniboss enemies buffed by +5%; finalboss (super-boss) nerfed by 5% (4515 -> 4289 HP, 882 -> 838 shield)
+  // 1. Regular/miniboss enemies buffed by +5%; finalboss (super-boss) nerfed by 5% again (4289 -> 4075 HP, 838 -> 796 shield)
   assert.equal(wd.ENEMIES_CONFIG.basic.hp, 61);
   assert.equal(wd.ENEMIES_CONFIG.fast.hp, 44);
   assert.equal(wd.ENEMIES_CONFIG.tank.hp, 205);
@@ -1000,8 +1000,8 @@ test('Word Defense: +5% enemy buff, 5% weaker Freeze & Shock on Super-Boss witho
   assert.equal(wd.ENEMIES_CONFIG.elite.shieldMax, 74);
   assert.equal(wd.ENEMIES_CONFIG.miniboss.hp, 861);
   assert.equal(wd.ENEMIES_CONFIG.miniboss.shieldMax, 168);
-  assert.equal(wd.ENEMIES_CONFIG.finalboss.hp, 4289);
-  assert.equal(wd.ENEMIES_CONFIG.finalboss.shieldMax, 838);
+  assert.equal(wd.ENEMIES_CONFIG.finalboss.hp, 4075);
+  assert.equal(wd.ENEMIES_CONFIG.finalboss.shieldMax, 796);
 
   // 2. Super-boss CC effectiveness & anti-permalock
   assert.equal(wd.SUPER_BOSS_CC_EFFECTIVENESS, 0.95);

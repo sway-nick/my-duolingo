@@ -1,5 +1,5 @@
-﻿import { CATEGORIES, LESSONS } from '../services/initialData.js?v=431.0';
-import { StorageService } from '../services/storageService.js?v=431.0';
+﻿import { CATEGORIES, LESSONS } from '../services/initialData.js?v=432.0';
+import { StorageService } from '../services/storageService.js?v=432.0';
 
 export function renderSkillPath(container) {
     if (!container) return;

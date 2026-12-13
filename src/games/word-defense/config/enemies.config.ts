@@ -145,10 +145,10 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   finalboss: {
     id: 'finalboss',
-    hp: 4289,
+    hp: 4075,
     speed: 22,
     armor: 0.42,
-    shieldMax: 838,
+    shieldMax: 796,
     killGold: 30,
     scoreValue: 350,
     baseDamage: 3,

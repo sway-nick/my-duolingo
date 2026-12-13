@@ -1,7 +1,7 @@
-import { getUserFavorites, toggleFavoriteApi } from './api.js?v=431.0';
-import { getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=431.0';
-import { isProActive } from './proState.js?v=431.0';
-import { getPairWordKeys } from './confusablePairsData.js?v=431.0';
+import { getUserFavorites, toggleFavoriteApi } from './api.js?v=432.0';
+import { getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=432.0';
+import { isProActive } from './proState.js?v=432.0';
+import { getPairWordKeys } from './confusablePairsData.js?v=432.0';
 
 const STORAGE_KEY_CUSTOM_COLLECTIONS = 'myduo_custom_collections';
 const STORAGE_KEY_ACTIVE_COLLECTION = 'myduo_active_collection_id';
@@ -2163,6 +2163,52 @@ export const BUILTIN_COLLECTIONS_DEF = [
           "kk": "Алдамшы егіздер"
     },
     wordKeys: getPairWordKeys('confusing_words'),
+  },
+  {
+    id: 'antonyms',
+    isBuiltin: true,
+    icon: '⚖️',
+    name: {
+      "ru": "Антонимы",
+      "uk": "Антоніми",
+      "en": "Antonyms",
+      "de": "Antonyme",
+      "es": "Antónimos",
+      "es-mx": "Antónimos",
+      "fr": "Antonymes",
+      "pl": "Antonimy",
+      "tr": "Zıt Anlamlılar",
+      "it": "Contrari",
+      "ro": "Antonime",
+      "bg": "Антоними",
+      "hu": "Ellentétek",
+      "el": "Αντώνυμα",
+      "da": "Antonymer",
+      "lv": "Antonīmi",
+      "lt": "Antonimai",
+      "pt": "Antônimos",
+      "pt-br": "Antônimos",
+      "sk": "Antonymá",
+      "sl": "Protipomenke",
+      "fi": "Vastakohdat",
+      "hr": "Antonimi",
+      "cs": "Antonyma",
+      "sv": "Antonymer",
+      "et": "Antonüümid",
+      "hi": "विलोम शब्द",
+      "ar": "المتضادات",
+      "id": "Antonim",
+      "vi": "Từ trái nghĩa",
+      "th": "คำตรงข้าม",
+      "ko": "반의어",
+      "ja": "対義語",
+      "bn": "বিপরীত শব্দ",
+      "fa": "متضادها",
+      "zh": "反义词",
+      "ur": "متضاد الفاظ",
+      "kk": "Антонимдер"
+    },
+    wordKeys: getPairWordKeys('antonyms'),
   }
 ];
 

@@ -1,4 +1,4 @@
-﻿import AudioService from '../../services/audioService.js?v=431.0';
+﻿import AudioService from '../../services/audioService.js?v=432.0';
 
 export function renderMatchingPairs(container, exerciseData, onComplete) {
     container.innerHTML = '';

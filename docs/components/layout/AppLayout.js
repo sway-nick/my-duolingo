@@ -1,9 +1,10 @@
-import { getCurrentUser, getGuestTrainingCount, GUEST_WORD_LIMIT, getUserAvatar } from '../../services/authService.js?v=431.0';
-import { getUserWeeklyXP, getUserWeeklyRank, formatCompactXp, getCachedLeaderboard } from '../../services/api.js?v=431.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=431.0';
-import { isEmailVerified } from '../../services/firebase.js?v=431.0';
-import { renderMondayWinnersTicker, updateMondayTickerTabVisibility, initMondayWinnersTickerListener } from './MondayWinnersTicker.js?v=431.0';
-import { isProActive } from '../../services/proState.js?v=431.0';
+import { getCurrentUser, getGuestTrainingCount, GUEST_WORD_LIMIT, getUserAvatar } from '../../services/authService.js?v=432.0';
+import { getUserWeeklyXP, getUserWeeklyRank, formatCompactXp, getCachedLeaderboard } from '../../services/api.js?v=432.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=432.0';
+import { isEmailVerified } from '../../services/firebase.js?v=432.0';
+import { renderMondayWinnersTicker, updateMondayTickerTabVisibility, initMondayWinnersTickerListener } from './MondayWinnersTicker.js?v=432.0';
+import { isProActive } from '../../services/proState.js?v=432.0';
+import { getCourseBookStrings } from '../pro/courseBookI18n.js?v=432.0';
 
 const _lazyLayoutModCache = new Map();
 function lazyLayoutMod(path) {
@@ -358,6 +359,19 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
             </span>
             <span class="drawer-item-text">${t('challenge_menu_item') || 'CHALLENGE'}</span>
           </button>
+          <button type="button" class="drawer-share-action-btn" id="drawer-course-pdf-btn" title="${getCourseBookStrings(getInterfaceLanguage()).book_nav_title}">
+            <span class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </span>
+            <span class="drawer-item-text" style="flex:1;text-align:start;">${getCourseBookStrings(getInterfaceLanguage()).book_nav_title}</span>
+            <span style="padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.4px;flex-shrink:0;">PRO</span>
+          </button>
           <button type="button" class="drawer-share-action-btn" id="drawer-share-btn" title="${t('share_title')}">
             <span class="tab-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -426,7 +440,7 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     shareBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeDrawer();
-      lazyLayoutMod('../modals/ShareModal.js?v=431.0')
+      lazyLayoutMod('../modals/ShareModal.js?v=432.0')
         .then(({ openShareDialog }) => openShareDialog())
         .catch(() => {});
     });
@@ -438,8 +452,23 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     challengeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeDrawer();
-      lazyLayoutMod('../modals/ChallengeModal.js?v=431.0')
+      lazyLayoutMod('../modals/ChallengeModal.js?v=432.0')
         .then(({ openChallengeModal }) => openChallengeModal())
+        .catch(() => {});
+    });
+  }
+
+  // Bind Course PDF Book Button
+  const coursePdfBtn = app.querySelector('#drawer-course-pdf-btn');
+  if (coursePdfBtn) {
+    coursePdfBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDrawer();
+      if (window.trackEvent) {
+        window.trackEvent('drawer_course_pdf_click', { locale: getInterfaceLanguage() });
+      }
+      lazyLayoutMod('../pro/CourseBookModal.js?v=432.0')
+        .then(({ openCourseBookModal }) => openCourseBookModal())
         .catch(() => {});
     });
   }
@@ -794,6 +823,14 @@ export function updateDrawerTranslations() {
     const challengeLabel = t('challenge_menu_item') || 'Challenge';
     if (textEl) textEl.textContent = challengeLabel;
     challengeBtn.title = challengeLabel;
+  }
+
+  const coursePdfBtn = drawer.querySelector('#drawer-course-pdf-btn');
+  if (coursePdfBtn) {
+    const textEl = coursePdfBtn.querySelector('.drawer-item-text');
+    const pdfLabel = getCourseBookStrings(getInterfaceLanguage()).book_nav_title;
+    if (textEl) textEl.textContent = pdfLabel;
+    coursePdfBtn.title = pdfLabel;
   }
 
   const feedbackBtn = drawer.querySelector('#drawer-feedback-btn');

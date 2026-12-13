@@ -22,13 +22,13 @@ import {
   updateMediaSessionStatus,
   primeAudioForAutoplay,
   triggerHaptic,
-} from '../../services/audioService.js?v=431.0';
-import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=431.0';
-import { getProStrings } from '../../services/proI18n.js?v=431.0';
+} from '../../services/audioService.js?v=432.0';
+import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=432.0';
+import { getProStrings } from '../../services/proI18n.js?v=432.0';
 import {
   isCustomKeyboardEnabled,
   renderEnglishKeyboard,
-} from './EnglishKeyboard.js?v=431.0';
+} from './EnglishKeyboard.js?v=432.0';
 import {
   saveProgress,
   toggleFavoriteApi,
@@ -44,13 +44,14 @@ import {
   isExcludedFromConveyor,
   isIrregularVerbWord,
   isPatternWord,
-} from '../../services/api.js?v=431.0';
-import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=431.0';
-import { AdService } from '../../services/adService.js?v=431.0';
-import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=431.0';
+} from '../../services/api.js?v=432.0';
+import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=432.0';
+import { AdService } from '../../services/adService.js?v=432.0';
+import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=432.0';
+import { getPairInfo, getAntonymsFindPairsTitle } from '../../services/confusablePairsData.js?v=432.0';
 export { isNumericQuizWord };
-import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=431.0';
-import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=431.0';
+import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=432.0';
+import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=432.0';
 
 const _sanitizedCategoryCache = new Map();
 function sanitizeCategory(cat) {
@@ -446,6 +447,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
     isSingleRemaining = false,
     availableModes = { cards: true, quiz: true, pairs: true, input: true },
     isFavPractice = false,
+    isAntonymsPractice = false,
     favQuizStage = null,
     favCollectionTitle = '',
     isBlocksMode = false,
@@ -592,12 +594,14 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
     container.dataset.trainingMethod === 'cards' &&
     isCardsMode &&
     container.dataset.isFavPractice === String(isFavPractice) &&
+    container.dataset.isAntonymsPractice === String(isAntonymsPractice) &&
     container.querySelector('#practice-area')
   );
 
   if (!isSameCardsLayout) {
     container.dataset.trainingMethod = currentMethod;
     container.dataset.isFavPractice = String(isFavPractice);
+    container.dataset.isAntonymsPractice = String(isAntonymsPractice);
 
     container.innerHTML = `
       <section class="word-card-container">
@@ -608,15 +612,19 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             <button type="button" class="mode-pill-btn ${isCardsMode ? 'active' : ''} ${!availableModes.cards ? 'disabled' : ''}" data-mode="cards" ${!availableModes.cards ? 'disabled' : ''}>
               ${t('train_cards_chip')}
             </button>
+            ${isAntonymsPractice ? '' : `
             <button type="button" class="mode-pill-btn ${currentMethod === 'quiz' ? 'active' : ''} ${!availableModes.quiz ? 'disabled' : ''}" data-mode="quiz" ${!availableModes.quiz ? 'disabled' : ''}>
               ${t('dict_stage_quiz')}
             </button>
+            `}
             <button type="button" class="mode-pill-btn ${isPairsMode ? 'active' : ''} ${!availableModes.pairs ? 'disabled' : ''}" data-mode="pairs" ${!availableModes.pairs ? 'disabled' : ''}>
               ${t('dict_stage_pairs')}
             </button>
+            ${isAntonymsPractice ? '' : `
             <button type="button" class="mode-pill-btn ${isInputMode ? 'active' : ''} ${!availableModes.input ? 'disabled' : ''}" data-mode="input" ${!availableModes.input ? 'disabled' : ''}>
               ${t('dict_stage_test')}
             </button>
+            `}
           </div>
         </div>
 
@@ -640,8 +648,8 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
                 ? `
               <div class="pairs-header-box" style="margin: 2px 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                 <h2 class="pairs-title">
-                  <span style="font-size: 18px; line-height: 1; flex-shrink: 0;">🧩</span>
-                  <span>${t('train_find_pairs')}</span>
+                  <span style="font-size: 18px; line-height: 1; flex-shrink: 0;">${isAntonymsPractice ? '⚖️' : '🧩'}</span>
+                  <span>${isAntonymsPractice ? escapeHtml(getAntonymsFindPairsTitle(getInterfaceLanguage())) : t('train_find_pairs')}</span>
                 </h2>
                 <div class="pairs-timer-badge" id="pairs-timer-badge" title="Round timer">
                   <span class="pairs-timer-icon">⏱️</span>
@@ -1468,11 +1476,20 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
     }
   } else if (currentMethod === 'pairs') {
     const TARGET_PAIRS_COUNT = 5;
-    const roundWords = [currentWord];
-    const usedIds = new Set([String(currentWord.id)]);
+    const antonymPairs = [];
+    if (isAntonymsPractice && Array.isArray(activeWords)) {
+      for (let i = 0; i + 1 < activeWords.length && antonymPairs.length < TARGET_PAIRS_COUNT; i += 2) {
+        if (activeWords[i] && activeWords[i + 1]) {
+          antonymPairs.push([activeWords[i], activeWords[i + 1]]);
+        }
+      }
+    }
+
+    const roundWords = isAntonymsPractice ? [] : [currentWord];
+    const usedIds = new Set(isAntonymsPractice ? [] : [String(currentWord.id)]);
 
     // 1. Сначала берем слова из текущей очереди Пар (activeWords)
-    if (activeWords && activeWords.length > 0) {
+    if (!isAntonymsPractice && activeWords && activeWords.length > 0) {
       if (isFavPractice) {
         const sequentialSlice = activeWords.slice(currentWordIndex, currentWordIndex + TARGET_PAIRS_COUNT);
         for (const w of sequentialSlice) {
@@ -1494,7 +1511,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
     // 2. Если в очереди осталось меньше 5 пар (например, в конце конвейера),
     // гарантированно дополняем до 5 пар по нашему принципу:
     // сначала самые старые по времени повторения Избранные, затем самые старые выученные слова
-    if (roundWords.length < TARGET_PAIRS_COUNT) {
+    if (!isAntonymsPractice && roundWords.length < TARGET_PAIRS_COUNT) {
       const favList = getUserFavorites() || [];
       const favSet = new Set(favList.map(String));
       const userProgress = getUserProgress() || {};
@@ -1536,7 +1553,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       }
 
       // Б) Ранее выученные слова (mastered) (от самых старых к новым)
-      if (roundWords.length < TARGET_PAIRS_COUNT) {
+      if (!isAntonymsPractice && roundWords.length < TARGET_PAIRS_COUNT) {
         const candidateMastered = categoryWords.filter((w) => {
           const p = userProgress[w.id] || userProgress[String(w.id)];
           return p && isWordMastered(p) && !usedIds.has(String(w.id));
@@ -1554,7 +1571,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       }
 
       // В) Любые другие слова категории (на случай первых прохождений)
-      if (roundWords.length < TARGET_PAIRS_COUNT) {
+      if (!isAntonymsPractice && roundWords.length < TARGET_PAIRS_COUNT) {
         const otherPool = shuffleArray(categoryWords.filter((w) => !usedIds.has(String(w.id))));
         for (const w of otherPool) {
           if (roundWords.length >= TARGET_PAIRS_COUNT) break;
@@ -1570,8 +1587,8 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
         window.__activePairsTimerInterval = null;
       }
 
-      const totalPairs = roundWords.length;
-      const initialSeconds = totalPairs * 2 + 2;
+      const totalPairs = isAntonymsPractice ? antonymPairs.length : roundWords.length;
+      const initialSeconds = isAntonymsPractice ? (totalPairs * 3 + 5) : (totalPairs * 2 + 2);
 
       let timerStarted = false;
       let timeRemaining = initialSeconds;
@@ -1599,7 +1616,9 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       }
 
       const leftItems = shuffleArray(
-        roundWords.map((w) => ({ id: w.id, text: w.word, word: w.word, side: 'left' })),
+        isAntonymsPractice
+          ? antonymPairs.map(([wA]) => ({ id: wA.id, text: wA.word, word: wA.word, side: 'left' }))
+          : roundWords.map((w) => ({ id: w.id, text: w.word, word: w.word, side: 'left' })),
       );
 
       function shuffleDerangement(items, leftReference) {
@@ -1630,12 +1649,14 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
         });
       }
 
-      const rawRightItems = roundWords.map((w) => ({
-        id: w.id,
-        text: getWordTranslation(w),
-        word: w.word,
-        side: 'right',
-      }));
+      const rawRightItems = isAntonymsPractice
+        ? antonymPairs.map(([wA, wB]) => ({ id: wA.id, text: wB.word, word: wB.word, side: 'right' }))
+        : roundWords.map((w) => ({
+            id: w.id,
+            text: getWordTranslation(w),
+            word: w.word,
+            side: 'right',
+          }));
       const rightItems = shuffleDerangement(rawRightItems, leftItems);
 
       function getPairFontSize(text) {
@@ -1658,7 +1679,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
               ${leftItems
                 .map(
                   (item) => `
-                <button type="button" class="pairs-card" data-id="${item.id}" data-side="left" data-word="${item.word}" style="font-size: ${getPairFontSize(item.text)};">
+                <button type="button" class="pairs-card" ${isAntonymsPractice ? 'dir="ltr"' : ''} data-id="${item.id}" data-side="left" data-word="${item.word}" style="font-size: ${getPairFontSize(item.text)};">
                   <span class="pairs-card-inner">${item.text}</span>
                 </button>
               `,
@@ -1669,7 +1690,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
               ${rightItems
                 .map(
                   (item) => `
-                <button type="button" class="pairs-card" data-id="${item.id}" data-side="right" data-word="${item.word}" style="font-size: ${getPairFontSize(item.text)};">
+                <button type="button" class="pairs-card" ${isAntonymsPractice ? 'dir="ltr"' : ''} data-id="${item.id}" data-side="right" data-word="${item.word}" style="font-size: ${getPairFontSize(item.text)};">
                   <span class="pairs-card-inner">${item.text}</span>
                 </button>
               `,
@@ -1889,6 +1910,10 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
           leftBtns.forEach((b) => b.classList.remove('selected'));
           btn.classList.add('selected');
           selectedLeft = btn;
+          if (isAntonymsPractice && !isAccessibilityMuted) {
+            const clickedWord = btn.getAttribute('data-word');
+            if (clickedWord) speakWord(clickedWord);
+          }
 
           if (selectedRight) {
             checkPairMatch();
@@ -1909,6 +1934,10 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
           rightBtns.forEach((b) => b.classList.remove('selected'));
           btn.classList.add('selected');
           selectedRight = btn;
+          if (isAntonymsPractice && !isAccessibilityMuted) {
+            const clickedWord = btn.getAttribute('data-word');
+            if (clickedWord) speakWord(clickedWord);
+          }
 
           if (selectedLeft) {
             checkPairMatch();
@@ -2489,6 +2518,12 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             <div class="flashcard-face-body">
               <h2 class="flashcard-word">${escapeHtml(currentWord.word)}</h2>
               ${(() => { const _rt = escapeHtml(String(currentWord.transcription || '').replace(/[\[\]]/g, '').replace(/^\/+|\/+$/g, '').trim()); return _rt ? `<p class="flashcard-transcription">/${_rt}/</p>` : ''; })()}
+              ${(() => {
+                const ant = isAntonymsPractice ? getPairInfo('antonyms', currentWord.word) : null;
+                return ant?.partner
+                  ? `<div class="antonym-partner-pill" dir="ltr">↔ ${escapeHtml(ant.partner)}</div>`
+                  : '';
+              })()}
             </div>
             <div class="flashcard-face-bottom">
               <span class="flashcard-flip-prompt">${t('flip_for_translation')}</span>

@@ -43,6 +43,10 @@ import android.content.ComponentName;
 import android.net.Uri;
 import android.provider.Settings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import com.getcapacitor.WebViewListener;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
 import com.google.android.play.core.appupdate.AppUpdateManager;
@@ -71,6 +75,7 @@ public class MainActivity extends BridgeActivity {
     private volatile boolean isPageOriginTrusted = true;
     private volatile boolean keepScreenOnRequested = false;
     private FirebaseAnalytics firebaseAnalytics;
+    private WebView activePrintWebView;
 
     private void updateTrustedOriginState(String url) {
         if (url == null || url.trim().isEmpty() || "about:blank".equalsIgnoreCase(url)) {
@@ -1215,6 +1220,47 @@ public class MainActivity extends BridgeActivity {
                         });
                     }
                 }, "AndroidWidgetBridge");
+
+                bridge.getWebView().addJavascriptInterface(new Object() {
+                    @JavascriptInterface
+                    public boolean printHtmlDocument(final String html, final String jobName) {
+                        if (!isTrustedOrigin()) return false;
+                        if (html == null || html.isEmpty()) return false;
+                        final String safeJobName = (jobName != null && !jobName.trim().isEmpty())
+                            ? jobName.trim()
+                            : "English_Breakfast_Course";
+                        runOnUiThread(() -> {
+                            try {
+                                WebView printWebView = new WebView(MainActivity.this);
+                                printWebView.getSettings().setJavaScriptEnabled(false);
+                                printWebView.getSettings().setAllowFileAccess(false);
+                                printWebView.setWebViewClient(new WebViewClient() {
+                                    @Override
+                                    public void onPageFinished(WebView view, String url) {
+                                        try {
+                                            PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                                            if (pm != null) {
+                                                PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(safeJobName);
+                                                PrintAttributes attrs = new PrintAttributes.Builder()
+                                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                                    .build();
+                                                pm.print(safeJobName, adapter, attrs);
+                                            }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
+                                    }
+                                });
+                                activePrintWebView = printWebView;
+                                printWebView.loadDataWithBaseURL("https://localhost/", html, "text/html", "UTF-8", null);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        });
+                        return true;
+                    }
+                }, "AndroidPrintBridge");
             }
         } catch (Exception ignored) {}
     }

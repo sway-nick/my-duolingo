@@ -68,11 +68,11 @@ test('Collections: months and days_of_week are complete in words.json', async ()
   assert.equal(dayWords.length, 7, 'all 7 days present in dictionary');
 });
 
-test('Collections: all 18 thematic collections have 100% of their words in dictionary', async () => {
+test('Collections: all 19 thematic collections have 100% of their words in dictionary', async () => {
   const { BUILTIN_COLLECTIONS_DEF, getCollectionWords } = await import('../frontend/services/collectionsService.js');
 
   const thematicCols = BUILTIN_COLLECTIONS_DEF.filter((c) => c.id !== 'my_favorites');
-  assert.equal(thematicCols.length, 18, '18 thematic collections defined');
+  assert.equal(thematicCols.length, 19, '19 thematic collections defined');
 
   for (const col of thematicCols) {
     const words = getCollectionWords(col.id, wordsData);
@@ -254,12 +254,12 @@ test('Collections: BUILTIN_COLLECTIONS_WITH_GEAR contains exactly the 12 themati
   resetBuiltinCollection('colors');
 });
 
-test('Collections: all 19 built-in collections have names in all 36 supported locales', async () => {
+test('Collections: all 20 built-in collections have names in all 36 supported locales', async () => {
   const { BUILTIN_COLLECTIONS_DEF, getCollectionTitle } = await import('../frontend/services/collectionsService.js');
   const { SUPPORTED_LOCALE_CODES } = await import('../frontend/config/locales.js');
   const locales = SUPPORTED_LOCALE_CODES;
 
-  assert.equal(BUILTIN_COLLECTIONS_DEF.length, 19, '19 built-in collections');
+  assert.equal(BUILTIN_COLLECTIONS_DEF.length, 20, '20 built-in collections');
 
   for (const col of BUILTIN_COLLECTIONS_DEF) {
     for (const loc of locales) {
@@ -604,8 +604,8 @@ test('Collections: IT, Verbs, Adjectives, Phrasal Verbs, Idioms, Tricky Sounds, 
 
   assert.deepEqual(
     Array.from(PAGINATED_COLLECTIONS).sort(),
-    ['adjectives', 'confusing_words', 'finance_terms', 'idioms', 'it_terms', 'phrasal_verbs', 'tricky_sounds', 'verbs'].sort(),
-    'PAGINATED_COLLECTIONS must contain exactly the 8 target collections'
+    ['adjectives', 'antonyms', 'confusing_words', 'finance_terms', 'idioms', 'it_terms', 'phrasal_verbs', 'tricky_sounds', 'verbs'].sort(),
+    'PAGINATED_COLLECTIONS must contain exactly the 9 target collections'
   );
 
   const container = {
@@ -1649,6 +1649,126 @@ test('All collections (built-in, grammar reference, spoken, numbers) have valid 
   }
 
   assert.deepEqual(missing, [], `Missing or invalid (<1000B) collection audio files:\n${missing.slice(0, 20).join('\n')}`);
+});
+
+test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards+Pairs-only EN-EN round & completion tracking', async () => {
+  const {
+    ANTONYMS_ID,
+    ANTONYMS_PAIRS,
+    ANTONYMS_PAIRS_TITLE_I18N,
+    isPairCollection,
+    isAntonymsCollection,
+    getPairInfo,
+    getCompletedAntonymPairs,
+    markAntonymPairsCompleted,
+    isAntonymsCollectionCompleted,
+  } = await import('../frontend/services/confusablePairsData.js');
+  const { getCollectionWords, isCollectionPackDownloaded } = await import('../frontend/services/collectionsService.js');
+  const { SUPPORTED_LOCALE_CODES } = await import('../frontend/config/locales.js');
+  const { renderFavoritesView } = await import('../frontend/components/favorites/FavoritesView.js');
+  const { renderTrainingCard } = await import('../frontend/components/training/TrainingCard.js');
+
+  assert.equal(ANTONYMS_PAIRS.length, 150, 'antonyms must contain 150 pairs (300 words)');
+  assert.equal(isPairCollection(ANTONYMS_ID), true);
+  assert.equal(isAntonymsCollection(ANTONYMS_ID), true);
+  assert.equal(isCollectionPackDownloaded(ANTONYMS_ID), true, 'antonyms pack must be available immediately');
+
+  const antonymsWords = getCollectionWords(ANTONYMS_ID, wordsData);
+  assert.equal(antonymsWords.length, 300, 'antonyms must resolve all 300 words from dictionary');
+  assert.equal(new Set(antonymsWords.map((w) => w.word.toLowerCase())).size, 300, 'antonyms must contain 300 strictly unique words');
+
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    assert.ok(ANTONYMS_PAIRS_TITLE_I18N[loc] && ANTONYMS_PAIRS_TITLE_I18N[loc].trim().length > 0, `Missing ANTONYMS_PAIRS_TITLE_I18N for ${loc}`);
+  }
+  assert.ok(ANTONYMS_PAIRS_TITLE_I18N['pt-br']);
+  assert.ok(ANTONYMS_PAIRS_TITLE_I18N['es-mx']);
+
+  const pairInfo = getPairInfo(ANTONYMS_ID, 'weak');
+  assert.equal(pairInfo?.partner, 'strong');
+
+  // Verify FavoritesView renders side-by-side pair cards and pagination for antonyms
+  const favContainer = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  global.document.querySelector = (sel) => (sel === '#app-content' ? favContainer : null);
+  global.localStorage.clear();
+  renderFavoritesView(antonymsWords, '#app-content', {
+    collectionId: ANTONYMS_ID,
+    collectionTitle: 'Антонимы',
+    allWords: wordsData,
+    favoriteIds: [],
+  });
+  assert.equal((favContainer.innerHTML.match(/class="fav-card pair-card"/g) || []).length, 6, 'antonyms page 1 renders 6 side-by-side pair cards (12 words)');
+  assert.equal((favContainer.innerHTML.match(/class="fav-audio-btn pair-audio-btn"/g) || []).length, 12, 'antonyms page 1 renders 12 studio audio buttons');
+  assert.ok(favContainer.innerHTML.includes('<div class="col-pagination">'), 'antonyms renders pagination');
+
+  // Verify TrainingCard renders ONLY Cards and Pairs pills (NO quiz, NO input), shows antonym partner badge on Cards, and EN<->EN in Pairs
+  const mkMockEl = () => ({
+    style: {},
+    classList: { add: () => {}, remove: () => {}, toggle: () => {}, contains: () => false },
+    addEventListener: () => {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  const flashcardEl = mkMockEl();
+  const practiceArea = {
+    innerHTML: '',
+    querySelector: (sel) => (sel === '#flashcard-3d' ? flashcardEl : null),
+    querySelectorAll: () => [],
+  };
+  const trainingContainer = {
+    innerHTML: '',
+    dataset: {},
+    querySelector: (sel) => (sel === '#practice-area' ? practiceArea : null),
+    querySelectorAll: () => [],
+  };
+  global.document.querySelector = (sel) => (sel === '#training' ? trainingContainer : null);
+  global.requestAnimationFrame = () => 0;
+  global.window._activePracticeCollectionId = ANTONYMS_ID;
+
+  const batch10 = antonymsWords.slice(0, 10);
+  renderTrainingCard(batch10[0], wordsData, {
+    currentMethod: 'cards',
+    activeWords: batch10,
+    currentWordIndex: 0,
+    availableModes: { cards: true, quiz: false, pairs: true, input: false },
+    isFavPractice: true,
+    isAntonymsPractice: true,
+    favCollectionTitle: 'Антонимы',
+  });
+  assert.ok(trainingContainer.innerHTML.includes('data-mode="cards"'), 'Cards pill must be shown');
+  assert.ok(trainingContainer.innerHTML.includes('data-mode="pairs"'), 'Pairs pill must be shown');
+  assert.equal(trainingContainer.innerHTML.includes('data-mode="quiz"'), false, 'Quiz pill must NOT be shown in Antonyms');
+  assert.equal(trainingContainer.innerHTML.includes('data-mode="input"'), false, 'Test/Input pill must NOT be shown in Antonyms');
+  assert.ok(practiceArea.innerHTML.includes('antonym-partner-pill'), 'Cards front must show antonym partner pill');
+  assert.ok(practiceArea.innerHTML.includes('small'), 'First card (big) must show partner "small"');
+
+  renderTrainingCard(batch10[0], wordsData, {
+    currentMethod: 'pairs',
+    activeWords: batch10,
+    currentWordIndex: 0,
+    availableModes: { cards: true, quiz: false, pairs: true, input: false },
+    isFavPractice: true,
+    isAntonymsPractice: true,
+    favCollectionTitle: 'Антонимы',
+  });
+  const leftWords = Array.from(practiceArea.innerHTML.matchAll(/data-side="left" data-word="([^"]+)"/g)).map((m) => m[1]);
+  const rightTexts = Array.from(practiceArea.innerHTML.matchAll(/data-side="right" data-word="([^"]+)"[^>]*>\s*<span class="pairs-card-inner">([^<]+)<\/span>/g));
+  assert.equal(leftWords.length, 5, 'Antonyms pairs must have 5 left cards');
+  assert.equal(rightTexts.length, 5, 'Antonyms pairs must have 5 right cards');
+  for (const [, dataWord, visibleText] of rightTexts) {
+    assert.equal(visibleText.trim(), dataWord.trim(), 'Right column in Antonyms Pairs must show English antonym, not locale translation');
+  }
+
+  // Verify completion tracking for all 150 pairs
+  assert.equal(isAntonymsCollectionCompleted(), false);
+  markAntonymPairsCompleted(ANTONYMS_PAIRS.map(([a, b]) => `${a}::${b}`));
+  assert.equal(getCompletedAntonymPairs().size, 150);
+  assert.equal(isAntonymsCollectionCompleted(), true);
+
+  // Verify index.html transitions Cards -> Pairs -> next batch without Quiz/Test
+  const indexSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/index.html'), 'utf8');
+  assert.ok(indexSrc.includes('isAntonymsPractice'), 'index.html must wire isAntonymsPractice');
+  assert.ok(indexSrc.includes("if (currentMethod === 'cards' && isAntonymsPractice)"), 'Antonyms Cards must transition straight to Pairs');
+  assert.ok(indexSrc.includes('markAntonymPairsCompleted('), 'Antonyms Pairs completion must mark batch pairs done');
 });
 
 

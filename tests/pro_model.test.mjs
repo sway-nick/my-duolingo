@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { SUPPORTED_LOCALE_CODES } from '../frontend/config/locales.js';
 import {
   PRO_KEYS,
@@ -163,6 +165,7 @@ test('PRO I18N: all 36 locales + pt-br & es-mx have all 22 keys and placeholders
     'pro_benefit_grammar',
     'pro_benefit_favs',
     'pro_benefit_shields',
+    'pro_benefit_pdf',
     'pro_fav_limit',
     'pro_pattern_only',
     'pro_unlock_learn_or_pro',
@@ -406,7 +409,6 @@ test('PRO Rewarded 24h Fallback: expiry, rollback guard, revalidate preservation
     globalThis.window = prevWin;
   }
 });
-
 test('PRO Billing Audit Guards: offline revalidate preserves Play PRO, acknowledge dedup, and native BillingPlugin/MainActivity guards', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
@@ -486,7 +488,6 @@ test('PRO Billing Audit Guards: offline revalidate preserves Play PRO, acknowled
     globalThis.window = prevWin;
   }
 });
-
 test('PRO Billing Fixes: no double Play sheet on post-launch error & accurate strikethrough fullFormattedPrice', async () => {
   installMockLocalStorage();
   const prevWin = globalThis.window;
@@ -606,4 +607,195 @@ test('PRO Billing Fixes: no double Play sheet on post-launch error & accurate st
     ProService._billingUnavailable = false;
     globalThis.window = prevWin;
   }
+});
+
+test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-page Free preview), RTL support & AndroidPrintBridge', async () => {
+  const { COURSE_BOOK_I18N, getCourseBookStrings } = await import('../frontend/components/pro/courseBookI18n.js');
+  const { buildCourseBookHtml, exportCourseBookPdf } = await import('../frontend/services/courseBookExportService.js');
+
+  const bookRequiredKeys = [
+    'book_nav_title',
+    'book_tile_title',
+    'book_tile_subtitle',
+    'book_modal_title',
+    'book_modal_desc',
+    'book_sec_tenses',
+    'book_sec_microrules',
+    'book_sec_reference',
+    'book_sec_irregular',
+    'book_sec_spoken',
+    'book_sec_pairs',
+    'book_sec_favorites',
+    'book_btn_export',
+    'book_btn_preview',
+    'book_btn_unlock_pro',
+    'book_pro_locked_hint',
+    'book_generating',
+    'book_select_one',
+    'book_toc',
+    'book_prepared_for',
+    'book_footer',
+    'book_play_cta',
+    'book_open_app_cta',
+    'book_preview_badge',
+    'book_word_col',
+    'book_tr_col',
+    'book_example_col',
+    'book_formula_col',
+  ];
+
+  const expectedLocales = [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx'];
+  for (const loc of expectedLocales) {
+    const dict = COURSE_BOOK_I18N[loc];
+    assert.ok(dict, `Missing COURSE_BOOK_I18N locale: ${loc}`);
+    for (const key of bookRequiredKeys) {
+      assert.equal(typeof dict[key], 'string', `Missing key ${key} in COURSE_BOOK_I18N[${loc}]`);
+      assert.ok(dict[key].trim().length > 0, `Empty key ${key} in COURSE_BOOK_I18N[${loc}]`);
+    }
+    assert.match(dict.book_btn_preview, /5|۵|৫/, `book_btn_preview must mention 5 pages in ${loc}`);
+    assert.equal(
+      /1\s*(стр\.|Page|Seite)/i.test(dict.book_btn_preview),
+      false,
+      `book_btn_preview must not still say 1 page in ${loc}`
+    );
+  }
+  assert.equal(getCourseBookStrings('pt-BR'), COURSE_BOOK_I18N['pt-br']);
+  assert.equal(getCourseBookStrings('xx-unknown'), COURSE_BOOK_I18N.en);
+
+  const sampleWords = [
+    { id: 1, word: 'weak', translation: 'слабый', transcription: 'wiːk' },
+    { id: 2, word: 'strong', translation: 'сильный', transcription: 'strɒŋ' },
+    { id: 3, word: 'go - went - gone', translation: 'идти', category: 'Irregular verbs' },
+  ];
+
+  // 1. Full PRO Course Book (all 7 sections)
+  const fullHtml = buildCourseBookHtml({
+    lang: 'ru',
+    sections: {
+      tenses: true,
+      microrules: true,
+      reference: true,
+      irregular: true,
+      spoken: true,
+      pairs: true,
+      favorites: true,
+    },
+    allWords: sampleWords,
+    favoriteWords: [sampleWords[0], sampleWords[1]],
+    userName: 'Nikolay',
+    isPreviewOnly: false,
+  });
+
+  assert.ok(fullHtml.includes('dir="ltr"'), 'RU course book must be LTR');
+  assert.ok(fullHtml.includes('@page { size: A4 portrait;'), 'Book HTML must configure A4 print layout');
+  assert.ok(fullHtml.includes('break-inside: avoid'), 'Book HTML must prevent card/table splitting');
+  assert.ok(fullHtml.includes('Nikolay'), 'Book cover must include user name');
+  assert.ok(fullHtml.includes('Present Simple'), 'Tenses chapter must include Present Simple');
+  assert.ok(fullHtml.includes('Present Simple Passive'), 'Tenses chapter must include Passive Matrix');
+  assert.ok(fullHtml.includes('#157'), 'Micro-Rules chapter must render all 157 micro-rules');
+  assert.ok(fullHtml.includes('Pronouns') || fullHtml.includes('Местоимения'), 'Reference chapter must include Pronouns');
+  assert.ok(fullHtml.includes('go - went - gone'), 'Irregular Verbs chapter must include dictionary verb');
+  assert.ok(fullHtml.includes("I&#39;m gonna"), 'Spoken English chapter must include spoken phrases');
+  assert.ok(fullHtml.includes('weak') && fullHtml.includes('strong'), 'Pairs chapter must include Antonyms');
+  assert.ok(fullHtml.includes('Моё Избранное (2)'), 'Favorites chapter must include user favorites');
+  assert.ok(fullHtml.includes('cta-qr-wrap'), 'PRO cover must include QR wrapper');
+  assert.ok(fullHtml.includes('aria-label="Google Play QR"'), 'PRO cover must include inline Google Play QR SVG');
+  assert.ok(fullHtml.includes(COURSE_BOOK_I18N.ru.book_open_app_cta), 'PRO cover CTA must show open-app heading');
+  assert.ok(fullHtml.includes('https://play.google.com/store/apps/details?id=com.englishbreakfast.app'), 'PRO cover must include Play Store URL');
+  assert.equal(/<img\b[^>]*src="https?:/i.test(fullHtml), false, 'Book HTML must not depend on external HTTP images');
+  assert.equal(fullHtml.includes(COURSE_BOOK_I18N.ru.book_preview_badge), false, 'Full PRO book must NOT show Free Preview badge');
+  assert.equal(/\bundefined\b/.test(fullHtml), false, 'Full book HTML must not contain literal undefined');
+  assert.equal(/\bNaN\b/.test(fullHtml), false, 'Full book HTML must not contain literal NaN');
+
+  // 2. Free 5-Page Preview (Cover + Full 7-Chapter TOC + Curated Samples)
+  const previewHtml = buildCourseBookHtml({
+    lang: 'ru',
+    allWords: sampleWords,
+    userName: 'Nikolay',
+    isPreviewOnly: true,
+  });
+  assert.ok(previewHtml.includes(COURSE_BOOK_I18N.ru.book_preview_badge), 'Free preview must show preview badge');
+  assert.ok(previewHtml.includes(COURSE_BOOK_I18N.ru.book_toc), 'Free preview must show Table of Contents');
+  assert.ok(previewHtml.includes('Nikolay'), 'Free preview cover must include user name');
+  for (const secKey of [
+    'book_sec_tenses',
+    'book_sec_microrules',
+    'book_sec_reference',
+    'book_sec_irregular',
+    'book_sec_spoken',
+    'book_sec_pairs',
+    'book_sec_favorites',
+  ]) {
+    assert.ok(previewHtml.includes(COURSE_BOOK_I18N.ru[secKey]), `Free preview TOC must include ${secKey}`);
+  }
+  assert.equal((previewHtml.match(/<section class="cover-page">/g) || []).length, 1, 'Free preview must have 1 cover page');
+  assert.equal((previewHtml.match(/<section class="book-chapter">/g) || []).length, 4, 'Free preview must have 4 chapter sheets (5 pages total)');
+  assert.ok(previewHtml.includes('Present Simple'), 'Free preview must show Tense Matrix');
+  assert.ok(previewHtml.includes('#10 '), 'Free preview must show curated Micro-Rules');
+  assert.ok(previewHtml.includes('I&#39;m gonna'), 'Free preview must show Spoken English sample');
+  assert.ok(previewHtml.includes('big') && previewHtml.includes('small'), 'Free preview must show Antonyms sample');
+  assert.ok(previewHtml.includes('cta-qr-wrap') && previewHtml.includes('aria-label="Google Play QR"'), 'Free preview cover must include Google Play QR SVG');
+  assert.ok(previewHtml.includes(COURSE_BOOK_I18N.ru.book_open_app_cta), 'Free preview QR CTA must show open-app heading');
+  assert.equal(previewHtml.includes(COURSE_BOOK_I18N.ru.book_btn_unlock_pro), false, 'Free preview PDF must NOT say Открыть всю книгу в PRO');
+  assert.equal(previewHtml.includes('(+151)'), false, 'Free preview Page 3 must NOT render QR-less (+151) box');
+  assert.equal(/<img\b[^>]*src="https?:/i.test(previewHtml), false, 'Free preview HTML must not depend on external HTTP images');
+  assert.equal(previewHtml.includes('#157'), false, 'Free preview must NOT include all 157 micro-rules');
+  assert.equal(/\bundefined\b/.test(previewHtml), false, 'Free preview HTML must not contain literal undefined');
+  assert.equal(/\bNaN\b/.test(previewHtml), false, 'Free preview HTML must not contain literal NaN');
+
+  // 3. RTL support for ar, fa, ur
+  for (const rtlLang of ['ar', 'fa', 'ur']) {
+    const rtlHtml = buildCourseBookHtml({ lang: rtlLang, isPreviewOnly: true });
+    assert.ok(rtlHtml.includes(`lang="${rtlLang}" dir="rtl"`), `Book HTML for ${rtlLang} must set dir="rtl"`);
+  }
+
+  // 4. AndroidPrintBridge invocation
+  const prevWin2 = globalThis.window;
+  let printedJob = null;
+  let printedHtmlLen = 0;
+  globalThis.window = {
+    AndroidPrintBridge: {
+      printHtmlDocument(html, jobName) {
+        printedHtmlLen = html.length;
+        printedJob = jobName;
+        return true;
+      },
+    },
+  };
+  try {
+    const res = await exportCourseBookPdf(fullHtml, 'English_Breakfast_Course');
+    assert.equal(res.ok, true);
+    assert.equal(res.mode, 'android_print');
+    assert.equal(printedJob, 'English_Breakfast_Course');
+    assert.ok(printedHtmlLen > 10000);
+  } finally {
+    globalThis.window = prevWin2;
+  }
+
+  // 5. Verify native MainActivity bridge & UI wiring
+  const mainActivitySrc = fs.readFileSync(
+    path.resolve('android/app/src/main/java/com/englishbreakfast/app/MainActivity.java'),
+    'utf8'
+  );
+  assert.ok(mainActivitySrc.includes('"AndroidPrintBridge"'), 'MainActivity must register AndroidPrintBridge');
+  assert.ok(mainActivitySrc.includes('printHtmlDocument'), 'MainActivity must expose printHtmlDocument');
+  assert.ok(mainActivitySrc.includes('PrintManager'), 'MainActivity must use Android PrintManager');
+  assert.ok(mainActivitySrc.includes('ISO_A4'), 'MainActivity must configure ISO_A4 print attributes');
+  assert.ok(mainActivitySrc.includes('if (!isTrustedOrigin()) return false;'), 'printHtmlDocument must guard trusted origin');
+
+  const grammarHubSrc = fs.readFileSync(path.resolve('frontend/components/favorites/GrammarHubView.js'), 'utf8');
+  const settingsSrc = fs.readFileSync(path.resolve('frontend/components/settings/SettingsView.js'), 'utf8');
+  const paywallSrc = fs.readFileSync(path.resolve('frontend/components/pro/ProPaywallModal.js'), 'utf8');
+  assert.ok(grammarHubSrc.includes('course_pdf_export'), 'GrammarHubView must include PDF export tile');
+  assert.ok(settingsSrc.includes('btn-settings-course-pdf'), 'SettingsView must include PDF export button for PRO');
+  assert.ok(paywallSrc.includes('pro_benefit_pdf'), 'ProPaywallModal must advertise PDF export benefit');
+
+  const appLayoutSrc = fs.readFileSync(path.resolve('frontend/components/layout/AppLayout.js'), 'utf8');
+  const indexHtmlSrc = fs.readFileSync(path.resolve('frontend/index.html'), 'utf8');
+  assert.ok(appLayoutSrc.includes('id="drawer-course-pdf-btn"'), 'AppLayout burger drawer must include #drawer-course-pdf-btn');
+  assert.ok(appLayoutSrc.includes('CourseBookModal.js'), 'AppLayout must lazily open CourseBookModal');
+  assert.ok(appLayoutSrc.includes('drawer_course_pdf_click'), 'AppLayout must track drawer_course_pdf_click');
+  const updateTrIdx = appLayoutSrc.indexOf('export function updateDrawerTranslations()');
+  assert.ok(updateTrIdx >= 0 && appLayoutSrc.slice(updateTrIdx, updateTrIdx + 2600).includes('#drawer-course-pdf-btn'), 'updateDrawerTranslations must refresh #drawer-course-pdf-btn');
+  assert.ok(indexHtmlSrc.includes('#drawer-course-pdf-btn'), 'index.html myduo:lang_changed must refresh #drawer-course-pdf-btn');
 });
