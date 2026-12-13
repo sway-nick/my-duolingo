@@ -78,6 +78,10 @@ export class WordService {
     this.host = host;
   }
 
+  getUserId(): string {
+    return String(this.host.getEffectiveUserId?.() || 'guest');
+  }
+
   buildAvailablePool(): {
     items: IndexedGameWord[];
     learnedCount: number;

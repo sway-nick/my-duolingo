@@ -24,7 +24,7 @@ async function loadGameEngineTestBundle() {
     export { SUPER_BOSS_CC_EFFECTIVENESS, SUPER_BOSS_STUN_IMMUNITY_SEC } from './src/games/word-defense/systems/CombatSystem';
     export { createEnemyInstance } from './src/games/word-defense/entities/Enemy';
     export { WordService } from './src/games/word-defense/services/WordService';
-    export { WordChallengeSystem } from './src/games/word-defense/systems/WordChallengeSystem';
+    export { WordChallengeSystem, RECENT_WORDS_STORAGE_PREFIX } from './src/games/word-defense/systems/WordChallengeSystem';
     export { SaveService, sanitizeSaveData } from './src/games/word-defense/services/SaveService';
     export { ProgressSystem } from './src/games/word-defense/systems/ProgressSystem';
     export { WORD_DEFENSE_I18N, ALL_36_GAME_LOCALES, getGameStrings } from './src/games/word-defense/i18n/wordDefenseI18n';
@@ -32,6 +32,7 @@ async function loadGameEngineTestBundle() {
       MAP_MUSIC_TRACKS,
       WHEELS_TRACK,
       LOTTO_ZAHLEN_TRACK,
+      MARCHE_DES_GENDARMES_TRACK,
       BUILTIN_MUSIC_PRESETS,
       MusicService,
       parseRemoteMusicConfig,
@@ -626,13 +627,16 @@ test('Word Defense: Critical Rule #1 — EXACTLY 36 locales in game i18n and hos
   }
   assert.equal(wdMusicSrc.includes('celesta'), false, 'Old frost celesta instrument must be removed');
   assert.equal(wdMusicSrc.includes('chime'), false, 'Old frost chime arp must be removed');
-  const { MAP_MUSIC_TRACKS } = wd;
-  assert.equal(MAP_MUSIC_TRACKS.frost.bpm, MAP_MUSIC_TRACKS.canyon.bpm);
-  assert.equal(MAP_MUSIC_TRACKS.frost.leadInst, MAP_MUSIC_TRACKS.canyon.leadInst);
-  assert.equal(MAP_MUSIC_TRACKS.frost.arpInst, MAP_MUSIC_TRACKS.canyon.arpInst);
-  assert.equal(MAP_MUSIC_TRACKS.frost.drumType, MAP_MUSIC_TRACKS.canyon.drumType);
-  assert.deepEqual(MAP_MUSIC_TRACKS.frost.chords, MAP_MUSIC_TRACKS.canyon.chords);
-  assert.deepEqual(MAP_MUSIC_TRACKS.frost.lead, MAP_MUSIC_TRACKS.canyon.lead);
+  const { MAP_MUSIC_TRACKS, MARCHE_DES_GENDARMES_TRACK } = wd;
+  assert.equal(MAP_MUSIC_TRACKS.frost.bpm, 122);
+  assert.equal(MAP_MUSIC_TRACKS.frost.stepsPerBeat, 4);
+  assert.equal(MAP_MUSIC_TRACKS.frost.leadInst, 'marimba');
+  assert.equal(MAP_MUSIC_TRACKS.frost.arpInst, 'banjo_chop');
+  assert.equal(MAP_MUSIC_TRACKS.frost.drumType, 'western');
+  assert.equal(MAP_MUSIC_TRACKS.frost.delayMix, 0.5);
+  assert.equal(MAP_MUSIC_TRACKS.frost.chords.length, 16);
+  assert.deepEqual(MAP_MUSIC_TRACKS.frost.chords, MARCHE_DES_GENDARMES_TRACK.chords);
+  assert.deepEqual(MAP_MUSIC_TRACKS.frost.lead, MARCHE_DES_GENDARMES_TRACK.lead);
   const gainMatch = wdMusicSrc.match(/BASE_MUSIC_GAIN\s*=\s*([0-9.]+)/);
   assert.ok(gainMatch && Number(gainMatch[1]) > 0 && Number(gainMatch[1]) <= 0.25, 'MusicService BASE_MUSIC_GAIN must be gentle background volume (<= 0.25)');
 
@@ -745,7 +749,7 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
   // Verify 4 map card artworks and OTA music-config.json exist across frontend/, docs/, and root games/assets/
   const wdMenuSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/MenuScene.ts'), 'utf8');
   assert.ok(wdMenuSrc.includes('wd-map-art'), 'MenuScene must render full-bleed .wd-map-art artwork');
-  for (const mapImg of ['map-meadow.jpg', 'map-river.jpg', 'map-canyon.jpg', 'map-frost.jpg', 'music-config.json']) {
+  for (const mapImg of ['map-meadow.jpg', 'map-river.jpg', 'map-canyon.jpg', 'map-frost.jpg', 'music-config.json', 'frost-marche-des-gendarmes-v2.ogg']) {
     for (const baseDir of ['frontend/games/assets', 'docs/games/assets', 'games/assets']) {
       assert.ok(fs.existsSync(path.join(ROOT_DIR, baseDir, mapImg)), `Missing ${baseDir}/${mapImg}`);
     }
@@ -890,6 +894,7 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   assert.equal(wd.MAP_MUSIC_TRACKS.river.echo, false, 'Map 2 (river) must disable delay/echo');
   assert.equal(wd.MAP_MUSIC_TRACKS.river.chords.length, 16);
   assert.deepEqual(wd.MAP_MUSIC_TRACKS.river.lead, wd.LOTTO_ZAHLEN_TRACK.lead);
+  assert.equal(wd.MAP_MUSIC_TRACKS.canyon.delayMix, 0.5, 'Map 3 (canyon) must use 50% quieter delay (delayMix: 0.5)');
 
   // 2. Validate shipped frontend/games/assets/music-config.json
   const rawCfgJson = JSON.parse(
@@ -920,11 +925,31 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
     fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/river-lotto-zahlen-v2.ogg')),
     'frontend/games/assets/river-lotto-zahlen-v2.ogg must exist'
   );
+  assert.equal(parsedShipped.tracks.canyon.delayMix, 0.5, 'OTA music-config canyon must set delayMix: 0.5');
+  for (const mapKey of ['frost', 'citadel']) {
+    assert.equal(parsedShipped.tracks[mapKey].bpm, 122, `OTA music-config ${mapKey} must set bpm 122`);
+    assert.equal(parsedShipped.tracks[mapKey].stepsPerBeat, 4, `OTA music-config ${mapKey} must use 16th-note grid`);
+    assert.equal(parsedShipped.tracks[mapKey].leadInst, 'marimba');
+    assert.equal(parsedShipped.tracks[mapKey].arpInst, 'banjo_chop');
+    assert.equal(parsedShipped.tracks[mapKey].drumType, 'western');
+    assert.equal(parsedShipped.tracks[mapKey].delayMix, 0.5, `OTA music-config ${mapKey} must set delayMix: 0.5`);
+    assert.ok(
+      parsedShipped.tracks[mapKey].audioUrl?.endsWith('/frontend/games/assets/frost-marche-des-gendarmes-v2.ogg'),
+      `OTA music-config ${mapKey} must point to 50%-delay gapless Ogg loop for already-installed APKs`
+    );
+    assert.ok(
+      fs.existsSync(path.join(ROOT_DIR, 'frontend/games/assets/frost-marche-des-gendarmes-v2.ogg')),
+      'frontend/games/assets/frost-marche-des-gendarmes-v2.ogg must exist'
+    );
+    assert.deepEqual(parsedShipped.tracks[mapKey].lead, wd.MARCHE_DES_GENDARMES_TRACK.lead);
+  }
 
   // 3. Verify OTA hot-swap of map presets, custom synth notes, and optional external .mp3/.ogg loop URLs
   const host = makeMockHost();
   const music = new wd.MusicService(host, true, { autoSyncRemote: false });
   assert.equal(music.getResolvedTrack('meadow').bpm, 124);
+  assert.equal(music.getResolvedTrack('frost').bpm, 122);
+  assert.equal(music.getResolvedTrack('citadel').bpm, 122);
 
   const mockRemotePayload = {
     version: 2,
@@ -962,7 +987,7 @@ test('Word Defense: +5% enemy buff, 5% weaker Freeze & Shock on Super-Boss witho
   const wd = await loadGameEngineTestBundle();
   globalThis.localStorage = createMemoryStorage();
 
-  // 1. All 10 enemies buffed by +5%
+  // 1. Regular/miniboss enemies buffed by +5%; finalboss (super-boss) nerfed by 5% (4515 -> 4289 HP, 882 -> 838 shield)
   assert.equal(wd.ENEMIES_CONFIG.basic.hp, 61);
   assert.equal(wd.ENEMIES_CONFIG.fast.hp, 44);
   assert.equal(wd.ENEMIES_CONFIG.tank.hp, 205);
@@ -975,8 +1000,8 @@ test('Word Defense: +5% enemy buff, 5% weaker Freeze & Shock on Super-Boss witho
   assert.equal(wd.ENEMIES_CONFIG.elite.shieldMax, 74);
   assert.equal(wd.ENEMIES_CONFIG.miniboss.hp, 861);
   assert.equal(wd.ENEMIES_CONFIG.miniboss.shieldMax, 168);
-  assert.equal(wd.ENEMIES_CONFIG.finalboss.hp, 4515);
-  assert.equal(wd.ENEMIES_CONFIG.finalboss.shieldMax, 882);
+  assert.equal(wd.ENEMIES_CONFIG.finalboss.hp, 4289);
+  assert.equal(wd.ENEMIES_CONFIG.finalboss.shieldMax, 838);
 
   // 2. Super-boss CC effectiveness & anti-permalock
   assert.equal(wd.SUPER_BOSS_CC_EFFECTIVENESS, 0.95);
@@ -1084,4 +1109,125 @@ test('Word Defense: +5% enemy buff, 5% weaker Freeze & Shock on Super-Boss witho
     indexHtmlSrc.includes('showSecretMapRewardedAd') && indexHtmlSrc.includes('AdService.showLanguagePackRewardedAd'),
     'frontend/index.html must wire showSecretMapRewardedAd to high-eCPM AdService.showLanguagePackRewardedAd'
   );
+});
+
+test('Word Defense: Learned words randomize uniformly without favorite lock & persist no-repeat history across matches/sessions', async () => {
+  const wd = await loadGameEngineTestBundle();
+  const mem = createMemoryStorage();
+  mem.setItem('progress_test_user_1', '{"1":{"mastered":true}}');
+  globalThis.localStorage = mem;
+
+  // 45 mastered words across short (<=5), medium (6..8), long (>=9)
+  const mkWord = (idx, len) => {
+    const a = String.fromCharCode(97 + Math.floor(idx / 26));
+    const b = String.fromCharCode(97 + (idx % 26));
+    return `w${a}${b}${'x'.repeat(Math.max(0, len - 3))}`;
+  };
+
+  const words = [];
+  const prog = {};
+  for (let i = 0; i < 45; i++) {
+    const len = i < 15 ? 4 : i < 30 ? 7 : 10;
+    const id = String(i + 1);
+    words.push({
+      id,
+      word: mkWord(i, len),
+      translation: `перевод_${id}`,
+      category: 'Elementary',
+    });
+    prog[id] = { mastered: true };
+  }
+  // 6 favorites (2 short, 2 medium, 2 long) + 39 regular mastered
+  const favIds = ['1', '2', '16', '17', '31', '32'];
+
+  const host = makeMockHost({
+    getWords: () => words,
+    getFavorites: () => favIds,
+    getUserProgress: () => prog,
+  });
+
+  let engine = new wd.GameEngine(
+    new wd.WordChallengeSystem(new wd.WordService(host)),
+    new wd.ProgressSystem(new wd.SaveService(host))
+  );
+  engine.startMatch('meadow');
+
+  const seenIds = [];
+  let lastBatchIds = new Set();
+
+  for (let b = 0; b < 15; b++) {
+    if (b === 5) {
+      // Mid-cycle map restart must NOT reset recent word history
+      engine.startMatch('canyon');
+    }
+    if (b === 10) {
+      // Simulated exit & re-entry into mini-game must hydrate recent word history from localStorage
+      engine.destroy();
+      engine = new wd.GameEngine(
+        new wd.WordChallengeSystem(new wd.WordService(host)),
+        new wd.ProgressSystem(new wd.SaveService(host))
+      );
+      engine.startMatch('river');
+    }
+
+    const batch = engine.generateWordBatch();
+    assert.equal(batch.options.length, 3, `Batch ${b + 1} must return 3 cards`);
+    const ids = batch.options.map((o) => o.wordId);
+    seenIds.push(...ids);
+    if (b === 14) {
+      lastBatchIds = new Set(ids);
+    }
+  }
+
+  const uniqueSeen = new Set(seenIds);
+  assert.equal(seenIds.length, 45);
+  assert.equal(uniqueSeen.size, 45, 'All 45 learned words must appear once with zero duplicates across matches and sessions');
+
+  // Batch 16 starts a new cycle and must not immediately repeat words from Batch 15
+  const batch16 = engine.generateWordBatch();
+  assert.equal(batch16.options.length, 3);
+  for (const opt of batch16.options) {
+    assert.equal(lastBatchIds.has(opt.wordId), false, 'New cycle must not repeat words from immediately preceding batch');
+  }
+
+  // Storage check: recent words persisted under user key, learning progress untouched
+  assert.ok(mem.getItem(`${wd.RECENT_WORDS_STORAGE_PREFIX}test_user_1`), 'Recent words must be persisted in localStorage');
+  assert.equal(mem.getItem('progress_test_user_1'), '{"1":{"mastered":true}}', 'Must never alter learning progress');
+  engine.destroy();
+
+  // Statistical check: non-favorite mastered words must NOT be blocked until all favorites are exhausted
+  const bigWords = [];
+  const bigProg = {};
+  for (let i = 0; i < 303; i++) {
+    const len = i < 101 ? 4 : i < 202 ? 7 : 10;
+    const id = String(1000 + i);
+    bigWords.push({
+      id,
+      word: mkWord(i, len),
+      translation: `слово_${id}`,
+      category: 'Elementary',
+    });
+    bigProg[id] = { mastered: true };
+  }
+  const bigHost = makeMockHost({
+    getWords: () => bigWords,
+    getFavorites: () => ['1000', '1101', '1202'], // 1 favorite per length tier vs 300 regular mastered
+    getUserProgress: () => bigProg,
+  });
+
+  let nonFavCount = 0;
+  for (let trial = 0; trial < 10; trial++) {
+    mem.removeItem(`${wd.RECENT_WORDS_STORAGE_PREFIX}test_user_1`);
+    const trialEngine = new wd.GameEngine(
+      new wd.WordChallengeSystem(new wd.WordService(bigHost)),
+      new wd.ProgressSystem(new wd.SaveService(bigHost))
+    );
+    trialEngine.startMatch('meadow');
+    const b1 = trialEngine.generateWordBatch();
+    for (const opt of b1.options) {
+      if (opt.sourceTier === 'mastered') nonFavCount++;
+    }
+    trialEngine.destroy();
+  }
+  assert.ok(nonFavCount > 0, 'Regular mastered words must appear immediately without being blocked behind favorites');
 });

@@ -271,19 +271,60 @@ export const LOTTO_ZAHLEN_TRACK: Omit<MusicTrackSpec, 'id'> = {
   ],
 };
 
+/**
+ * Raymond Lefèvre - "Marche des gendarmes" (0:00..0:16 8-bar main theme in D major, 122 BPM, 16th-note grid, Marimba + Banjo, 50% echo)
+ */
+export const MARCHE_DES_GENDARMES_TRACK: Omit<MusicTrackSpec, 'id'> = {
+  bpm: 122,
+  stepsPerBeat: 4,
+  leadInst: 'marimba',
+  arpInst: 'banjo_chop',
+  drumType: 'western',
+  delayMix: 0.5,
+  chords: [
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.G3, N.D3, N.B3, N.D4, N.G4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.E3, N.B3, N.E4, N.Gs4, N.B4],
+    [N.A3, N.E3, N.Cs4, N.E4, N.G4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.G3, N.D3, N.B3, N.D4, N.G4],
+    [N.B3, N.Fs3, N.D4, N.Fs4, N.B4],
+    [N.E3, N.B3, N.E4, N.G4, N.B4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+    [N.A3, N.E3, N.Cs4, N.E4, N.G4],
+    [N.D3, N.A3, N.D4, N.Fs4, N.A4],
+  ],
+  lead: [
+    [0, N.A4, 4], [4, N.Fs4, 3], [7, N.G4, 1], [8, N.A4, 2], [10, N.Fs4, 2], [12, N.G4, 2], [14, N.A4, 2],
+    [16, N.B4, 4], [20, N.D5, 3], [23, N.B4, 1], [24, N.A4, 6],
+    [32, N.A4, 4], [36, N.Fs4, 2], [38, N.G4, 1], [39, N.Fs4, 1], [40, N.E4, 1], [41, N.D4, 1], [42, N.E4, 2], [44, N.Fs4, 2], [46, N.D4, 2],
+    [48, N.Fs4, 2], [50, N.F4, 1], [51, N.E4, 3], [54, N.G4, 1], [55, N.Fs4, 1], [56, N.E4, 6],
+    [64, N.A4, 4], [68, N.Fs4, 3], [71, N.G4, 1], [72, N.A4, 2], [74, N.Fs4, 2], [76, N.G4, 2], [78, N.A4, 2],
+    [80, N.B4, 4], [84, N.D5, 3], [87, N.E5, 1], [88, N.Fs5, 6], [94, N.B4, 2],
+    [96, N.E5, 2], [98, N.D5, 2], [100, N.Cs5, 2], [102, N.B4, 2], [104, N.A4, 2], [106, N.Fs4, 2], [108, N.D4, 2], [110, N.G4, 2],
+    [112, N.Fs4, 4], [116, N.E4, 4], [120, N.D4, 6],
+  ],
+};
+
 export const BUILTIN_MUSIC_PRESETS: Record<string, Omit<MusicTrackSpec, 'id'>> = {
   wheels: WHEELS_TRACK,
   lotto_zahlen: LOTTO_ZAHLEN_TRACK,
   meadow_folk: MEADOW_FOLK_TRACK,
   river_calm: RIVER_CALM_TRACK,
   canyon_western: CANYON_TRACK,
+  marche_des_gendarmes: MARCHE_DES_GENDARMES_TRACK,
 };
 
 export const MAP_MUSIC_TRACKS: Record<MusicTrackId, MusicTrackSpec> = {
   meadow: { id: 'meadow', ...WHEELS_TRACK },
   river: { id: 'river', ...LOTTO_ZAHLEN_TRACK },
-  canyon: { id: 'canyon', ...CANYON_TRACK },
-  frost: { id: 'frost', ...CANYON_TRACK },
+  canyon: { id: 'canyon', ...CANYON_TRACK, delayMix: 0.5 },
+  frost: { id: 'frost', ...MARCHE_DES_GENDARMES_TRACK },
 };
 
 export function resolveAudioAssetUrl(rawUrl: string): string {
