@@ -87,6 +87,11 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-9917058160362744~9932614693"/>
 
+        <!-- Start.io Mediation App ID -->
+        <meta-data
+            android:name="com.startapp.sdk.APPLICATION_ID"
+            android:value="210983509"/>
+
         <!-- Disable automatic Activity screen_view spam ((not set) / MainActivity / AdActivity) so only clean Russian screen names are tracked -->
         <meta-data
             android:name="google_analytics_automatic_screen_reporting_enabled"

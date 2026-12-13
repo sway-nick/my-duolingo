@@ -409,6 +409,18 @@ class AdServiceImpl {
   }
 
   /**
+   * Prepare rewarded ad with bidirectional unit cascade fallback (REWARDED_SHIELD <-> REWARDED_PACKS)
+   */
+  async prepareRewardedCascade(primaryUnit = 'REWARDED_SHIELD', fallbackUnit = 'REWARDED_PACKS') {
+    let prepared = await this.prepareRewarded(primaryUnit);
+    if (!prepared && fallbackUnit && fallbackUnit !== primaryUnit) {
+      console.warn(`⚠️ ${primaryUnit} unavailable, cascading to ${fallbackUnit}...`);
+      prepared = await this.prepareRewarded(fallbackUnit);
+    }
+    return prepared;
+  }
+
+  /**
    * Preload rewarded video ad for the shield
    */
   async preloadShieldAd() {
@@ -537,9 +549,9 @@ class AdServiceImpl {
           }));
 
           if (!this.isShieldAdPrepared) {
-            const prepared = await this.prepareRewarded('REWARDED_SHIELD');
+            const prepared = await this.prepareRewardedCascade('REWARDED_SHIELD', 'REWARDED_PACKS');
             if (!prepared) {
-              console.warn('⚠️ Could not prepare Double XP rewarded ad natively, falling back to mock ad');
+              console.warn('⚠️ Could not prepare Double XP rewarded ad natively (SHIELD + PACKS), falling back to mock ad');
               const mockRes = await this.showWebMockRewardedAd(`⚡ ${mockAdText('bonus_xp') || mockAdText('double_xp')} (+${bonusAmount} XP)`, false);
               safeResolve(mockRes);
               return;
@@ -651,6 +663,7 @@ class AdServiceImpl {
 
           const onFailed = (err) => {
             console.warn('❌ AdMob Rewarded video failed to show:', err);
+            this.isShieldAdPrepared = false;
             safeResolve({ success: false, rewardEarned: false, isOffline: false });
           };
 
@@ -670,9 +683,9 @@ class AdServiceImpl {
             adStartedPlaying = true;
           }));
 
-          // Ensure video is prepared
+          // Ensure video is prepared (cascade SHIELD -> PACKS on no-fill)
           if (!this.isShieldAdPrepared) {
-            const prepared = await this.prepareRewarded('REWARDED_SHIELD');
+            const prepared = await this.prepareRewardedCascade('REWARDED_SHIELD', 'REWARDED_PACKS');
             if (!prepared) {
               safeResolve({ success: false, rewardEarned: false, isOffline: false });
               return;
@@ -789,14 +802,11 @@ class AdServiceImpl {
             adStartedPlaying = true;
           }));
 
-          let prepared = await this.prepareRewarded('REWARDED_PACKS');
+          const prepared = await this.prepareRewardedCascade('REWARDED_PACKS', 'REWARDED_SHIELD');
           if (!prepared) {
-            prepared = await this.prepareRewarded('REWARDED_SHIELD');
-            if (!prepared) {
-              console.warn('⚠️ Could not prepare REWARDED_PACKS or REWARDED_SHIELD ad');
-              safeResolve({ success: false, rewardEarned: false, isOffline: false });
-              return;
-            }
+            console.warn('⚠️ Could not prepare REWARDED_PACKS or REWARDED_SHIELD ad');
+            safeResolve({ success: false, rewardEarned: false, isOffline: false });
+            return;
           }
 
           AdMob.showRewardVideoAd()
@@ -897,18 +907,23 @@ class AdServiceImpl {
             console.log('📺 Story translation ad started playing');
             adStartedPlaying = true;
           }));
+          listeners.push(await AdMob.addListener('showed', () => {
+            console.log('📺 Story translation ad started playing');
+            adStartedPlaying = true;
+          }));
 
-          const prepared = await this.prepareRewarded('REWARDED_PACKS');
+          const prepared = await this.prepareRewardedCascade('REWARDED_PACKS', 'REWARDED_SHIELD');
           if (!prepared) {
-            console.warn('⚠️ Could not prepare REWARDED_PACKS ad for story translation, using test unit');
-            const testPrepared = await this.prepareRewarded('REWARDED_SHIELD');
-            if (!testPrepared) {
-              safeResolve({ success: false, rewardEarned: false, isOffline: false });
-              return;
-            }
+            safeResolve({ success: false, rewardEarned: false, isOffline: false });
+            return;
           }
 
-          await AdMob.showRewardVideoAd()
+          AdMob.showRewardVideoAd()
+            .then((res) => {
+              console.log('🏆 Story translation showRewardVideoAd native promise resolved:', res);
+              rewardGranted = true;
+              safeResolve({ success: true, rewardEarned: true, isOffline: false });
+            })
             .catch((err) => {
               console.warn('AdMob story translation show error:', err);
               onFailed(err);
@@ -1007,13 +1022,10 @@ class AdServiceImpl {
             adStartedPlaying = true;
           }));
 
-          let prepared = await this.prepareRewarded('REWARDED_PACKS');
+          const prepared = await this.prepareRewardedCascade('REWARDED_PACKS', 'REWARDED_SHIELD');
           if (!prepared) {
-            prepared = await this.prepareRewarded('REWARDED_SHIELD');
-            if (!prepared) {
-              safeResolve({ success: false, rewardEarned: false, isOffline: false });
-              return;
-            }
+            safeResolve({ success: false, rewardEarned: false, isOffline: false });
+            return;
           }
 
           AdMob.showRewardVideoAd()

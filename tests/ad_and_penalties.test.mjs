@@ -582,6 +582,88 @@ test('15. Fairy Tale Survey: 7-day and 30-day triggers and completion flags', ()
   assert.equal(shouldTriggerSurvey(60), null, 'All surveys completed');
 });
 
+test('16. AdService Rewarded Cascade: SHIELD -> PACKS fallback and story rewarded dual listeners', async () => {
+  const preparedCalls = [];
+  const registeredEvents = [];
+  let failShieldOnce = true;
+
+  const mockAdMob = {
+    requestConsentInfo: async () => ({ status: 'OBTAINED', canRequestAds: true }),
+    initialize: async () => {},
+    addListener: async (eventName, cb) => {
+      registeredEvents.push({ eventName, cb });
+      return { remove: () => {} };
+    },
+    prepareRewardVideoAd: async ({ adId }) => {
+      preparedCalls.push(adId);
+      if (adId === AD_CONFIG.UNITS.REWARDED_SHIELD && failShieldOnce) {
+        throw new Error('No fill on REWARDED_SHIELD');
+      }
+    },
+    showRewardVideoAd: async () => ({ rewarded: true }),
+  };
+
+  globalThis.window.Capacitor = {
+    isNativePlatform: () => true,
+    Plugins: { AdMob: mockAdMob },
+  };
+  const prevOnline = AdService.isOnline;
+  const prevInitialized = AdService.initialized;
+  const prevInitPromise = AdService._initPromise;
+  const prevShieldPrepared = AdService.isShieldAdPrepared;
+
+  try {
+    AdService.isOnline = () => true;
+    AdService.initialized = true;
+    AdService._initPromise = Promise.resolve();
+
+    // 1. showShieldRewardedAd cascades REWARDED_SHIELD -> REWARDED_PACKS on no-fill
+    AdService.isShieldAdPrepared = false;
+    preparedCalls.length = 0;
+    failShieldOnce = true;
+    const shieldRes = await AdService.showShieldRewardedAd();
+    assert.equal(shieldRes.success, true);
+    assert.equal(shieldRes.rewardEarned, true);
+    assert.deepEqual(preparedCalls, [
+      AD_CONFIG.UNITS.REWARDED_SHIELD,
+      AD_CONFIG.UNITS.REWARDED_PACKS,
+    ]);
+
+    // 2. showDoubleXpRewardedAd cascades REWARDED_SHIELD -> REWARDED_PACKS on no-fill
+    AdService.isShieldAdPrepared = false;
+    preparedCalls.length = 0;
+    failShieldOnce = true;
+    const doubleRes = await AdService.showDoubleXpRewardedAd(100);
+    assert.equal(doubleRes.success, true);
+    assert.equal(doubleRes.rewardEarned, true);
+    assert.deepEqual(preparedCalls, [
+      AD_CONFIG.UNITS.REWARDED_SHIELD,
+      AD_CONFIG.UNITS.REWARDED_PACKS,
+    ]);
+
+    // 3. showStoryTranslationRewardedAd registers both onRewardedVideoAdShowed & showed and resolves
+    registeredEvents.length = 0;
+    preparedCalls.length = 0;
+    failShieldOnce = false;
+    const storyRes = await AdService.showStoryTranslationRewardedAd('Aladdin');
+    assert.equal(storyRes.success, true);
+    assert.equal(storyRes.rewardEarned, true);
+    const eventNames = registeredEvents.map((e) => e.eventName);
+    assert.ok(eventNames.includes('onRewardedVideoAdShowed'), 'Must register onRewardedVideoAdShowed');
+    assert.ok(eventNames.includes('showed'), 'Must register showed');
+    assert.ok(eventNames.includes('onRewardedVideoAdReward'), 'Must register onRewardedVideoAdReward');
+    assert.ok(eventNames.includes('onRewarded'), 'Must register onRewarded');
+    assert.ok(eventNames.includes('onRewardedVideoAdDismissed'), 'Must register onRewardedVideoAdDismissed');
+    assert.ok(eventNames.includes('onDismissed'), 'Must register onDismissed');
+  } finally {
+    delete globalThis.window.Capacitor;
+    AdService.isOnline = prevOnline;
+    AdService.initialized = prevInitialized;
+    AdService._initPromise = prevInitPromise;
+    AdService.isShieldAdPrepared = prevShieldPrepared;
+  }
+});
+
 
 
 
