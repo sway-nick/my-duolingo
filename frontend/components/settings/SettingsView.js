@@ -12,6 +12,7 @@ import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.j
 import { ProService } from '../../services/proService.js?v=430.0';
 import { getProStrings } from '../../services/proI18n.js?v=430.0';
 import { getFreeShieldsLeft, isProActive, isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=430.0';
+import { AdService } from '../../services/adService.js?v=430.0';
 
 if (typeof window !== 'undefined') {
   window.openWidgetConfigBottomSheet = openWidgetConfigBottomSheet;
@@ -220,6 +221,11 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         <button type="button" id="open-privacy-btn" class="settings-privacy-btn">
           ${t('settings_privacy_policy')}
         </button>
+        ${AdService.isPrivacyOptionsRequired() ? `
+        <button type="button" id="open-ad-privacy-btn" class="settings-privacy-btn" style="margin-top: 6px;">
+          ${escapeHtml(AdService.getI18nText('ad_privacy'))}
+        </button>
+        ` : ''}
         <div id="settings-secret-stats-trigger" style="margin-top: 6px; font-size: 11px; color: var(--text-muted, #94a3b8); opacity: 0.55; user-select: none; cursor: pointer; padding: 4px 12px; display: inline-block;">
           English Breakfast v386.0
         </div>
@@ -679,6 +685,15 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     });
   }
 
+  const openAdPrivacyBtn = container.querySelector('#open-ad-privacy-btn');
+  if (openAdPrivacyBtn) {
+    openAdPrivacyBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await AdService.showPrivacyOptionsForm();
+    });
+  }
+
   const countryDisplayNames = (() => {
     try {
       if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
@@ -714,6 +729,17 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     return n >= 100 ? `$${Math.round(n)}` : `$${n.toFixed(2)}`;
   }
 
+  function formatRelativeAge(isoStr) {
+    const ms = isoStr ? Date.parse(isoStr) : NaN;
+    if (!Number.isFinite(ms)) return '';
+    const diffMin = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (diffMin < 1) return 'только что';
+    if (diffMin < 60) return `${diffMin} мин назад`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${diffHours} ч назад`;
+    return `${Math.floor(diffHours / 24)} д назад`;
+  }
+
   function openSiteStatsModal() {
     const existing = document.querySelector('#eb-site-stats-modal');
     if (existing) existing.remove();
@@ -728,10 +754,18 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         .eb-ga4-tab { flex:1; padding:7px 4px; border-radius:10px; border:1px solid var(--border-color, rgba(148,163,184,0.28)); background:var(--card-bg, transparent); color:var(--text-muted); font-size:11.5px; font-weight:700; white-space:nowrap; cursor:pointer; }
         .eb-ga4-tab.is-active { background:var(--primary-color, #2563eb); border-color:var(--primary-color, #2563eb); color:#ffffff; }
         body.dark-theme .eb-ga4-tab.is-active, .dark-theme .eb-ga4-tab.is-active, [data-theme="dark"] .eb-ga4-tab.is-active { background:#38bdf8; border-color:#38bdf8; color:#0f172a; }
-        .eb-ga4-table-wrap { width:100%; overflow-x:auto; max-height:52vh; overflow-y:auto; border-radius:12px; border:1px solid var(--border-color, rgba(148,163,184,0.22)); }
+        .eb-ga4-kpi-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin-bottom:2px; }
+        .eb-ga4-kpi-card { padding:8px 7px; border-radius:11px; background:var(--bg-secondary, rgba(148,163,184,0.1)); border:1px solid var(--border-color, rgba(148,163,184,0.22)); display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .eb-ga4-kpi-label { font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .eb-ga4-kpi-val { font-size:15px; font-weight:800; color:var(--text-main); font-variant-numeric:tabular-nums; line-height:1.2; }
+        .eb-ga4-kpi-sub { font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+        .eb-ga4-table-wrap { width:100%; overflow-x:auto; max-height:46vh; overflow-y:auto; border-radius:12px; border:1px solid var(--border-color, rgba(148,163,184,0.22)); }
         .eb-ga4-table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-        .eb-ga4-table th { position:sticky; top:0; z-index:2; background:var(--card-bg, #ffffff); color:var(--text-muted); font-weight:700; font-size:11px; text-align:right; padding:8px 6px; border-bottom:1px solid var(--border-color, rgba(148,163,184,0.24)); }
+        .eb-ga4-table th { position:sticky; top:0; z-index:2; background:var(--card-bg, #ffffff); color:var(--text-muted); font-weight:700; font-size:11px; text-align:right; padding:8px 6px; border-bottom:1px solid var(--border-color, rgba(148,163,184,0.24)); user-select:none; }
+        .eb-ga4-table th[data-ga4-sort] { cursor:pointer; }
+        .eb-ga4-table th.is-sorted { color:var(--primary-color, #2563eb); }
         body.dark-theme .eb-ga4-table th, .dark-theme .eb-ga4-table th, [data-theme="dark"] .eb-ga4-table th { background:#1e293b; }
+        body.dark-theme .eb-ga4-table th.is-sorted, .dark-theme .eb-ga4-table th.is-sorted, [data-theme="dark"] .eb-ga4-table th.is-sorted { color:#38bdf8; }
         .eb-ga4-table th:first-child, .eb-ga4-table td:first-child { text-align:left; padding-left:9px; position:sticky; left:0; background:inherit; max-width:140px; overflow:hidden; text-overflow:ellipsis; }
         .eb-ga4-table th:first-child { z-index:3; }
         .eb-ga4-table td { text-align:right; padding:7px 6px; border-bottom:1px solid var(--border-color, rgba(148,163,184,0.12)); color:var(--text-main); }
@@ -741,19 +775,26 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         body.dark-theme .eb-ga4-table tbody tr.is-total-row, .dark-theme .eb-ga4-table tbody tr.is-total-row, [data-theme="dark"] .eb-ga4-table tbody tr.is-total-row { background:rgba(56,189,248,0.14); }
         .eb-ga4-table tbody tr.is-total-row td:first-child { background:inherit; }
         .eb-ga4-table td:last-child, .eb-ga4-table th:last-child { padding-right:9px; }
+        #eb-site-stats-gh-cfg-btn.has-token { border-color:rgba(34,197,94,0.55); box-shadow:0 0 0 1px rgba(34,197,94,0.22); }
+        @media (max-width: 440px) { .eb-ga4-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
       </style>
       <div class="modal-content" style="max-width: 560px; width: 96%; padding: 18px 14px; border-radius: 18px; box-sizing: border-box; text-align: left;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px;">
           <h3 style="margin:0;font-size:16.5px;font-weight:800;color:var(--text-main);">📊 Статистика по странам (GA4)</h3>
           <div style="display:flex;align-items:center;gap:4px;">
             <button type="button" id="eb-site-stats-refresh-btn" title="Обновить данные сейчас" style="background:var(--bg-secondary, rgba(148,163,184,0.14));border:1px solid var(--border-color, rgba(148,163,184,0.28));border-radius:10px;font-size:14px;line-height:1;color:var(--text-main);cursor:pointer;padding:6px 8px;">🔄</button>
-            <button type="button" id="eb-site-stats-gh-cfg-btn" title="Настроить live-запрос GA4/AdMob (GitHub Token)" style="background:var(--bg-secondary, rgba(148,163,184,0.14));border:1px solid var(--border-color, rgba(148,163,184,0.28));border-radius:10px;font-size:14px;line-height:1;color:var(--text-main);cursor:pointer;padding:6px 8px;">⚙️</button>
+            <button type="button" id="eb-site-stats-gh-cfg-btn" title="Настроить live-запрос GA4/AdMob (GitHub Token)" style="position:relative;background:var(--bg-secondary, rgba(148,163,184,0.14));border:1px solid var(--border-color, rgba(148,163,184,0.28));border-radius:10px;font-size:14px;line-height:1;color:var(--text-main);cursor:pointer;padding:6px 8px;">⚙️</button>
             <button type="button" id="eb-site-stats-close-x" style="background:none;border:none;font-size:20px;line-height:1;color:var(--text-muted);cursor:pointer;padding:2px 6px;">✕</button>
           </div>
         </div>
         <div id="eb-site-stats-gh-panel" style="display:none;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:var(--bg-secondary, rgba(148,163,184,0.1));border:1px solid var(--border-color, rgba(148,163,184,0.24));font-size:12px;">
-          <div style="font-weight:700;margin-bottom:6px;color:var(--text-main);">GitHub PAT для live-запроса GA4/AdMob (хранится только на этом устройстве)</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.35;">Fine-grained token репозитория <code>sway-nick/my-duolingo</code> с правом <code>Actions: Read and write</code>.</div>
+          <div style="font-weight:700;margin-bottom:4px;color:var(--text-main);">Ключ для кнопки 🔄 (необязательно)</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;line-height:1.4;">
+            Отчёт и так обновляется сам каждые 3 часа через GitHub Actions. Этот ключ нужен только чтобы запускать внеочередное обновление прямо по кнопке 🔄 (хранится локально на этом устройстве).
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.4;padding:6px 8px;border-radius:8px;background:rgba(148,163,184,0.1);">
+            <strong>Где взять:</strong> GitHub → Settings → Developer settings → Personal access tokens → <strong>Fine-grained tokens</strong> → Generate new token → Only select repositories: <code>sway-nick/my-duolingo</code> → Repository permissions → <code>Actions: Read and write</code>.
+          </div>
           <input type="password" id="eb-site-stats-gh-input" placeholder="github_pat_..." style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:10px;border:1px solid var(--border-color, rgba(148,163,184,0.35));background:var(--card-bg, #ffffff);color:var(--text-main);font-size:12px;margin-bottom:8px;" />
           <div style="display:flex;gap:8px;">
             <button type="button" id="eb-site-stats-gh-save" style="flex:1;padding:7px 10px;border-radius:10px;border:none;background:var(--primary-color, #2563eb);color:#fff;font-weight:700;font-size:12px;cursor:pointer;">Сохранить</button>
@@ -779,6 +820,8 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     let isClosed = false;
     let isSyncing = false;
     let activePeriod = 'yesterday';
+    let sortKey = 'activeUsers';
+    let sortDir = 'desc';
     let lastLoadedUpdatedAt = null;
 
     const close = () => {
@@ -807,6 +850,15 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
       }
     };
 
+    const updateCfgBtnState = () => {
+      if (!cfgBtn) return;
+      const hasToken = Boolean(getStoredPat());
+      cfgBtn.classList.toggle('has-token', hasToken);
+      cfgBtn.title = hasToken
+        ? 'GitHub PAT сохранён (нажмите, чтобы изменить или удалить)'
+        : 'Настроить live-запрос GA4/AdMob (GitHub Token)';
+    };
+
     const setSyncStatus = (text, tone = 'info') => {
       if (!statusEl) return;
       if (!text) {
@@ -832,6 +884,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     };
 
     if (ghInput) ghInput.value = getStoredPat();
+    updateCfgBtnState();
 
     cfgBtn?.addEventListener('click', () => {
       if (!cfgPanel) return;
@@ -846,6 +899,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         if (val) localStorage.setItem(STORAGE_KEY_ADMIN_GH_PAT, val);
         else localStorage.removeItem(STORAGE_KEY_ADMIN_GH_PAT);
       } catch (_) {}
+      updateCfgBtnState();
       if (cfgPanel) cfgPanel.style.display = 'none';
       if (val) {
         setSyncStatus('Токен сохранён — запускаю свежий запрос GA4/AdMob...');
@@ -860,6 +914,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         localStorage.removeItem(STORAGE_KEY_ADMIN_GH_PAT);
       } catch (_) {}
       if (ghInput) ghInput.value = '';
+      updateCfgBtnState();
       if (cfgPanel) cfgPanel.style.display = 'none';
       setSyncStatus('Токен удалён с устройства', 'warn');
     });
@@ -910,11 +965,28 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         const updatedStr = ga4.updatedAt
           ? new Date(ga4.updatedAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
           : '—';
+        const ageStr = formatRelativeAge(ga4.updatedAt);
 
         const renderPeriod = () => {
           const p = ga4.periods[activePeriod] || ga4.periods.yesterday || ga4.periods.today;
           const tot = p?.totals || {};
-          const rows = Array.isArray(p?.countries) ? p.countries : [];
+          const rawRows = Array.isArray(p?.countries) ? p.countries : [];
+          const rows = [...rawRows].sort((a, b) => {
+            if (a.code === 'OTHER' && b.code !== 'OTHER') return 1;
+            if (b.code === 'OTHER' && a.code !== 'OTHER') return -1;
+            const va = Number(a[sortKey] || 0);
+            const vb = Number(b[sortKey] || 0);
+            if (va !== vb) return sortDir === 'asc' ? va - vb : vb - va;
+            return (Number(b.activeUsers || 0) - Number(a.activeUsers || 0)) || (Number(b.totalUsers || 0) - Number(a.totalUsers || 0));
+          });
+
+          const sortMark = (key) => {
+            if (sortKey !== key) return '';
+            return sortDir === 'asc' ? ' ▲' : ' ▼';
+          };
+
+          const totalNew = Number(tot.newPaid || 0) + Number(tot.newOrganic || 0);
+          const proTotal = Number(tot.proPurchases || 0);
 
           const rowsHtml = rows.map((r) => {
             const countryLabel = getCountryLabel(r.code, r.name);
@@ -940,18 +1012,41 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
               <button type="button" class="eb-ga4-tab ${activePeriod === 'allTime' ? 'is-active' : ''}" data-ga4-period="allTime">Всё время</button>
             </div>
 
+            <div class="eb-ga4-kpi-grid">
+              <div class="eb-ga4-kpi-card">
+                <div class="eb-ga4-kpi-label">Активные</div>
+                <div class="eb-ga4-kpi-val">${Number(tot.activeUsers || 0)}</div>
+                <div class="eb-ga4-kpi-sub">Всего: ${Number(tot.totalUsers || 0)}</div>
+              </div>
+              <div class="eb-ga4-kpi-card">
+                <div class="eb-ga4-kpi-label">Новые</div>
+                <div class="eb-ga4-kpi-val" style="color:#22c55e;">+${totalNew}</div>
+                <div class="eb-ga4-kpi-sub">Рекл: ${Number(tot.newPaid || 0)} · Орг: ${Number(tot.newOrganic || 0)}</div>
+              </div>
+              <div class="eb-ga4-kpi-card">
+                <div class="eb-ga4-kpi-label">Покупки PRO</div>
+                <div class="eb-ga4-kpi-val" style="${proTotal > 0 ? 'color:#f59e0b;' : ''}">${proTotal}</div>
+                <div class="eb-ga4-kpi-sub">Уник. покупатели</div>
+              </div>
+              <div class="eb-ga4-kpi-card">
+                <div class="eb-ga4-kpi-label">Рекл. доход</div>
+                <div class="eb-ga4-kpi-val">${escapeHtml(formatUsd(tot.adRevenue))}</div>
+                <div class="eb-ga4-kpi-sub" style="${Number(tot.uninstalls || 0) > 0 ? 'color:#f87171;' : ''}">Удал.: ${Number(tot.uninstalls || 0)}</div>
+              </div>
+            </div>
+
             <div class="eb-ga4-table-wrap">
               <table class="eb-ga4-table">
                 <thead>
                   <tr>
                     <th>Страна</th>
-                    <th>Всего</th>
-                    <th title="Новые с рекламы">+Рекл</th>
-                    <th title="Новые органика">+Орг</th>
-                    <th title="Удалили приложение (app_remove)">Удал.</th>
-                    <th title="Активные пользователи">Актив.</th>
-                    <th title="Покупки PRO">PRO</th>
-                    <th title="Доход от рекламы (USD)">Рекл.$</th>
+                    <th data-ga4-sort="totalUsers" class="${sortKey === 'totalUsers' ? 'is-sorted' : ''}" title="Всего пользователей за всё время">Всего${sortMark('totalUsers')}</th>
+                    <th data-ga4-sort="newPaid" class="${sortKey === 'newPaid' ? 'is-sorted' : ''}" title="Новые с рекламы">+Рекл${sortMark('newPaid')}</th>
+                    <th data-ga4-sort="newOrganic" class="${sortKey === 'newOrganic' ? 'is-sorted' : ''}" title="Новые органика">+Орг${sortMark('newOrganic')}</th>
+                    <th data-ga4-sort="uninstalls" class="${sortKey === 'uninstalls' ? 'is-sorted' : ''}" title="Удалили приложение (app_remove)">Удал.${sortMark('uninstalls')}</th>
+                    <th data-ga4-sort="activeUsers" class="${sortKey === 'activeUsers' ? 'is-sorted' : ''}" title="Активные пользователи за период">Актив.${sortMark('activeUsers')}</th>
+                    <th data-ga4-sort="proPurchases" class="${sortKey === 'proPurchases' ? 'is-sorted' : ''}" title="Уникальные покупатели PRO">PRO${sortMark('proPurchases')}</th>
+                    <th data-ga4-sort="adRevenue" class="${sortKey === 'adRevenue' ? 'is-sorted' : ''}" title="Доход от рекламы (USD)">Рекл.$${sortMark('adRevenue')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -962,7 +1057,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
                     <td style="color:#22c55e;">${Number(tot.newOrganic || 0)}</td>
                     <td style="color:#f87171;">${Number(tot.uninstalls || 0)}</td>
                     <td>${Number(tot.activeUsers || 0)}</td>
-                    <td style="color:#f59e0b;">${Number(tot.proPurchases || 0)}</td>
+                    <td style="color:#f59e0b;">${proTotal}</td>
                     <td>${escapeHtml(formatUsd(tot.adRevenue))}</td>
                   </tr>
                   ${rowsHtml || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:14px;">Нет данных за период</td></tr>`}
@@ -973,7 +1068,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
             ${renderFallbackSummary()}
 
             <div style="font-size:11px;color:var(--text-muted);text-align:center;">
-              Обновлено: ${escapeHtml(updatedStr)} · Доход: ${ga4.revenueSource === 'admob' ? 'AdMob + Unity' : 'GA4'}
+              Обновлено: ${escapeHtml(updatedStr)}${ageStr ? ` (${escapeHtml(ageStr)})` : ''} · Авто: каждые 3ч · Доход: ${ga4.revenueSource === 'admob' ? 'AdMob + Unity' : 'GA4'}
             </div>
           `;
 
@@ -984,6 +1079,20 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
                 activePeriod = next;
                 renderPeriod();
               }
+            });
+          });
+
+          bodyEl.querySelectorAll('th[data-ga4-sort]').forEach((th) => {
+            th.addEventListener('click', () => {
+              const nextKey = th.getAttribute('data-ga4-sort');
+              if (!nextKey) return;
+              if (sortKey === nextKey) {
+                sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+              } else {
+                sortKey = nextKey;
+                sortDir = 'desc';
+              }
+              renderPeriod();
             });
           });
         };
@@ -1084,7 +1193,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     let statsTapCount = 0;
     let statsTapTimer = null;
     statsFooterArea.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('#open-privacy-btn')) return;
+      if (e.target && e.target.closest && (e.target.closest('#open-privacy-btn') || e.target.closest('#open-ad-privacy-btn'))) return;
       statsTapCount++;
       if (statsTapTimer) clearTimeout(statsTapTimer);
       statsTapTimer = setTimeout(() => {

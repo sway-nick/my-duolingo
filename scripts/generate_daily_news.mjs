@@ -30,6 +30,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_FIREBASE_PROJECT_ID = 'english-breakfast-181ba';
+export const GLOBAL_NEWS_DOC_ID = 'WW';
+export const DEFAULT_GLOBAL_LOCALES = ['en', 'ru', 'uk', 'kk', 'es', 'pt'];
+export const MAX_GLOBAL_ACTIVE_LOCALES = 18;
 export const ACTIVE_WINDOW_DAYS = 7;
 const STALE_INACTIVE_NEWS_DAYS = 2;
 export const MAX_DYNAMIC_PRO_COUNTRIES = 16; // Hard cap: 9 baseline + 16 dynamic = max 25 req/day (5% of 500 RPD Free Tier)
@@ -367,6 +370,53 @@ async function fetchRegionalHeadlines(country) {
   return all;
 }
 
+export function collectGlobalTargetLocales(countryLocalesMap, maxLocales = MAX_GLOBAL_ACTIVE_LOCALES) {
+  const result = [];
+  const seen = new Set();
+  const pushLocale = (loc) => {
+    const clean = String(loc || '').toLowerCase().trim();
+    if (!clean || !LOCALE_LANGUAGE_NAMES[clean] || seen.has(clean)) return;
+    if (result.length >= maxLocales) return;
+    seen.add(clean);
+    result.push(clean);
+  };
+
+  for (const loc of DEFAULT_GLOBAL_LOCALES) {
+    pushLocale(loc);
+  }
+  if (countryLocalesMap && typeof countryLocalesMap.values === 'function') {
+    for (const localesSet of countryLocalesMap.values()) {
+      for (const loc of localesSet || []) {
+        pushLocale(loc);
+        if (result.length >= maxLocales) return result;
+      }
+    }
+  }
+  return result;
+}
+
+async function fetchGlobalHeadlines() {
+  const headlines = await fetchRegionalHeadlines('US');
+  if (headlines.length > 0) return headlines;
+  return [
+    {
+      topic: 'technology',
+      title: 'Recent major global civilian technology, AI, computing, and digital innovation updates',
+      sourceName: 'Tech Wire',
+    },
+    {
+      topic: 'business',
+      title: 'Recent global civilian business, startups, trade, and economic developments',
+      sourceName: 'Business Wire',
+    },
+    {
+      topic: 'science',
+      title: 'Recent global scientific breakthroughs, green energy, spacecraft, medicine, and discovery news',
+      sourceName: 'Science Wire',
+    },
+  ];
+}
+
 export const BANNED_OUTPUT_KEYWORDS_REGEX = /\b(drone|drones|uav|uavs|missile|missiles|rocket|rockets|war|warfare|military|weapon|weapons|weaponry|explosive|explosives|bomb|bombs|bombing|ammunition|artillery|tank|tanks|warship|warships|corvette|gun|guns|pistol|pistols|rifle|rifles|troops|soldier|soldiers|casualt|casualties|sanction|sanctions)\b/i;
 
 export function normalizeGeneratedArticles(rawArticles, targetLocales = ['en']) {
@@ -475,6 +525,7 @@ export function parseJsonLenient(rawText) {
 }
 
 export function buildGeminiPrompt(country, targetLocales, headlines, previousArticles = []) {
+  const isGlobal = !country || country === GLOBAL_NEWS_DOC_ID || country === 'GLOBAL';
   const cfg = COUNTRY_NEWS_CONFIG[country] || { name: country };
   const headlinesText = headlines
     .slice(0, 15)
@@ -493,14 +544,18 @@ export function buildGeminiPrompt(country, targetLocales, headlines, previousArt
     ? [
         '',
         `IMPORTANT - DEDUPLICATION (PREVIOUS STORIES TO EXCLUDE):`,
-        `The following stories were ALREADY featured in yesterday's edition for ${cfg.name} (${country}). Strictly DO NOT repeat or cover the same events, companies, or topics:`,
+        isGlobal
+          ? `The following stories were ALREADY featured in yesterday's global edition. Strictly DO NOT repeat or cover the same events, companies, or topics:`
+          : `The following stories were ALREADY featured in yesterday's edition for ${cfg.name} (${country}). Strictly DO NOT repeat or cover the same events, companies, or topics:`,
         ...previousTitles.map((t, idx) => `  ${idx + 1}. "${t}"`),
       ].join('\n')
     : '';
 
   return [
     `You are an editor for the English learning app "English Breakfast".`,
-    `Below are today's regional news headlines for ${cfg.name} (${country}):`,
+    isGlobal
+      ? `Below are today's global world news headlines:`
+      : `Below are today's regional news headlines for ${cfg.name} (${country}):`,
     headlinesText,
     prevBlock,
     '',
@@ -515,13 +570,13 @@ export function buildGeminiPrompt(country, targetLocales, headlines, previousArt
     '   - Elections, government disputes, geopolitical sanctions, or politics.',
     '   Even if a news item mentions "drones" or "military technology" in a technology or business context, REJECT IT ENTIRELY.',
     '   For peaceful space exploration stories, use civilian words like "spacecraft", "satellite", or "launch vehicle" (never use the word "rocket" or "rockets").',
-    '   Select ONLY 100% peaceful civilian stories (consumer gadgets, AI tools, software, space exploration, medicine, battery tech, clean energy, local positive culture, startups).',
+    '   Select ONLY 100% peaceful civilian stories (consumer gadgets, AI tools, software, space exploration, medicine, battery tech, clean energy, positive culture, startups).',
     previousTitles.length > 0
       ? '2. Strictly DO NOT repeat or cover the same events/stories featured yesterday (listed above). Pick 3 COMPLETELY FRESH stories.'
       : '2. Pick 3 completely fresh and engaging stories.',
     '3. Pick EXACTLY 3 stories: 1 top Technology ("tech"), 1 top Finance/Business ("finance" — neutral/constructive company, market, startup, or economy news), and 1 top Positive/Science ("positive").',
     '4. For each story, write a short, engaging original digest in natural learner-friendly English (A2–B1 level, 2 short paragraphs, 75–110 words total). Do NOT copy full copyrighted articles.',
-    `5. For each story, include a "glossaries" object containing contextual word-by-word translations for these active interface languages: { ${langSpec} }. For each language, translate 15–22 key non-trivial lowercase English words (skip basic A1 words like "the", "new", "year", "people", "city") used in that story's title and paragraphs.`,
+    `5. For each story, include a "glossaries" object containing contextual word-by-word translations for these active interface languages: { ${langSpec} }. For each language, translate 8–10 key non-trivial lowercase English words (focus on B1–C1 vocabulary, domain terms, and context-specific meanings; skip basic A1–A2 words already known by beginners) used in that story's title and paragraphs.`,
     '6. Include "sourceName" (just the publication name as plain text, NO URLs).',
     '',
     'Return ONLY valid JSON matching this exact schema:',
@@ -805,7 +860,7 @@ async function cleanupStaleNewsDocs(projectId, accessToken, activeCountriesSet) 
       for (const doc of data?.documents || []) {
         const docName = String(doc?.name || '');
         const docId = docName.split('/').pop();
-        if (!docId || DEFAULT_ACTIVE_COUNTRIES[docId] || DEFAULT_ACTIVE_COUNTRIES[docId.split('_')[0]]) continue;
+        if (!docId || docId === GLOBAL_NEWS_DOC_ID || DEFAULT_ACTIVE_COUNTRIES[docId] || DEFAULT_ACTIVE_COUNTRIES[docId.split('_')[0]]) continue;
         const country = collection === 'daily_news' ? docId : docId.split('_')[0];
         if (collection === 'daily_news' && activeCountriesSet.has(country)) continue;
 
@@ -851,58 +906,60 @@ export function parseForcedCountriesSpec(spec) {
   return map;
 }
 
-async function generateSingleCountryEdition({
-  country,
-  localesSet,
+async function generateGlobalEditionAndMirror({
+  targetLocales,
+  mirrorCountries,
   editionDate,
-  existingDoc,
+  previousArticles,
   projectId,
   accessToken,
   apiKey,
   dryRun,
 }) {
-  const cfg = COUNTRY_NEWS_CONFIG[country] || { tz: 0, name: country };
-  const targetLocales = Array.from(localesSet).slice(0, 4);
-  const previousArticles = Array.isArray(existingDoc?.articles) ? existingDoc.articles : [];
-
   if (previousArticles.length > 0) {
-    console.log(`[${country}] Found ${previousArticles.length} previous stories for deduplication.`);
+    console.log(`[${GLOBAL_NEWS_DOC_ID}] Found ${previousArticles.length} previous stories for deduplication.`);
   }
 
-  console.log(`[${country}] Fetching regional RSS (Tech + Business + Science)...`);
-  let headlines = await fetchRegionalHeadlines(country);
-  if (headlines.length === 0) {
-    console.warn(
-      `[${country}] No RSS headlines found (Google RSS blocked or empty). Using Gemini topical news discovery fallback...`,
-    );
-    headlines = [
-      {
-        topic: 'technology',
-        title: `Recent major civilian technology, AI, computing, and digital innovation updates in ${cfg.name || country}`,
-        sourceName: 'Tech Wire',
-      },
-      {
-        topic: 'business',
-        title: `Recent civilian business, startups, trade, and economic developments in ${cfg.name || country}`,
-        sourceName: 'Business Wire',
-      },
-      {
-        topic: 'science',
-        title: `Recent scientific breakthroughs, green energy, spacecraft, medicine, and discovery news in ${cfg.name || country}`,
-        sourceName: 'Science Wire',
-      },
-    ];
-  }
+  console.log(`[${GLOBAL_NEWS_DOC_ID}] Fetching global RSS (Tech + Business + Science)...`);
+  const headlines = await fetchGlobalHeadlines();
 
-  console.log(`[${country}] Generating 3 English stories + glossaries (${targetLocales.join(', ')}) via Gemini...`);
-  const articles = await generateArticlesWithGemini(country, targetLocales, headlines, apiKey, previousArticles);
+  console.log(
+    `[${GLOBAL_NEWS_DOC_ID}] Generating 1 shared edition (3 English stories + compact 8–10 word glossaries for ${targetLocales.length} locales: ${targetLocales.join(', ')}) via Gemini...`,
+  );
+  const articles = await generateArticlesWithGemini(
+    GLOBAL_NEWS_DOC_ID,
+    targetLocales,
+    headlines,
+    apiKey,
+    previousArticles,
+  );
 
   if (dryRun) {
-    console.log(`[${country}] DRY RUN (${editionDate}):`, JSON.stringify(articles, null, 2));
-  } else {
-    await writeDailyNewsToFirestore(projectId, accessToken, country, editionDate, articles);
-    console.log(`[${country}] ✅ Saved ${articles.length} articles to daily_news/${country} (${editionDate}).`);
+    console.log(`[${GLOBAL_NEWS_DOC_ID}] DRY RUN (${editionDate}) | Mirror targets (${mirrorCountries.length}): ${mirrorCountries.join(', ')}`);
+    console.log(JSON.stringify(articles, null, 2));
+    return;
   }
+
+  await writeDailyNewsToFirestore(projectId, accessToken, GLOBAL_NEWS_DOC_ID, editionDate, articles);
+  console.log(`[${GLOBAL_NEWS_DOC_ID}] ✅ Saved ${articles.length} articles to daily_news/${GLOBAL_NEWS_DOC_ID} (${editionDate}).`);
+
+  const legacyTargets = mirrorCountries.filter((c) => c !== GLOBAL_NEWS_DOC_ID);
+  const batchSize = 5;
+  let mirrored = 0;
+  for (let i = 0; i < legacyTargets.length; i += batchSize) {
+    const chunk = legacyTargets.slice(i, i + batchSize);
+    const results = await Promise.allSettled(
+      chunk.map((country) => writeDailyNewsToFirestore(projectId, accessToken, country, editionDate, articles)),
+    );
+    results.forEach((res, idx) => {
+      if (res.status === 'fulfilled') {
+        mirrored++;
+      } else {
+        console.warn(`[${chunk[idx]}] Mirror write failed: ${res.reason?.message || res.reason}`);
+      }
+    });
+  }
+  console.log(`🔁 Mirrored global edition to ${mirrored}/${legacyTargets.length} legacy country docs (0 extra Gemini tokens).`);
 }
 
 async function main() {
@@ -937,90 +994,78 @@ async function main() {
         ? await fetchActiveCountryLocalesFromFirestore(projectId, accessToken)
         : new Map(Object.entries(DEFAULT_ACTIVE_COUNTRIES).map(([c, ls]) => [c, new Set(ls)]));
 
+  let targetLocales;
+  if (forcedMap.size > 0) {
+    const forcedLocalesSet = new Set();
+    for (const ls of forcedMap.values()) {
+      for (const l of ls) forcedLocalesSet.add(l);
+    }
+    targetLocales = forcedLocalesSet.size > 0
+      ? Array.from(forcedLocalesSet).slice(0, MAX_GLOBAL_ACTIVE_LOCALES)
+      : [...DEFAULT_GLOBAL_LOCALES];
+  } else {
+    targetLocales = collectGlobalTargetLocales(countryLocalesMap, MAX_GLOBAL_ACTIVE_LOCALES);
+  }
+
+  const mirrorCountries = Array.from(
+    new Set([GLOBAL_NEWS_DOC_ID, 'US', ...countryLocalesMap.keys()]),
+  );
+
   const editionDate = getEditionDateKey();
-  const allCountries = Array.from(countryLocalesMap.keys());
 
   console.log(
-    `Edition date (UTC): ${editionDate} | Active countries (${allCountries.length}):`,
-    Array.from(countryLocalesMap.entries())
-      .map(([c, ls]) => `${c}[${Array.from(ls).join('+')}]`)
-      .join(', '),
+    `Edition date (UTC): ${editionDate} | Global mode (1 Gemini call) | Locales (${targetLocales.length}): ${targetLocales.join(', ')} | Mirror countries (${mirrorCountries.length}): ${mirrorCountries.join(', ')}`,
   );
 
   const existingDocsMap =
     !dryRun && accessToken
-      ? await fetchExistingNewsDocsBatch(projectId, accessToken, allCountries)
+      ? await fetchExistingNewsDocsBatch(projectId, accessToken, [GLOBAL_NEWS_DOC_ID, 'US'])
       : new Map();
+  const existingGlobalDoc = existingDocsMap.get(GLOBAL_NEWS_DOC_ID) || existingDocsMap.get('US') || null;
+  const isForced = forcedMap.size > 0 || forceAll;
 
-  let generatedCount = 0;
-  let skippedCount = 0;
-  const pendingRetry = [];
+  if (!isForced && existingGlobalDoc?.date && existingGlobalDoc.date >= editionDate) {
+    console.log(`[${GLOBAL_NEWS_DOC_ID}] Global edition already generated (${existingGlobalDoc.date}), skipping.`);
+    return;
+  }
 
-  for (const [country, localesSet] of countryLocalesMap.entries()) {
-    const isForced = forcedMap.has(country) || forceAll;
-    const existingDoc = existingDocsMap.get(country) || null;
+  const previousArticles = Array.isArray(existingGlobalDoc?.articles) ? existingGlobalDoc.articles : [];
 
-    if (!isForced && existingDoc?.date && existingDoc.date >= editionDate) {
-      console.log(`[${country}] Already generated (${existingDoc.date}), skipping.`);
-      skippedCount++;
-      continue;
-    }
-
+  let generated = false;
+  let lastError = null;
+  for (let pass = 1; pass <= 2; pass++) {
     try {
-      await generateSingleCountryEdition({
-        country,
-        localesSet,
+      await generateGlobalEditionAndMirror({
+        targetLocales,
+        mirrorCountries,
         editionDate,
-        existingDoc,
+        previousArticles,
         projectId,
         accessToken,
         apiKey,
         dryRun,
       });
-      generatedCount++;
-      await sleep(MIN_REQUEST_PACING_MS);
+      generated = true;
+      break;
     } catch (err) {
-      console.error(`[${country}] ⚠️ Pass 1 failed: ${err.message}`);
-      pendingRetry.push({ country, localesSet, existingDoc });
-    }
-  }
-
-  const finalFailures = [];
-  if (pendingRetry.length > 0) {
-    console.log(`Retrying ${pendingRetry.length} failed country/countries after cooldown...`);
-    await sleep(4000);
-    for (const item of pendingRetry) {
-      try {
-        await generateSingleCountryEdition({
-          ...item,
-          editionDate,
-          projectId,
-          accessToken,
-          apiKey,
-          dryRun,
-        });
-        generatedCount++;
-        await sleep(MIN_REQUEST_PACING_MS);
-      } catch (err) {
-        console.error(`[${item.country}] ❌ Pass 2 failed: ${err.message}`);
-        finalFailures.push({ country: item.country, error: err.message });
+      lastError = err;
+      console.error(`[${GLOBAL_NEWS_DOC_ID}] ⚠️ Pass ${pass} failed: ${err.message}`);
+      if (pass < 2) {
+        console.log('Retrying global edition after 4s cooldown...');
+        await sleep(4000);
       }
     }
   }
 
-  if (!dryRun && accessToken && generatedCount > 0) {
-    await cleanupStaleNewsDocs(projectId, accessToken, new Set(countryLocalesMap.keys()));
+  if (!generated) {
+    throw lastError || new Error('Global Daily News generation failed');
   }
 
-  console.log(
-    `Done (${editionDate}). Generated: ${generatedCount}, already up-to-date: ${skippedCount}, failed: ${finalFailures.length}.`,
-  );
-
-  if (finalFailures.length > 0) {
-    throw new Error(
-      `Failed to generate ${finalFailures.length} country/countries: ${finalFailures.map((f) => `${f.country} (${f.error})`).join('; ')}`,
-    );
+  if (!dryRun && accessToken) {
+    await cleanupStaleNewsDocs(projectId, accessToken, new Set(mirrorCountries));
   }
+
+  console.log(`Done (${editionDate}). Global edition generated with 1 Gemini request and synced to ${mirrorCountries.length} docs.`);
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

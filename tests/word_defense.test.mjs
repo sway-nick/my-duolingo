@@ -21,6 +21,7 @@ async function loadGameEngineTestBundle() {
     export { WAVES_CONFIG } from './src/games/word-defense/config/waves.config';
     export { computeWordBaseGold, getStreakBonusRate } from './src/games/word-defense/config/economy.config';
     export { GameEngine } from './src/games/word-defense/core/GameEngine';
+    export { SUPER_BOSS_CC_EFFECTIVENESS, SUPER_BOSS_STUN_IMMUNITY_SEC } from './src/games/word-defense/systems/CombatSystem';
     export { createEnemyInstance } from './src/games/word-defense/entities/Enemy';
     export { WordService } from './src/games/word-defense/services/WordService';
     export { WordChallengeSystem } from './src/games/word-defense/systems/WordChallengeSystem';
@@ -955,4 +956,132 @@ test('Word Defense: Meadow uses Wheels (124 BPM Marimba+Banjo) & OTA music-confi
   assert.equal(offlineMusic.getResolvedTrack('meadow').bpm, 118);
   assert.equal(offlineMusic.getResolvedTrack('river').leadInst, 'accordion');
   offlineMusic.dispose();
+});
+
+test('Word Defense: +5% enemy buff, 5% weaker Freeze & Shock on Super-Boss without permalock, and orange Rewarded-Ad secret map button', async () => {
+  const wd = await loadGameEngineTestBundle();
+  globalThis.localStorage = createMemoryStorage();
+
+  // 1. All 10 enemies buffed by +5%
+  assert.equal(wd.ENEMIES_CONFIG.basic.hp, 61);
+  assert.equal(wd.ENEMIES_CONFIG.fast.hp, 44);
+  assert.equal(wd.ENEMIES_CONFIG.tank.hp, 205);
+  assert.equal(wd.ENEMIES_CONFIG.swarm.hp, 27);
+  assert.equal(wd.ENEMIES_CONFIG.flying.hp, 71);
+  assert.equal(wd.ENEMIES_CONFIG.healer.hp, 101);
+  assert.equal(wd.ENEMIES_CONFIG.shield.hp, 116);
+  assert.equal(wd.ENEMIES_CONFIG.shield.shieldMax, 89);
+  assert.equal(wd.ENEMIES_CONFIG.elite.hp, 305);
+  assert.equal(wd.ENEMIES_CONFIG.elite.shieldMax, 74);
+  assert.equal(wd.ENEMIES_CONFIG.miniboss.hp, 861);
+  assert.equal(wd.ENEMIES_CONFIG.miniboss.shieldMax, 168);
+  assert.equal(wd.ENEMIES_CONFIG.finalboss.hp, 4515);
+  assert.equal(wd.ENEMIES_CONFIG.finalboss.shieldMax, 882);
+
+  // 2. Super-boss CC effectiveness & anti-permalock
+  assert.equal(wd.SUPER_BOSS_CC_EFFECTIVENESS, 0.95);
+  assert.ok(wd.SUPER_BOSS_STUN_IMMUNITY_SEC > 0);
+
+  const host = makeMockHost();
+  const engine = new wd.GameEngine(
+    new wd.WordChallengeSystem(new wd.WordService(host)),
+    new wd.ProgressSystem(new wd.SaveService(host))
+  );
+  engine.startMatch('frost');
+  engine.economySystem.addGold(engine.state, 5000);
+  const slots = engine.getMapConfig().slots;
+
+  // Build Frost Spire and verify 5% weaker slow on finalboss vs basic enemy
+  const tMagic = engine.buildTower(slots[0].id, 'magic');
+  assert.ok(tMagic);
+  assert.equal(engine.upgradeTowerL2(tMagic.uid), true);
+  assert.equal(engine.upgradeTowerMastery(tMagic.uid, 'frost_spire'), true);
+
+  const basicEnemy = wd.createEnemyInstance('basic', tMagic.x + 10, tMagic.y, 1, 0);
+  const bossEnemy = wd.createEnemyInstance('finalboss', tMagic.x + 10, tMagic.y, 1, 0);
+  bossEnemy.hp = 999999;
+  bossEnemy.maxHp = 999999;
+
+  // Direct projectile hit checks via CombatSystem
+  const frostDef = wd.TOWERS_CONFIG.frost_spire;
+  const mockProj = {
+    uid: 'p_test',
+    active: true,
+    sourceTowerUid: tMagic.uid,
+    targetUid: basicEnemy.uid,
+    x: basicEnemy.x,
+    y: basicEnemy.y,
+    targetX: basicEnemy.x,
+    targetY: basicEnemy.y,
+    speed: 380,
+    damage: 10,
+    attackKind: 'slow',
+    splashRadius: 0,
+    slowFactor: frostDef.slowFactor,
+    slowDuration: frostDef.slowDuration,
+    burnDps: 0,
+    burnDuration: 0,
+    armorShred: 0,
+    armorShredDuration: 0,
+    stunDuration: 0,
+    color: 0xffffff,
+    radius: 4,
+  };
+  engine.combatSystem.applyHitToEnemy(basicEnemy, 10, mockProj, engine.state, engine.economySystem, engine.bus);
+  engine.combatSystem.applyHitToEnemy(bossEnemy, 10, mockProj, engine.state, engine.economySystem, engine.bus);
+
+  const expectedBossSlowFactor = 1 - (1 - frostDef.slowFactor) * 0.95;
+  assert.ok(Math.abs(basicEnemy.slowMultiplier - frostDef.slowFactor) < 1e-6);
+  assert.ok(Math.abs(bossEnemy.slowMultiplier - expectedBossSlowFactor) < 1e-6, 'Super-boss slow factor must be 5% weaker');
+  assert.ok(Math.abs(bossEnemy.slowTimer - frostDef.slowDuration * 0.95) < 1e-6, 'Super-boss slow duration must be 5% shorter');
+
+  // Verify Shock Cannon stuns finalboss 5% shorter and cannot permanently stop it even with multiple cannons firing
+  const shockDef = wd.TOWERS_CONFIG.shock_cannon;
+  const stunBoss = wd.createEnemyInstance('finalboss', slots[1].x * 540, slots[1].y * 900, 1, 0);
+  stunBoss.hp = 999999;
+  stunBoss.maxHp = 999999;
+  stunBoss.progress = 0.2;
+  const startProg = stunBoss.progress;
+  engine.state.enemies.push(stunBoss);
+
+  const shockProj = {
+    ...mockProj,
+    attackKind: 'stun',
+    slowFactor: 1,
+    slowDuration: 0,
+    stunDuration: shockDef.stunDuration,
+  };
+
+  engine.combatSystem.applyHitToEnemy(stunBoss, 10, shockProj, engine.state, engine.economySystem, engine.bus);
+  assert.ok(Math.abs(stunBoss.stunTimer - shockDef.stunDuration * 0.95) < 1e-6, 'Super-boss stun must be 5% shorter');
+
+  // Simulate repeated shock cannon hits every 0.1s for 4 seconds: boss must still advance forward
+  for (let i = 0; i < 40; i++) {
+    engine.combatSystem.applyHitToEnemy(stunBoss, 1, shockProj, engine.state, engine.economySystem, engine.bus);
+    engine.stepSimulation(0.1);
+  }
+  assert.ok(stunBoss.progress > startProg, 'Super-boss must keep advancing and never be permanently stopped by shock cannons');
+  engine.destroy();
+
+  // 3. Orange secret map button & rewarded ad gating for non-PRO players
+  const cssSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/styles/word-defense.css'), 'utf8');
+  assert.ok(
+    cssSrc.includes('.wd-secret-map-btn') && cssSrc.includes('#fb923c') && cssSrc.includes('#ea580c'),
+    'word-defense.css must style .wd-secret-map-btn orange'
+  );
+  const resultSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/ResultScene.ts'), 'utf8');
+  assert.ok(
+    resultSrc.includes('needsRewardedAd') && resultSrc.includes('wd-secret-map-btn'),
+    'ResultScene.ts must gate secret map button behind rewarded ad for non-PRO users'
+  );
+  const gameSceneSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/GameScene.ts'), 'utf8');
+  assert.ok(
+    gameSceneSrc.includes('showSecretMapRewardedAd') && gameSceneSrc.includes('word_defense_secret_map_ad_click'),
+    'GameScene.ts must invoke showSecretMapRewardedAd for citadel when user is not PRO'
+  );
+  const indexHtmlSrc = fs.readFileSync(path.join(ROOT_DIR, 'frontend/index.html'), 'utf8');
+  assert.ok(
+    indexHtmlSrc.includes('showSecretMapRewardedAd') && indexHtmlSrc.includes('AdService.showLanguagePackRewardedAd'),
+    'frontend/index.html must wire showSecretMapRewardedAd to high-eCPM AdService.showLanguagePackRewardedAd'
+  );
 });

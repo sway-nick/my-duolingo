@@ -1178,7 +1178,7 @@ function cleanPracticeWord(raw) {
 
 function toSpeakableText(raw) {
   let s = cleanPracticeWord(raw);
-  if (s.includes(' / ')) {
+  if (s.includes(' / ') && !s.includes('...')) {
     s = s.split(' / ')[0].trim();
   }
   s = s.replace(/\s*\.\.\.\s*/g, ' ... ').replace(/\s+/g, ' ').trim();

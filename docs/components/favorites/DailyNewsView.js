@@ -1146,7 +1146,8 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
     const shortDateLabel = formatNewsDate(editionDate, locale, true);
     const dateSlot = container.querySelector('#daily-news-date-slot');
     if (dateSlot && (fullDateLabel || editionCountry)) {
-      const regionSuffix = editionCountry ? ` · ${editionCountry}` : '';
+      const isGlobalEdition = !editionCountry || editionCountry === 'WW' || editionCountry === 'GLOBAL';
+      const regionSuffix = isGlobalEdition ? '' : ` · ${editionCountry}`;
       dateSlot.innerHTML = `<span class="daily-news-date-pill">📅 ${escapeHtml(fullDateLabel + regionSuffix)}</span>`;
     }
     try {

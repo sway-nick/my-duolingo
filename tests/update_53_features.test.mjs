@@ -344,14 +344,25 @@ test('Item 13: Irregular Verbs 10 mnemonic packs cover 100% of irregular verbs i
 
   for (const loc of [...SUPPORTED_LOCALE_CODES, 'pt-br', 'es-mx']) {
     const ui = IRREGULAR_PACKS_UI_I18N[loc];
-    assert.ok(ui?.hubTitle && ui?.learnPackBtn, `IRREGULAR_PACKS_UI_I18N missing "${loc}"`);
-    for (const k of ['introTitle', 'introDiff', 'introV1Desc', 'introV2Desc', 'introV3Desc']) {
+    assert.ok(ui?.tileTitle && ui?.hubTitle && ui?.learnPackBtn, `IRREGULAR_PACKS_UI_I18N missing "${loc}"`);
+    for (const k of ['tileTitle', 'introTitle', 'introDiff', 'introV1Desc', 'introV2Desc', 'introV3Desc']) {
       assert.ok(typeof ui?.[k] === 'string' && ui[k].trim().length > 0, `IRREGULAR_PACKS_UI_I18N.${loc}.${k} missing`);
       assert.equal(ui[k].includes('\uFFFD'), false);
     }
   }
+  assert.equal(IRREGULAR_PACKS_UI_I18N.ru.tileTitle, 'Неправильные глаголы');
+  assert.equal(IRREGULAR_PACKS_UI_I18N.en.tileTitle, 'Irregular Verbs');
+
+  const collectionsHubSource = fs.readFileSync(path.resolve('frontend/components/favorites/CollectionsHubView.js'), 'utf8');
+  assert.ok(collectionsHubSource.includes('irrStrings.tileTitle'), 'CollectionsHubView must use irrStrings.tileTitle for irregular_verbs_packs tile');
+  assert.ok(!collectionsHubSource.includes('irrStrings.hubSubtitle'), 'CollectionsHubView must not render irrStrings.hubSubtitle on irregular_verbs_packs tile');
 
   assert.equal(IRREGULAR_VERB_PACKS.length, 10);
+  assert.deepEqual(
+    IRREGULAR_VERB_PACKS.map((p) => p.id),
+    ['pack_aaa', 'pack_ought', 'pack_aba_core', 'pack_iau', 'pack_ew_own', 'pack_ee_et', 'pack_d_to_t', 'pack_o_o_en', 'pack_en_v3', 'pack_abb_vowel'],
+    'IRREGULAR_VERB_PACKS must be ordered strictly A1 -> A2 -> B1 matching Smart Path / CEFR_LEVEL_BLUEPRINTS'
+  );
   for (const pack of IRREGULAR_VERB_PACKS) {
     assertAll36Locales(pack.title, `pack ${pack.id} title`, SUPPORTED_LOCALE_CODES);
     assertAll36Locales(pack.mnemonic, `pack ${pack.id} mnemonic`, SUPPORTED_LOCALE_CODES);
@@ -1070,6 +1081,20 @@ test('Smart Course auto-return: completing any recommended step returns to Smart
   const indexHtmlSrc = fs.readFileSync(path.resolve('frontend/index.html'), 'utf8');
   assert.ok(indexHtmlSrc.includes('window._completeSmartPathStep = function'), 'index.html defines window._completeSmartPathStep');
   assert.ok(indexHtmlSrc.includes('window._cancelSmartPathReturn = function'), 'index.html defines window._cancelSmartPathReturn');
+  assert.ok(
+    /function removeHubFloatingFabs\(options = \{\}\)[\s\S]*?keepSmartPathModal = false[\s\S]*?if \(!keepSmartPathModal\)/.test(indexHtmlSrc) &&
+    indexHtmlSrc.includes('removeHubFloatingFabs({ keepSmartPathModal: true })'),
+    'removeHubFloatingFabs preserves #smart-path-modal-overlay during Hub re-renders'
+  );
+  assert.ok(
+    /onNavigateLink:\s*\(target\)\s*=>\s*\{[\s\S]*?window\._showHubScreen = false;[\s\S]*?window\._navigateToTopicLink\(target\)/.test(indexHtmlSrc),
+    'Smart Path onNavigateLink clears window._showHubScreen before navigating to step'
+  );
+  assert.ok(
+    indexHtmlSrc.includes('function isSmartPathActiveOrOpen()') &&
+    indexHtmlSrc.includes('_trainingRenderSeq'),
+    'index.html guards background re-renders and async renderTrainingTab against Smart Path race conditions'
+  );
 
   // Practice completion must prioritize wasSmartPathReturn BEFORE hasNavReturn()
   const favCompleteMatch = indexHtmlSrc.match(/const wasSmartPathReturn = Boolean\(window\._returnToSmartPath\);[\s\S]{0,400}popNavReturn\(\);/);
@@ -1467,9 +1492,11 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
   const tinyFirstVocab = tinySteps.find((s) => s.stepType === 'vocab');
   assert.ok(!tinyFirstVocab || tinyFirstVocab.targetWords <= 50, 'Smart Path clamps vocab target to available trainable words');
 
-  // 6. On-demand site stats refresh & no-store Firestore fetch
+  // 6. On-demand site stats refresh, no-store Firestore fetch & PRO purchase deduplication
   const firebaseSrc = fs.readFileSync(path.resolve('frontend/services/firebase.js'), 'utf8');
   const settingsSrc = fs.readFileSync(path.resolve('frontend/components/settings/SettingsView.js'), 'utf8');
+  const ga4SyncSrc = fs.readFileSync(path.resolve('scripts/sync_ga4_report.mjs'), 'utf8');
+  const proSvcSrc = fs.readFileSync(path.resolve('frontend/services/proService.js'), 'utf8');
   assert.ok(
     /getSiteStatsSummaryFirestore[\s\S]*cache:\s*'no-store'[\s\S]*getGa4CountryReportFirestore[\s\S]*cache:\s*'no-store'/.test(firebaseSrc),
     'firebase.js disables HTTP caching when fetching site statistics'
@@ -1477,8 +1504,21 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
   assert.ok(
     settingsSrc.includes('eb-site-stats-refresh-btn') &&
     settingsSrc.includes('eb-site-stats-gh-cfg-btn') &&
-    settingsSrc.includes('sync_ga4_stats.yml/dispatches'),
-    'SettingsView site stats modal exposes manual refresh and on-demand workflow dispatch'
+    settingsSrc.includes('sync_ga4_stats.yml/dispatches') &&
+    settingsSrc.includes('data-ga4-sort') &&
+    settingsSrc.includes('eb-ga4-kpi-grid'),
+    'SettingsView site stats modal exposes manual refresh, workflow dispatch, KPI strip, and sortable columns'
+  );
+  assert.ok(
+    !ga4SyncSrc.includes("name: 'ecommercePurchases'") &&
+    /PRO Purchases[\s\S]*metrics:\s*\[\{\s*name:\s*'totalUsers'\s*\}\]/.test(ga4SyncSrc) &&
+    !/inListFilter[\s\S]*metrics:\s*\[\{\s*name:\s*'eventCount'/.test(ga4SyncSrc),
+    'scripts/sync_ga4_report.mjs deduplicates PRO purchases via totalUsers instead of raw eventCount/ecommercePurchases'
+  );
+  assert.ok(
+    !proSvcSrc.includes("trackEvent('in_app_purchase'") &&
+    !/already_owned[\s\S]{0,300}pro_purchase_success/.test(proSvcSrc),
+    'proService.js avoids emitting duplicate in_app_purchase or purchase events on restore'
   );
 
   // 7. Option A UI & SmartPathModal progressive level lock across 36 locales

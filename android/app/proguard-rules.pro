@@ -27,9 +27,10 @@
 -keep class com.google.android.gms.common.** { *; }
 -keep class com.google.android.gms.tasks.** { *; }
 
-# Preserve Google AdMob
+# Preserve Google AdMob & UMP Consent SDK
 -keep class com.google.android.gms.ads.** { *; }
 -keep class com.google.ads.** { *; }
+-keep class com.google.android.ump.** { *; }
 -keep class com.getcapacitor.community.admob.** { *; }
 
 # Preserve Unity Ads & Mediation
@@ -59,6 +60,7 @@
 
 # Suppress harmless warnings from third-party libraries
 -dontwarn com.google.android.gms.**
+-dontwarn com.google.android.ump.**
 -dontwarn com.getcapacitor.**
 -dontwarn com.unity3d.**
 -dontwarn com.google.ads.mediation.unity.**

@@ -14,8 +14,12 @@ import {
   PRO_PING_COOLDOWN_MS,
   TIMEZONE_TO_COUNTRY,
   LOCALE_DEFAULT_COUNTRY,
+  GLOBAL_NEWS_DOC_ID as CLIENT_GLOBAL_NEWS_DOC_ID,
 } from '../frontend/services/newsService.js';
 import {
+  GLOBAL_NEWS_DOC_ID,
+  DEFAULT_GLOBAL_LOCALES,
+  MAX_GLOBAL_ACTIVE_LOCALES,
   ACTIVE_WINDOW_DAYS,
   MAX_DYNAMIC_PRO_COUNTRIES,
   MIN_REQUEST_PACING_MS,
@@ -23,6 +27,7 @@ import {
   LOCALE_LANGUAGE_NAMES,
   COUNTRY_NEWS_CONFIG,
   DEFAULT_ACTIVE_COUNTRIES,
+  collectGlobalTargetLocales,
   getEditionDateKey,
   isMorningWindowForCountry,
   isEligibleGenerationTimeForCountry,
@@ -371,6 +376,41 @@ test('Free Tier quota guards: PRO-only locale pings, 3-day heartbeat cooldown, 7
   const freePingResult = await pingActiveNewsLocale('zh', 'MO');
   assert.equal(freePingResult, false);
 });
+
+test('Global Daily News mode: valid WW doc ID, active locales aggregation, compact 8-10 word prompt, and clean UI header', () => {
+  assert.equal(GLOBAL_NEWS_DOC_ID, 'WW');
+  assert.equal(CLIENT_GLOBAL_NEWS_DOC_ID, 'WW');
+  assert.match(GLOBAL_NEWS_DOC_ID, /^[A-Z]{2}$/, 'GLOBAL_NEWS_DOC_ID must match ^[A-Z]{2}$ in firestore.rules');
+  assert.deepEqual(DEFAULT_GLOBAL_LOCALES, ['en', 'ru', 'uk', 'kk', 'es', 'pt']);
+
+  const activeMap = new Map([
+    ['DE', new Set(['de', 'en'])],
+    ['TR', new Set(['tr', 'invalid_xx'])],
+    ['JP', new Set(['ja'])],
+  ]);
+  const collected = collectGlobalTargetLocales(activeMap, MAX_GLOBAL_ACTIVE_LOCALES);
+  assert.deepEqual(collected, ['en', 'ru', 'uk', 'kk', 'es', 'pt', 'de', 'tr', 'ja']);
+  assert.equal(collectGlobalTargetLocales(activeMap, 4).length, 4);
+
+  const headlines = [
+    { topic: 'technology', title: 'Global AI Chip Launch', sourceName: 'Tech Wire' },
+    { topic: 'business', title: 'Green Energy Fund Expands', sourceName: 'Finance Wire' },
+  ];
+  const prev = [{ title: 'Yesterday Space Telescope Story' }];
+  const globalPrompt = buildGeminiPrompt('WW', ['en', 'ru', 'es'], headlines, prev);
+  assert.ok(globalPrompt.includes("today's global world news headlines"), 'Global prompt must address global world news');
+  assert.ok(!globalPrompt.includes('for WW (WW)'), 'Global prompt must not format WW as a country name');
+  assert.ok(globalPrompt.includes("yesterday's global edition"), 'Global deduplication must mention global edition');
+  assert.ok(globalPrompt.includes('Yesterday Space Telescope Story'));
+  assert.ok(globalPrompt.includes('8–10 key non-trivial lowercase English words'), 'Prompt must request compact 8-10 word glossaries');
+
+  const viewSrc = fs.readFileSync(path.resolve('frontend/components/favorites/DailyNewsView.js'), 'utf8');
+  assert.ok(
+    viewSrc.includes("editionCountry === 'WW'"),
+    'DailyNewsView must hide region suffix for global WW editions'
+  );
+});
+
 
 
 

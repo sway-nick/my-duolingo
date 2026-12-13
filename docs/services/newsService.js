@@ -13,6 +13,7 @@ import { isLocaleSupported } from '../config/locales.js?v=430.0';
 
 const CACHE_PREFIX = 'eb_daily_news_v2_';
 const ACTIVE_PING_PREFIX = 'eb_news_active_ping_v2_';
+export const GLOBAL_NEWS_DOC_ID = 'WW';
 
 // IANA Timezone -> ISO-2 Country Code (zero permissions, works offline on Android WebView & Web)
 export const TIMEZONE_TO_COUNTRY = {
@@ -556,82 +557,81 @@ export function pingActiveNewsLocale(rawLocale, explicitCountry = null) {
 }
 
 /**
- * Loads today's Daily News edition for the user's detected COUNTRY (independent of interface language).
+ * Loads today's shared Global Daily News edition (`daily_news/WW`) while still
+ * reporting the user's active PRO interface language so the generator translates glossaries.
  * Order:
- * 1. Today's localStorage cache for `country`
- * 2. Firestore `daily_news/{COUNTRY}`
- * 3. Firestore `daily_news/US` (global English edition fallback)
+ * 1. Today's localStorage cache for `GLOBAL_NEWS_DOC_ID` (`WW`)
+ * 2. Firestore `daily_news/WW` (global world edition)
+ * 3. Firestore `daily_news/US` (transition bridge if `WW` is not yet seeded)
  * 4. Built-in starter demo edition (if offline / unseeded)
  */
 export async function fetchDailyNews(rawLocale, { forceRefresh = false, countryOverride = null } = {}) {
   const locale = normalizeNewsLocale(rawLocale);
-  const country = countryOverride || detectUserNewsCountry(locale);
+  const detectedCountry = countryOverride || detectUserNewsCountry(locale);
   const today = getLocalDateKey();
 
-  pingActiveNewsLocale(locale, country);
+  pingActiveNewsLocale(locale, detectedCountry);
 
   if (!forceRefresh) {
-    const cached = readCachedEdition(country, today);
+    const cached = readCachedEdition(GLOBAL_NEWS_DOC_ID, today);
     if (cached) return { ...cached, locale };
   }
 
-  // 1. Try user's detected country from Firestore (e.g., KZ, UA, RU, DE, US)
-  const remote = await fetchDailyNewsFirestore(country);
+  // 1. Fetch canonical Global edition from Firestore (`daily_news/WW`)
+  const remote = await fetchDailyNewsFirestore(GLOBAL_NEWS_DOC_ID);
   const remoteValid = remote && Array.isArray(remote.articles) && remote.articles.length > 0;
   const remoteStale = remoteValid ? isNewsEditionStale(remote.date, today, 2) : true;
 
   if (remoteValid && !remoteStale) {
     const edition = {
       ...remote,
-      country,
+      country: GLOBAL_NEWS_DOC_ID,
       locale,
       isFallbackEdition: false,
       isDemoEdition: false,
     };
     if (remote.date >= today) {
-      writeCachedEdition(country, edition);
-      recentRemoteFetchMemory.delete(country);
+      writeCachedEdition(GLOBAL_NEWS_DOC_ID, edition);
+      recentRemoteFetchMemory.delete(GLOBAL_NEWS_DOC_ID);
     } else {
-      recentRemoteFetchMemory.set(country, { edition, fetchedAt: Date.now() });
+      recentRemoteFetchMemory.set(GLOBAL_NEWS_DOC_ID, { edition, fetchedAt: Date.now() });
     }
     return edition;
   }
 
-  // 2. Fallback to global US edition in Firestore (also used when a regional doc is stale >2 days)
-  if (country !== 'US') {
-    const fallbackUs = await fetchDailyNewsFirestore('US');
-    if (fallbackUs && Array.isArray(fallbackUs.articles) && fallbackUs.articles.length > 0) {
-      if (!remoteValid || (fallbackUs.date && (!remote.date || fallbackUs.date > remote.date))) {
-        const fallbackEdition = {
-          ...fallbackUs,
-          country: 'US',
-          locale,
-          isFallbackEdition: true,
-          isDemoEdition: false,
-        };
-        if (fallbackUs.date >= today) {
-          writeCachedEdition(country, fallbackEdition);
-          recentRemoteFetchMemory.delete(country);
-        } else {
-          recentRemoteFetchMemory.set(country, { edition: fallbackEdition, fetchedAt: Date.now() });
-        }
-        return fallbackEdition;
+  // 2. Transition bridge fallback to `daily_news/US` if `WW` is missing or stale
+  const fallbackUs = await fetchDailyNewsFirestore('US');
+  if (fallbackUs && Array.isArray(fallbackUs.articles) && fallbackUs.articles.length > 0) {
+    if (!remoteValid || (fallbackUs.date && (!remote.date || fallbackUs.date > remote.date))) {
+      const fallbackEdition = {
+        ...fallbackUs,
+        country: GLOBAL_NEWS_DOC_ID,
+        locale,
+        isFallbackEdition: false,
+        isDemoEdition: false,
+      };
+      if (fallbackUs.date >= today) {
+        writeCachedEdition(GLOBAL_NEWS_DOC_ID, fallbackEdition);
+        recentRemoteFetchMemory.delete(GLOBAL_NEWS_DOC_ID);
+      } else {
+        recentRemoteFetchMemory.set(GLOBAL_NEWS_DOC_ID, { edition: fallbackEdition, fetchedAt: Date.now() });
       }
+      return fallbackEdition;
     }
   }
 
   if (remoteValid) {
     const edition = {
       ...remote,
-      country,
+      country: GLOBAL_NEWS_DOC_ID,
       locale,
       isFallbackEdition: false,
       isDemoEdition: false,
     };
-    recentRemoteFetchMemory.set(country, { edition, fetchedAt: Date.now() });
+    recentRemoteFetchMemory.set(GLOBAL_NEWS_DOC_ID, { edition, fetchedAt: Date.now() });
     return edition;
   }
 
   // 3. Offline / unseeded fallback
-  return getStarterDemoEdition(locale, country);
+  return getStarterDemoEdition(locale, GLOBAL_NEWS_DOC_ID);
 }

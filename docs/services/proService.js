@@ -498,7 +498,7 @@ class ProServiceImpl {
         const reval = await this.revalidate();
         if (reval) {
           if (typeof window !== 'undefined' && window.trackEvent) {
-            window.trackEvent('pro_purchase_success', { restored_existing: true });
+            window.trackEvent('pro_restore_success', { restored_existing: true });
           }
           return { status: 'purchased' };
         }
@@ -513,8 +513,7 @@ class ProServiceImpl {
           acknowledged: Boolean(res.acknowledged),
         });
         if (typeof window !== 'undefined' && window.trackEvent) {
-          window.trackEvent('pro_purchase_success');
-          window.trackEvent('in_app_purchase', { product_id: PRO_PRODUCT_ID, value: 19.6, currency: 'USD' });
+          window.trackEvent('pro_purchase_success', { product_id: PRO_PRODUCT_ID });
         }
         return { status: 'purchased' };
       }

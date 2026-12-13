@@ -256,7 +256,7 @@ async function fetchPeriodData(propertyId, accessToken, dateRange, allTimeMap) {
     entry.totalUsers = item.totalUsers;
   }
 
-  // 1. Core metrics: activeUsers, newUsers, ecommercePurchases, totalAdRevenue
+  // 1. Core metrics: activeUsers, newUsers, totalAdRevenue
   let coreReport = null;
   try {
     coreReport = await runGa4Report(propertyId, accessToken, {
@@ -265,7 +265,6 @@ async function fetchPeriodData(propertyId, accessToken, dateRange, allTimeMap) {
       metrics: [
         { name: 'activeUsers' },
         { name: 'newUsers' },
-        { name: 'ecommercePurchases' },
         { name: 'totalAdRevenue' },
       ],
       limit: '250',
@@ -278,7 +277,6 @@ async function fetchPeriodData(propertyId, accessToken, dateRange, allTimeMap) {
       metrics: [
         { name: 'activeUsers' },
         { name: 'newUsers' },
-        { name: 'ecommercePurchases' },
       ],
       limit: '250',
     });
@@ -293,8 +291,7 @@ async function fetchPeriodData(propertyId, accessToken, dateRange, allTimeMap) {
     entry.activeUsers += Number(row.metricValues?.[0]?.value || 0);
     const newUsers = Number(row.metricValues?.[1]?.value || 0);
     coreNewUsersByCode.set(code, (coreNewUsersByCode.get(code) || 0) + newUsers);
-    entry.proPurchases += Number(row.metricValues?.[2]?.value || 0);
-    entry.adRevenue += Number(row.metricValues?.[3]?.value || 0);
+    entry.adRevenue += Number(row.metricValues?.[2]?.value || 0);
   }
 
   // 2. Paid vs Organic acquisition split (newUsers by firstUserDefaultChannelGroup)
@@ -348,12 +345,12 @@ async function fetchPeriodData(propertyId, accessToken, dateRange, allTimeMap) {
     console.warn(`[GA4] app_remove report failed for ${dateRange.startDate}..${dateRange.endDate}:`, err.message);
   }
 
-  // 4. PRO Purchases direct event check (pro_purchase_success, in_app_purchase, or purchase)
+  // 4. PRO Purchases unique buyer count (deduplicates Firebase auto in_app_purchase + pro_purchase_success + purchase)
   try {
     const proEventReport = await runGa4Report(propertyId, accessToken, {
       dateRanges: [dateRange],
       dimensions: [{ name: 'countryId' }],
-      metrics: [{ name: 'eventCount' }],
+      metrics: [{ name: 'totalUsers' }],
       dimensionFilter: {
         filter: {
           fieldName: 'eventName',
@@ -379,7 +376,7 @@ async function fetchPeriodData(propertyId, accessToken, dateRange, allTimeMap) {
       const fallbackReport = await runGa4Report(propertyId, accessToken, {
         dateRanges: [dateRange],
         dimensions: [{ name: 'countryId' }],
-        metrics: [{ name: 'eventCount' }],
+        metrics: [{ name: 'totalUsers' }],
         dimensionFilter: {
           filter: {
             fieldName: 'eventName',

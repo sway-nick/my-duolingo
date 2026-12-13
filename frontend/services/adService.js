@@ -9,44 +9,44 @@ import { isProActive, consumeFreeShield, getFreeShieldsLeft } from './proState.j
 
 // Production AdMob Unit IDs
 const MOCK_AD_I18N = {
-  "ru": {"shield": "Защита 20 XP", "pack": "Языковой пакет", "download": "Скачивание", "watch": "Просмотр рекламы", "wait": "Вознаграждение будет начислено после окончания таймера:", "sec": "с", "skip": "Пропустить (без награды)", "done": "Награда получена!", "double_xp": "Удвоить XP (+20 XP)", "double_xp_done": "XP удвоено! (+20 XP)", "bonus_xp": "Бонус (+100 XP)", "bonus_xp_done": "Бонус получен! (+100 XP)"},
-  "uk": {"shield": "Захист 20 XP", "pack": "Мовний пакет", "download": "Завантаження", "watch": "Перегляд реклами", "wait": "Винагороду буде нараховано після завершення таймера:", "sec": "с", "skip": "Пропустити (без нагороди)", "done": "Нагороду отримано!", "double_xp": "Подвоїти XP (+20 XP)", "double_xp_done": "XP подвоєно! (+20 XP)", "bonus_xp": "Бонус (+100 XP)", "bonus_xp_done": "Бонус отримано! (+100 XP)"},
-  "en": {"shield": "20 XP Shield", "pack": "Language pack", "download": "Download", "watch": "Watch ad", "wait": "Your reward will be granted when the timer ends:", "sec": "s", "skip": "Skip (no reward)", "done": "Reward earned!", "double_xp": "Double XP (+20 XP)", "double_xp_done": "XP Doubled! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus earned! (+100 XP)"},
-  "pt": {"shield": "Proteção de 20 XP", "pack": "Pacote de idioma", "download": "Download", "watch": "Assistir ao anúncio", "wait": "A recompensa será concedida quando o cronômetro terminar:", "sec": "s", "skip": "Pular (sem recompensa)", "done": "Recompensa recebida!", "double_xp": "Dobrar XP (+20 XP)", "double_xp_done": "XP dobrado! (+20 XP)", "bonus_xp": "Bônus (+100 XP)", "bonus_xp_done": "Bônus recebido! (+100 XP)"},
-  "pt-br": {"shield": "Proteção de 20 XP", "pack": "Pacote de idioma", "download": "Download", "watch": "Assistir ao anúncio", "wait": "A recompensa será concedida quando o cronômetro terminar:", "sec": "s", "skip": "Pular (sem recompensa)", "done": "Recompensa recebida!", "double_xp": "Dobrar XP (+20 XP)", "double_xp_done": "XP dobrado! (+20 XP)", "bonus_xp": "Bônus (+100 XP)", "bonus_xp_done": "Bônus recebido! (+100 XP)"},
-  "es": {"shield": "Protección 20 XP", "pack": "Paquete de idioma", "download": "Descarga", "watch": "Ver anuncio", "wait": "Tu recompensa se otorgará al finalizar el temporizador:", "sec": "s", "skip": "Omitir (sin recompensa)", "done": "¡Recompensa obtenida!", "double_xp": "Duplicar XP (+20 XP)", "double_xp_done": "¡XP duplicado! (+20 XP)", "bonus_xp": "Bono (+100 XP)", "bonus_xp_done": "¡Bono obtenido! (+100 XP)"},
-  "es-mx": {"shield": "Protección 20 XP", "pack": "Paquete de idioma", "download": "Descarga", "watch": "Ver anuncio", "wait": "Tu recompensa se otorgará al finalizar el temporizador:", "sec": "s", "skip": "Omitir (sin recompensa)", "done": "¡Recompensa obtenida!", "double_xp": "Duplicar XP (+20 XP)", "double_xp_done": "¡XP duplicado! (+20 XP)", "bonus_xp": "Bono (+100 XP)", "bonus_xp_done": "¡Bono obtenido! (+100 XP)"},
-  "hi": {"shield": "20 XP शील्ड", "pack": "भाषा पैक", "download": "डाउनलोड", "watch": "विज्ञापन देखें", "wait": "टाइमर समाप्त होने पर आपका पुरस्कार दिया जाएगा:", "sec": "सेकंड", "skip": "छोड़ें (बिना इनाम)", "done": "इनाम प्राप्त हुआ!", "double_xp": "XP दोगुना करें (+20 XP)", "double_xp_done": "XP दोगुना हो गया! (+20 XP)", "bonus_xp": "बोनस (+100 XP)", "bonus_xp_done": "बोनस प्राप्त हुआ! (+100 XP)"},
-  "de": {"shield": "20 XP Schutz", "pack": "Sprachpaket", "download": "Download", "watch": "Werbung ansehen", "wait": "Deine Belohnung wird nach Ablauf des Timers vergeben:", "sec": "s", "skip": "Überspringen (keine Belohnung)", "done": "Belohnung erhalten!", "double_xp": "XP verdoppeln (+20 XP)", "double_xp_done": "XP verdoppelt! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus erhalten! (+100 XP)"},
-  "fr": {"shield": "Bouclier 20 XP", "pack": "Pack de langue", "download": "Téléchargement", "watch": "Regarder la pub", "wait": "Votre récompense sera accordée à la fin du compte à rebours :", "sec": "s", "skip": "Passer (sans récompense)", "done": "Récompense obtenue !", "double_xp": "Doubler les XP (+20 XP)", "double_xp_done": "XP doublés ! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus obtenu ! (+100 XP)"},
-  "it": {"shield": "Scudo 20 XP", "pack": "Pacchetto lingua", "download": "Download", "watch": "Guarda annuncio", "wait": "La ricompensa verrà assegnata al termine del timer:", "sec": "s", "skip": "Salta (senza ricompensa)", "done": "Ricompensa ottenuta!", "double_xp": "Raddoppia XP (+20 XP)", "double_xp_done": "XP raddoppiati! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus ottenuto! (+100 XP)"},
-  "pl": {"shield": "Tarcza 20 XP", "pack": "Pakiet językowy", "download": "Pobieranie", "watch": "Obejrzyj reklamę", "wait": "Nagroda zostanie przyznana po zakończeniu odliczania:", "sec": "s", "skip": "Pomiń (bez nagrody)", "done": "Nagroda zdobyta!", "double_xp": "Podwój XP (+20 XP)", "double_xp_done": "XP podwojone! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus zdobyty! (+100 XP)"},
-  "tr": {"shield": "20 XP Kalkanı", "pack": "Dil paketi", "download": "İndirme", "watch": "Reklamı izle", "wait": "Ödülünüz zamanlayıcı sona erdiğinde verilecektir:", "sec": "sn", "skip": "Atla (ödülsüz)", "done": "Ödül kazanıldı!", "double_xp": "2 Kat XP Kazan (+20 XP)", "double_xp_done": "XP İkiye Katlandı! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus kazanıldı! (+100 XP)"},
-  "ro": {"shield": "Scut 20 XP", "pack": "Pachet de limbă", "download": "Descărcare", "watch": "Vizionează reclamă", "wait": "Recompensa va fi acordată la expirarea cronometrului:", "sec": "s", "skip": "Omite (fără recompensă)", "done": "Recompensă obținută!", "double_xp": "Dublează XP (+20 XP)", "double_xp_done": "XP dublat! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus obținut! (+100 XP)"},
-  "bg": {"shield": "Щит 20 XP", "pack": "Езиков пакет", "download": "Изтегляне", "watch": "Гледане на реклама", "wait": "Наградата ще бъде начислена след изтичане на таймера:", "sec": "сек", "skip": "Пропусни (без награда)", "done": "Наградата е получена!", "double_xp": "Удвои XP (+20 XP)", "double_xp_done": "XP е удвоен! (+20 XP)", "bonus_xp": "Бонус (+100 XP)", "bonus_xp_done": "Бонусът е получен! (+100 XP)"},
-  "hu": {"shield": "20 XP Pajzs", "pack": "Nyelvi csomag", "download": "Letöltés", "watch": "Hirdetés megtekintése", "wait": "A jutalom az időzítő lejárta után kerül jóváírásra:", "sec": "mp", "skip": "Kihagyás (jutalom nélkül)", "done": "Jutalom megszerezve!", "double_xp": "XP megduplázása (+20 XP)", "double_xp_done": "XP megduplázva! (+20 XP)", "bonus_xp": "Bónusz (+100 XP)", "bonus_xp_done": "Bónusz megszerezve! (+100 XP)"},
-  "el": {"shield": "Ασπίδα 20 XP", "pack": "Πακέτο γλώσσας", "download": "Λήψη", "watch": "Προβολή διαφήμισης", "wait": "Η ανταμοιβή θα δοθεί μετά τη λήξη του χρονομέτρου:", "sec": "δευτ", "skip": "Παράλειψη (χωρίς ανταμοιβή)", "done": "Η ανταμοιβή αποκτήθηκε!", "double_xp": "Διπλασιασμός XP (+20 XP)", "double_xp_done": "Τα XP διπλασιάστηκαν! (+20 XP)", "bonus_xp": "Μπόνους (+100 XP)", "bonus_xp_done": "Το μπόνους αποκτήθηκε! (+100 XP)"},
-  "da": {"shield": "20 XP Skjold", "pack": "Sprogpakke", "download": "Download", "watch": "Se annonce", "wait": "Din belønning gives, når timeren udløber:", "sec": "s", "skip": "Spring over (uden belønning)", "done": "Belønning modtaget!", "double_xp": "Fordobl XP (+20 XP)", "double_xp_done": "XP fordoblet! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus modtaget! (+100 XP)"},
-  "lv": {"shield": "20 XP Vairogs", "pack": "Valodas pakotne", "download": "Lejupielāde", "watch": "Skatīties reklāmu", "wait": "Atlīdzība tiks piešķirta pēc taimera beigām:", "sec": "s", "skip": "Izlaist (bez atlīdzības)", "done": "Atlīdzība saņemta!", "double_xp": "Dubultot XP (+20 XP)", "double_xp_done": "XP dubultots! (+20 XP)", "bonus_xp": "Bonuss (+100 XP)", "bonus_xp_done": "Bonuss saņemts! (+100 XP)"},
-  "lt": {"shield": "20 XP Skydas", "pack": "Kalbos paketas", "download": "Atsisiųsti", "watch": "Žiūrėti reklamą", "wait": "Apdovanojimas bus suteiktas pasibaigus laikmačiui:", "sec": "s", "skip": "Praleisti (be apdovanojimo)", "done": "Apdovanojimas gautas!", "double_xp": "Padvigubinti XP (+20 XP)", "double_xp_done": "XP padvigubinta! (+20 XP)", "bonus_xp": "Premija (+100 XP)", "bonus_xp_done": "Premija gauta! (+100 XP)"},
-  "sk": {"shield": "20 XP Štít", "pack": "Jazykový balíček", "download": "Stiahnutie", "watch": "Pozrieť reklamu", "wait": "Odmena bude udelená po uplynutí časovača:", "sec": "s", "skip": "Preskočiť (bez odmeny)", "done": "Odmena získaná!", "double_xp": "Zdvojnásobiť XP (+20 XP)", "double_xp_done": "XP zdvojnásobené! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus získaný! (+100 XP)"},
-  "sl": {"shield": "Ščit 20 XP", "pack": "Jezikovni paket", "download": "Prenos", "watch": "Ogled oglasa", "wait": "Nagrada bo podeljena po izteku časovnika:", "sec": "s", "skip": "Preskoči (brez nagrade)", "done": "Nagrada prejeta!", "double_xp": "Podvoji XP (+20 XP)", "double_xp_done": "XP podvojen! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus prejet! (+100 XP)"},
-  "fi": {"shield": "20 XP Kilpi", "pack": "Kielipaketti", "download": "Lataus", "watch": "Katso mainos", "wait": "Palkinto myönnetään ajastimen päätyttyä:", "sec": "s", "skip": "Ohita (ilman palkintoa)", "done": "Palkinto ansaittu!", "double_xp": "Tuplaa XP (+20 XP)", "double_xp_done": "XP tuplattu! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus saatu! (+100 XP)"},
-  "hr": {"shield": "20 XP Štit", "pack": "Jezični paket", "download": "Preuzimanje", "watch": "Pogledaj oglas", "wait": "Nagrada će biti dodijeljena nakon isteka odbrojavanja:", "sec": "s", "skip": "Preskoči (bez nagrade)", "done": "Nagrada osvojena!", "double_xp": "Udvostruči XP (+20 XP)", "double_xp_done": "XP udvostručen! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus osvojen! (+100 XP)"},
-  "cs": {"shield": "20 XP Štít", "pack": "Jazykový balíček", "download": "Stáhnout", "watch": "Zhlédnout reklamu", "wait": "Odměna bude udělena po vypršení časovače:", "sec": "s", "skip": "Přeskočit (bez odměny)", "done": "Odměna získána!", "double_xp": "Zdvojnásobit XP (+20 XP)", "double_xp_done": "XP zdvojnásobeno! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus získán! (+100 XP)"},
-  "sv": {"shield": "20 XP Sköld", "pack": "Språkpaket", "download": "Ladda ner", "watch": "Titta på annons", "wait": "Din belöning ges när timern tar slut:", "sec": "s", "skip": "Hoppa över (utan belöning)", "done": "Belöning erhållen!", "double_xp": "Dubbla XP (+20 XP)", "double_xp_done": "XP fördubblat! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus erhållen! (+100 XP)"},
-  "et": {"shield": "20 XP Kilp", "pack": "Keelepakett", "download": "Laadi alla", "watch": "Vaata reklaami", "wait": "Preemia antakse pärast taimeri lõppemist:", "sec": "s", "skip": "Jäta vahele (ilma preemiata)", "done": "Preemia teenitud!", "double_xp": "Kahekordista XP (+20 XP)", "double_xp_done": "XP kahekordistatud! (+20 XP)", "bonus_xp": "Boonus (+100 XP)", "bonus_xp_done": "Boonus teenitud! (+100 XP)"},
-  "ar": {"shield": "درع 20 XP", "pack": "حزمة اللغة", "download": "تنزيل", "watch": "مشاهدة الإعلان", "wait": "ستحصل على المكافأة بعد انتهاء المؤقت:", "sec": "ث", "skip": "تخطي (بدون مكافأة)", "done": "تم الحصول على المكافأة!", "double_xp": "مضاعفة XP (+20 XP)", "double_xp_done": "تمت مضاعفة XP! (+20 XP)", "bonus_xp": "مكافأة (+100 XP)", "bonus_xp_done": "تم الحصول على المكافأة! (+100 XP)"},
-  "id": {"shield": "Perisai 20 XP", "pack": "Paket bahasa", "download": "Unduh", "watch": "Tonton iklan", "wait": "Hadiah Anda akan diberikan setelah penghitung waktu selesai:", "sec": "dtk", "skip": "Lewati (tanpa hadiah)", "done": "Hadiah didapatkan!", "double_xp": "Gandakan XP (+20 XP)", "double_xp_done": "XP digandakan! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus didapatkan! (+100 XP)"},
-  "vi": {"shield": "Khiên 20 XP", "pack": "Gói ngôn ngữ", "download": "Tải xuống", "watch": "Xem quảng cáo", "wait": "Phần thưởng sẽ được trao sau khi hết giờ:", "sec": "giây", "skip": "Bỏ qua (không có thưởng)", "done": "Đã nhận thưởng!", "double_xp": "Nhân đôi XP (+20 XP)", "double_xp_done": "Đã nhân đôi XP! (+20 XP)", "bonus_xp": "Thưởng (+100 XP)", "bonus_xp_done": "Đã nhận thưởng! (+100 XP)"},
-  "th": {"shield": "โล่ 20 XP", "pack": "แพ็กเกจภาษา", "download": "ดาวน์โหลด", "watch": "ดูโฆษณา", "wait": "คุณจะได้รับรางวัลเมื่อตัวจับเวลาสิ้นสุดลง:", "sec": "วินาที", "skip": "ข้าม (ไม่รับรางวัล)", "done": "ได้รับรางวัลแล้ว!", "double_xp": "เพิ่ม XP 2 เท่า (+20 XP)", "double_xp_done": "รับ XP 2 เท่าแล้ว! (+20 XP)", "bonus_xp": "โบนัส (+100 XP)", "bonus_xp_done": "รับโบนัสแล้ว! (+100 XP)"},
-  "ko": {"shield": "20 XP 방패", "pack": "언어 팩", "download": "다운로드", "watch": "광고 시청", "wait": "타이머가 끝나면 보상이 지급됩니다:", "sec": "초", "skip": "건너뛰기 (보상 없음)", "done": "보상 획득!", "double_xp": "XP 2배 받기 (+20 XP)", "double_xp_done": "XP 2배 획득 완료! (+20 XP)", "bonus_xp": "보너스 (+100 XP)", "bonus_xp_done": "보너스 획득 완료! (+100 XP)"},
-  "ja": {"shield": "20 XP シールド", "pack": "言語パック", "download": "ダウンロード", "watch": "広告を見る", "wait": "タイマー終了後にリワードが付与されます:", "sec": "秒", "skip": "スキップ（報酬なし）", "done": "報酬を獲得しました！", "double_xp": "XPを2倍にする (+20 XP)", "double_xp_done": "XPが2倍になりました！ (+20 XP)", "bonus_xp": "ボーナス (+100 XP)", "bonus_xp_done": "ボーナスを獲得しました！ (+100 XP)"},
-  "bn": {"shield": "20 XP শিল্ড", "pack": "ভাষা প্যাকেজ", "download": "ডাউনলোড", "watch": "বিজ্ঞাপন দেখুন", "wait": "টাইমার শেষ হলে আপনার পুরস্কার দেওয়া হবে:", "sec": "সেকেন্ড", "skip": "এড়িয়ে যান (পুরস্কার ছাড়া)", "done": "পুরস্কার প্রাপ্ত হয়েছে!", "double_xp": "XP দ্বিগুণ করুন (+20 XP)", "double_xp_done": "XP দ্বিগুণ হয়েছে! (+20 XP)", "bonus_xp": "বোনাস (+100 XP)", "bonus_xp_done": "বোনাস প্রাপ্ত হয়েছে! (+100 XP)"},
-  "fa": {"shield": "سپر 20 XP", "pack": "بسته زبان", "download": "دانلود", "watch": "مشاهده تبلیغ", "wait": "جایزه شما پس از پایان تایمر داده می‌شود:", "sec": "ثانیه", "skip": "رد کردن (بدون جایزه)", "done": "جایزه دریافت شد!", "double_xp": "دو برابر کردن XP (+20 XP)", "double_xp_done": "امتیاز XP دو برابر شد! (+20 XP)", "bonus_xp": "پاداش (+100 XP)", "bonus_xp_done": "پاداش دریافت شد! (+100 XP)"},
-  "ur": {"shield": "20 XP شیلڈ", "pack": "زبان کا پیک", "download": "ڈاؤن لوڈ", "watch": "اشتہار دیکھیں", "wait": "ٹائمر ختم ہونے کے بعد انعام ملے گا:", "sec": "سیکنڈ", "skip": "چھوڑ دیں (بغیر انعام)", "done": "انعام مل گیا!", "double_xp": "ڈبل XP (+20 XP)", "double_xp_done": "XP ڈبل ہو گیا! (+20 XP)", "bonus_xp": "روزانہ بونس (+100 XP)", "bonus_xp_done": "بونس موصول ہوا! (+100 XP)"},
-  "kk": {"shield":"20 XP қорғанысы","pack":"Тіл топтамасы","download":"Жүктелуде","watch":"Жарнама көру","wait":"Сыйақы таймер аяқталғаннан кейін беріледі:","sec":"сек","skip":"Өткізіп жіберу (сыйақысыз)","done":"Сыйақы алынды!","double_xp":"XP екі еселеу (+20 XP)","double_xp_done":"XP екі еселенді! (+20 XP)","bonus_xp":"Бонус (+100 XP)","bonus_xp_done":"Бонус алынды! (+100 XP)"},
-  "zh": {"shield": "20 XP 护盾", "pack": "语言语音包", "download": "下载", "watch": "观看广告", "wait": "倒计时结束后发放奖励：", "sec": "秒", "skip": "跳过（放弃奖励）", "done": "奖励已领取！", "double_xp": "双倍经验 (+20 XP)", "double_xp_done": "经验已翻倍！(+20 XP)", "bonus_xp": "每日奖励 (+100 XP)", "bonus_xp_done": "奖励已领取！(+100 XP)"},
+  "ru": {"shield": "Защита 20 XP", "pack": "Языковой пакет", "download": "Скачивание", "watch": "Просмотр рекламы", "wait": "Вознаграждение будет начислено после окончания таймера:", "sec": "с", "skip": "Пропустить (без награды)", "done": "Награда получена!", "double_xp": "Удвоить XP (+20 XP)", "double_xp_done": "XP удвоено! (+20 XP)", "bonus_xp": "Бонус (+100 XP)", "bonus_xp_done": "Бонус получен! (+100 XP)", "ad_privacy": "Настройки конфиденциальности рекламы"},
+  "uk": {"shield": "Захист 20 XP", "pack": "Мовний пакет", "download": "Завантаження", "watch": "Перегляд реклами", "wait": "Винагороду буде нараховано після завершення таймера:", "sec": "с", "skip": "Пропустити (без нагороди)", "done": "Нагороду отримано!", "double_xp": "Подвоїти XP (+20 XP)", "double_xp_done": "XP подвоєно! (+20 XP)", "bonus_xp": "Бонус (+100 XP)", "bonus_xp_done": "Бонус отримано! (+100 XP)", "ad_privacy": "Налаштування конфіденційності реклами"},
+  "en": {"shield": "20 XP Shield", "pack": "Language pack", "download": "Download", "watch": "Watch ad", "wait": "Your reward will be granted when the timer ends:", "sec": "s", "skip": "Skip (no reward)", "done": "Reward earned!", "double_xp": "Double XP (+20 XP)", "double_xp_done": "XP Doubled! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus earned! (+100 XP)", "ad_privacy": "Ad privacy settings"},
+  "pt": {"shield": "Proteção de 20 XP", "pack": "Pacote de idioma", "download": "Download", "watch": "Assistir ao anúncio", "wait": "A recompensa será concedida quando o cronômetro terminar:", "sec": "s", "skip": "Pular (sem recompensa)", "done": "Recompensa recebida!", "double_xp": "Dobrar XP (+20 XP)", "double_xp_done": "XP dobrado! (+20 XP)", "bonus_xp": "Bônus (+100 XP)", "bonus_xp_done": "Bônus recebido! (+100 XP)", "ad_privacy": "Configurações de privacidade de anúncios"},
+  "pt-br": {"shield": "Proteção de 20 XP", "pack": "Pacote de idioma", "download": "Download", "watch": "Assistir ao anúncio", "wait": "A recompensa será concedida quando o cronômetro terminar:", "sec": "s", "skip": "Pular (sem recompensa)", "done": "Recompensa recebida!", "double_xp": "Dobrar XP (+20 XP)", "double_xp_done": "XP dobrado! (+20 XP)", "bonus_xp": "Bônus (+100 XP)", "bonus_xp_done": "Bônus recebido! (+100 XP)", "ad_privacy": "Configurações de privacidade de anúncios"},
+  "es": {"shield": "Protección 20 XP", "pack": "Paquete de idioma", "download": "Descarga", "watch": "Ver anuncio", "wait": "Tu recompensa se otorgará al finalizar el temporizador:", "sec": "s", "skip": "Omitir (sin recompensa)", "done": "¡Recompensa obtenida!", "double_xp": "Duplicar XP (+20 XP)", "double_xp_done": "¡XP duplicado! (+20 XP)", "bonus_xp": "Bono (+100 XP)", "bonus_xp_done": "¡Bono obtenido! (+100 XP)", "ad_privacy": "Configuración de privacidad de anuncios"},
+  "es-mx": {"shield": "Protección 20 XP", "pack": "Paquete de idioma", "download": "Descarga", "watch": "Ver anuncio", "wait": "Tu recompensa se otorgará al finalizar el temporizador:", "sec": "s", "skip": "Omitir (sin recompensa)", "done": "¡Recompensa obtenida!", "double_xp": "Duplicar XP (+20 XP)", "double_xp_done": "¡XP duplicado! (+20 XP)", "bonus_xp": "Bono (+100 XP)", "bonus_xp_done": "¡Bono obtenido! (+100 XP)", "ad_privacy": "Configuración de privacidad de anuncios"},
+  "hi": {"shield": "20 XP शील्ड", "pack": "भाषा पैक", "download": "डाउनलोड", "watch": "विज्ञापन देखें", "wait": "टाइमर समाप्त होने पर आपका पुरस्कार दिया जाएगा:", "sec": "सेकंड", "skip": "छोड़ें (बिना इनाम)", "done": "इनाम प्राप्त हुआ!", "double_xp": "XP दोगुना करें (+20 XP)", "double_xp_done": "XP दोगुना हो गया! (+20 XP)", "bonus_xp": "बोनस (+100 XP)", "bonus_xp_done": "बोनस प्राप्त हुआ! (+100 XP)", "ad_privacy": "विज्ञापन गोपनीयता सेटिंग्स"},
+  "de": {"shield": "20 XP Schutz", "pack": "Sprachpaket", "download": "Download", "watch": "Werbung ansehen", "wait": "Deine Belohnung wird nach Ablauf des Timers vergeben:", "sec": "s", "skip": "Überspringen (keine Belohnung)", "done": "Belohnung erhalten!", "double_xp": "XP verdoppeln (+20 XP)", "double_xp_done": "XP verdoppelt! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus erhalten! (+100 XP)", "ad_privacy": "Datenschutzeinstellungen für Werbung"},
+  "fr": {"shield": "Bouclier 20 XP", "pack": "Pack de langue", "download": "Téléchargement", "watch": "Regarder la pub", "wait": "Votre récompense sera accordée à la fin du compte à rebours :", "sec": "s", "skip": "Passer (sans récompense)", "done": "Récompense obtenue !", "double_xp": "Doubler les XP (+20 XP)", "double_xp_done": "XP doublés ! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus obtenu ! (+100 XP)", "ad_privacy": "Paramètres de confidentialité des annonces"},
+  "it": {"shield": "Scudo 20 XP", "pack": "Pacchetto lingua", "download": "Download", "watch": "Guarda annuncio", "wait": "La ricompensa verrà assegnata al termine del timer:", "sec": "s", "skip": "Salta (senza ricompensa)", "done": "Ricompensa ottenuta!", "double_xp": "Raddoppia XP (+20 XP)", "double_xp_done": "XP raddoppiati! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus ottenuto! (+100 XP)", "ad_privacy": "Impostazioni privacy annunci"},
+  "pl": {"shield": "Tarcza 20 XP", "pack": "Pakiet językowy", "download": "Pobieranie", "watch": "Obejrzyj reklamę", "wait": "Nagroda zostanie przyznana po zakończeniu odliczania:", "sec": "s", "skip": "Pomiń (bez nagrody)", "done": "Nagroda zdobyta!", "double_xp": "Podwój XP (+20 XP)", "double_xp_done": "XP podwojone! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus zdobyty! (+100 XP)", "ad_privacy": "Ustawienia prywatności reklam"},
+  "tr": {"shield": "20 XP Kalkanı", "pack": "Dil paketi", "download": "İndirme", "watch": "Reklamı izle", "wait": "Ödülünüz zamanlayıcı sona erdiğinde verilecektir:", "sec": "sn", "skip": "Atla (ödülsüz)", "done": "Ödül kazanıldı!", "double_xp": "2 Kat XP Kazan (+20 XP)", "double_xp_done": "XP İkiye Katlandı! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus kazanıldı! (+100 XP)", "ad_privacy": "Reklam gizlilik ayarları"},
+  "ro": {"shield": "Scut 20 XP", "pack": "Pachet de limbă", "download": "Descărcare", "watch": "Vizionează reclamă", "wait": "Recompensa va fi acordată la expirarea cronometrului:", "sec": "s", "skip": "Omite (fără recompensă)", "done": "Recompensă obținută!", "double_xp": "Dublează XP (+20 XP)", "double_xp_done": "XP dublat! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus obținut! (+100 XP)", "ad_privacy": "Setări de confidențialitate pentru reclame"},
+  "bg": {"shield": "Щит 20 XP", "pack": "Езиков пакет", "download": "Изтегляне", "watch": "Гледане на реклама", "wait": "Наградата ще бъде начислена след изтичане на таймера:", "sec": "сек", "skip": "Пропусни (без награда)", "done": "Наградата е получена!", "double_xp": "Удвои XP (+20 XP)", "double_xp_done": "XP е удвоен! (+20 XP)", "bonus_xp": "Бонус (+100 XP)", "bonus_xp_done": "Бонусът е получен! (+100 XP)", "ad_privacy": "Настройки за поверителност на рекламите"},
+  "hu": {"shield": "20 XP Pajzs", "pack": "Nyelvi csomag", "download": "Letöltés", "watch": "Hirdetés megtekintése", "wait": "A jutalom az időzítő lejárta után kerül jóváírásra:", "sec": "mp", "skip": "Kihagyás (jutalom nélkül)", "done": "Jutalom megszerezve!", "double_xp": "XP megduplázása (+20 XP)", "double_xp_done": "XP megduplázva! (+20 XP)", "bonus_xp": "Bónusz (+100 XP)", "bonus_xp_done": "Bónusz megszerezve! (+100 XP)", "ad_privacy": "Hirdetési adatvédelmi beállítások"},
+  "el": {"shield": "Ασπίδα 20 XP", "pack": "Πακέτο γλώσσας", "download": "Λήψη", "watch": "Προβολή διαφήμισης", "wait": "Η ανταμοιβή θα δοθεί μετά τη λήξη του χρονομέτρου:", "sec": "δευτ", "skip": "Παράλειψη (χωρίς ανταμοιβή)", "done": "Η ανταμοιβή αποκτήθηκε!", "double_xp": "Διπλασιασμός XP (+20 XP)", "double_xp_done": "Τα XP διπλασιάστηκαν! (+20 XP)", "bonus_xp": "Μπόνους (+100 XP)", "bonus_xp_done": "Το μπόνους αποκτήθηκε! (+100 XP)", "ad_privacy": "Ρυθμίσεις απορρήτου διαφημίσεων"},
+  "da": {"shield": "20 XP Skjold", "pack": "Sprogpakke", "download": "Download", "watch": "Se annonce", "wait": "Din belønning gives, når timeren udløber:", "sec": "s", "skip": "Spring over (uden belønning)", "done": "Belønning modtaget!", "double_xp": "Fordobl XP (+20 XP)", "double_xp_done": "XP fordoblet! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus modtaget! (+100 XP)", "ad_privacy": "Indstillinger for annonceprivatliv"},
+  "lv": {"shield": "20 XP Vairogs", "pack": "Valodas pakotne", "download": "Lejupielāde", "watch": "Skatīties reklāmu", "wait": "Atlīdzība tiks piešķirta pēc taimera beigām:", "sec": "s", "skip": "Izlaist (bez atlīdzības)", "done": "Atlīdzība saņemta!", "double_xp": "Dubultot XP (+20 XP)", "double_xp_done": "XP dubultots! (+20 XP)", "bonus_xp": "Bonuss (+100 XP)", "bonus_xp_done": "Bonuss saņemts! (+100 XP)", "ad_privacy": "Reklāmu konfidencialitātes iestatījumi"},
+  "lt": {"shield": "20 XP Skydas", "pack": "Kalbos paketas", "download": "Atsisiųsti", "watch": "Žiūrėti reklamą", "wait": "Apdovanojimas bus suteiktas pasibaigus laikmačiui:", "sec": "s", "skip": "Praleisti (be apdovanojimo)", "done": "Apdovanojimas gautas!", "double_xp": "Padvigubinti XP (+20 XP)", "double_xp_done": "XP padvigubinta! (+20 XP)", "bonus_xp": "Premija (+100 XP)", "bonus_xp_done": "Premija gauta! (+100 XP)", "ad_privacy": "Reklamos privatumo nustatymai"},
+  "sk": {"shield": "20 XP Štít", "pack": "Jazykový balíček", "download": "Stiahnutie", "watch": "Pozrieť reklamu", "wait": "Odmena bude udelená po uplynutí časovača:", "sec": "s", "skip": "Preskočiť (bez odmeny)", "done": "Odmena získaná!", "double_xp": "Zdvojnásobiť XP (+20 XP)", "double_xp_done": "XP zdvojnásobené! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus získaný! (+100 XP)", "ad_privacy": "Nastavenia súkromia reklám"},
+  "sl": {"shield": "Ščit 20 XP", "pack": "Jezikovni paket", "download": "Prenos", "watch": "Ogled oglasa", "wait": "Nagrada bo podeljena po izteku časovnika:", "sec": "s", "skip": "Preskoči (brez nagrade)", "done": "Nagrada prejeta!", "double_xp": "Podvoji XP (+20 XP)", "double_xp_done": "XP podvojen! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus prejet! (+100 XP)", "ad_privacy": "Nastavitve zasebnosti oglasov"},
+  "fi": {"shield": "20 XP Kilpi", "pack": "Kielipaketti", "download": "Lataus", "watch": "Katso mainos", "wait": "Palkinto myönnetään ajastimen päätyttyä:", "sec": "s", "skip": "Ohita (ilman palkintoa)", "done": "Palkinto ansaittu!", "double_xp": "Tuplaa XP (+20 XP)", "double_xp_done": "XP tuplattu! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus saatu! (+100 XP)", "ad_privacy": "Mainosten tietosuoja-asetukset"},
+  "hr": {"shield": "20 XP Štit", "pack": "Jezični paket", "download": "Preuzimanje", "watch": "Pogledaj oglas", "wait": "Nagrada će biti dodijeljena nakon isteka odbrojavanja:", "sec": "s", "skip": "Preskoči (bez nagrade)", "done": "Nagrada osvojena!", "double_xp": "Udvostruči XP (+20 XP)", "double_xp_done": "XP udvostručen! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus osvojen! (+100 XP)", "ad_privacy": "Postavke privatnosti oglasa"},
+  "cs": {"shield": "20 XP Štít", "pack": "Jazykový balíček", "download": "Stáhnout", "watch": "Zhlédnout reklamu", "wait": "Odměna bude udělena po vypršení časovače:", "sec": "s", "skip": "Přeskočit (bez odmeny)", "done": "Odměna získána!", "double_xp": "Zdvojnásobit XP (+20 XP)", "double_xp_done": "XP zdvojnásobeno! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus získán! (+100 XP)", "ad_privacy": "Nastavení soukromí reklam"},
+  "sv": {"shield": "20 XP Sköld", "pack": "Språkpaket", "download": "Ladda ner", "watch": "Titta på annons", "wait": "Din belöning ges när timern tar slut:", "sec": "s", "skip": "Hoppa över (utan belöning)", "done": "Belöning erhållen!", "double_xp": "Dubbla XP (+20 XP)", "double_xp_done": "XP fördubblat! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus erhållen! (+100 XP)", "ad_privacy": "Sekretessinställningar för annonser"},
+  "et": {"shield": "20 XP Kilp", "pack": "Keelepakett", "download": "Laadi alla", "watch": "Vaata reklaami", "wait": "Preemia antakse pärast taimeri lõppemist:", "sec": "s", "skip": "Jäta vahele (ilma preemiata)", "done": "Preemia teenitud!", "double_xp": "Kahekordista XP (+20 XP)", "double_xp_done": "XP kahekordistatud! (+20 XP)", "bonus_xp": "Boonus (+100 XP)", "bonus_xp_done": "Boonus teenitud! (+100 XP)", "ad_privacy": "Reklaamide privaatsusseaded"},
+  "ar": {"shield": "درع 20 XP", "pack": "حزمة اللغة", "download": "تنزيل", "watch": "مشاهدة الإعلان", "wait": "ستحصل على المكافأة بعد انتهاء المؤقت:", "sec": "ث", "skip": "تخطي (بدون مكافأة)", "done": "تم الحصول على المكافأة!", "double_xp": "مضاعفة XP (+20 XP)", "double_xp_done": "تمت مضاعفة XP! (+20 XP)", "bonus_xp": "مكافأة (+100 XP)", "bonus_xp_done": "تم الحصول على المكافأة! (+100 XP)", "ad_privacy": "إعدادات خصوصية الإعلانات"},
+  "id": {"shield": "Perisai 20 XP", "pack": "Paket bahasa", "download": "Unduh", "watch": "Tonton iklan", "wait": "Hadiah Anda akan diberikan setelah penghitung waktu selesai:", "sec": "dtk", "skip": "Lewati (tanpa hadiah)", "done": "Hadiah didapatkan!", "double_xp": "Gandakan XP (+20 XP)", "double_xp_done": "XP digandakan! (+20 XP)", "bonus_xp": "Bonus (+100 XP)", "bonus_xp_done": "Bonus didapatkan! (+100 XP)", "ad_privacy": "Pengaturan privasi iklan"},
+  "vi": {"shield": "Khiên 20 XP", "pack": "Gói ngôn ngữ", "download": "Tải xuống", "watch": "Xem quảng cáo", "wait": "Phần thưởng sẽ được trao sau khi hết giờ:", "sec": "giây", "skip": "Bỏ qua (không có thưởng)", "done": "Đã nhận thưởng!", "double_xp": "Nhân đôi XP (+20 XP)", "double_xp_done": "Đã nhân đôi XP! (+20 XP)", "bonus_xp": "Thưởng (+100 XP)", "bonus_xp_done": "Đã nhận thưởng! (+100 XP)", "ad_privacy": "Cài đặt quyền riêng tư quảng cáo"},
+  "th": {"shield": "โล่ 20 XP", "pack": "แพ็กเกจภาษา", "download": "ดาวน์โหลด", "watch": "ดูโฆษณา", "wait": "คุณจะได้รับรางวัลเมื่อตัวจับเวลาสิ้นสุดลง:", "sec": "วินาที", "skip": "ข้าม (ไม่รับรางวัล)", "done": "ได้รับรางวัลแล้ว!", "double_xp": "เพิ่ม XP 2 เท่า (+20 XP)", "double_xp_done": "รับ XP 2 เท่าแล้ว! (+20 XP)", "bonus_xp": "โบนัส (+100 XP)", "bonus_xp_done": "รับโบนัสแล้ว! (+100 XP)", "ad_privacy": "การตั้งค่าความเป็นส่วนตัวของโฆษณา"},
+  "ko": {"shield": "20 XP 방패", "pack": "언어 팩", "download": "다운로드", "watch": "광고 시청", "wait": "타이머가 끝나면 보상이 지급됩니다:", "sec": "초", "skip": "건너뛰기 (보상 없음)", "done": "보상 획득!", "double_xp": "XP 2배 받기 (+20 XP)", "double_xp_done": "XP 2배 획득 완료! (+20 XP)", "bonus_xp": "보너스 (+100 XP)", "bonus_xp_done": "보너스 획득 완료! (+100 XP)", "ad_privacy": "광고 개인정보 보호 설정"},
+  "ja": {"shield": "20 XP シールド", "pack": "言語パック", "download": "ダウンロード", "watch": "広告を見る", "wait": "タイマー終了後にリワードが付与されます:", "sec": "秒", "skip": "スキップ（報酬なし）", "done": "報酬を獲得しました！", "double_xp": "XPを2倍にする (+20 XP)", "double_xp_done": "XPが2倍になりました！ (+20 XP)", "bonus_xp": "ボーナス (+100 XP)", "bonus_xp_done": "ボーナスを獲得しました！ (+100 XP)", "ad_privacy": "広告のプライバシー設定"},
+  "bn": {"shield": "20 XP শিল্ড", "pack": "ভাষা প্যাকেজ", "download": "ডাউনলোড", "watch": "বিজ্ঞাপন দেখুন", "wait": "টাইমার শেষ হলে আপনার পুরস্কার দেওয়া হবে:", "sec": "সেকেন্ড", "skip": "এড়িয়ে যান (পুরস্কার ছাড়া)", "done": "পুরস্কার প্রাপ্ত হয়েছে!", "double_xp": "XP দ্বিগুণ করুন (+20 XP)", "double_xp_done": "XP দ্বিগুণ হয়েছে! (+20 XP)", "bonus_xp": "বোনাস (+100 XP)", "bonus_xp_done": "বোনাস প্রাপ্ত হয়েছে! (+100 XP)", "ad_privacy": "বিজ্ঞাপন গোপনীয়তা সেটিংস"},
+  "fa": {"shield": "سپر 20 XP", "pack": "بسته زبان", "download": "دانلود", "watch": "مشاهده تبلیغ", "wait": "جایزه شما پس از پایان تایمر داده می‌شود:", "sec": "ثانیه", "skip": "رد کردن (بدون جایزه)", "done": "جایزه دریافت شد!", "double_xp": "دو برابر کردن XP (+20 XP)", "double_xp_done": "امتیاز XP دو برابر شد! (+20 XP)", "bonus_xp": "پاداش (+100 XP)", "bonus_xp_done": "پاداش دریافت شد! (+100 XP)", "ad_privacy": "تنظیمات حریم خصوصی تبلیغات"},
+  "ur": {"shield": "20 XP شیلڈ", "pack": "زبان کا پیک", "download": "ڈاؤن لوڈ", "watch": "اشتہار دیکھیں", "wait": "ٹائمر ختم ہونے کے بعد انعام ملے گا:", "sec": "سیکنڈ", "skip": "چھوڑ دیں (بغیر انعام)", "done": "انعام مل گیا!", "double_xp": "ڈبل XP (+20 XP)", "double_xp_done": "XP ڈبل ہو گیا! (+20 XP)", "bonus_xp": "روزانہ بونس (+100 XP)", "bonus_xp_done": "بونس موصول ہوا! (+100 XP)", "ad_privacy": "اشتہارات کی رازداری کی ترتیبات"},
+  "kk": {"shield":"20 XP қорғанысы","pack":"Тіл топтамасы","download":"Жүктелуде","watch":"Жарнама көру","wait":"Сыйақы таймер аяқталғаннан кейін беріледі:","sec":"сек","skip":"Өткізіп жіберу (сыйақысыз)","done":"Сыйақы алынды!","double_xp":"XP екі еселеу (+20 XP)","double_xp_done":"XP екі еселенді! (+20 XP)","bonus_xp":"Бонус (+100 XP)","bonus_xp_done":"Бонус алынды! (+100 XP)","ad_privacy":"Жарнама құпиялылығы параметрлері"},
+  "zh": {"shield": "20 XP 护盾", "pack": "语言语音包", "download": "下载", "watch": "观看广告", "wait": "倒计时结束后发放奖励：", "sec": "秒", "skip": "跳过（放弃奖励）", "done": "奖励已领取！", "double_xp": "双倍经验 (+20 XP)", "double_xp_done": "经验已翻倍！(+20 XP)", "bonus_xp": "每日奖励 (+100 XP)", "bonus_xp_done": "奖励已领取！(+100 XP)", "ad_privacy": "广告隐私设置"},
 };
 
 function mockAdText(key) {
@@ -215,8 +215,85 @@ class AdServiceImpl {
     // Test devices registered in Google console or testingDevices receive test ads safely.
     this.useTestAds = false;
 
+    // Google UMP (GDPR / EEA / UK) consent state
+    this.canRequestAds = true;
+    this.consentStatus = 'UNKNOWN';
+    this.privacyOptionsRequired = false;
+    this.useNonPersonalizedAds = false;
+
     // Bind methods
     this.init = this.init.bind(this);
+  }
+
+  _applyConsentInfo(info) {
+    if (!info || typeof info !== 'object') return;
+    if (typeof info.status === 'string' && info.status) {
+      this.consentStatus = info.status;
+    }
+    if (typeof info.canRequestAds === 'boolean') {
+      this.canRequestAds = info.canRequestAds;
+    }
+    this.privacyOptionsRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
+    // Only force NPA when consent is still REQUIRED or UNKNOWN; when OBTAINED or NOT_REQUIRED,
+    // let the SDK honor the user's exact TCF v2.2 preferences stored by UMP.
+    this.useNonPersonalizedAds = (this.consentStatus === 'REQUIRED' || this.consentStatus === 'UNKNOWN');
+  }
+
+  buildAdRequestOptions(adId, extra = {}) {
+    const opts = { adId, ...extra };
+    if (this.useNonPersonalizedAds) {
+      opts.npa = true;
+    }
+    return opts;
+  }
+
+  isPrivacyOptionsRequired() {
+    return Boolean(this.privacyOptionsRequired && this.isNative());
+  }
+
+  async showPrivacyOptionsForm() {
+    const AdMob = this.getNativeAdMob();
+    if (!AdMob || !this.isNative() || typeof AdMob.showPrivacyOptionsForm !== 'function') {
+      return false;
+    }
+    try {
+      await AdMob.showPrivacyOptionsForm();
+      if (typeof AdMob.requestConsentInfo === 'function') {
+        const info = await AdMob.requestConsentInfo();
+        this._applyConsentInfo(info);
+      }
+      return true;
+    } catch (err) {
+      console.warn('⚠️ AdMob showPrivacyOptionsForm error:', err);
+      return false;
+    }
+  }
+
+  async ensureConsentBeforeAdRequest() {
+    await this.ensureInitialized();
+    const AdMob = this.getNativeAdMob();
+    if (!AdMob || !this.isNative()) return true;
+    if (this.canRequestAds === false && typeof AdMob.requestConsentInfo === 'function') {
+      try {
+        let consentInfo = await AdMob.requestConsentInfo();
+        if (
+          consentInfo &&
+          consentInfo.isConsentFormAvailable &&
+          consentInfo.status === 'REQUIRED' &&
+          typeof AdMob.showConsentForm === 'function'
+        ) {
+          const formRes = await AdMob.showConsentForm();
+          if (formRes) {
+            consentInfo = { ...consentInfo, ...formRes };
+          }
+        }
+        this._applyConsentInfo(consentInfo);
+      } catch (err) {
+        console.warn('⚠️ AdMob re-check UMP consent failed:', err);
+        this.useNonPersonalizedAds = true;
+      }
+    }
+    return this.canRequestAds !== false;
   }
 
   /**
@@ -304,8 +381,8 @@ class AdServiceImpl {
           // 1. Google UMP (GDPR / EEA / UK) consent flow MUST run before AdMob requests
           if (typeof AdMob.requestConsentInfo === 'function') {
             try {
-              const consentInfo = await AdMob.requestConsentInfo();
-              console.log('ℹ️ AdMob UMP consent info:', consentInfo?.status, 'canRequestAds:', consentInfo?.canRequestAds);
+              let consentInfo = await AdMob.requestConsentInfo();
+              console.log('ℹ️ AdMob UMP consent info:', consentInfo?.status, 'canRequestAds:', consentInfo?.canRequestAds, 'privacyOptions:', consentInfo?.privacyOptionsRequirementStatus);
               if (
                 consentInfo &&
                 consentInfo.isConsentFormAvailable &&
@@ -313,10 +390,15 @@ class AdServiceImpl {
                 typeof AdMob.showConsentForm === 'function'
               ) {
                 const formRes = await AdMob.showConsentForm();
-                console.log('✅ AdMob UMP consent form completed:', formRes?.status);
+                if (formRes) {
+                  consentInfo = { ...consentInfo, ...formRes };
+                }
+                console.log('✅ AdMob UMP consent form completed:', consentInfo?.status, 'canRequestAds:', consentInfo?.canRequestAds);
               }
+              this._applyConsentInfo(consentInfo);
             } catch (consentErr) {
-              console.warn('⚠️ AdMob UMP consent flow warning (continuing init):', consentErr);
+              console.warn('⚠️ AdMob UMP consent flow warning (falling back to NPA):', consentErr);
+              this.useNonPersonalizedAds = true;
             }
           }
 
@@ -388,13 +470,16 @@ class AdServiceImpl {
     const AdMob = this.getNativeAdMob();
     if (!AdMob || !this.isNative() || !this.isOnline()) return false;
 
-    await this.ensureInitialized();
+    if (!(await this.ensureConsentBeforeAdRequest())) {
+      console.warn('⚠️ AdMob rewarded blocked: UMP canRequestAds is false');
+      return false;
+    }
 
     const primaryId = this.getUnitId(unitType);
     if (!primaryId) return false;
 
     try {
-      await AdMob.prepareRewardVideoAd({ adId: primaryId });
+      await AdMob.prepareRewardVideoAd(this.buildAdRequestOptions(primaryId));
       if (unitType === 'REWARDED_SHIELD') {
         this.isShieldAdPrepared = true;
       }
@@ -435,13 +520,14 @@ class AdServiceImpl {
     if (this.isPreparingInterstitial || this.isInterstitialPrepared) return false;
     const AdMob = this.getNativeAdMob();
     if (!AdMob || !this.isNative() || !this.isOnline()) return false;
+    if (!(await this.ensureConsentBeforeAdRequest())) return false;
 
     const adId = this.getUnitId('INTERSTITIAL_ROUND');
     if (!adId) return false;
 
     this.isPreparingInterstitial = true;
     try {
-      await AdMob.prepareInterstitial({ adId });
+      await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
       this.isInterstitialPrepared = true;
       console.log('✅ AdMob Interstitial preloaded and ready in memory');
       return true;
@@ -1070,12 +1156,13 @@ class AdServiceImpl {
     const AdMob = this.getNativeAdMob();
     if (AdMob && this.isNative()) {
       try {
+        if (!(await this.ensureConsentBeforeAdRequest())) return false;
         const adId = this.getUnitId('INTERSTITIAL_ROUND');
         if (!adId) return false;
 
         if (!this.isInterstitialPrepared) {
           console.log('⏳ Interstitial not preloaded, preparing now...');
-          await AdMob.prepareInterstitial({ adId });
+          await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
           this.isInterstitialPrepared = true;
         }
 
@@ -1161,12 +1248,13 @@ class AdServiceImpl {
     const AdMob = this.getNativeAdMob();
     if (AdMob && this.isNative()) {
       try {
+        if (!(await this.ensureConsentBeforeAdRequest())) return false;
         const adId = this.getUnitId('INTERSTITIAL_ROUND');
         if (!adId) return false;
 
         if (!this.isInterstitialPrepared) {
           console.log('⏳ Collections exit interstitial not preloaded, preparing now...');
-          await AdMob.prepareInterstitial({ adId });
+          await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
           this.isInterstitialPrepared = true;
         }
 
@@ -1249,12 +1337,13 @@ class AdServiceImpl {
     const AdMob = this.getNativeAdMob();
     if (AdMob && this.isNative()) {
       try {
+        if (!(await this.ensureConsentBeforeAdRequest())) return false;
         const adId = this.getUnitId('INTERSTITIAL_ROUND');
         if (!adId) return false;
 
         if (!this.isInterstitialPrepared) {
           console.log('⏳ Training early exit interstitial not preloaded, preparing now...');
-          await AdMob.prepareInterstitial({ adId });
+          await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
           this.isInterstitialPrepared = true;
         }
 
@@ -1316,12 +1405,13 @@ class AdServiceImpl {
     const AdMob = this.getNativeAdMob();
     if (AdMob && this.isNative()) {
       try {
+        if (!(await this.ensureConsentBeforeAdRequest())) return false;
         const adId = this.getUnitId('INTERSTITIAL_ROUND');
         if (!adId) return false;
 
         if (!this.isInterstitialPrepared) {
           console.log('⏳ Transition interstitial not preloaded, preparing now...');
-          await AdMob.prepareInterstitial({ adId });
+          await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
           this.isInterstitialPrepared = true;
         }
 
@@ -1379,12 +1469,13 @@ class AdServiceImpl {
     if (this.isPreparingInterstitial || this.isInterstitialPrepared) return false;
     const AdMob = this.getNativeAdMob();
     if (!AdMob || !this.isNative()) return false;
+    if (!(await this.ensureConsentBeforeAdRequest())) return false;
     const adId = this.getUnitId('INTERSTITIAL_ROUND');
     if (!adId) return false;
 
     this.isPreparingInterstitial = true;
     try {
-      await AdMob.prepareInterstitial({ adId });
+      await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
       this.isInterstitialPrepared = true;
       console.log('✅ AdMob Pagination Interstitial preloaded');
       return true;
@@ -1460,12 +1551,12 @@ class AdServiceImpl {
       const AdMob = this.getNativeAdMob();
       if (AdMob && this.isNative()) {
         try {
-          await this.ensureInitialized();
+          if (!(await this.ensureConsentBeforeAdRequest())) return false;
           const adId = this.getUnitId('INTERSTITIAL_ROUND');
           if (!adId) return false;
 
           if (!this.isInterstitialPrepared) {
-            await AdMob.prepareInterstitial({ adId });
+            await AdMob.prepareInterstitial(this.buildAdRequestOptions(adId));
             this.isInterstitialPrepared = true;
           }
 
@@ -1515,15 +1606,16 @@ class AdServiceImpl {
 
     if (AdMob && this.isNative()) {
       try {
-        await this.ensureInitialized();
+        if (!(await this.ensureConsentBeforeAdRequest())) return;
         const adId = this.getUnitId('BANNER_FAVORITES');
         if (!adId) return;
-        await AdMob.showBanner({
-          adId,
-          adSize: 'ADAPTIVE_BANNER',
-          position: 'BOTTOM_CENTER',
-          margin: 0
-        });
+        await AdMob.showBanner(
+          this.buildAdRequestOptions(adId, {
+            adSize: 'ADAPTIVE_BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 0
+          })
+        );
         this.bannerCreated = true;
         this.isBannerActive = true;
       } catch (e) {

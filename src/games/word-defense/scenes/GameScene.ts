@@ -412,9 +412,22 @@ export class GameScene {
     if (victory && stats.xpAwarded > 0) {
       this.host.awardGlobalXp?.(stats.xpAwarded, 'word_defense_map_clear');
     }
+    const isPro = Boolean(this.host.isProActive?.());
     this.resultOverlayEl = showResultOverlay(stats, this.strings, {
+      isPro,
       onRetry: (mapId) => this.start(mapId, 'retry'),
-      onNextMap: (mapId) => this.start(mapId, 'next_map'),
+      onNextMap: async (mapId) => {
+        if (mapId === 'citadel' && !this.host.isProActive?.() && typeof this.host.showSecretMapRewardedAd === 'function') {
+          this.host.trackEvent?.('word_defense_secret_map_ad_click', { map_id: mapId });
+          const adRes = await this.host.showSecretMapRewardedAd(this.strings.maps.citadel);
+          if (!adRes || (!adRes.rewardEarned && !adRes.success)) {
+            return false;
+          }
+          this.host.trackEvent?.('word_defense_secret_map_unlocked', { map_id: mapId, via: 'rewarded_ad' });
+        }
+        await this.start(mapId, 'next_map');
+        return true;
+      },
       onMainMenu: () => this.callbacks.onBackToMenu(),
     });
   }

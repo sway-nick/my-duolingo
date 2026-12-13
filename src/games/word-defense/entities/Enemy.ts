@@ -35,6 +35,7 @@ export function createEnemyInstance(
     armorShred: 0,
     armorShredTimer: 0,
     stunTimer: 0,
+    stunImmuneTimer: 0,
     hitFlash: 0,
     walkPhase: Math.random() * Math.PI * 2,
     healTickAccum: 0,

@@ -203,6 +203,7 @@ export interface EnemyInstance {
   armorShred: number;
   armorShredTimer: number;
   stunTimer: number;
+  stunImmuneTimer: number;
   hitFlash: number;
   walkPhase: number;
   healTickAccum: number;
@@ -375,6 +376,13 @@ export interface HostBridge {
   trackScreen?: (screenName: string, screenClass?: string, params?: Record<string, any>) => void;
   trackEvent?: (eventName: string, params?: Record<string, any>) => void;
   awardGlobalXp?: (delta: number, reason?: string) => void;
+  isProActive?: () => boolean;
+  showSecretMapRewardedAd?: (mapTitle: string) => Promise<{
+    success: boolean;
+    rewardEarned?: boolean;
+    isOffline?: boolean;
+    skippedForPro?: boolean;
+  }>;
   setKeepScreenOn?: (enabled: boolean) => void;
   lockPortraitOrientation?: (locked: boolean) => void;
   onExitToApp: () => void;

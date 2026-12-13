@@ -17,7 +17,7 @@ import {
   getCollectionUnlockedCount,
 } from '../../services/collectionsService.js?v=430.0';
 import { openAddWordsToCollectionModal } from '../modals/AddWordsToCollectionModal.js?v=430.0';
-import { getTimeTrainerStrings } from './TimeTrainerView.js?v=430.0';
+import { getTimeTrainerStrings, isTimeTrainerCompleted } from './TimeTrainerView.js?v=430.0';
 import { getNumbersFolderStrings } from './NumbersFolderView.js?v=430.0';
 import { PREPOSITIONS_META_I18N } from './prepositionsData.js?v=430.0';
 import { PRONOUNS_META_I18N } from './pronounsData.js?v=430.0';
@@ -220,6 +220,9 @@ export function renderCollectionsHubView(allWords = [], containerSelector = '#ap
     words.every((w) => w && w.id != null && isWordMastered(hubProg[w.id] || hubProg[String(w.id)]));
 
   const isCollectionCompleted = (id, wordsOpt = null) => {
+    if (id === 'time_trainer') {
+      return completedColsSet.has('time_trainer') || isTimeTrainerCompleted();
+    }
     if (id === 'numbers_hub') {
       return isCollectionCompleted('numbers') && isCollectionCompleted('ordinal_numbers');
     }
@@ -290,7 +293,8 @@ export function renderCollectionsHubView(allWords = [], containerSelector = '#ap
         </div>
 
         <!-- 3. Time Listening Lab Folder Tile -->
-        <div class="col-tile col-tile-time" data-col-id="time_trainer" role="button" tabindex="0">
+        <div class="col-tile col-tile-time ${isCollectionCompleted('time_trainer') ? 'is-completed' : ''}" data-col-id="time_trainer" role="button" tabindex="0">
+          ${completedBadgeHtml(isCollectionCompleted('time_trainer'))}
           <div class="col-tile-icon-box">
             <span class="col-tile-icon">🕒</span>
           </div>
@@ -348,8 +352,7 @@ export function renderCollectionsHubView(allWords = [], containerSelector = '#ap
             <span class="col-tile-icon">⚡</span>
           </div>
           <div class="col-tile-content">
-            <h3 class="col-tile-name">${escapeHtml(irrStrings.hubTitle || 'Неправильные глаголы')}</h3>
-            <span class="col-tile-count">${escapeHtml(irrStrings.hubSubtitle || '10 пачек')}</span>
+            <h3 class="col-tile-name">${escapeHtml(irrStrings.tileTitle || 'Неправильные глаголы')}</h3>
           </div>
         </div>
 

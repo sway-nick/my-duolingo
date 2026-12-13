@@ -36,6 +36,7 @@ import { getEffectiveUserId } from '../frontend/services/authService.js';
 import { AdService, AD_CONFIG } from '../frontend/services/adService.js';
 import { StorageService } from '../frontend/services/storageService.js';
 import { FAIRY_TALE_SURVEY_TRANSLATIONS } from '../frontend/components/modals/FairyTaleSurveyModal.js';
+import { SUPPORTED_LOCALES } from '../frontend/config/locales.js';
 
 test('1. Input Mode: Standard major mistake applies -20 XP penalty', async () => {
   storage.clear();
@@ -661,6 +662,130 @@ test('16. AdService Rewarded Cascade: SHIELD -> PACKS fallback and story rewarde
     AdService.initialized = prevInitialized;
     AdService._initPromise = prevInitPromise;
     AdService.isShieldAdPrepared = prevShieldPrepared;
+  }
+});
+
+test('17. AdService UMP/GDPR Consent: blocks ad requests when canRequestAds=false, sends npa=true on REQUIRED/error fallback, exposes Privacy Options, and covers 36 locales + ProGuard', async () => {
+  const preparedPayloads = [];
+  let privacyFormCalls = 0;
+  let consentMode = 'blocked';
+
+  const mockAdMob = {
+    requestConsentInfo: async () => {
+      if (consentMode === 'error') {
+        throw new Error('UMP network timeout');
+      }
+      if (consentMode === 'blocked') {
+        return {
+          status: 'REQUIRED',
+          isConsentFormAvailable: false,
+          canRequestAds: false,
+          privacyOptionsRequirementStatus: 'REQUIRED',
+        };
+      }
+      if (consentMode === 'required_can_request') {
+        return {
+          status: 'REQUIRED',
+          isConsentFormAvailable: false,
+          canRequestAds: true,
+          privacyOptionsRequirementStatus: 'REQUIRED',
+        };
+      }
+      return {
+        status: 'OBTAINED',
+        isConsentFormAvailable: true,
+        canRequestAds: true,
+        privacyOptionsRequirementStatus: 'REQUIRED',
+      };
+    },
+    showConsentForm: async () => ({
+      status: 'OBTAINED',
+      canRequestAds: true,
+      privacyOptionsRequirementStatus: 'REQUIRED',
+    }),
+    showPrivacyOptionsForm: async () => {
+      privacyFormCalls++;
+    },
+    initialize: async () => {},
+    prepareRewardVideoAd: async (opts) => {
+      preparedPayloads.push(opts);
+    },
+  };
+
+  globalThis.window.Capacitor = {
+    isNativePlatform: () => true,
+    Plugins: { AdMob: mockAdMob },
+  };
+
+  const prevOnline = AdService.isOnline;
+  const prevInitialized = AdService.initialized;
+  const prevInitPromise = AdService._initPromise;
+  const prevCanRequestAds = AdService.canRequestAds;
+  const prevConsentStatus = AdService.consentStatus;
+  const prevPrivacyOptionsRequired = AdService.privacyOptionsRequired;
+  const prevUseNpa = AdService.useNonPersonalizedAds;
+
+  try {
+    AdService.isOnline = () => true;
+
+    // 1. Blocked when UMP says canRequestAds: false
+    consentMode = 'blocked';
+    AdService.initialized = false;
+    AdService._initPromise = null;
+    preparedPayloads.length = 0;
+    const blockedRes = await AdService.prepareRewarded('REWARDED_SHIELD');
+    assert.equal(blockedRes, false, 'prepareRewarded must not load ads while canRequestAds is false');
+    assert.equal(preparedPayloads.length, 0);
+    assert.equal(AdService.isPrivacyOptionsRequired(), true);
+
+    // 2. When UMP fails, fallback enables npa: true safely
+    consentMode = 'error';
+    AdService.initialized = false;
+    AdService._initPromise = null;
+    AdService.canRequestAds = true;
+    AdService.useNonPersonalizedAds = false;
+    await AdService.init();
+    assert.equal(AdService.useNonPersonalizedAds, true);
+    preparedPayloads.length = 0;
+    await AdService.prepareRewarded('REWARDED_PACKS');
+    assert.equal(preparedPayloads.length, 1);
+    assert.equal(preparedPayloads[0].npa, true);
+
+    // 3. When status=OBTAINED and canRequestAds=true, SDK honors full TCF choice without forcing npa
+    consentMode = 'obtained';
+    AdService.initialized = false;
+    AdService._initPromise = null;
+    await AdService.init();
+    assert.equal(AdService.canRequestAds, true);
+    assert.equal(AdService.useNonPersonalizedAds, false);
+    preparedPayloads.length = 0;
+    await AdService.prepareRewarded('REWARDED_SHIELD');
+    assert.equal(preparedPayloads.length, 1);
+    assert.equal(preparedPayloads[0].npa, undefined);
+
+    // 4. showPrivacyOptionsForm invokes native UMP privacy form and refreshes consent info
+    const shown = await AdService.showPrivacyOptionsForm();
+    assert.equal(shown, true);
+    assert.equal(privacyFormCalls, 1);
+
+    // 5. All 36 locales have non-empty ad_privacy label and ProGuard preserves com.google.android.ump
+    const adSvcSrc = fs.readFileSync(path.resolve('frontend/services/adService.js'), 'utf8');
+    for (const loc of SUPPORTED_LOCALES) {
+      const re = new RegExp(`"${loc.code}"\\s*:\\s*\\{[^}]*"ad_privacy"\\s*:\\s*"([^"]+)"`);
+      const m = adSvcSrc.match(re);
+      assert.ok(m && m[1].trim().length > 0, `MOCK_AD_I18N missing ad_privacy for locale ${loc.code}`);
+    }
+    const proguardSrc = fs.readFileSync(path.resolve('android/app/proguard-rules.pro'), 'utf8');
+    assert.ok(proguardSrc.includes('-keep class com.google.android.ump.**'), 'ProGuard must preserve Google UMP classes');
+  } finally {
+    delete globalThis.window.Capacitor;
+    AdService.isOnline = prevOnline;
+    AdService.initialized = prevInitialized;
+    AdService._initPromise = prevInitPromise;
+    AdService.canRequestAds = prevCanRequestAds;
+    AdService.consentStatus = prevConsentStatus;
+    AdService.privacyOptionsRequired = prevPrivacyOptionsRequired;
+    AdService.useNonPersonalizedAds = prevUseNpa;
   }
 });
 

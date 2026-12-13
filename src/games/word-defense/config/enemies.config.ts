@@ -8,7 +8,7 @@ import { EnemyDef, EnemyTypeId } from '../types/game.types';
 export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   basic: {
     id: 'basic',
-    hp: 58,
+    hp: 61,
     speed: 44,
     armor: 0,
     shieldMax: 0,
@@ -23,7 +23,7 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   fast: {
     id: 'fast',
-    hp: 42,
+    hp: 44,
     speed: 74,
     armor: 0,
     shieldMax: 0,
@@ -38,7 +38,7 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   tank: {
     id: 'tank',
-    hp: 195,
+    hp: 205,
     speed: 28,
     armor: 0.35,
     shieldMax: 0,
@@ -53,7 +53,7 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   swarm: {
     id: 'swarm',
-    hp: 26,
+    hp: 27,
     speed: 62,
     armor: 0,
     shieldMax: 0,
@@ -68,7 +68,7 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   flying: {
     id: 'flying',
-    hp: 68,
+    hp: 71,
     speed: 58,
     armor: 0,
     shieldMax: 0,
@@ -83,7 +83,7 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   healer: {
     id: 'healer',
-    hp: 96,
+    hp: 101,
     speed: 40,
     armor: 0.08,
     shieldMax: 0,
@@ -100,10 +100,10 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   shield: {
     id: 'shield',
-    hp: 110,
+    hp: 116,
     speed: 38,
     armor: 0.2,
-    shieldMax: 85,
+    shieldMax: 89,
     killGold: 5,
     scoreValue: 24,
     baseDamage: 1,
@@ -115,10 +115,10 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   elite: {
     id: 'elite',
-    hp: 290,
+    hp: 305,
     speed: 44,
     armor: 0.3,
-    shieldMax: 70,
+    shieldMax: 74,
     killGold: 7,
     scoreValue: 40,
     baseDamage: 1,
@@ -130,10 +130,10 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   miniboss: {
     id: 'miniboss',
-    hp: 820,
+    hp: 861,
     speed: 26,
     armor: 0.35,
-    shieldMax: 160,
+    shieldMax: 168,
     killGold: 18,
     scoreValue: 120,
     baseDamage: 2,
@@ -145,10 +145,10 @@ export const ENEMIES_CONFIG: Record<EnemyTypeId, EnemyDef> = {
   },
   finalboss: {
     id: 'finalboss',
-    hp: 4300,
+    hp: 4515,
     speed: 22,
     armor: 0.42,
-    shieldMax: 840,
+    shieldMax: 882,
     killGold: 30,
     scoreValue: 350,
     baseDamage: 3,

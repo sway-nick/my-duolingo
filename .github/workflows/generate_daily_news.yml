@@ -1,4 +1,4 @@
-name: Generate Daily News (Active PRO Regions)
+name: Generate Daily News (Global Edition)
 
 on:
   schedule:
@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Generate regional daily news for active countries
+      - name: Generate global daily news edition + mirror active regions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}

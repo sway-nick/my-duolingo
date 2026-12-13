@@ -6,6 +6,9 @@ import { createEmptyProjectile, resetProjectile } from '../entities/Projectile';
 import { EnemyInstance, ProjectileInstance, TowerInstance } from '../types/game.types';
 import { EconomySystem } from './EconomySystem';
 
+export const SUPER_BOSS_CC_EFFECTIVENESS = 0.95; // Freeze & Shock are 5% weaker on super-boss (finalboss)
+export const SUPER_BOSS_STUN_IMMUNITY_SEC = 0.45; // Brief post-stun immunity prevents infinite shock-cannon permalock
+
 export class CombatSystem {
   private readonly projectilePool = new ObjectPool<ProjectileInstance>(
     createEmptyProjectile,
@@ -261,10 +264,17 @@ export class CombatSystem {
       p.attackKind === 'slow' ||
       p.attackKind === 'armor_shred' ||
       p.attackKind === 'buff_ally';
+    const isSuperBoss = enemy.typeId === 'finalboss';
 
     if (p.slowDuration > 0 && p.slowFactor < 1) {
-      enemy.slowMultiplier = Math.min(enemy.slowMultiplier, p.slowFactor);
-      enemy.slowTimer = Math.max(enemy.slowTimer, p.slowDuration);
+      const effSlowFactor = isSuperBoss
+        ? 1 - (1 - p.slowFactor) * SUPER_BOSS_CC_EFFECTIVENESS
+        : p.slowFactor;
+      const effSlowDuration = isSuperBoss
+        ? p.slowDuration * SUPER_BOSS_CC_EFFECTIVENESS
+        : p.slowDuration;
+      enemy.slowMultiplier = Math.min(enemy.slowMultiplier, effSlowFactor);
+      enemy.slowTimer = Math.max(enemy.slowTimer, effSlowDuration);
     }
     if (p.burnDuration > 0 && p.burnDps > 0) {
       enemy.burnDps = Math.max(enemy.burnDps, p.burnDps);
@@ -275,7 +285,13 @@ export class CombatSystem {
       enemy.armorShredTimer = Math.max(enemy.armorShredTimer, p.armorShredDuration);
     }
     if (p.stunDuration > 0) {
-      enemy.stunTimer = Math.max(enemy.stunTimer, p.stunDuration);
+      if (isSuperBoss) {
+        if (enemy.stunTimer <= 0 && enemy.stunImmuneTimer <= 0) {
+          enemy.stunTimer = p.stunDuration * SUPER_BOSS_CC_EFFECTIVENESS;
+        }
+      } else {
+        enemy.stunTimer = Math.max(enemy.stunTimer, p.stunDuration);
+      }
     }
 
     this.applyRawDamage(enemy, rawDmg, isMagicDamage, state, economy, bus);

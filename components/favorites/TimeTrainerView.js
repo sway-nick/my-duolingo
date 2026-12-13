@@ -1021,6 +1021,32 @@ export const TIME_TRAINER_MODES = [
   },
 ];
 
+export const TIME_TRAINER_PASS_SCORE = 8;
+
+export function isTimeTrainerCompleted() {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const rawDone = localStorage.getItem('myduo_completed_collections');
+    if (rawDone) {
+      const parsed = JSON.parse(rawDone);
+      if (Array.isArray(parsed) && parsed.map(String).includes('time_trainer')) {
+        return true;
+      }
+    }
+  } catch (_) {}
+  try {
+    return (
+      TIME_TRAINER_MODES.length > 0 &&
+      TIME_TRAINER_MODES.every((m) => {
+        const raw = localStorage.getItem(`myduo_time_best_${m.id}`);
+        return raw !== null && raw !== '' && Number(raw) >= TIME_TRAINER_PASS_SCORE;
+      })
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
 const HOUR_WORDS = {
   1: 'one',
   2: 'two',
@@ -1357,6 +1383,10 @@ export function renderTimeTrainerView(containerSelector = '#app-content', option
         .tt-mode-card:active {
           transform: scale(0.97);
         }
+        .tt-mode-card.is-completed {
+          border: 2px solid #22c55e !important;
+          box-shadow: 0 0 12px rgba(34, 197, 94, 0.22) !important;
+        }
         .dark-theme .tt-mode-card,
         [data-theme='dark'] .tt-mode-card {
           background: linear-gradient(180deg, #1e293b 0%, #162032 100%);
@@ -1567,9 +1597,10 @@ export function renderTimeTrainerView(containerSelector = '#app-content', option
         const raw = localStorage.getItem(`myduo_time_best_${m.id}`);
         if (raw !== null && raw !== '') bestScore = Number(raw);
       } catch (_) {}
+      const isModeDone = bestScore !== null && Number.isFinite(bestScore) && bestScore >= TIME_TRAINER_PASS_SCORE;
 
       return `
-        <button type="button" class="tt-mode-card" data-time-mode="${m.id}" style="--tt-accent: ${m.accentColor};">
+        <button type="button" class="tt-mode-card ${isModeDone ? 'is-completed' : ''}" data-time-mode="${m.id}" style="--tt-accent: ${m.accentColor};">
           <div class="tt-mode-top">
             <span class="tt-mode-icon">${m.icon}</span>
             <span class="tt-mode-sample">${escapeHtml(m.sample)}</span>
@@ -1578,7 +1609,7 @@ export function renderTimeTrainerView(containerSelector = '#app-content', option
             <h3 class="tt-mode-title">${escapeHtml(strings[m.titleKey] || m.id)}</h3>
             <p class="tt-mode-desc">${escapeHtml(strings[m.descKey] || '')}</p>
           </div>
-          ${bestScore !== null ? `<div class="tt-mode-best">★ ${bestScore} / 10</div>` : ''}
+          ${bestScore !== null ? `<div class="tt-mode-best">${isModeDone ? '✅ ' : '★ '}${bestScore} / 10</div>` : ''}
         </button>
       `;
     }).join('');
@@ -1748,6 +1779,18 @@ export function renderTimeTrainerView(containerSelector = '#app-content', option
       const prevBest = Number(localStorage.getItem(`myduo_time_best_${selectedModeId}`) || 0);
       if (correctCount > prevBest) {
         localStorage.setItem(`myduo_time_best_${selectedModeId}`, String(correctCount));
+      }
+      const allModesPassed = TIME_TRAINER_MODES.every(
+        (m) => Number(localStorage.getItem(`myduo_time_best_${m.id}`) || 0) >= TIME_TRAINER_PASS_SCORE
+      );
+      if (allModesPassed) {
+        const rawDone = localStorage.getItem('myduo_completed_collections');
+        const parsedDone = rawDone ? JSON.parse(rawDone) : [];
+        const doneSet = new Set(Array.isArray(parsedDone) ? parsedDone.map(String) : []);
+        if (!doneSet.has('time_trainer')) {
+          doneSet.add('time_trainer');
+          localStorage.setItem('myduo_completed_collections', JSON.stringify([...doneSet]));
+        }
       }
     } catch (_) {}
 

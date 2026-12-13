@@ -3,8 +3,9 @@ import { WordDefenseStrings } from '../i18n/wordDefenseI18n';
 import { MapId, MatchStats } from '../types/game.types';
 
 export interface ResultSceneCallbacks {
+  isPro?: boolean;
   onRetry: (mapId: MapId) => void;
-  onNextMap: (mapId: MapId) => void;
+  onNextMap: (mapId: MapId) => void | boolean | Promise<void | boolean>;
   onMainMenu: () => void;
 }
 
@@ -22,11 +23,14 @@ export function showResultOverlay(
 
   const mapIdx = MAPS_CONFIG.findIndex((m) => m.id === stats.mapId);
   const nextMap = mapIdx >= 0 && mapIdx + 1 < MAPS_CONFIG.length ? MAPS_CONFIG[mapIdx + 1] : null;
-  const nextMapBtnLabel = nextMap
-    ? nextMap.id === 'citadel'
+  const isSecretMap = Boolean(nextMap && nextMap.id === 'citadel');
+  const needsRewardedAd = isSecretMap && !callbacks.isPro;
+  const nextMapBaseLabel = nextMap
+    ? isSecretMap
       ? strings.secretMapUnlocked.replace('{map}', strings.maps[nextMap.id])
       : `${strings.nextMap}: ${strings.maps[nextMap.id]}`
     : '';
+  const nextMapBtnLabel = needsRewardedAd ? `🎬 ${nextMapBaseLabel}` : nextMapBaseLabel;
   const totalGold = stats.goldFromWords + stats.goldFromEnemies + stats.goldFromWaves;
 
   overlay.innerHTML = `
@@ -59,13 +63,40 @@ export function showResultOverlay(
     </div>
   `;
 
-  overlay.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest('[data-wd-res]') as HTMLElement | null;
+  let busy = false;
+  overlay.addEventListener('click', async (e) => {
+    if (busy) return;
+    const btn = (e.target as HTMLElement).closest('[data-wd-res]') as HTMLButtonElement | null;
     if (!btn) return;
     const act = btn.getAttribute('data-wd-res');
+    if (act === 'next' && nextMap) {
+      if (needsRewardedAd) {
+        busy = true;
+        btn.disabled = true;
+        btn.textContent = `⏳ ${nextMapBaseLabel}`;
+        try {
+          const ok = await callbacks.onNextMap(nextMap.id);
+          if (ok === false) {
+            btn.disabled = false;
+            btn.textContent = nextMapBtnLabel;
+            busy = false;
+            return;
+          }
+        } catch (_) {
+          btn.disabled = false;
+          btn.textContent = nextMapBtnLabel;
+          busy = false;
+          return;
+        }
+        overlay.remove();
+        return;
+      }
+      overlay.remove();
+      callbacks.onNextMap(nextMap.id);
+      return;
+    }
     overlay.remove();
     if (act === 'retry') callbacks.onRetry(stats.mapId);
-    else if (act === 'next' && nextMap) callbacks.onNextMap(nextMap.id);
     else callbacks.onMainMenu();
   });
 

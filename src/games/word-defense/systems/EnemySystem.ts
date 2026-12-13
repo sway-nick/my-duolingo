@@ -3,6 +3,7 @@ import { GAME_CONFIG } from '../config/game.config';
 import { EventBus } from '../core/EventBus';
 import { GameState } from '../core/GameState';
 import { EnemyInstance, MapConfig, Vec2 } from '../types/game.types';
+import { SUPER_BOSS_STUN_IMMUNITY_SEC } from './CombatSystem';
 import { TowerSystem } from './TowerSystem';
 
 export interface PathSegment {
@@ -161,9 +162,16 @@ export class EnemySystem {
         }
       }
 
+      if (e.stunImmuneTimer > 0) {
+        e.stunImmuneTimer = Math.max(0, e.stunImmuneTimer - dt);
+      }
+
       // Stun check
       if (e.stunTimer > 0) {
         e.stunTimer = Math.max(0, e.stunTimer - dt);
+        if (e.stunTimer === 0 && e.typeId === 'finalboss') {
+          e.stunImmuneTimer = SUPER_BOSS_STUN_IMMUNITY_SEC;
+        }
         continue;
       }
 

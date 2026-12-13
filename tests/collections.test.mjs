@@ -1484,6 +1484,174 @@ test('MicroRules and TenseConstructions cover all 36 supported locales, progress
   }
 });
 
+test('TimeTrainerView completion detection turns CollectionsHubView time_trainer tile green', async () => {
+  const {
+    TIME_TRAINER_MODES,
+    TIME_TRAINER_PASS_SCORE,
+    isTimeTrainerCompleted,
+  } = await import('../frontend/components/favorites/TimeTrainerView.js');
+
+  const snapshot = { ...global.localStorage._store };
+  try {
+    const clearTimeKeys = () => {
+      for (const m of TIME_TRAINER_MODES) {
+        global.localStorage.removeItem(`myduo_time_best_${m.id}`);
+      }
+      global.localStorage.removeItem('myduo_completed_collections');
+    };
+
+    clearTimeKeys();
+    assert.equal(TIME_TRAINER_PASS_SCORE, 8);
+    assert.equal(isTimeTrainerCompleted(), false, 'Empty localStorage should not mark time_trainer completed');
+
+    // Only 5 of 6 modes at 10/10
+    for (const m of TIME_TRAINER_MODES.slice(0, 5)) {
+      global.localStorage.setItem(`myduo_time_best_${m.id}`, '10');
+    }
+    assert.equal(isTimeTrainerCompleted(), false, '5 of 6 modes should not mark time_trainer completed');
+
+    // 6th mode below pass threshold (7/10)
+    global.localStorage.setItem(`myduo_time_best_${TIME_TRAINER_MODES[5].id}`, '7');
+    assert.equal(isTimeTrainerCompleted(), false, '6th mode below threshold (7/10) should not mark completed');
+
+    // All 6 modes at pass threshold (8/10) or 10/10
+    global.localStorage.setItem(`myduo_time_best_${TIME_TRAINER_MODES[5].id}`, '8');
+    assert.equal(isTimeTrainerCompleted(), true, 'All 6 modes >= 8/10 should mark time_trainer completed');
+
+    for (const m of TIME_TRAINER_MODES) {
+      global.localStorage.setItem(`myduo_time_best_${m.id}`, '10');
+    }
+    assert.equal(isTimeTrainerCompleted(), true, 'All 6 modes 10/10 should mark time_trainer completed');
+
+    // Also true via myduo_completed_collections
+    clearTimeKeys();
+    global.localStorage.setItem('myduo_completed_collections', JSON.stringify(['time_trainer']));
+    assert.equal(isTimeTrainerCompleted(), true, 'myduo_completed_collections entry should mark completed');
+  } finally {
+    global.localStorage._store = snapshot;
+  }
+
+  const hubSource = fs.readFileSync(path.resolve('frontend/components/favorites/CollectionsHubView.js'), 'utf8');
+  assert.ok(hubSource.includes('isTimeTrainerCompleted'), 'CollectionsHubView must import/use isTimeTrainerCompleted');
+  assert.ok(hubSource.includes("id === 'time_trainer'"), 'CollectionsHubView isCollectionCompleted must handle time_trainer');
+  assert.ok(
+    hubSource.includes("col-tile-time ${isCollectionCompleted('time_trainer') ? 'is-completed' : ''}") &&
+      hubSource.includes("completedBadgeHtml(isCollectionCompleted('time_trainer'))"),
+    'CollectionsHubView must apply is-completed class and badge to time_trainer tile'
+  );
+});
+
+test('All collections (built-in, grammar reference, spoken, numbers) have valid US and UK studio MP3 audio', async () => {
+  const { BUILTIN_COLLECTIONS_DEF, getCollectionWords } = await import('../frontend/services/collectionsService.js');
+  const { PREPOSITIONS_GROUPS } = await import('../frontend/components/favorites/prepositionsData.js');
+  const { PRONOUNS_MATRIX, PRONOUNS_GROUPS } = await import('../frontend/components/favorites/pronounsData.js');
+  const { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } = await import('../frontend/components/favorites/conjunctionsData.js');
+  const { SPOKEN_ENGLISH_ITEMS } = await import('../frontend/components/favorites/spokenEnglishData.js');
+  const { buildNumberAudioQuestions } = await import('../frontend/components/favorites/NumberAudioTrainerView.js');
+
+  const usDir = path.resolve('frontend/assets/audio/us');
+  const ukDir = path.resolve('frontend/assets/audio/uk');
+
+  const cleanFn = (text) =>
+    String(text || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s'-]/g, '')
+      .replace(/\s+/g, '_');
+
+  const cleanPracticeWord = (raw) => {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    if (s === 'not only ... but (also)') return 'not only ... but also';
+    if (s === 'the (more) ... the (more)') return 'the more ... the more';
+    if (s === 'that is (i.e.)') return 'that is';
+    if (s === 'versus (vs.)') return 'versus';
+    return s.replace(/\s*\([^)]*\)/g, '').trim();
+  };
+
+  const toSpeakableText = (raw) => {
+    let s = cleanPracticeWord(raw);
+    if (s.includes(' / ') && !s.includes('...')) {
+      s = s.split(' / ')[0].trim();
+    }
+    return s.replace(/\s*\.\.\.\s*/g, ' ... ').replace(/\s+/g, ' ').trim();
+  };
+
+  const missing = [];
+  const checkAudio = (label, rawText) => {
+    const fn = cleanFn(rawText);
+    if (!fn) return;
+    for (const [acc, dir] of [['us', usDir], ['uk', ukDir]]) {
+      const p = path.join(dir, `${fn}.mp3`);
+      const size = fs.existsSync(p) ? fs.statSync(p).size : -1;
+      if (size < 1000) {
+        missing.push(`${label} [${acc}]: "${rawText}" -> ${fn}.mp3 (size=${size})`);
+      }
+    }
+  };
+
+  for (const col of BUILTIN_COLLECTIONS_DEF) {
+    for (const w of getCollectionWords(col.id, wordsData)) {
+      checkAudio(`builtin:${col.id}`, w.word);
+    }
+    for (const k of col.wordKeys || []) {
+      checkAudio(`builtin_key:${col.id}`, k);
+    }
+  }
+
+  for (const g of PREPOSITIONS_GROUPS) {
+    for (const it of g.items || []) {
+      checkAudio(`prep:${g.id}`, toSpeakableText(it.word));
+      checkAudio(`prep_prac:${g.id}`, cleanPracticeWord(it.word));
+      if (it.example) checkAudio(`prep_ex:${g.id}`, it.example);
+    }
+  }
+
+  for (const row of PRONOUNS_MATRIX.rows || []) {
+    for (const c of ['subject', 'object', 'possessiveDep', 'possessiveAbs', 'reflexive']) {
+      if (row[c]?.word) {
+        checkAudio(`pron_matrix:${row.id}`, row[c].word);
+        checkAudio(`pron_matrix_speak:${row.id}`, toSpeakableText(row[c].word));
+      }
+    }
+  }
+  for (const g of PRONOUNS_GROUPS) {
+    for (const it of g.items || []) {
+      checkAudio(`pron:${g.id}`, toSpeakableText(it.word));
+      checkAudio(`pron_prac:${g.id}`, cleanPracticeWord(it.word));
+      if (it.example) checkAudio(`pron_ex:${g.id}`, it.example);
+    }
+  }
+
+  for (const sec of CONJUNCTIONS_SECTIONS) {
+    const groups = Array.isArray(sec.groups) ? sec.groups : [sec];
+    for (const g of groups) {
+      for (const it of g.items || []) {
+        checkAudio(`conj:${g.id}`, toSpeakableText(it.word));
+        checkAudio(`conj_prac:${g.id}`, cleanPracticeWord(it.word));
+        if (it.example) checkAudio(`conj_ex:${g.id}`, it.example);
+      }
+    }
+  }
+  for (const ex of CONJUNCTIONS_META_I18N.en?.punctuationExamples || []) {
+    checkAudio('conj_punc', ex);
+  }
+
+  for (const it of SPOKEN_ENGLISH_ITEMS) {
+    checkAudio('spoken', it.spoken);
+    if (it.example) checkAudio('spoken_ex', it.example);
+  }
+
+  for (const mode of ['cardinals', 'ordinals', 'days_of_week', 'months']) {
+    for (const q of buildNumberAudioQuestions(mode, 999, 'en')) {
+      checkAudio(`num_audio:${mode}`, q.spoken);
+    }
+  }
+
+  assert.deepEqual(missing, [], `Missing or invalid (<1000B) collection audio files:\n${missing.slice(0, 20).join('\n')}`);
+});
+
+
 
 
 
