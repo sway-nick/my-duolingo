@@ -72,6 +72,21 @@
 
 ---
 
+### Google Ads & Firebase Analytics Standards
+* **Strict Geo-Targeting (`Presence` only):** All Google Ads App Campaigns MUST keep Location Options set to **Presence: People in or regularly in your targeted locations** (`Присутствие`, NEVER `Presence or interest`) to prevent budget leaks to non-target regions.
+* **Content Suitability Exclusions:** Account-level Content Suitability in Google Ads MUST exclude **Parked domains** (`Припаркованные домены`) and **Live streaming videos** (`Прямые видеотрансляции`).
+* **Firebase Analytics & Anti-Fraud Tracking:**
+  * `android/app/build.gradle` MUST preserve `com.google.firebase:firebase-analytics` so `first_open` and `session_start` are sent automatically (Google Tag Manager is NOT required).
+  * Google Ads Data Manager MUST stay linked to **Firebase / GA4 (`english-breakfast-181ba`, ID `553927122`)**.
+  * **`first_open`** (`ctId=7842254126`): Keep Count = **`One` (`Одна конверсия`)** and Optimization = **Secondary (`Дополнительное`)** under Downloads (never Primary alongside Google Play Installs, which causes a conflict).
+  * **`session_start`** (`ctId=7842254621`): Keep Count = **`One` (`Одна конверсия`)** (never `Every` / `Каждая`) and **Primary (`Основные`)** so App Campaigns can target users likely to open the app.
+  * **Campaign Bidding:** App Campaigns MUST target **"Users likely to perform an in-app action"** (`Пользователи, которые, скорее всего, выполнят действие в приложении`) rather than `All users`, to filter out install-and-never-open fraud.
+* **Localized Creative Standards:**
+  * Localized colorful cat-mascot banners (with regional landmarks and ornaments) are stored in `google_play_assets/ad_banners/`.
+  * Never delete or overwrite `Высокая` (High-performing) ad assets without a data-backed replacement.
+
+---
+
 ### Verification Workflow
 * Always run `npm test` to verify all 70 quality gate tests (including Gate 1b live probe) pass.
 * Always synchronize changes from `frontend/` (single source of truth) to `docs/` and root via `node scripts/build.cjs`.
