@@ -188,15 +188,20 @@ test('DailyNews lemma normalization maps inflected news tokens to canonical base
   assert.equal(resolveCanonicalNewsLemma('explored', dictSet), 'explore');
 });
 
-test('Permanent canonical lemma rule is documented in AGENTS.md, GEMINI.md, and enforced in backend/src/api/words.js', () => {
+test('Permanent canonical lemma rule is documented in AGENTS.md, GEMINI.md, and enforced in backend/src/api/words.js (when present locally)', () => {
   const agents = fs.readFileSync(path.resolve('AGENTS.md'), 'utf8');
   const gemini = fs.readFileSync(path.resolve('GEMINI.md'), 'utf8');
-  const backendWords = fs.readFileSync(path.resolve('backend/src/api/words.js'), 'utf8');
   const dailyNewsView = fs.readFileSync(path.resolve('frontend/components/favorites/DailyNewsView.js'), 'utf8');
 
   assert.ok(agents.includes('CRITICAL RULE #3: DICTIONARY CANONICAL FORM (LEMMA) STANDARD'));
   assert.ok(gemini.includes('CRITICAL RULE #3: DICTIONARY CANONICAL FORM (LEMMA) STANDARD'));
-  assert.ok(backendWords.includes('validateBackendDictionaryLemma_'));
-  assert.ok(backendWords.includes('Step 5. Canonical Dictionary Form (Lemma) Check:'));
   assert.ok(dailyNewsView.includes('resolveCanonicalNewsLemma'));
+
+  // backend/ is private and gitignored, so only assert backend source when present in the workspace
+  const backendWordsPath = path.resolve('backend/src/api/words.js');
+  if (fs.existsSync(backendWordsPath)) {
+    const backendWords = fs.readFileSync(backendWordsPath, 'utf8');
+    assert.ok(backendWords.includes('validateBackendDictionaryLemma_'));
+    assert.ok(backendWords.includes('Step 5. Canonical Dictionary Form (Lemma) Check:'));
+  }
 });
