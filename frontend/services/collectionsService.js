@@ -1103,9 +1103,9 @@ export const BUILTIN_COLLECTIONS_DEF = [
           "kk": "Киім-кешек"
     },
     wordKeys: [
-      'shirt', 'shoes', 'shoe', 'pants', 'dress', 'coat', 'hat', 'jacket', 'socks', 'suit',
-      'boots', 'skirt', 'jeans', 't-shirt', 'wear', 'belt', 'gloves', 'scarf', 'cap', 'uniform', 'tie',
-      'sweater', 'trousers', 'underwear', 'sneakers', 'slippers', 'sock', 'glove', 'boot',
+      'shirt', 'shoe', 'pants', 'dress', 'coat', 'hat', 'jacket', 'sock', 'suit',
+      'boot', 'skirt', 'jeans', 't-shirt', 'wear', 'belt', 'glove', 'scarf', 'cap', 'uniform', 'tie',
+      'sweater', 'trousers', 'underwear', 'sneakers', 'slippers',
       'pocket', 'button', 'sleeve', 'collar', 'zipper', 'outfit', 'costume', 'clothing',
       'cloth', 'fabric', 'cotton', 'wool', 'silk', 'leather', 'fur', 'bag', 'purse',
       'wallet', 'watch', 'ring', 'necklace'

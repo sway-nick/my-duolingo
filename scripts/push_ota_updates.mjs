@@ -1135,12 +1135,41 @@ async function run() {
     'apply_batch_7002_7049_calibrations.cjs'
   ];
 
+  const removedBuiltinWords = [
+    { id: 3887, word: 'equals' },
+    { id: 3888, word: 'vehicles' },
+    { id: 4002, word: 'groceries' },
+    { id: 4176, word: 'breathed' },
+    { id: 4334, word: 'apologies' },
+    { id: 4445, word: 'befell' },
+    { id: 5095, word: 'expenses' },
+    { id: 5399, word: 'verbs' },
+    { id: 6874, word: 'eggs' },
+    { id: 6875, word: 'shoes' },
+    { id: 6876, word: 'socks' },
+    { id: 6877, word: 'boots' },
+    { id: 6879, word: 'gloves' },
+  ];
+  const removedBuiltinIdSet = new Set(removedBuiltinWords.map((item) => String(item.id)));
+
+  const removedLeakedCustomWords = [
+    'experiences', 'ensures', 'highlights', 'encourages', 'faces', 'shuns', 'avoids',
+    'boosts', 'empowers', 'caused', 'announced', 'encouraged', 'released', 'swapped',
+    'explored', 'caterpillars', 'suggestions', 'events', 'meetups', 'displays', 'screens',
+    'crops', 'applications', 'opportunities', 'enterprises', 'tools', 'solutions',
+    'mentions', 'computers', 'lovers', 'stargazers', 'fans', 'assistants', 'appliances',
+    'commands', 'devices', 'accessories', 'astronomers', 'advisors'
+  ];
+
   let mergedCount = 0;
   const activeBatchIds = new Set();
 
   for (const batchFile of activeBatchFiles) {
     const batchCalibs = loadBatchObj(batchFile);
     for (const [idStr, map] of Object.entries(batchCalibs)) {
+      if (removedBuiltinIdSet.has(idStr)) {
+        continue;
+      }
       activeBatchIds.add(idStr);
       const idNum = parseInt(idStr, 10);
       const localW = wordsMap.get(idNum);
@@ -1247,7 +1276,31 @@ async function run() {
     delete fsMap[idStr].updatedAt;
   }
 
-  console.log(`   Merged active batches, sample checks, functional exclusions, and curated corrections into Firestore updates.`);
+  // Merge OTA tombstones for removed inflected built-in words and leaked Daily News custom words.
+  // IMPORTANT: Never set deleted: true or translation on tombstones so installed APKs exclude them
+  // via excludeFromTraining: true and updated clients splice them out via removed: true.
+  const tombstoneKeys = new Set();
+  for (const item of removedBuiltinWords) {
+    const idStr = String(item.id);
+    fsMap[idStr] = {
+      id: item.id,
+      word: item.word,
+      excludeFromTraining: true,
+      removed: true
+    };
+    tombstoneKeys.add(idStr);
+  }
+  for (const word of removedLeakedCustomWords) {
+    const rmKey = `rm_${word}`;
+    fsMap[rmKey] = {
+      word,
+      excludeFromTraining: true,
+      removed: true
+    };
+    tombstoneKeys.add(rmKey);
+  }
+
+  console.log(`   Merged active batches, sample checks, functional exclusions, curated corrections, and ${tombstoneKeys.size} lemma tombstones into Firestore updates.`);
 
   // 2. Prune redundant legacy entries to preserve plenty of headroom (< 1024 KB)
   let pruned = 0;
@@ -1262,8 +1315,8 @@ async function run() {
   const curatedIdStrs = curatedIds.map(String);
 
   for (const [idStr, entry] of Object.entries(fsMap)) {
-    if (activeBatchIds.has(idStr) || functionalIdStrs.includes(idStr) || curatedIdStrs.includes(idStr)) {
-      // Active batch, functional exclusion, or curated correction: keep full
+    if (activeBatchIds.has(idStr) || functionalIdStrs.includes(idStr) || curatedIdStrs.includes(idStr) || tombstoneKeys.has(idStr)) {
+      // Active batch, functional exclusion, curated correction, or lemma tombstone: keep full
       continue;
     }
     if (sampleCheckIdLangs.has(idStr)) {
@@ -1345,6 +1398,15 @@ async function run() {
     if (readVal !== check.expected) {
       throw new Error(`Verification mismatch on read-back for ID ${check.id} (${check.lang})! Got "${readVal}", expected "${check.expected}"`);
     }
+  }
+
+  const tombstoneVerifyKeys = ['6875', '3887', '4176', '4445', 'rm_experiences', 'rm_ensures'];
+  for (const tKey of tombstoneVerifyKeys) {
+    const tEntry = verifyMap[tKey];
+    if (!tEntry || tEntry.excludeFromTraining !== true || tEntry.removed !== true) {
+      throw new Error(`Verification mismatch on read-back for tombstone ${tKey}: ${JSON.stringify(tEntry)}`);
+    }
+    console.log(`   - Tombstone ${tKey} (${tEntry.word}): excludeFromTraining=${tEntry.excludeFromTraining}, removed=${tEntry.removed}`);
   }
 
   console.log('\n✅ OTA Update verified successfully! Users will immediately receive all calibrations over-the-air.');

@@ -576,7 +576,7 @@ export function buildGeminiPrompt(country, targetLocales, headlines, previousArt
       : '2. Pick 3 completely fresh and engaging stories.',
     '3. Pick EXACTLY 3 stories: 1 top Technology ("tech"), 1 top Finance/Business ("finance" — neutral/constructive company, market, startup, or economy news), and 1 top Positive/Science ("positive").',
     '4. For each story, write a short, engaging original digest in natural learner-friendly English (A2–B1 level, 2 short paragraphs, 75–110 words total). Do NOT copy full copyrighted articles.',
-    `5. For each story, include a "glossaries" object containing contextual word-by-word translations for these active interface languages: { ${langSpec} }. For each language, translate 8–10 key non-trivial lowercase English words (focus on B1–C1 vocabulary, domain terms, and context-specific meanings; skip basic A1–A2 words already known by beginners) used in that story's title and paragraphs.`,
+    `5. For each story, include a "glossaries" object containing contextual word-by-word translations for these active interface languages: { ${langSpec} }. For each language, include 8–10 key non-trivial lowercase English BASE LEMMAS (singular nouns and bare infinitive verbs ONLY — NEVER use regular plural nouns, 3rd-person singular Present Simple -s/-es verbs, or conjugated past-tense verbs as glossary keys; skip basic A1–A2 words already known by beginners) from that story's title and paragraphs, with natural base-form translations.`,
     '6. Include "sourceName" (just the publication name as plain text, NO URLs).',
     '',
     'Return ONLY valid JSON matching this exact schema:',

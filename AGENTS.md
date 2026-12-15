@@ -9,6 +9,12 @@
 > Proactive, automatic, or background builds of APK or AAB upon updating code, dictionary, or assets are **STRICTLY FORBIDDEN**.
 > Only run APK/AAB build scripts when directly commanded by the user.
 
+> **CRITICAL RULE #3: DICTIONARY CANONICAL FORM (LEMMA) STANDARD**
+> - **No regular plural nouns:** Regular plurals MUST NOT be added to the dictionary (`words.json`, `addCustomWord`, `DailyNewsView`, `Inbox_Vocabulary`, or OTA updates). Exceptions: irregular plurals (e.g. `men`, `women`, `children`, `feet`, `teeth`, `mice`, `people`, `criteria`, `data`, `media`) and inherently plural / plurale tantum nouns (e.g. `jeans`, `trousers`, `pants`, `scissors`, `clothes`, `news`, `stairs`, `species`, `series`).
+> - **Verbs in bare infinitive only:** Verbs MUST be added in bare infinitive form (e.g. `ensure`, `breathe`, `empower`), except 3-form irregular verb entries in category `Irregular verbs` (e.g. `go went gone`, `befall befell befallen`).
+> - **No 3rd-person singular Present Simple or past-tense verbs:** Verbs in 3rd-person singular Present Simple (`he / she / it`, `-s/-es/-ies` like `ensures`, `equals`, `empowers`, `experiences`) and conjugated past-tense forms (`breathed`, `befell`, `caused`) MUST NEVER be added to the dictionary.
+> - Enforced automatically by `frontend/services/lemmaGuard.js`, `frontend/services/api.js`, `frontend/components/favorites/DailyNewsView.js`, `backend/src/api/words.js`, and `tests/dictionary_lemma_rule.test.mjs`.
+
 ---
 
 ### The 36 Supported Locales

@@ -402,7 +402,7 @@ test('Global Daily News mode: valid WW doc ID, active locales aggregation, compa
   assert.ok(!globalPrompt.includes('for WW (WW)'), 'Global prompt must not format WW as a country name');
   assert.ok(globalPrompt.includes("yesterday's global edition"), 'Global deduplication must mention global edition');
   assert.ok(globalPrompt.includes('Yesterday Space Telescope Story'));
-  assert.ok(globalPrompt.includes('8–10 key non-trivial lowercase English words'), 'Prompt must request compact 8-10 word glossaries');
+  assert.ok(globalPrompt.includes('8–10 key non-trivial lowercase English BASE LEMMAS'), 'Prompt must request compact 8-10 word glossaries in base lemma form');
 
   const viewSrc = fs.readFileSync(path.resolve('frontend/components/favorites/DailyNewsView.js'), 'utf8');
   assert.ok(

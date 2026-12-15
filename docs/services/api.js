@@ -33,6 +33,7 @@ import {
 import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=432.0';
 import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=432.0';
 import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=432.0';
+import { validateDictionaryLemma, formatLemmaRejectMessage } from './lemmaGuard.js?v=432.0';
 
 async function getHealth() {
   return { success: true, status: 'ok', engine: 'firebase' };
@@ -127,7 +128,7 @@ function saveLocalUser(user) {
   localStorage.setItem('myduo_registered_users', JSON.stringify(users));
 }
 
-const WORDS_CACHE_VERSION = 'v429_prep_notes_7566';
+const WORDS_CACHE_VERSION = 'v433_lemma_cleanup_7554';
 const VOCAB_UPDATES_SYNC_TTL = 10 * 60 * 1000; // 10 minutes cooldown for /shared/vocabulary_updates
 let _lastVocabUpdatesSyncAt = 0;
 
@@ -792,15 +793,15 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
   const stalePtReg = /^(veado|usar roupas|jantar|espiga|único|couro|mundo|chão|trancar)$/i;
   const allowedCategories = ['Elementary', 'Intermediate', 'Advanced', 'Irregular verbs', 'Pattern'];
   const newEntriesToPrepend = [];
+  const removedObjects = new Set();
   let hasChanges = false;
 
   Object.keys(updates).forEach((idKey) => {
     const u = updates[idKey];
-    if (!u || !u.word || u.deleted === true) return;
+    if (!u || !u.word) return;
 
     const cleanWord = String(u.word).toLowerCase().trim();
     if (!cleanWord) return;
-    const isCuratedNumeral = CURATED_NUMERAL_WORDS.has(cleanWord);
 
     let existing = u.id !== undefined && u.id !== null ? byId.get(String(u.id)) : undefined;
     if (existing && existing.word && String(existing.word).toLowerCase().trim() !== cleanWord) {
@@ -809,6 +810,16 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
     if (!existing) {
       existing = byWord.get(cleanWord);
     }
+
+    if (u.removed === true || u.deleted === true) {
+      if (existing && !removedObjects.has(existing)) {
+        removedObjects.add(existing);
+        hasChanges = true;
+      }
+      return;
+    }
+
+    const isCuratedNumeral = CURATED_NUMERAL_WORDS.has(cleanWord);
 
     if (existing) {
       let rowChanged = false;
@@ -899,6 +910,10 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
     }
   });
 
+  if (removedObjects.size > 0) {
+    const kept = wordsList.filter((w) => !removedObjects.has(w));
+    wordsList.splice(0, wordsList.length, ...kept);
+  }
   if (newEntriesToPrepend.length > 0) {
     wordsList.unshift(...newEntriesToPrepend);
   }
@@ -1086,9 +1101,16 @@ async function getWords(forceRefresh = false) {
         localCached = JSON.parse(localStorage.getItem('myduo_cached_words') || '[]');
       } catch (e) {}
       const bundleWordSet = new Set(wordData.map((w) => String(w.word || '').toLowerCase().trim()));
-      const customLocal = localCached.filter(
-        (w) => w && w.word && !bundleWordSet.has(String(w.word).toLowerCase().trim()) && String(w.id || '').startsWith('custom_')
-      );
+      const customLocal = localCached.filter((w) => {
+        if (!w || !w.word || !String(w.id || '').startsWith('custom_')) return false;
+        const cleanW = String(w.word).toLowerCase().trim();
+        if (bundleWordSet.has(cleanW)) return false;
+        return validateDictionaryLemma(cleanW, {
+          category: w.category,
+          translation: w.translation,
+          knownWordsSet: bundleWordSet,
+        }).valid;
+      });
       if (customLocal.length > 0) {
         wordData.unshift(...customLocal);
       }
@@ -2750,11 +2772,36 @@ async function fetchUserDataFromCloud(userId = null, weekKey = null) {
           cachedWordsList = [];
         }
       }
+      const builtinWordSet = new Set(
+        cachedWordsList
+          .filter((w) => w && w.word && !String(w.id || '').startsWith('custom_'))
+          .map((w) => String(w.word).toLowerCase().trim())
+      );
+      const isAllowedCustomLemma = (w) =>
+        Boolean(w && w.word) &&
+        validateDictionaryLemma(w.word, {
+          category: w.category,
+          translation: w.translation,
+          knownWordsSet: builtinWordSet,
+        }).valid;
+
+      let prunedLocalCustom = false;
+      const filteredCached = cachedWordsList.filter((w) => {
+        if (!w || !String(w.id || '').startsWith('custom_')) return true;
+        if (isAllowedCustomLemma(w)) return true;
+        prunedLocalCustom = true;
+        return false;
+      });
+      if (prunedLocalCustom) {
+        cachedWordsList = filteredCached;
+      }
+
       const existingCustomIds = new Set(cachedWordsList.filter(w => String(w.id || '').startsWith('custom_')).map(w => String(w.id)));
       const existingCustomWords = new Set(cachedWordsList.filter(w => String(w.id || '').startsWith('custom_')).map(w => String(w.word || '').toLowerCase()));
       
-      let addedAny = false;
+      let addedAny = prunedLocalCustom;
       remoteCustomWords.forEach(rcw => {
+        if (!isAllowedCustomLemma(rcw)) return;
         if (!existingCustomIds.has(String(rcw.id)) && !existingCustomWords.has(String(rcw.word || '').toLowerCase())) {
           cachedWordsList.unshift(rcw);
           existingCustomIds.add(String(rcw.id));
@@ -4681,6 +4728,32 @@ async function addCustomWord({ word, translation, category, notes, backgroundSyn
   const cleanCat = isMultiWord ? 'Pattern' : String(category || 'Общие').trim();
   const cleanNotes = String(notes || '').trim();
 
+  let uiLang = 'en';
+  try {
+    uiLang = getInterfaceLanguage() || 'en';
+  } catch (e) {}
+
+  if (!cachedWordsList || !Array.isArray(cachedWordsList)) {
+    try {
+      cachedWordsList = JSON.parse(localStorage.getItem('myduo_cached_words') || '[]');
+    } catch (e) {
+      cachedWordsList = [];
+    }
+  }
+  const knownWordsSet = new Set(
+    (cachedWordsList || [])
+      .filter((w) => w && w.word && !String(w.id || '').startsWith('custom_'))
+      .map((w) => String(w.word).toLowerCase().trim())
+  );
+  const lemmaCheck = validateDictionaryLemma(cleanW, {
+    category: cleanCat,
+    translation: cleanTrans,
+    knownWordsSet,
+  });
+  if (!lemmaCheck.valid) {
+    throw new Error(formatLemmaRejectMessage(uiLang, cleanW, lemmaCheck.suggestedBase));
+  }
+
   // If translation was left empty or equals the word itself, auto-resolve with suggestTranslations
   if (!backgroundSync && (!cleanTrans || cleanTrans.toLowerCase() === cleanW.toLowerCase())) {
     try {
@@ -4690,11 +4763,6 @@ async function addCustomWord({ word, translation, category, notes, backgroundSyn
       }
     } catch (e) {}
   }
-
-  let uiLang = 'en';
-  try {
-    uiLang = getInterfaceLanguage() || 'en';
-  } catch (e) {}
 
   const localWord = {
     id: `custom_${Date.now()}`,
@@ -4809,23 +4877,59 @@ async function batchAddCustomWords(words = []) {
     batchLang = getInterfaceLanguage() || 'en';
   } catch (e) {}
 
-  const formattedWords = words.map((w, idx) => {
+  if (!cachedWordsList || !Array.isArray(cachedWordsList)) {
+    try {
+      cachedWordsList = JSON.parse(localStorage.getItem('myduo_cached_words') || '[]');
+    } catch (e) {
+      cachedWordsList = [];
+    }
+  }
+  const knownWordsSet = new Set(
+    (cachedWordsList || [])
+      .filter((w) => w && w.word && !String(w.id || '').startsWith('custom_'))
+      .map((w) => String(w.word).toLowerCase().trim())
+  );
+  const byLowerWord = new Map(
+    (cachedWordsList || [])
+      .filter((w) => w && w.word)
+      .map((w) => [String(w.word).toLowerCase().trim(), w])
+  );
+
+  const resolvedExistingWords = [];
+  const formattedWords = [];
+  words.forEach((w, idx) => {
     const cleanWord = String(w.word || '').trim().toLowerCase();
+    const cleanTrans = String(w.translation || '').trim().toLowerCase();
     const isMultiWord = cleanWord.split(/\s+/).filter(Boolean).length >= 2;
     const finalCat = isMultiWord ? 'Pattern' : String(w.category || 'Общие').trim();
-    return {
+    const lemmaCheck = validateDictionaryLemma(cleanWord, {
+      category: finalCat,
+      translation: cleanTrans,
+      knownWordsSet,
+    });
+    if (!lemmaCheck.valid) {
+      if (lemmaCheck.suggestedBase && byLowerWord.has(lemmaCheck.suggestedBase)) {
+        resolvedExistingWords.push(byLowerWord.get(lemmaCheck.suggestedBase));
+      }
+      return;
+    }
+    formattedWords.push({
       id: w.id || `custom_${Date.now()}_${idx}`,
       word: cleanWord,
-      translation: String(w.translation || '').trim().toLowerCase(),
-      translations: { ...(w.translations || {}), [batchLang]: String(w.translation || '').trim().toLowerCase() },
+      translation: cleanTrans,
+      translations: { ...(w.translations || {}), [batchLang]: cleanTrans },
       category: finalCat,
       level: (finalCat === 'Pattern' || finalCat === 'Irregular verbs') ? '' : String(w.level || 'A2').trim(),
       transcription: finalCat === 'Pattern' ? '' : String(w.transcription || '').trim(),
       context: String(w.context || w.original || '').trim(),
       notes: String(w.notes || '').trim(),
       zipf: parseFloat(w.zipf) || 0,
-    };
+    });
   });
+
+  if (formattedWords.length === 0) {
+    return { addedCount: resolvedExistingWords.length, words: resolvedExistingWords };
+  }
 
   const payload = {
     action: 'batchadd',

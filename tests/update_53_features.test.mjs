@@ -1475,7 +1475,7 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
     'TenseConstructionsView Tense matrix pins first column with sticky positioning'
   );
 
-  // 4. Trainable vocabulary exclusions (Advanced excludes 19 FUNCTIONAL_GRAMMAR_WORDS -> 1620 trainable)
+  // 4. Trainable vocabulary exclusions (Advanced excludes 19 FUNCTIONAL_GRAMMAR_WORDS -> 1618 trainable after lemma cleanup)
   const wordsData = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/words.json'), 'utf8'));
   const { isExcludedFromConveyor } = await import('../frontend/services/api.js');
   const { computeLevelReadiness } = await import('../frontend/components/favorites/levelMatrixData.js');
@@ -1485,7 +1485,7 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
   const c1AdvBlock = c1Readiness.blocks.find((b) => b.id === 'vocab:Advanced');
   assert.ok(c1AdvBlock, 'C1 readiness includes vocab:Advanced block');
   assert.equal(c1AdvBlock.target, trainableAdvCount, 'vocab:Advanced target matches trainable Advanced count (excludes functional words)');
-  assert.equal(trainableAdvCount, 1620, 'Trainable Advanced words count equals 1620');
+  assert.equal(trainableAdvCount, 1618, 'Trainable Advanced words count equals 1618');
   const tinyWords = wordsData.slice(0, 50);
   const tinyPlan = buildSmartPathPlan(tinyWords, 'ru', { forceLevel: 'A1' });
   const tinySteps = [tinyPlan.currentStep, ...(tinyPlan.upcomingSteps || [])].filter(Boolean);
@@ -1609,7 +1609,7 @@ test('syncRemoteVocabularyUpdates: prevents +1 index shift when remote update is
 
   const apiSrc = fs.readFileSync(path.resolve('frontend/services/api.js'), 'utf8');
   assert.ok(
-    apiSrc.includes("const WORDS_CACHE_VERSION = 'v429_prep_notes_7566';"),
+    apiSrc.includes("const WORDS_CACHE_VERSION = 'v433_lemma_cleanup_7554';"),
     'WORDS_CACHE_VERSION must be bumped to invalidate poisoned localStorage caches'
   );
 });

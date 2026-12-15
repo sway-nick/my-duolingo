@@ -26,6 +26,7 @@ import {
   getUserFavorites,
   getLoadedWordsSnapshot,
 } from '../../services/api.js?v=432.0';
+import { resolveCanonicalNewsLemma } from '../../services/lemmaGuard.js?v=432.0';
 
 let activeNewsAudioRunId = 0;
 let activeNewsTtsTimer = null;
@@ -47,12 +48,23 @@ function findExistingWordInSnapshot(cleanWord, dictResolved = null) {
   const snapshot = typeof getLoadedWordsSnapshot === 'function' ? getLoadedWordsSnapshot() : [];
   if (!Array.isArray(snapshot) || snapshot.length === 0) return null;
   const lower = String(cleanWord || '').trim().toLowerCase();
+  const snapshotWordSet = new Set(
+    snapshot
+      .filter((w) => w && w.word)
+      .map((w) => String(w.word).trim().toLowerCase())
+  );
   const resolvedId = dictResolved?.id != null ? String(dictResolved.id) : null;
-  const resolvedBase = dictResolved?.word ? String(dictResolved.word).trim().toLowerCase() : '';
+  const resolvedBase = dictResolved?.baseForm ? String(dictResolved.baseForm).trim().toLowerCase() : '';
+  const resolvedRawWord = dictResolved?.rawObj?.word ? String(dictResolved.rawObj.word).trim().toLowerCase() : '';
+  const resolvedWordStr = dictResolved?.word ? String(dictResolved.word).trim().toLowerCase() : '';
+  const canonical = resolveCanonicalNewsLemma(lower, snapshotWordSet);
   return (
     snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === lower) ||
     (resolvedId ? snapshot.find((w) => w && String(w.id) === resolvedId) : null) ||
+    (resolvedRawWord ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === resolvedRawWord) : null) ||
     (resolvedBase ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === resolvedBase) : null) ||
+    (canonical && canonical !== lower ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === canonical) : null) ||
+    (resolvedWordStr ? snapshot.find((w) => w && String(w.word || '').trim().toLowerCase() === resolvedWordStr) : null) ||
     null
   );
 }
@@ -139,10 +151,31 @@ export async function saveNewsWordToDictionary(rawWord, meaning, transcription, 
     return { saved: true, word: existing, existed: true };
   }
 
+  const snapshot = typeof getLoadedWordsSnapshot === 'function' ? getLoadedWordsSnapshot() : [];
+  const snapshotWordSet = new Set(
+    (Array.isArray(snapshot) ? snapshot : [])
+      .filter((w) => w && w.word)
+      .map((w) => String(w.word).trim().toLowerCase())
+  );
+  const canonicalWord = resolveCanonicalNewsLemma(
+    dictResolved?.baseForm || clean,
+    snapshotWordSet
+  );
+  if (!canonicalWord) return { saved: false };
+
+  const canonicalExisting = findExistingWordInSnapshot(canonicalWord, dictResolved);
+  if (canonicalExisting) {
+    const favRes = await toggleFavoriteApi(canonicalExisting.id, true);
+    if (favRes && favRes.blocked) {
+      return { saved: false, blocked: favRes.blocked, word: canonicalExisting };
+    }
+    return { saved: true, word: canonicalExisting, existed: true };
+  }
+
   const cleanTrans = transcription ? String(transcription).trim() : '';
-  const isMultiWord = clean.split(/\s+/).filter(Boolean).length >= 2;
+  const isMultiWord = canonicalWord.split(/\s+/).filter(Boolean).length >= 2;
   const createdRes = await addCustomWord({
-    word: clean,
+    word: canonicalWord,
     translation: String(meaning || '').trim(),
     category: isMultiWord ? 'Pattern' : 'News',
     notes: cleanTrans ? `${cleanTrans} · News` : 'News',
@@ -1502,11 +1535,13 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         const wasSaved = btn.classList.contains('is-saved');
         setChipState(!wasSaved);
         try {
+          const map = dictMap && dictMap.size > 0 ? dictMap : await dictPromise;
+          const chipResolved = resolveWord(w, map, locale);
           if (wasSaved) {
-            const res = await removeNewsWordFromFavorites(w);
+            const res = await removeNewsWordFromFavorites(w, chipResolved);
             if (!res || !res.removed) setChipState(true);
           } else {
-            const res = await saveNewsWordToDictionary(w, m, '');
+            const res = await saveNewsWordToDictionary(w, m, '', chipResolved);
             if (res && res.saved) {
               setChipState(true);
               showNewsToast(strings.savedWordToast);

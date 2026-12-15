@@ -819,7 +819,7 @@ test('Collections: IT (200) and Idioms (100) have 36-locale notes and downloadab
     colors: 20,
     body_parts: 50,
     food: 50,
-    clothes: 50,
+    clothes: 46,
     animals: 50,
     adjectives: 100,
     phrasal_verbs: 240,
