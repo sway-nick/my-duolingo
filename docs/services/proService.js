@@ -167,6 +167,8 @@ class ProServiceImpl {
     this._lastBillingCode = 0;
     this._ackInFlight = new Set();
     this._ackedTokens = new Set();
+    this._offerPromise = null;
+    this._revalidatePromise = null;
     this._bindLogoutCleanup();
   }
 
@@ -312,111 +314,127 @@ class ProServiceImpl {
   async revalidate() {
     const Billing = getBillingPlugin();
     if (!Billing || !isNative()) return this.isPro();
+    if (this._revalidatePromise) return this._revalidatePromise;
 
-    try {
-      const res = await Billing.queryPurchases();
-      const purchases = Array.isArray(res?.purchases) ? res.purchases : [];
-      const activePlay = purchases.find(
-        (p) => p && p.productId === PRO_PRODUCT_ID && p.state === 'PURCHASED'
-      );
+    this._revalidatePromise = (async () => {
+      try {
+        const res = await Billing.queryPurchases();
+        const purchases = Array.isArray(res?.purchases) ? res.purchases : [];
+        const activePlay = purchases.find(
+          (p) => p && p.productId === PRO_PRODUCT_ID && p.state === 'PURCHASED'
+        );
 
-      if (activePlay) {
-        await this._grantFromPlayPurchase(activePlay);
-        return true;
-      }
-
-      // Only clear Play-sourced entitlements when Google Play returned an authoritative OK response
-      const isAuthoritative = res?.ok !== false && (res?.responseCode == null || Number(res.responseCode) === 0);
-      const current = getEntitlement();
-      if (isAuthoritative && current && current.source === 'play') {
-        clearEntitlement();
-      }
-      if (!this.isPro()) {
-        const fsEnt = await fetchProEntitlementFirestore(getEffectiveUserId());
-        if (fsEnt && fsEnt.active) {
-          setEntitlement({
-            active: true,
-            source: 'promo',
-            productId: PRO_PRODUCT_ID,
-            tokenHash: fsEnt.tokenHash || null,
-            verifiedAt: Date.now(),
-          });
+        if (activePlay) {
+          await this._grantFromPlayPurchase(activePlay);
           return true;
         }
+
+        // Only clear Play-sourced entitlements when Google Play returned an authoritative OK response
+        const isAuthoritative = res?.ok !== false && (res?.responseCode == null || Number(res.responseCode) === 0);
+        const current = getEntitlement();
+        if (isAuthoritative && current && current.source === 'play') {
+          clearEntitlement();
+        }
+        if (!this.isPro()) {
+          const fsEnt = await fetchProEntitlementFirestore(getEffectiveUserId());
+          if (fsEnt && fsEnt.active) {
+            setEntitlement({
+              active: true,
+              source: 'promo',
+              productId: PRO_PRODUCT_ID,
+              tokenHash: fsEnt.tokenHash || null,
+              verifiedAt: Date.now(),
+            });
+            return true;
+          }
+        }
+        return this.isPro();
+      } catch (err) {
+        console.warn('ProService revalidate failed:', err);
+        return this.isPro();
+      } finally {
+        this._revalidatePromise = null;
       }
-      return this.isPro();
-    } catch (err) {
-      console.warn('ProService revalidate failed:', err);
-      return this.isPro();
-    }
+    })();
+
+    return this._revalidatePromise;
   }
 
   async getOffer({ allowRetry = true } = {}) {
     if (this._cachedOffer) return this._cachedOffer;
     const Billing = getBillingPlugin();
     if (!Billing || !isNative()) return null;
+    if (this._offerPromise) return this._offerPromise;
 
-    const maxAttempts = allowRetry ? 2 : 1;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    this._offerPromise = (async () => {
       try {
-        const details = await Billing.getProductDetails({ productId: PRO_PRODUCT_ID });
-        if (!details) return null;
+        const maxAttempts = allowRetry ? 2 : 1;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          try {
+            const details = await Billing.getProductDetails({ productId: PRO_PRODUCT_ID });
+            if (!details) return null;
 
-        this._billingUnavailable = false;
-        this._lastBillingCode = 0;
+            this._billingUnavailable = false;
+            this._lastBillingCode = 0;
 
-        const offers = Array.isArray(details.offers) ? details.offers : [];
-        const bestOffer = pickBestOffer(offers);
+            const offers = Array.isArray(details.offers) ? details.offers : [];
+            const bestOffer = pickBestOffer(offers);
 
-        const formattedPrice = bestOffer?.formattedPrice || details.formattedPrice || null;
-        const currency = bestOffer?.currency || details.currency || null;
-        const priceMicros = Number(bestOffer?.priceMicros ?? details.priceMicros ?? 0);
-        const fullPriceMicros = Number(
-          bestOffer?.fullPriceMicros ?? details.fullPriceMicros ?? details.priceMicros ?? 0
-        );
-        const fullFormattedPrice = resolveFullFormattedPrice({
-          bestOffer,
-          offers,
-          details,
-          formattedPrice,
-          priceMicros,
-          fullPriceMicros,
-          currency,
-        });
-        const discountPercent =
-          bestOffer?.discountPercent != null && Number(bestOffer.discountPercent) > 0
-            ? Number(bestOffer.discountPercent)
-            : (fullPriceMicros > priceMicros && fullPriceMicros > 0
-                ? Math.round(((fullPriceMicros - priceMicros) / fullPriceMicros) * 100)
-                : 0);
+            const formattedPrice = bestOffer?.formattedPrice || details.formattedPrice || null;
+            const currency = bestOffer?.currency || details.currency || null;
+            const priceMicros = Number(bestOffer?.priceMicros ?? details.priceMicros ?? 0);
+            const fullPriceMicros = Number(
+              bestOffer?.fullPriceMicros ?? details.fullPriceMicros ?? details.priceMicros ?? 0
+            );
+            const fullFormattedPrice = resolveFullFormattedPrice({
+              bestOffer,
+              offers,
+              details,
+              formattedPrice,
+              priceMicros,
+              fullPriceMicros,
+              currency,
+            });
+            const discountPercent =
+              bestOffer?.discountPercent != null && Number(bestOffer.discountPercent) > 0
+                ? Number(bestOffer.discountPercent)
+                : (fullPriceMicros > priceMicros && fullPriceMicros > 0
+                    ? Math.round(((fullPriceMicros - priceMicros) / fullPriceMicros) * 100)
+                    : 0);
 
-        this._cachedOffer = {
-          productId: details.productId || PRO_PRODUCT_ID,
-          formattedPrice,
-          fullFormattedPrice,
-          discountPercent,
-          currency,
-          offerToken: bestOffer?.offerToken || details.offerToken || null,
-        };
-        return this._cachedOffer;
-      } catch (err) {
-        const code = err?.code ?? err?.responseCode;
-        const msg = err?.message || String(err || '');
-        if (isBillingUnavailableError(code, msg)) {
-          this._billingUnavailable = true;
-          this._lastBillingCode = 3;
-          console.warn('ProService getOffer billing unavailable:', msg);
-          return null;
+            this._cachedOffer = {
+              productId: details.productId || PRO_PRODUCT_ID,
+              formattedPrice,
+              fullFormattedPrice,
+              discountPercent,
+              currency,
+              offerToken: bestOffer?.offerToken || details.offerToken || null,
+            };
+            return this._cachedOffer;
+          } catch (err) {
+            const code = err?.code ?? err?.responseCode;
+            const msg = err?.message || String(err || '');
+            if (isBillingUnavailableError(code, msg)) {
+              this._billingUnavailable = true;
+              this._lastBillingCode = 3;
+              console.warn('ProService getOffer billing unavailable:', msg);
+              return null;
+            }
+            if (attempt + 1 < maxAttempts) {
+              await new Promise((r) => setTimeout(r, 500));
+              continue;
+            }
+            console.warn('ProService getOffer failed:', err);
+            return null;
+          }
         }
-        if (attempt + 1 < maxAttempts) {
-          await new Promise((r) => setTimeout(r, 500));
-          continue;
-        }
-        console.warn('ProService getOffer failed:', err);
         return null;
+      } finally {
+        this._offerPromise = null;
       }
-    }
-    return null;
+    })();
+
+    return this._offerPromise;
   }
 
   async purchase() {

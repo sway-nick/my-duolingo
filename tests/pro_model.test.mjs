@@ -822,3 +822,98 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   assert.ok(wrappedPreview.includes('покупать'), 'Wrapped payload must render irregular verb locale translation');
   assert.ok(wrappedPreview.includes('большой ↔ маленький'), 'Wrapped payload must render antonym locale translations');
 });
+
+test('PRO Billing Resilience: concurrent getOffer/revalidate deduplication and PBL 8 native guards', async () => {
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+
+  let getDetailsCalls = 0;
+  let queryPurchasesCalls = 0;
+  let shouldFailOffer = true;
+
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async () => ({ remove: () => {} }),
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          queryPurchases: async () => {
+            queryPurchasesCalls++;
+            await new Promise((r) => setTimeout(r, 20));
+            return { ok: true, responseCode: 0, purchases: [] };
+          },
+          getProductDetails: async () => {
+            getDetailsCalls++;
+            await new Promise((r) => setTimeout(r, 20));
+            if (shouldFailOffer) {
+              const err = new Error('Product details unavailable: An internal error occurred.');
+              err.code = 6;
+              throw err;
+            }
+            return {
+              productId: 'eb_pro_lifetime',
+              formattedPrice: '$19.99',
+              priceMicros: 19990000,
+              currency: 'USD',
+              offers: [{ offerToken: 'tok_dedup', formattedPrice: '$19.99', priceMicros: 19990000 }],
+            };
+          },
+        },
+      },
+    },
+  };
+
+  try {
+    ProService._cachedOffer = null;
+    ProService._offerPromise = null;
+    ProService._revalidatePromise = null;
+    ProService._billingUnavailable = false;
+
+    // 1. Concurrent getOffer calls share a single in-flight IPC call
+    const [failedOffer1, failedOffer2] = await Promise.all([
+      ProService.getOffer({ allowRetry: false }),
+      ProService.getOffer({ allowRetry: false }),
+    ]);
+    assert.equal(failedOffer1, null);
+    assert.equal(failedOffer2, null);
+    assert.equal(getDetailsCalls, 1, 'Concurrent getOffer() calls must share a single Billing.getProductDetails call');
+    assert.equal(ProService._offerPromise, null, '_offerPromise must reset after failure');
+
+    // Subsequent getOffer() after failure can retry cleanly
+    shouldFailOffer = false;
+    const recoveredOffer = await ProService.getOffer({ allowRetry: false });
+    assert.equal(recoveredOffer?.formattedPrice, '$19.99');
+    assert.equal(getDetailsCalls, 2, 'Subsequent getOffer() after reset must execute new IPC call');
+
+    // 2. Concurrent revalidate calls share a single in-flight IPC call
+    const [rev1, rev2] = await Promise.all([
+      ProService.revalidate(),
+      ProService.revalidate(),
+    ]);
+    assert.equal(rev1, false);
+    assert.equal(rev2, false);
+    assert.equal(queryPurchasesCalls, 1, 'Concurrent revalidate() calls must share a single Billing.queryPurchases call');
+    assert.equal(ProService._revalidatePromise, null, '_revalidatePromise must reset after completion');
+
+    // 3. Native BillingPlugin PBL 8.0 source guards
+    const billingJava = fs.readFileSync(
+      path.resolve('android/app/src/main/java/com/englishbreakfast/app/BillingPlugin.java'),
+      'utf8'
+    );
+    assert.ok(billingJava.includes('enableAutoServiceReconnection()'), 'BillingPlugin must enable PBL 8 auto reconnection');
+    assert.equal(billingJava.includes('resetClient('), false, 'BillingPlugin must NOT manually endConnection/resetClient on retries');
+    assert.ok(billingJava.includes('getUnfetchedProductList()'), 'BillingPlugin must inspect PBL 8 unfetchedProductList');
+    assert.ok(billingJava.includes('UnfetchedProduct.StatusCode.PRODUCT_NOT_FOUND'), 'BillingPlugin must map PRODUCT_NOT_FOUND');
+    assert.ok(billingJava.includes('UnfetchedProduct.StatusCode.NO_ELIGIBLE_OFFER'), 'BillingPlugin must map NO_ELIGIBLE_OFFER');
+    assert.ok(billingJava.includes('handleOnDestroy()'), 'BillingPlugin must tear down BillingClient in handleOnDestroy');
+  } finally {
+    clearEntitlement();
+    ProService._cachedOffer = null;
+    ProService._offerPromise = null;
+    ProService._revalidatePromise = null;
+    ProService._billingUnavailable = false;
+    globalThis.window = prevWin;
+  }
+});

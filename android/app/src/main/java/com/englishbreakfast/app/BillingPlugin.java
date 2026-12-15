@@ -17,6 +17,7 @@ import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.PurchasesUpdatedListener;
 import com.android.billingclient.api.QueryProductDetailsParams;
 import com.android.billingclient.api.QueryPurchasesParams;
+import com.android.billingclient.api.UnfetchedProduct;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -69,19 +70,22 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         }
     }
 
-    private synchronized void resetClient() {
-        if (pendingPurchaseCall != null) {
-            return;
+    @Override
+    protected void handleOnDestroy() {
+        synchronized (this) {
+            pendingReadyCallbacks.clear();
+            pendingErrorCallbacks.clear();
+            isConnecting = false;
+            cachedProductDetails = null;
+            cachedProductId = null;
+            if (billingClient != null) {
+                try {
+                    billingClient.endConnection();
+                } catch (Exception ignored) {}
+                billingClient = null;
+            }
         }
-        if (billingClient != null) {
-            try {
-                billingClient.endConnection();
-            } catch (Exception ignored) {}
-            billingClient = null;
-        }
-        isConnecting = false;
-        cachedProductDetails = null;
-        cachedProductId = null;
+        super.handleOnDestroy();
     }
 
     private boolean isRetryableBillingCode(int code) {
@@ -101,7 +105,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             () -> {
                 int code = lastSetupResponseCode;
                 if (attempt < 2 && isRetryableBillingCode(code)) {
-                    resetClient();
                     long delayMs = attempt == 0 ? 400L : 900L;
                     mainHandler.postDelayed(
                         () -> withConnectedClientWithRetry(attempt + 1, onReady, onError),
@@ -208,6 +211,64 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         );
     }
 
+    @Nullable
+    private UnfetchedProduct findUnfetchedProduct(
+        @Nullable List<UnfetchedProduct> unfetchedList,
+        String productId
+    ) {
+        if (unfetchedList == null || unfetchedList.isEmpty()) {
+            return null;
+        }
+        UnfetchedProduct fallback = null;
+        for (UnfetchedProduct item : unfetchedList) {
+            if (item == null) continue;
+            if (fallback == null) {
+                fallback = item;
+            }
+            if (productId != null && productId.equals(item.getProductId())) {
+                return item;
+            }
+        }
+        return fallback;
+    }
+
+    private String formatUnfetchedReason(
+        @Nullable List<UnfetchedProduct> unfetchedList,
+        String productId
+    ) {
+        UnfetchedProduct item = findUnfetchedProduct(unfetchedList, productId);
+        if (item == null) {
+            return "";
+        }
+        int statusCode = item.getStatusCode();
+        switch (statusCode) {
+            case UnfetchedProduct.StatusCode.PRODUCT_NOT_FOUND:
+                return "unfetched:PRODUCT_NOT_FOUND";
+            case UnfetchedProduct.StatusCode.NO_ELIGIBLE_OFFER:
+                return "unfetched:NO_ELIGIBLE_OFFER";
+            case UnfetchedProduct.StatusCode.INVALID_PRODUCT_ID_FORMAT:
+                return "unfetched:INVALID_PRODUCT_ID_FORMAT";
+            case UnfetchedProduct.StatusCode.UNKNOWN:
+                return "unfetched:UNKNOWN";
+            default:
+                return "unfetched:STATUS_" + statusCode;
+        }
+    }
+
+    private boolean isPermanentUnfetchedStatus(
+        @Nullable List<UnfetchedProduct> unfetchedList,
+        String productId
+    ) {
+        UnfetchedProduct item = findUnfetchedProduct(unfetchedList, productId);
+        if (item == null) {
+            return false;
+        }
+        int statusCode = item.getStatusCode();
+        return statusCode == UnfetchedProduct.StatusCode.PRODUCT_NOT_FOUND
+            || statusCode == UnfetchedProduct.StatusCode.NO_ELIGIBLE_OFFER
+            || statusCode == UnfetchedProduct.StatusCode.INVALID_PRODUCT_ID_FORMAT;
+    }
+
     private void queryProductDetailsWithRetry(
         String productId,
         int attempt,
@@ -219,7 +280,8 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
                     if (attempt < 2) {
-                        resetClient();
+                        cachedProductDetails = null;
+                        cachedProductId = null;
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -243,6 +305,9 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     List<ProductDetails> productDetailsList = productDetailsResult != null
                         ? productDetailsResult.getProductDetailsList()
                         : null;
+                    List<UnfetchedProduct> unfetchedList = productDetailsResult != null
+                        ? productDetailsResult.getUnfetchedProductList()
+                        : null;
                     int code = billingResult.getResponseCode();
                     String msg = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
                     if (code == BillingClient.BillingResponseCode.OK
@@ -254,16 +319,24 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         return;
                     }
 
+                    String unfetchedReason = formatUnfetchedReason(unfetchedList, productId);
                     if (code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                        onError.onError(code, msg.isEmpty() ? "Billing unavailable" : msg);
+                        String finalMsg = !msg.isEmpty() && !unfetchedReason.isEmpty()
+                            ? msg + " (" + unfetchedReason + ")"
+                            : (!msg.isEmpty() ? msg : (!unfetchedReason.isEmpty() ? unfetchedReason : "Billing unavailable"));
+                        onError.onError(code, finalMsg);
                         return;
                     }
 
-                    boolean shouldRetry = isRetryableBillingCode(code)
-                        || (code == BillingClient.BillingResponseCode.OK
-                            && (productDetailsList == null || productDetailsList.isEmpty()));
+                    boolean permanentUnfetched = code == BillingClient.BillingResponseCode.OK
+                        && isPermanentUnfetchedStatus(unfetchedList, productId);
+                    boolean shouldRetry = !permanentUnfetched
+                        && (isRetryableBillingCode(code)
+                            || (code == BillingClient.BillingResponseCode.OK
+                                && (productDetailsList == null || productDetailsList.isEmpty())));
                     if (attempt < 2 && shouldRetry) {
-                        resetClient();
+                        cachedProductDetails = null;
+                        cachedProductId = null;
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -272,7 +345,17 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         return;
                     }
 
-                    onError.onError(code, msg.isEmpty() ? "Empty product details" : msg);
+                    String finalMsg;
+                    if (!msg.isEmpty() && !unfetchedReason.isEmpty()) {
+                        finalMsg = msg + " (" + unfetchedReason + ")";
+                    } else if (!msg.isEmpty()) {
+                        finalMsg = msg;
+                    } else if (!unfetchedReason.isEmpty()) {
+                        finalMsg = unfetchedReason;
+                    } else {
+                        finalMsg = "Empty product details";
+                    }
+                    onError.onError(code, finalMsg);
                 });
             },
             () -> onError.onError(
