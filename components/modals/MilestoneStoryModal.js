@@ -1,15 +1,15 @@
-import { isProActive } from '../../services/proState.js?v=432.0';
-import { ProService } from '../../services/proService.js?v=432.0';
-import { getStoryStrings } from './storyTranslations.js?v=432.0';
-import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=432.0';
-import { speakWord } from '../../services/audioService.js?v=432.0';
-import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=432.0';
-import { AdService } from '../../services/adService.js?v=432.0';
-import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=432.0';
-import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=432.0';
-import { getStoryPollCountsFirestore, submitStoryPollVoteFirestore } from '../../services/firebase.js?v=432.0';
-import { getStoryPollStrings } from './storyPollTranslations.js?v=432.0';
-import { isRtlLocale } from '../../config/locales.js?v=432.0';
+import { isProActive } from '../../services/proState.js?v=433.0';
+import { ProService } from '../../services/proService.js?v=433.0';
+import { getStoryStrings } from './storyTranslations.js?v=433.0';
+import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=433.0';
+import { speakWord } from '../../services/audioService.js?v=433.0';
+import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=433.0';
+import { AdService } from '../../services/adService.js?v=433.0';
+import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=433.0';
+import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=433.0';
+import { getStoryPollCountsFirestore, submitStoryPollVoteFirestore } from '../../services/firebase.js?v=433.0';
+import { getStoryPollStrings } from './storyPollTranslations.js?v=433.0';
+import { isRtlLocale } from '../../config/locales.js?v=433.0';
 
 export function adjustPollCountsForVoteChange(countsObj, fromIdx = null, toIdx = null) {
   const next = {

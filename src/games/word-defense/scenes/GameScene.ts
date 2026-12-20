@@ -225,8 +225,19 @@ export class GameScene {
     return this.progress.getData().settings.soundEnabled;
   }
 
+  private syncOpenTrayAffordability(): void {
+    const gold = this.engine.state.gold;
+    if (this.towerShop.isVisible()) {
+      this.towerShop.updateAffordability(gold);
+    }
+    if (this.upgradePanel.isVisible()) {
+      this.upgradePanel.updateAffordability(gold);
+    }
+  }
+
   private refreshHud(): void {
     this.hud.update(this.engine, this.isSoundEnabled());
+    this.syncOpenTrayAffordability();
   }
 
   private toggleSound(): void {
@@ -341,6 +352,7 @@ export class GameScene {
       }),
       bus.on('enemy:killed', ({ enemy }) => {
         this.progress.discoverEnemy(enemy.typeId);
+        this.syncOpenTrayAffordability();
         if (enemy.isBoss) {
           this.sound.play('boss_defeat');
           this.host.trackEvent?.('word_defense_boss_defeated', {
@@ -351,6 +363,7 @@ export class GameScene {
         }
       }),
       bus.on('wave:cleared', ({ wave }) => {
+        this.syncOpenTrayAffordability();
         if (wave === 5 || wave === 10 || wave === 15 || wave === 20) {
           this.host.trackEvent?.('word_defense_wave_cleared', {
             map_id: this.engine.state.mapId,
@@ -450,7 +463,7 @@ export class GameScene {
     ov.innerHTML = `
       <div class="wd-overlay-card" role="dialog" aria-modal="true">
         <button type="button" class="wd-play-btn" data-wd-p="resume">▶ ${str.resume}</button>
-        <button type="button" class="wd-play-btn" style="background:linear-gradient(180deg,#3b82f6,#2563eb); border-bottom-color:#1d4ed8;" data-wd-p="retry">↻ ${str.retry}</button>
+        <button type="button" class="wd-play-btn wd-retry-btn" data-wd-p="retry">${str.retry}</button>
         <button type="button" class="wd-result-menu-btn" data-wd-p="quit">${str.quitMatch}</button>
       </div>
     `;

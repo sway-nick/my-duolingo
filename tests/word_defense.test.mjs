@@ -28,6 +28,7 @@ async function loadGameEngineTestBundle() {
     export { SaveService, sanitizeSaveData } from './src/games/word-defense/services/SaveService';
     export { ProgressSystem } from './src/games/word-defense/systems/ProgressSystem';
     export { WORD_DEFENSE_I18N, ALL_36_GAME_LOCALES, getGameStrings } from './src/games/word-defense/i18n/wordDefenseI18n';
+    export { hyphenateTextForLocale, isLocaleHyphenated, SOFT_HYPHEN } from './src/games/word-defense/utils/syllableHyphenator';
     export {
       MAP_MUSIC_TRACKS,
       WHEELS_TRACK,
@@ -381,7 +382,7 @@ test('Word Defense: Economy invariant — word rewards scale by length, streak b
   assert.ok(engine.state.gold >= 0);
 
   const batch = engine.generateWordBatch();
-  assert.equal(batch.options.length, 3);
+  assert.equal(batch.options.length, 2);
   const opt = batch.options[0];
   const goldBefore = engine.state.gold;
   const r1 = engine.submitWordAnswer(opt, `  ${opt.english.toUpperCase()}  `);
@@ -669,12 +670,17 @@ test('Word Defense: Critical Rule #1 — EXACTLY 36 locales in game i18n and hos
   assert.equal(resultSceneSrc.includes('strings.uniqueWords'), false, 'ResultScene must not display uniqueWords row');
   assert.equal(resultSceneSrc.includes('strings.bestStreak'), false, 'ResultScene must not display bestStreak row');
   assert.ok(resultSceneSrc.includes('class="wd-result-menu-btn"'), 'ResultScene Main Menu button must use wd-result-menu-btn');
+  assert.equal(resultSceneSrc.includes('↻'), false, 'ResultScene Retry button must not include circular arrow icon');
+  assert.equal(resultSceneSrc.includes('${strings.nextMap}:'), false, 'ResultScene next-map button must not include nextMap prefix');
   assert.equal(wdSceneSrc.includes('str.pausedTitle'), false, 'GameScene pause overlay must not render pausedTitle heading');
+  assert.equal(wdSceneSrc.includes('↻'), false, 'GameScene pause Retry button must not include circular arrow icon');
   assert.ok(wdSceneSrc.includes('class="wd-result-menu-btn" data-wd-p="quit"'), 'GameScene pause Quit button must use wd-result-menu-btn');
   assert.ok(
     wdCss.includes('.wd-result-menu-btn') && wdCss.includes('padding: 14px 16px') && wdCss.includes('font-size: 16.5px'),
     'word-defense.css must size .wd-result-menu-btn identically to .wd-play-btn'
   );
+  assert.ok(wdCss.includes('.wd-play-btn.wd-retry-btn'), 'word-defense.css must define flat .wd-retry-btn style');
+  assert.equal(wdCss.includes('border-bottom: 4px solid'), false, 'Word Defense modal buttons must be flat without 4px 3D bottom border');
   assert.ok(
     wdCss.includes('.wd-gold-fab.is-above-tray') && wdCss.includes('--wd-tray-offset'),
     'word-defense.css must position .wd-gold-fab above open bottom tray'
@@ -1117,7 +1123,7 @@ test('Word Defense: Learned words randomize uniformly without favorite lock & pe
   mem.setItem('progress_test_user_1', '{"1":{"mastered":true}}');
   globalThis.localStorage = mem;
 
-  // 45 mastered words across short (<=5), medium (6..8), long (>=9)
+  // 48 mastered words across short (<=5), medium (6..8), long (>=9)
   const mkWord = (idx, len) => {
     const a = String.fromCharCode(97 + Math.floor(idx / 26));
     const b = String.fromCharCode(97 + (idx % 26));
@@ -1126,8 +1132,8 @@ test('Word Defense: Learned words randomize uniformly without favorite lock & pe
 
   const words = [];
   const prog = {};
-  for (let i = 0; i < 45; i++) {
-    const len = i < 15 ? 4 : i < 30 ? 7 : 10;
+  for (let i = 0; i < 48; i++) {
+    const len = i < 16 ? 4 : i < 32 ? 7 : 10;
     const id = String(i + 1);
     words.push({
       id,
@@ -1137,8 +1143,8 @@ test('Word Defense: Learned words randomize uniformly without favorite lock & pe
     });
     prog[id] = { mastered: true };
   }
-  // 6 favorites (2 short, 2 medium, 2 long) + 39 regular mastered
-  const favIds = ['1', '2', '16', '17', '31', '32'];
+  // 6 favorites (2 short, 2 medium, 2 long) + 42 regular mastered
+  const favIds = ['1', '2', '17', '18', '33', '34'];
 
   const host = makeMockHost({
     getWords: () => words,
@@ -1155,12 +1161,12 @@ test('Word Defense: Learned words randomize uniformly without favorite lock & pe
   const seenIds = [];
   let lastBatchIds = new Set();
 
-  for (let b = 0; b < 15; b++) {
-    if (b === 5) {
+  for (let b = 0; b < 24; b++) {
+    if (b === 8) {
       // Mid-cycle map restart must NOT reset recent word history
       engine.startMatch('canyon');
     }
-    if (b === 10) {
+    if (b === 16) {
       // Simulated exit & re-entry into mini-game must hydrate recent word history from localStorage
       engine.destroy();
       engine = new wd.GameEngine(
@@ -1171,22 +1177,22 @@ test('Word Defense: Learned words randomize uniformly without favorite lock & pe
     }
 
     const batch = engine.generateWordBatch();
-    assert.equal(batch.options.length, 3, `Batch ${b + 1} must return 3 cards`);
+    assert.equal(batch.options.length, 2, `Batch ${b + 1} must return 2 cards`);
     const ids = batch.options.map((o) => o.wordId);
     seenIds.push(...ids);
-    if (b === 14) {
+    if (b === 23) {
       lastBatchIds = new Set(ids);
     }
   }
 
   const uniqueSeen = new Set(seenIds);
-  assert.equal(seenIds.length, 45);
-  assert.equal(uniqueSeen.size, 45, 'All 45 learned words must appear once with zero duplicates across matches and sessions');
+  assert.equal(seenIds.length, 48);
+  assert.equal(uniqueSeen.size, 48, 'All 48 learned words must appear once with zero duplicates across matches and sessions');
 
-  // Batch 16 starts a new cycle and must not immediately repeat words from Batch 15
-  const batch16 = engine.generateWordBatch();
-  assert.equal(batch16.options.length, 3);
-  for (const opt of batch16.options) {
+  // Batch 25 starts a new cycle and must not immediately repeat words from Batch 24
+  const batch25 = engine.generateWordBatch();
+  assert.equal(batch25.options.length, 2);
+  for (const opt of batch25.options) {
     assert.equal(lastBatchIds.has(opt.wordId), false, 'New cycle must not repeat words from immediately preceding batch');
   }
 
@@ -1230,4 +1236,103 @@ test('Word Defense: Learned words randomize uniformly without favorite lock & pe
     trialEngine.destroy();
   }
   assert.ok(nonFavCount > 0, 'Regular mastered words must appear immediately without being blocked behind favorites');
+});
+
+test('Word Defense: 2-card grid layout and multi-locale syllable hyphenation (36 locales)', async () => {
+  const wd = await loadGameEngineTestBundle();
+  const SHY = wd.SOFT_HYPHEN;
+  assert.equal(SHY, '\u00AD');
+
+  // 1. CSS & WordChallengePanel wiring guards
+  const cssSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/styles/word-defense.css'), 'utf8');
+  const panelSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/ui/WordChallengePanel.ts'), 'utf8');
+  assert.ok(cssSrc.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'), 'Word cards must use 2-column minmax(0, 1fr) grid');
+  assert.ok(cssSrc.includes('hyphens: manual'), '.wd-word-prompt must use hyphens: manual');
+  assert.equal(cssSrc.includes('overflow-wrap: anywhere'), false, '.wd-word-prompt must not break words arbitrarily with overflow-wrap: anywhere');
+  assert.ok(panelSrc.includes('wd-word-cards-2'), 'WordChallengePanel must render .wd-word-cards-2');
+  assert.ok(panelSrc.includes('hyphenateTextForLocale'), 'WordChallengePanel must apply hyphenateTextForLocale');
+  assert.ok(panelSrc.includes('lang="'), 'WordChallengePanel must set lang attribute on word prompts');
+
+  // 2. Cyrillic syllabification (ru, uk, bg, kk)
+  assert.equal(wd.hyphenateTextForLocale('расслабляться', 'ru'), `рас${SHY}слаб${SHY}лять${SHY}ся`);
+  assert.equal(wd.hyphenateTextForLocale('большой', 'ru'), `боль${SHY}шой`);
+  assert.equal(wd.hyphenateTextForLocale('семья', 'ru'), 'семья', 'Short words / orphan suffixes must not hyphenate');
+  assert.equal(wd.hyphenateTextForLocale('расслабляться, отдыхать', 'ru'), `рас${SHY}слаб${SHY}лять${SHY}ся, от${SHY}ды${SHY}хать`);
+  assert.equal(wd.hyphenateTextForLocale('відповідальність', 'uk'), wd.hyphenateTextForLocale('відповідальність', 'uk'));
+  assert.ok(wd.hyphenateTextForLocale('відповідальність', 'uk').includes(SHY), 'Ukrainian long word must hyphenate');
+  assert.ok(wd.hyphenateTextForLocale('отговорност', 'bg').includes(SHY), 'Bulgarian long word must hyphenate');
+  assert.equal(wd.hyphenateTextForLocale('жауапкершілік', 'kk'), `жа${SHY}уап${SHY}кер${SHY}ші${SHY}лік`);
+
+  // 3. Latin & Greek syllabification
+  for (const [word, loc] of [
+    ['Verantwortung', 'de'],
+    ['comfortable', 'en'],
+    ['sorumluluk', 'tr'],
+    ['mahdollisuus', 'fi'],
+    ['υπευθυνότητα', 'el'],
+  ]) {
+    const out = wd.hyphenateTextForLocale(word, loc);
+    assert.ok(out.includes(SHY), `${loc} word '${word}' should receive soft hyphens`);
+    const parts = out.split(SHY);
+    for (const part of parts) {
+      assert.ok(part.length >= 2, `${loc} word '${word}' produced 1-char fragment '${part}' in '${out}'`);
+    }
+  }
+  assert.equal(wd.hyphenateTextForLocale('comfortable', 'en').endsWith(`${SHY}le`), false, 'EN must not leave orphan 2-char silent-e suffix');
+
+  // 4. Non-hyphenated locales must return text strictly untouched (0 soft hyphens)
+  for (const loc of ['ar', 'fa', 'ur', 'hi', 'bn', 'th', 'zh', 'ja', 'ko', 'vi']) {
+    assert.equal(wd.isLocaleHyphenated(loc), false, `${loc} must be marked non-hyphenated`);
+    const sample = 'responsibility відповідальність расслабляться';
+    assert.equal(wd.hyphenateTextForLocale(sample, loc), sample, `${loc} must not insert soft hyphens`);
+  }
+
+  // 5. All 36 supported locales: no errors, no U+FFFD, no 1-char hyphen fragments
+  assert.equal(SUPPORTED_LOCALE_CODES.length, 36);
+  const sampleWords = ['responsibility', 'расслабляться', 'відповідальність', 'Verantwortung', 'mahdollisuus', 'sorumluluk', 'υπευθυνότητα', 'жауапкершілік'];
+  for (const loc of SUPPORTED_LOCALE_CODES) {
+    for (const w of sampleWords) {
+      const res = wd.hyphenateTextForLocale(w, loc);
+      assert.equal(res.includes('\ufffd'), false, `Corrupted U+FFFD for ${loc}: ${w}`);
+      if (wd.isLocaleHyphenated(loc)) {
+        const parts = res.split(SHY);
+        for (const p of parts) {
+          assert.ok(p.length >= 2, `1-char hyphen fragment '${p}' for ${loc} on '${w}'`);
+        }
+      } else {
+        assert.equal(res, w, `Non-hyphenated locale ${loc} must not alter '${w}'`);
+      }
+    }
+  }
+});
+
+test('Word Defense: build and upgrade trays reactively update affordability in-place as gold changes', () => {
+  const shopSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/ui/TowerShop.ts'), 'utf8');
+  const upgradeSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/ui/TowerUpgradePanel.ts'), 'utf8');
+  const sceneSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/GameScene.ts'), 'utf8');
+
+  // 1. TowerShop updates disabled state & price color in place without rebuilding innerHTML
+  assert.ok(shopSrc.includes('isVisible(): boolean'), 'TowerShop must expose isVisible()');
+  assert.ok(shopSrc.includes('updateAffordability(gold: number): void'), 'TowerShop must expose updateAffordability()');
+  assert.ok(shopSrc.includes('class="wd-tower-cost"'), 'TowerShop must tag cost span with .wd-tower-cost');
+  const shopUpdateSlice = shopSrc.slice(shopSrc.indexOf('updateAffordability('), shopSrc.indexOf('hide(): void'));
+  assert.equal(shopUpdateSlice.includes('innerHTML'), false, 'TowerShop.updateAffordability must mutate DOM in-place without innerHTML');
+
+  // 2. TowerUpgradePanel guards disabled L2 clicks and updates L2/Mastery buttons in place
+  assert.ok(upgradeSrc.includes('isVisible(): boolean'), 'TowerUpgradePanel must expose isVisible()');
+  assert.ok(upgradeSrc.includes('updateAffordability(gold: number): void'), 'TowerUpgradePanel must expose updateAffordability()');
+  assert.ok(upgradeSrc.includes('data-wd-cost='), 'TowerUpgradePanel must store upgrade cost in data-wd-cost');
+  assert.ok(upgradeSrc.includes('class="wd-tower-cost"'), 'TowerUpgradePanel must tag cost spans with .wd-tower-cost');
+  assert.ok(upgradeSrc.includes("!l2Btn.hasAttribute('disabled')"), 'TowerUpgradePanel must ignore clicks on disabled L2 upgrade button');
+  const upgUpdateSlice = upgradeSrc.slice(upgradeSrc.indexOf('updateAffordability('), upgradeSrc.indexOf('hide(): void'));
+  assert.equal(upgUpdateSlice.includes('innerHTML'), false, 'TowerUpgradePanel.updateAffordability must mutate DOM in-place without innerHTML');
+
+  // 3. GameScene wires syncOpenTrayAffordability into refreshHud, enemy:killed, and wave:cleared
+  assert.ok(sceneSrc.includes('private syncOpenTrayAffordability(): void'), 'GameScene must define syncOpenTrayAffordability()');
+  const refreshHudSlice = sceneSrc.slice(sceneSrc.indexOf('private refreshHud()'), sceneSrc.indexOf('private toggleSound()'));
+  assert.ok(refreshHudSlice.includes('this.syncOpenTrayAffordability()'), 'refreshHud must call syncOpenTrayAffordability()');
+  const killedSlice = sceneSrc.slice(sceneSrc.indexOf("bus.on('enemy:killed'"), sceneSrc.indexOf("bus.on('wave:cleared'"));
+  assert.ok(killedSlice.includes('this.syncOpenTrayAffordability()'), 'enemy:killed must call syncOpenTrayAffordability()');
+  const waveClearedSlice = sceneSrc.slice(sceneSrc.indexOf("bus.on('wave:cleared'"), sceneSrc.indexOf("bus.on('hud:goldUrgencyChanged'"));
+  assert.ok(waveClearedSlice.includes('this.syncOpenTrayAffordability()'), 'wave:cleared must call syncOpenTrayAffordability()');
 });

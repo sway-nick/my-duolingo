@@ -1,5 +1,5 @@
-import { logoutFirebase, saveUserProfileFirestore, syncLeaderboardScoreFirestore } from './firebase.js?v=432.0';
-import { getIsoWeekKey } from './weekKey.js?v=432.0';
+import { logoutFirebase, saveUserProfileFirestore, syncLeaderboardScoreFirestore } from './firebase.js?v=433.0';
+import { getIsoWeekKey } from './weekKey.js?v=433.0';
 
 const STORAGE_KEY_USER = 'myduo_current_user';
 const STORAGE_KEY_TOKEN = 'myduo_auth_token';
@@ -386,7 +386,7 @@ function getUserAvatar(targetUserId) {
       } catch (e) {}
     }
     if (normalized.startsWith('./assets/avatars/avatar_') && !normalized.includes('?v=')) {
-      return `${normalized}?v=432.0`;
+      return `${normalized}?v=433.0`;
     }
     return normalized;
   }
@@ -513,7 +513,7 @@ function compressAndCropAvatar(file, size = 128) {
   });
 }
 
-const VECTOR_AVATARS = Array.from({ length: 16 }, (_, i) => `./assets/avatars/avatar_${i + 1}.webp?v=432.0`);
+const VECTOR_AVATARS = Array.from({ length: 16 }, (_, i) => `./assets/avatars/avatar_${i + 1}.webp?v=433.0`);
 
 export {
   getCurrentUser,

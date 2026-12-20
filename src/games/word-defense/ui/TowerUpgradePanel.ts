@@ -34,8 +34,11 @@ export class TowerUpgradePanel {
       }
       if (!this.currentTowerUid) return;
 
-      if (target.closest('[data-wd-up-l2]')) {
-        this.callbacks.onUpgradeL2(this.currentTowerUid);
+      const l2Btn = target.closest('[data-wd-up-l2]') as HTMLElement | null;
+      if (l2Btn) {
+        if (!l2Btn.hasAttribute('disabled')) {
+          this.callbacks.onUpgradeL2(this.currentTowerUid);
+        }
         return;
       }
       const mBtn = target.closest('[data-wd-master]') as HTMLElement | null;
@@ -68,9 +71,9 @@ export class TowerUpgradePanel {
       const ok = gold >= cost;
       actionHtml = `
         <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="wd-tower-btn" style="flex:2; flex-direction:row; justify-content:center; gap:6px; padding:10px;" data-wd-up-l2="1" ${ok ? '' : 'disabled'}>
+          <button type="button" class="wd-tower-btn" style="flex:2; flex-direction:row; justify-content:center; gap:6px; padding:10px;" data-wd-up-l2="1" data-wd-cost="${cost}" ${ok ? '' : 'disabled'}>
             <span>⬆️ ${str.upgradeToL2}</span>
-            <span style="color:${ok ? '#fde047' : '#ef4444'};">🪙 ${cost}</span>
+            <span class="wd-tower-cost" style="color:${ok ? '#fde047' : '#ef4444'};">🪙 ${cost}</span>
           </button>
           <button type="button" class="wd-tower-btn" style="flex:1; background:#7f1d1d;" data-wd-sell="1">
             <span>${str.sellTower} (+${sellValue})</span>
@@ -83,11 +86,11 @@ export class TowerUpgradePanel {
           const mDef = TOWERS_CONFIG[mId];
           const ok = gold >= mDef.cost;
           return `
-            <button type="button" class="wd-tower-btn" data-wd-master="${mId}" ${ok ? '' : 'disabled'} title="${str.towerAbilities[mId]}">
+            <button type="button" class="wd-tower-btn" data-wd-master="${mId}" data-wd-cost="${mDef.cost}" ${ok ? '' : 'disabled'} title="${str.towerAbilities[mId]}">
               <span style="font-size:18px;">${mDef.icon}</span>
               <span>${str.towers[mId]}</span>
               <span style="font-size:10px; opacity:0.8;">${str.towerAbilities[mId]}</span>
-              <span style="color:${ok ? '#fde047' : '#ef4444'};">🪙 ${mDef.cost}</span>
+              <span class="wd-tower-cost" style="color:${ok ? '#fde047' : '#ef4444'};">🪙 ${mDef.cost}</span>
             </button>
           `;
         })
@@ -123,6 +126,34 @@ export class TowerUpgradePanel {
       ${actionHtml}
     `;
     this.el.style.display = 'block';
+  }
+
+  isVisible(): boolean {
+    return this.el.style.display !== 'none';
+  }
+
+  updateAffordability(gold: number): void {
+    if (!this.isVisible()) return;
+    this.el.querySelectorAll<HTMLButtonElement>('button[data-wd-cost]').forEach((btn) => {
+      const cost = Number(btn.getAttribute('data-wd-cost'));
+      if (!Number.isFinite(cost)) return;
+      const canAfford = gold >= cost;
+      if (btn.disabled !== !canAfford) {
+        btn.disabled = !canAfford;
+        if (canAfford) {
+          btn.removeAttribute('disabled');
+        } else {
+          btn.setAttribute('disabled', '');
+        }
+      }
+      const costEl = btn.querySelector('.wd-tower-cost') as HTMLElement | null;
+      if (costEl) {
+        const nextColor = canAfford ? '#fde047' : '#ef4444';
+        if (costEl.style.color !== nextColor) {
+          costEl.style.color = nextColor;
+        }
+      }
+    });
   }
 
   hide(): void {

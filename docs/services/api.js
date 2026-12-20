@@ -1,5 +1,5 @@
-import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken, normalizeAvatarAssetUrl } from './authService.js?v=432.0';
-import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=432.0';
+import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken, normalizeAvatarAssetUrl } from './authService.js?v=433.0';
+import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=433.0';
 import { 
   syncLeaderboardScoreFirestore, 
   commitXpDeltaFirestore,
@@ -29,11 +29,11 @@ import {
   updateUserSessionSummaryFirestore,
   loadFullUserDataFirestore,
   mergeWordProgressEntry
-} from './firebase.js?v=432.0';
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=432.0';
-import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=432.0';
-import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=432.0';
-import { validateDictionaryLemma, formatLemmaRejectMessage } from './lemmaGuard.js?v=432.0';
+} from './firebase.js?v=433.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=433.0';
+import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=433.0';
+import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=433.0';
+import { validateDictionaryLemma, formatLemmaRejectMessage } from './lemmaGuard.js?v=433.0';
 
 async function getHealth() {
   return { success: true, status: 'ok', engine: 'firebase' };
@@ -2252,7 +2252,11 @@ async function saveProgress(wordId, isCorrect, method = 'cards', options = {}) {
         prog.roundBlocksDone = false;
       }
     }
-    xpDelta = 0; // Practice in Favorites does NOT change XP at all
+    if (options.isAntonymsPractice && method === 'pairs' && isCorrect && (options.roundComplete || options.perfectRound)) {
+      xpDelta = 5; // +5 XP for completing a set of pairs in Antonyms
+    } else {
+      xpDelta = 0; // Practice in Favorites does NOT change XP at all
+    }
   } else if (method === 'cards_learn') {
     prog.seenInCards = true;
     prog.roundCardsDone = true;
@@ -5812,4 +5816,4 @@ export {
   FUNCTIONAL_GRAMMAR_WORDS,
 };
 
-export { getWordTranslation, getWordNotes } from './i18n.js?v=432.0';
+export { getWordTranslation, getWordNotes } from './i18n.js?v=433.0';

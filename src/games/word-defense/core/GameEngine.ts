@@ -135,7 +135,7 @@ export class GameEngine {
   }
 
   generateWordBatch() {
-    return this.wordChallengeSystem.generateThreeOptions(this.state, this.economySystem);
+    return this.wordChallengeSystem.generateOptions(this.state, this.economySystem);
   }
 
   submitWordAnswer(option: WordCardOption, input: string): { correct: boolean; goldAwarded: number; hintFirstLetter: string | null } {

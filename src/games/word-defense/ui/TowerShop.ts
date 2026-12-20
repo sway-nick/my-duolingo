@@ -47,7 +47,7 @@ export class TowerShop {
         <button type="button" class="wd-tower-btn" data-wd-build="${id}" ${canAfford ? '' : 'disabled'} title="${str.towerAbilities[id]}">
           <span style="font-size:20px;">${def.icon}</span>
           <span>${str.towers[id]}</span>
-          <span style="color:${canAfford ? '#fde047' : '#ef4444'};">🪙 ${def.cost}</span>
+          <span class="wd-tower-cost" style="color:${canAfford ? '#fde047' : '#ef4444'};">🪙 ${def.cost}</span>
         </button>
       `;
     }).join('');
@@ -60,6 +60,35 @@ export class TowerShop {
       <div class="wd-tower-grid">${cards}</div>
     `;
     this.el.style.display = 'block';
+  }
+
+  isVisible(): boolean {
+    return this.el.style.display !== 'none';
+  }
+
+  updateAffordability(gold: number): void {
+    if (!this.isVisible()) return;
+    this.el.querySelectorAll<HTMLButtonElement>('[data-wd-build]').forEach((btn) => {
+      const id = btn.getAttribute('data-wd-build') as BaseTowerId;
+      const def = TOWERS_CONFIG[id];
+      if (!def) return;
+      const canAfford = gold >= def.cost;
+      if (btn.disabled !== !canAfford) {
+        btn.disabled = !canAfford;
+        if (canAfford) {
+          btn.removeAttribute('disabled');
+        } else {
+          btn.setAttribute('disabled', '');
+        }
+      }
+      const costEl = btn.querySelector('.wd-tower-cost') as HTMLElement | null;
+      if (costEl) {
+        const nextColor = canAfford ? '#fde047' : '#ef4444';
+        if (costEl.style.color !== nextColor) {
+          costEl.style.color = nextColor;
+        }
+      }
+    });
   }
 
   hide(): void {

@@ -28,7 +28,7 @@ export function showResultOverlay(
   const nextMapBaseLabel = nextMap
     ? isSecretMap
       ? strings.secretMapUnlocked.replace('{map}', strings.maps[nextMap.id])
-      : `${strings.nextMap}: ${strings.maps[nextMap.id]}`
+      : strings.maps[nextMap.id]
     : '';
   const nextMapBtnLabel = needsRewardedAd ? `🎬 ${nextMapBaseLabel}` : nextMapBaseLabel;
   const totalGold = stats.goldFromWords + stats.goldFromEnemies + stats.goldFromWaves;
@@ -51,13 +51,13 @@ export function showResultOverlay(
         }
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; flex-direction:column; gap:10px;">
         ${
           stats.victory && nextMap
             ? `<button type="button" class="wd-play-btn${nextMap.id === 'citadel' ? ' wd-secret-map-btn' : ''}" data-wd-res="next">${nextMapBtnLabel}</button>`
             : ''
         }
-        <button type="button" class="wd-play-btn" style="background:linear-gradient(180deg,#3b82f6,#2563eb); border-bottom-color:#1d4ed8;" data-wd-res="retry">↻ ${strings.retry}</button>
+        <button type="button" class="wd-play-btn wd-retry-btn" data-wd-res="retry">${strings.retry}</button>
         <button type="button" class="wd-result-menu-btn" data-wd-res="menu">${strings.mainMenu}</button>
       </div>
     </div>

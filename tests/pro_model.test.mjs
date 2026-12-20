@@ -731,6 +731,12 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   }
   assert.equal((previewHtml.match(/<section class="cover-page">/g) || []).length, 1, 'Free preview must have 1 cover page');
   assert.equal((previewHtml.match(/<section class="book-chapter">/g) || []).length, 4, 'Free preview must have 4 chapter sheets (5 pages total)');
+  assert.ok(previewHtml.includes('break-before: avoid'), 'print-footer must prevent orphan break onto a blank 6th page');
+  assert.equal((previewHtml.match(/class="print-footer"/g) || []).length, 1, 'Free preview must render exactly 1 footer');
+  assert.ok(
+    previewHtml.indexOf('class="print-footer"') < previewHtml.lastIndexOf('</section>'),
+    'Free preview footer must sit inside Page 5 </section> so it never overflows onto a blank Page 6'
+  );
   assert.ok(previewHtml.includes('Present Simple'), 'Free preview must show Tense Matrix');
   assert.ok(previewHtml.includes('#10 '), 'Free preview must show curated Micro-Rules');
   assert.ok(previewHtml.includes('I&#39;m gonna'), 'Free preview must show Spoken English sample');
@@ -789,7 +795,7 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   const settingsSrc = fs.readFileSync(path.resolve('frontend/components/settings/SettingsView.js'), 'utf8');
   const paywallSrc = fs.readFileSync(path.resolve('frontend/components/pro/ProPaywallModal.js'), 'utf8');
   assert.ok(grammarHubSrc.includes('course_pdf_export'), 'GrammarHubView must include PDF export tile');
-  assert.ok(settingsSrc.includes('btn-settings-course-pdf'), 'SettingsView must include PDF export button for PRO');
+  assert.equal(settingsSrc.includes('btn-settings-course-pdf'), false, 'SettingsView must NOT include PDF export button');
   assert.ok(paywallSrc.includes('pro_benefit_pdf'), 'ProPaywallModal must advertise PDF export benefit');
 
   const appLayoutSrc = fs.readFileSync(path.resolve('frontend/components/layout/AppLayout.js'), 'utf8');
@@ -801,6 +807,14 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   const updateTrIdx = appLayoutSrc.indexOf('export function updateDrawerTranslations()');
   assert.ok(updateTrIdx >= 0 && appLayoutSrc.slice(updateTrIdx, updateTrIdx + 2600).includes('#drawer-course-pdf-btn'), 'updateDrawerTranslations must refresh #drawer-course-pdf-btn');
   assert.ok(indexHtmlSrc.includes('#drawer-course-pdf-btn'), 'index.html myduo:lang_changed must refresh #drawer-course-pdf-btn');
+  const backBtnIdx = indexHtmlSrc.indexOf('window.handleAndroidBackButton = function()');
+  assert.ok(backBtnIdx >= 0, 'index.html must define window.handleAndroidBackButton');
+  const backBtnEndIdx = indexHtmlSrc.indexOf('// Also wire to Capacitor App plugin', backBtnIdx);
+  const backBtnSlice = indexHtmlSrc.slice(backBtnIdx, backBtnEndIdx > backBtnIdx ? backBtnEndIdx : backBtnIdx + 4000);
+  assert.ok(backBtnSlice.includes('#eb-course-book-modal'), 'handleAndroidBackButton must detect #eb-course-book-modal');
+  assert.ok(backBtnSlice.includes('#eb-book-close-btn'), 'handleAndroidBackButton must click #eb-book-close-btn');
+  assert.ok(backBtnSlice.includes('#fairy-tale-survey-overlay'), 'handleAndroidBackButton must detect #fairy-tale-survey-overlay');
+  assert.ok(backBtnSlice.includes('#review-funnel-overlay'), 'handleAndroidBackButton must detect #review-funnel-overlay');
   assert.ok(modalSrc.includes('res?.data'), 'CourseBookModal must unwrap { success, data } payload returned by getWords()');
 
   // 6. Regression: buildCourseBookHtml unwraps { success: true, data: [...] } allWords payload

@@ -1696,8 +1696,8 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
     allWords: wordsData,
     favoriteIds: [],
   });
-  assert.equal((favContainer.innerHTML.match(/class="fav-card pair-card"/g) || []).length, 6, 'antonyms page 1 renders 6 side-by-side pair cards (12 words)');
-  assert.equal((favContainer.innerHTML.match(/class="fav-audio-btn pair-audio-btn"/g) || []).length, 12, 'antonyms page 1 renders 12 studio audio buttons');
+  assert.equal((favContainer.innerHTML.match(/class="fav-card pair-card"/g) || []).length, 5, 'antonyms page 1 renders 5 side-by-side pair cards (10 words, harmonized with practice batch)');
+  assert.equal((favContainer.innerHTML.match(/class="fav-audio-btn pair-audio-btn"/g) || []).length, 10, 'antonyms page 1 renders 10 studio audio buttons');
   assert.ok(favContainer.innerHTML.includes('<div class="col-pagination">'), 'antonyms renders pagination');
 
   // Verify TrainingCard renders ONLY Cards and Pairs pills (NO quiz, NO input), shows antonym partner badge on Cards, and EN<->EN in Pairs
@@ -1758,6 +1758,37 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
     assert.equal(visibleText.trim(), dataWord.trim(), 'Right column in Antonyms Pairs must show English antonym, not locale translation');
   }
 
+  // Verify Antonyms Pairs awards +5 XP on round completion while generic Favorites Pairs stays at 0 XP
+  const { saveProgress, getUserWeeklyXP } = await import('../frontend/services/api.js');
+  const xpBeforeAnt = getUserWeeklyXP();
+  await saveProgress(batch10[0].id, true, 'pairs', {
+    isFavPractice: true,
+    isAntonymsPractice: true,
+    roundComplete: false,
+    perfectRound: false,
+  });
+  assert.equal(getUserWeeklyXP(), xpBeforeAnt, 'Non-final Antonyms pair must award 0 XP');
+  await saveProgress(batch10[2].id, true, 'pairs', {
+    isFavPractice: true,
+    isAntonymsPractice: true,
+    roundComplete: true,
+    perfectRound: true,
+  });
+  assert.equal(getUserWeeklyXP(), xpBeforeAnt + 5, 'Completing Antonyms Pairs round must award +5 XP');
+  await saveProgress(batch10[4].id, true, 'pairs', {
+    isFavPractice: true,
+    roundComplete: true,
+    perfectRound: true,
+  });
+  assert.equal(getUserWeeklyXP(), xpBeforeAnt + 5, 'Regular Favorites Pairs round must still award 0 XP');
+
+  const trainingCardSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/components/training/TrainingCard.js'), 'utf8');
+  assert.ok(
+    trainingCardSrc.includes('isAntonymsPractice,\n            roundComplete: isLastPairInRound && (!isFavPractice || isAntonymsPractice)') ||
+    /isAntonymsPractice,\s*roundComplete:\s*isLastPairInRound\s*&&\s*\(!isFavPractice\s*\|\|\s*isAntonymsPractice\)/.test(trainingCardSrc),
+    'TrainingCard.js must pass isAntonymsPractice and enable roundComplete for Antonyms Pairs'
+  );
+
   // Verify completion tracking for all 150 pairs
   assert.equal(isAntonymsCollectionCompleted(), false);
   markAntonymPairsCompleted(ANTONYMS_PAIRS.map(([a, b]) => `${a}::${b}`));
@@ -1769,6 +1800,9 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
   assert.ok(indexSrc.includes('isAntonymsPractice'), 'index.html must wire isAntonymsPractice');
   assert.ok(indexSrc.includes("if (currentMethod === 'cards' && isAntonymsPractice)"), 'Antonyms Cards must transition straight to Pairs');
   assert.ok(indexSrc.includes('markAntonymPairsCompleted('), 'Antonyms Pairs completion must mark batch pairs done');
+  assert.ok(indexSrc.includes('function getAntonymsBatchPage('), 'index.html must define getAntonymsBatchPage helper');
+  const antAdMatches = indexSrc.match(/AdService\.showPaginationInterstitial\('collection_antonyms',/g) || [];
+  assert.ok(antAdMatches.length >= 2, 'index.html must call AdService.showPaginationInterstitial for collection_antonyms in both startPracticeHandler and next batch advance');
 });
 
 

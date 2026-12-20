@@ -4,6 +4,8 @@ import { EconomySystem } from './EconomySystem';
 import { IndexedGameWord, WordService } from '../services/WordService';
 
 export const RECENT_WORDS_STORAGE_PREFIX = 'myduo_wd_recent_words_';
+const BATCH_OPTION_COUNT = 2;
+const ALL_TIERS: WordTier[] = ['short', 'medium', 'long'];
 
 let _challengeTokenSeq = 1;
 
@@ -13,6 +15,17 @@ function shuffleInPlace<T>(arr: T[]): T[] {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+function pickTwoTiersBalanced(candidates: IndexedGameWord[]): WordTier[] {
+  const counts: Record<WordTier, number> = { short: 0, medium: 0, long: 0 };
+  for (const c of candidates) {
+    counts[c.tier]++;
+  }
+  const available = ALL_TIERS.filter((t) => counts[t] > 0);
+  shuffleInPlace(available);
+  available.sort((a, b) => counts[b] - counts[a]);
+  return available.slice(0, BATCH_OPTION_COUNT);
 }
 
 function pickRandomFromCandidates(
@@ -97,7 +110,7 @@ export class WordChallengeSystem {
     }
   }
 
-  generateThreeOptions(state: GameState, economy: EconomySystem): WordChallengeBatch {
+  generateOptions(state: GameState, economy: EconomySystem): WordChallengeBatch {
     this.ensureLoadedForCurrentUser();
 
     const poolResult = this.wordService.buildAvailablePool();
@@ -109,13 +122,15 @@ export class WordChallengeSystem {
       };
     }
 
-    const targetCount = Math.min(3, poolResult.items.length);
+    const targetCount = Math.min(BATCH_OPTION_COUNT, poolResult.items.length);
     const unseen = poolResult.items.filter((item) => !this.recentWordIds.has(item.id));
     const picked: IndexedGameWord[] = [];
     const pickedIds = new Set<string>();
 
-    if (unseen.length >= 3) {
-      for (const desiredTier of ['short', 'medium', 'long'] as WordTier[]) {
+    if (unseen.length >= targetCount) {
+      const chosenTiers = pickTwoTiersBalanced(unseen);
+      for (const desiredTier of chosenTiers) {
+        if (picked.length >= targetCount) break;
         const item = pickRandomFromCandidates(
           unseen,
           desiredTier,
@@ -153,8 +168,9 @@ export class WordChallengeSystem {
       const refillAll = poolResult.items.filter((c) => !pickedIds.has(c.id));
       const refillPreferred = refillAll.filter((c) => !this.lastBatchWordIds.has(c.id));
       const coveredTiers = new Set<WordTier>(picked.map((p) => p.tier));
+      const refillTiers = pickTwoTiersBalanced(refillPreferred.length > 0 ? refillPreferred : refillAll);
 
-      for (const desiredTier of ['short', 'medium', 'long'] as WordTier[]) {
+      for (const desiredTier of refillTiers) {
         if (picked.length >= targetCount) break;
         if (coveredTiers.has(desiredTier)) continue;
         const item = pickRandomFromCandidates(
@@ -182,7 +198,7 @@ export class WordChallengeSystem {
         pickedIds.add(item.id);
       }
 
-      // Only fall back to lastBatchWordIds if the total pool is too small (< 6 words)
+      // Only fall back to lastBatchWordIds if the total pool is too small (< 4 words)
       while (picked.length < targetCount) {
         const item = pickRandomFromCandidates(
           refillAll,
@@ -196,7 +212,7 @@ export class WordChallengeSystem {
       }
     }
 
-    // Sort ascending by length so Short -> Medium -> Long (higher gold reward)
+    // Sort ascending by length so shorter/cheaper is on the left and longer/higher-gold on the right
     picked.sort((a, b) => a.length - b.length);
     this.lastBatchWordIds = new Set(picked.map((item) => item.id));
 
@@ -228,6 +244,10 @@ export class WordChallengeSystem {
       isUsingFallback: poolResult.isUsingFallback,
       learnedCount: poolResult.learnedCount,
     };
+  }
+
+  generateThreeOptions(state: GameState, economy: EconomySystem): WordChallengeBatch {
+    return this.generateOptions(state, economy);
   }
 
   submitAnswer(

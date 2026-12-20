@@ -1120,6 +1120,22 @@ test('Smart Course auto-return: completing any recommended step returns to Smart
     assert.ok(src.includes('_completeSmartPathStep'), `${relPath} must call window._completeSmartPathStep on completion`);
     assert.ok(src.includes('_cancelSmartPathReturn'), `${relPath} must cancel Smart Path timer on Back/Retry`);
   }
+
+  // Micro-Rules last quiz answer must keep card expanded and NOT auto-jump back to Smart Path
+  const microRulesSrc = fs.readFileSync(path.resolve('frontend/components/favorites/MicroRulesView.js'), 'utf8');
+  const quizCompleteStart = microRulesSrc.indexOf('function checkAndCompleteRuleQuiz(');
+  const quizCompleteEnd = microRulesSrc.indexOf("rootEl.querySelectorAll('[data-mr-quiz-opt]')", quizCompleteStart);
+  assert.ok(quizCompleteStart >= 0 && quizCompleteEnd > quizCompleteStart, 'MicroRulesView defines checkAndCompleteRuleQuiz');
+  const quizCompleteSlice = microRulesSrc.slice(quizCompleteStart, quizCompleteEnd);
+  assert.equal(quizCompleteSlice.includes('_completeSmartPathStep'), false, 'checkAndCompleteRuleQuiz must NOT auto-return to Smart Path');
+  assert.ok(quizCompleteSlice.includes('expandedDoneSet.add(ruleId)'), 'checkAndCompleteRuleQuiz must keep rule card expanded');
+  assert.equal(quizCompleteSlice.includes('expandedDoneSet.delete(ruleId)'), false, 'checkAndCompleteRuleQuiz must NOT collapse completed rule card');
+
+  // Pressing Android Back from Smart Path step restores Smart Path modal and syncs cloud progress
+  const smartRestoreStart = indexHtmlSrc.indexOf("label: 'main_hub_smart_path'");
+  const smartRestoreSlice = indexHtmlSrc.slice(smartRestoreStart, smartRestoreStart + 1200);
+  assert.ok(smartRestoreSlice.includes('pushUserDataToCloud'), 'main_hub_smart_path restore must sync cloud progress');
+  assert.ok(smartRestoreSlice.includes('window._openSmartPathModal'), 'main_hub_smart_path restore must reopen Smart Path modal');
 });
 
 test('Cloud Progress Recovery & Guard: monotonic merge, multi-page /progress/* pagination, and no empty overwrite before hydration', async () => {

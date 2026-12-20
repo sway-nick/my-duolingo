@@ -5,9 +5,9 @@ import {
   setEntitlement,
   clearEntitlement,
   getEntitlement,
-} from './proState.js?v=432.0';
-import { getEffectiveUserId } from './authService.js?v=432.0';
-import { redeemPromoCodeFirestore, fetchProEntitlementFirestore } from './firebase.js?v=432.0';
+} from './proState.js?v=433.0';
+import { getEffectiveUserId } from './authService.js?v=433.0';
+import { redeemPromoCodeFirestore, fetchProEntitlementFirestore } from './firebase.js?v=433.0';
 
 export const PRO_PRODUCT_ID = 'eb_pro_lifetime';
 
@@ -570,7 +570,7 @@ class ProServiceImpl {
 
   async unlockWithRewardedAd(adServiceOverride = null) {
     try {
-      const adService = adServiceOverride || (await import('./adService.js?v=432.0')).AdService;
+      const adService = adServiceOverride || (await import('./adService.js?v=433.0')).AdService;
       if (!adService || typeof adService.showLanguagePackRewardedAd !== 'function') {
         return { unlocked: false, isOffline: false };
       }

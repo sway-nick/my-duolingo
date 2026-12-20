@@ -1,11 +1,11 @@
-import { getInterfaceLanguage } from '../../services/i18n.js?v=432.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=432.0';
-import { isProActive } from '../../services/proState.js?v=432.0';
-import { ProService } from '../../services/proService.js?v=432.0';
-import { getWords, getUserFavorites } from '../../services/api.js?v=432.0';
-import { getCurrentUser } from '../../services/authService.js?v=432.0';
-import { getCourseBookStrings } from './courseBookI18n.js?v=432.0';
-import { buildCourseBookHtml, exportCourseBookPdf } from '../../services/courseBookExportService.js?v=432.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=433.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=433.0';
+import { isProActive } from '../../services/proState.js?v=433.0';
+import { ProService } from '../../services/proService.js?v=433.0';
+import { getWords, getUserFavorites } from '../../services/api.js?v=433.0';
+import { getCurrentUser } from '../../services/authService.js?v=433.0';
+import { getCourseBookStrings } from './courseBookI18n.js?v=433.0';
+import { buildCourseBookHtml, exportCourseBookPdf } from '../../services/courseBookExportService.js?v=433.0';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -129,14 +129,14 @@ export async function openCourseBookModal(options = {}) {
         <div id="eb-book-status" style="display:none;margin-bottom:10px;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:600;text-align:center;background:rgba(239,68,68,0.14);"></div>
 
         ${isPro ? `
-          <button type="button" id="eb-book-export-btn" class="primary-button btn-orange" style="width:100%;min-height:46px;border-radius:12px;font-size:15px;font-weight:800;border:none;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,0.35);">
+          <button type="button" id="eb-book-export-btn" class="primary-button btn-orange" style="width:100%;min-height:46px;border-radius:18px !important;font-size:15px;font-weight:800;border:none;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,0.35);">
             📄 ${escapeHtml(s.book_btn_export)}
           </button>
         ` : `
-          <button type="button" id="eb-book-unlock-pro-btn" class="primary-button btn-orange" style="width:100%;min-height:46px;border-radius:12px;font-size:15px;font-weight:800;border:none;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,0.35);margin-bottom:9px;">
+          <button type="button" id="eb-book-unlock-pro-btn" class="primary-button btn-orange" style="width:100%;min-height:46px;border-radius:18px !important;font-size:15px;font-weight:800;border:none;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 16px rgba(234,88,12,0.35);margin-bottom:9px;">
             ⭐ ${escapeHtml(s.book_btn_unlock_pro)}
           </button>
-          <button type="button" id="eb-book-preview-btn" class="secondary-button" style="width:100%;min-height:42px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;">
+          <button type="button" id="eb-book-preview-btn" class="secondary-button" style="width:100%;min-height:42px;border-radius:18px !important;font-size:14px;font-weight:700;cursor:pointer;">
             📄 ${escapeHtml(s.book_btn_preview)}
           </button>
         `}
@@ -144,12 +144,19 @@ export async function openCourseBookModal(options = {}) {
     `;
 
     let closed = false;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        finish('closed');
+      }
+    };
     const finish = (outcome) => {
       if (closed) return;
       closed = true;
+      document.removeEventListener('keydown', onKeyDown);
       overlay.remove();
       resolve(outcome);
     };
+    document.addEventListener('keydown', onKeyDown);
 
     overlay.querySelector('#eb-book-close-btn')?.addEventListener('click', () => finish('closed'));
     overlay.addEventListener('click', (e) => {

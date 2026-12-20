@@ -23,7 +23,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Contest Rules",
     "rules": [
       "Your video must be in English.",
-      "Maximum video length: 10 seconds.",
+      "Maximum video length: 20 seconds.",
       "No advertising or promotional content.",
       "No political statements.",
       "No insults, hate speech or discrimination based on nationality, gender or religion.",
@@ -66,7 +66,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Правила конкурса",
     "rules": [
       "Видео должно быть на английском языке.",
-      "Максимальная длина ролика: 10 секунд.",
+      "Максимальная длина ролика: 20 секунд.",
       "Никакой рекламы и коммерческого продвижения.",
       "Без политических заявлений.",
       "Без оскорблений, хейта и дискриминации по национальности, полу или религии.",
@@ -109,7 +109,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Правила конкурсу",
     "rules": [
       "Відео має бути англійською мовою.",
-      "Максимальна тривалість відео: 10 секунд.",
+      "Максимальна тривалість відео: 20 секунд.",
       "Жодної реклами та комерційного просування.",
       "Без політичних заяв.",
       "Без образ, мови ворожнечі чи дискримінації за національністю, статтю або релігією.",
@@ -152,7 +152,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Wettbewerbsregeln",
     "rules": [
       "Dein Video muss auf Englisch sein.",
-      "Maximale Videolänge: 10 Sekunden.",
+      "Maximale Videolänge: 20 Sekunden.",
       "Keine Werbung oder kommerzielle Inhalte.",
       "Keine politischen Aussagen.",
       "Keine Beleidigungen, Hassrede oder Diskriminierung aufgrund von Nationalität, Geschlecht oder Religion.",
@@ -195,7 +195,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Reglas del concurso",
     "rules": [
       "Tu video debe ser en inglés.",
-      "Duración máxima del video: 10 segundos.",
+      "Duración máxima del video: 20 segundos.",
       "Sin publicidad ni contenido promocional.",
       "Sin declaraciones políticas.",
       "Sin insultos, incitación al odio ni discriminación por nacionalidad, género o religión.",
@@ -238,7 +238,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Règlement du concours",
     "rules": [
       "Votre vidéo doit être en anglais.",
-      "Durée maximale de la vidéo : 10 secondes.",
+      "Durée maximale de la vidéo : 20 secondes.",
       "Aucune publicité ni contenu promotionnel.",
       "Aucune déclaration politique.",
       "Aucune insulte, propos haineux ou discrimination liée à la nationalité, au genre ou à la religion.",
@@ -281,7 +281,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Regras do concurso",
     "rules": [
       "O vídeo deve ser em inglês.",
-      "Duração máxima do vídeo: 10 segundos.",
+      "Duração máxima do vídeo: 20 segundos.",
       "Sem anúncios ou conteúdo promocional.",
       "Sem declarações políticas.",
       "Sem ofensas, discurso de ódio ou discriminação por nacionalidade, gênero ou religião.",
@@ -324,7 +324,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Regole del concorso",
     "rules": [
       "Il tuo video deve essere in lingua inglese.",
-      "Durata massima del video: 10 secondi.",
+      "Durata massima del video: 20 secondi.",
       "Nessuna pubblicità o contenuto promozionale.",
       "Nessuna dichiarazione politica.",
       "Nessun insulto, incitamento all'odio o discriminazione per nazionalità, genere o religione.",
@@ -367,7 +367,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Zasady konkursu",
     "rules": [
       "Twoje wideo musi być w języku angielskim.",
-      "Maksymalna długość wideo: 10 sekund.",
+      "Maksymalna długość wideo: 20 sekund.",
       "Zakaz reklam i treści promocyjnych.",
       "Zakaz oświadczeń politycznych.",
       "Zakaz obraźliwych treści, mowy nienawiści i dyskryminacji ze względu na narodowość, płeć czy religię.",
@@ -410,7 +410,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Yarışma Kuralları",
     "rules": [
       "Videonuz İngilizce olmalıdır.",
-      "Maksimum video süresi: 10 saniye.",
+      "Maksimum video süresi: 20 saniye.",
       "Reklam veya ticari tanıtım yasaktır.",
       "Siyasi içerik yasaktır.",
       "Hakaret, nefret söylemi ve ayrımcılık kesinlikle yasaktır.",
@@ -453,7 +453,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Байқау ережелері",
     "rules": [
       "Видео ағылшын тілінде болуы керек.",
-      "Видеоның максималды ұзақтығы: 10 секунд.",
+      "Видеоның максималды ұзақтығы: 20 секунд.",
       "Жарнама және коммерциялық контентке тыйым салынады.",
       "Саяси мәлімдемелерсіз.",
       "Балағат сөздер, өшпенділік немесе кемсітушілікке жол берілмейді.",
@@ -496,7 +496,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 参赛规则",
     "rules": [
       "视频语言必须为英语。",
-      "视频时长最长不超过 10 秒。",
+      "视频时长最长不超过 20 秒。",
       "严禁任何广告或商业推广内容。",
       "严禁涉及政治言论。",
       "严禁任何侮辱、仇恨言论或歧视性内容。",
@@ -539,7 +539,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 コンテスト応募規約",
     "rules": [
       "動画の言語は英語である必要があります。",
-      "動画の長さは最大10秒まで。",
+      "動画の長さは最大20秒まで。",
       "広告や宣伝目的のコンテンツは禁止です。",
       "政治的な主張は禁止です。",
       "誹謗中傷、ヘイトスピーチ、差別的表現は一切禁止です。",
@@ -582,7 +582,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 콘테스트 규정",
     "rules": [
       "영상은 반드시 영어로 제작되어야 합니다.",
-      "영상 최대 길이는 10초입니다.",
+      "영상 최대 길이는 20초입니다.",
       "광고나 상업적 홍보 콘텐츠는 금지됩니다.",
       "정치적 성명이나 주장은 금지됩니다.",
       "욕설, 혐오 발언, 국적·성별·종교에 따른 차별은 엄격히 금지됩니다.",
@@ -625,7 +625,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 شروط المسابقة",
     "rules": [
       "يجب أن يكون الفيديو باللغة الإنجليزية.",
-      "الحد الأقصى لطول الفيديو: 10 ثوانٍ.",
+      "الحد الأقصى لطول الفيديو: 20 ثانية.",
       "يمنع منعاً باتاً أي محتوى إعلاني أو ترويجي.",
       "يمنع التطرق إلى أي موضوعات أو آراء سياسية.",
       "ممنوع الإساءة أو خطاب الكراهية أو التمييز على أساس الجنسية أو الجنس أو الدين.",
@@ -668,7 +668,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 قوانین مسابقه",
     "rules": [
       "ویدیو حتماً باید به زبان انگلیسی باشد.",
-      "حداکثر زمان ویدیو: ۱۰ ثانیه.",
+      "حداکثر زمان ویدیو: ۲۰ ثانیه.",
       "بدون هیچ‌گونه تبلیغات یا محتوای تجاری.",
       "بدون بیانیه‌ها یا پیام‌های سیاسی.",
       "بدون توهین، سخنان تنفرآمیز یا تبعیض بر اساس ملیت، جنسیت یا مذهب.",
@@ -711,7 +711,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 مقابلے کے قواعد",
     "rules": [
       "ویڈیو لازماً انگریزی زبان میں ہونی چاہیے۔",
-      "زیادہ سے زیادہ ویڈیو کی لمبائی: 10 سیکنڈ۔",
+      "زیادہ سے زیادہ ویڈیو کی لمبائی: 20 سیکنڈ۔",
       "کوئی اشتہار یا تجارتی تشہیر شامل نہ ہو۔",
       "کوئی سیاسی بیانات شامل نہ ہوں۔",
       "کسی قسم کی توہین، نفرت انگیز مواد یا تفریق پر مبنی بات کی اجازت نہیں۔",
@@ -754,7 +754,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 प्रतियोगिता के नियम",
     "rules": [
       "आपका वीडियो अंग्रेजी भाषा में होना चाहिए।",
-      "वीडियो की अधिकतम अवधि: 10 सेकंड।",
+      "वीडियो की अधिकतम अवधि: 20 सेकंड।",
       "कोई विज्ञापन या व्यावसायिक प्रचार नहीं।",
       "कोई राजनीतिक बयान नहीं।",
       "कोई अपमानजनक, नफरत फैलाने वाली या भेदभावपूर्ण सामग्री नहीं।",
@@ -797,7 +797,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 প্রতিযোগিতার নিয়মাবলী",
     "rules": [
       "আপনার ভিডিও অবশ্যই ইংরেজিতে হতে হবে।",
-      "ভিডিওর সর্বোচ্চ দৈর্ঘ্য: ১০ সেকেন্ড।",
+      "ভিডিওর সর্বোচ্চ দৈর্ঘ্য: ২০ সেকেন্ড।",
       "কোনো বিজ্ঞাপন বা বাণিজ্যিক প্রচার থাকা যাবে না।",
       "কোনো রাজনৈতিক বক্তব্য থাকা যাবে না।",
       "কোনো অপমান, বিদ্বেষমূলক কথা বা বৈষম্য গ্রহণযোগ্য নয়।",
@@ -840,7 +840,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Aturan Kontes",
     "rules": [
       "Video harus dalam bahasa Inggris.",
-      "Durasi maksimal video: 10 detik.",
+      "Durasi maksimal video: 20 detik.",
       "Tidak mengandung iklan atau promosi komersial.",
       "Tidak mengandung pernyataan politik.",
       "Tidak ada ujaran kebencian, hinaan, atau diskriminasi.",
@@ -883,7 +883,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Thể lệ cuộc thi",
     "rules": [
       "Video phải bằng tiếng Anh.",
-      "Thời lượng tối đa: 10 giây.",
+      "Thời lượng tối đa: 20 giây.",
       "Không chứa quảng cáo hoặc nội dung thương mại.",
       "Không mang tính chất chính trị.",
       "Không xúc phạm, kích động thù địch hoặc phân biệt đối xử.",
@@ -926,7 +926,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 กติกาการแข่งขัน",
     "rules": [
       "วิดีโอต้องเป็นภาษาอังกฤษ",
-      "ความยาวสูงสุดของวิดีโอ: 10 วินาที",
+      "ความยาวสูงสุดของวิดีโอ: 20 วินาที",
       "ไม่มีโฆษณาหรือเนื้อหาเชิงพาณิชย์",
       "ไม่มีประเด็นทางการเมือง",
       "ไม่มีคำหยาบคาย วาจาสร้างความเกลียดชัง หรือการเลือกปฏิบัติ",
@@ -969,7 +969,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Pravidla soutěže",
     "rules": [
       "Video musí být v angličtině.",
-      "Maximální délka videa: 10 sekund.",
+      "Maximální délka videa: 20 sekund.",
       "Žádná reklama ani komerční propagace.",
       "Žádná politická prohlášení.",
       "Žádné urážky, nenávistné projevy či diskriminace.",
@@ -1012,7 +1012,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Pravidlá súťaže",
     "rules": [
       "Video musí byť v anglickom jazyku.",
-      "Maximálna dĺžka videa: 10 sekúnd.",
+      "Maximálna dĺžka videa: 20 sekúnd.",
       "Žiadna reklama ani komerčná propagácia.",
       "Žiadne politické vyhlásenia.",
       "Žiadne urážky, nenávistné prejavy ani diskriminácia.",
@@ -1055,7 +1055,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Regulamentul concursului",
     "rules": [
       "Videoclipul trebuie să fie în limba engleză.",
-      "Durata maximă a videoclipului: 10 secunde.",
+      "Durata maximă a videoclipului: 20 de secunde.",
       "Fără reclame sau conținut promoțional.",
       "Fără declarații politice.",
       "Fără insulte, discurs de ură sau discriminare.",
@@ -1098,7 +1098,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Правила на конкурса",
     "rules": [
       "Видеото трябва да бъде на английски език.",
-      "Максимална продължителност: 10 секунди.",
+      "Максимална продължителност: 20 секунди.",
       "Без реклами и комерсиално съдържание.",
       "Без политически послания.",
       "Без обиди, език на омразата и дискриминация.",
@@ -1141,7 +1141,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Versenyszabályok",
     "rules": [
       "A videónak angol nyelvűnek kell lennie.",
-      "Maximális videóhossz: 10 másodperc.",
+      "Maximális videóhossz: 20 másodperc.",
       "Tilos a reklám és kereskedelmi promóció.",
       "Tilos a politikai tartalom.",
       "Tilos a sértő, gyűlöletkeltő vagy diszkriminatív kifejezés.",
@@ -1184,7 +1184,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Κανόνες Διαγωνισμού",
     "rules": [
       "Το βίντεο πρέπει να είναι στα αγγλικά.",
-      "Μέγιστη διάρκεια βίντεο: 10 δευτερόλεπτα.",
+      "Μέγιστη διάρκεια βίντεο: 20 δευτερόλεπτα.",
       "Χωρίς διαφημίσεις ή εμπορικό περιεχόμενο.",
       "Χωρίς πολιτικές δηλώσεις.",
       "Χωρίς προσβολές, ρητορική μίσους ή διακρίσεις.",
@@ -1227,7 +1227,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Tävlingsregler",
     "rules": [
       "Videon måste vara på engelska.",
-      "Maximal videolängd: 10 sekunder.",
+      "Maximal videolängd: 20 sekunder.",
       "Ingen reklam eller kommersiellt innehåll.",
       "Inga politiska uttalanden.",
       "Inga förolämpningar, hatretorik eller diskriminering.",
@@ -1270,7 +1270,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Konkurrenceregler",
     "rules": [
       "Din video skal være på engelsk.",
-      "Maksimal videolængde: 10 sekunder.",
+      "Maksimal videolængde: 20 sekunder.",
       "Ingen reklamer eller kommercielt indhold.",
       "Ingen politiske budskaber.",
       "Ingen fornærmelser, hadefulde ytringer eller diskrimination.",
@@ -1313,7 +1313,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Kilpailun säännöt",
     "rules": [
       "Videon kielen on oltava englanti.",
-      "Videon enimmäispituus: 10 sekuntia.",
+      "Videon enimmäispituus: 20 sekuntia.",
       "Ei mainoksia tai kaupallista sisältöä.",
       "Ei poliittisia kannanottoja.",
       "Ei loukkauksia, vihapuhetta tai syrjintää.",
@@ -1356,7 +1356,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Pravila natjecanja",
     "rules": [
       "Video mora biti na engleskom jeziku.",
-      "Maksimalno trajanje videa: 10 sekundi.",
+      "Maksimalno trajanje videa: 20 sekundi.",
       "Bez reklama ili promotivnog sadržaja.",
       "Bez političkih poruka.",
       "Bez uvreda, govora mržnje ili diskriminacije.",
@@ -1399,7 +1399,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Pravila natečaja",
     "rules": [
       "Video mora biti v angleškem jeziku.",
-      "Najdaljša dolžina videa: 10 sekund.",
+      "Najdaljša dolžina videa: 20 sekund.",
       "Brez oglasov ali promocijskih vsebin.",
       "Brez političnih izjav.",
       "Brez žalitev, sovražnega govora ali diskriminacije.",
@@ -1442,7 +1442,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Konkursa noteikumi",
     "rules": [
       "Video jābūt angļu valodā.",
-      "Maksimālais video garums: 10 sekundes.",
+      "Maksimālais video garums: 20 sekundes.",
       "Bez reklāmām vai komerciāla satura.",
       "Bez politiskiem paziņojumiem.",
       "Bez aizskaroša satura, naida runas vai diskriminācijas.",
@@ -1485,7 +1485,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Konkurso taisyklės",
     "rules": [
       "Vaizdo įrašas turi būti anglų kalba.",
-      "Maksimali vaizdo įrašo trukmė: 10 sekundžių.",
+      "Maksimali vaizdo įrašo trukmė: 20 sekundžių.",
       "Jokios reklamos ar komercinio turinio.",
       "Jokių politinių pareiškimų.",
       "Jokių įžeidimų, neapykantos kalbos ar diskriminacijos.",
@@ -1528,7 +1528,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "rulesTitle": "📋 Konkursi reeglid",
     "rules": [
       "Video peab olema inglise keeles.",
-      "Video maksimaalne pikkus: 10 sekundit.",
+      "Video maksimaalne pikkus: 20 sekundit.",
       "Reklaam ja kommertssisu on keelatud.",
       "Poliitilised avaldused on keelatud.",
       "Solvangud, vihakõne ja diskrimineerimine on keelatud.",

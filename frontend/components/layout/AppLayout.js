@@ -1,10 +1,10 @@
-import { getCurrentUser, getGuestTrainingCount, GUEST_WORD_LIMIT, getUserAvatar } from '../../services/authService.js?v=432.0';
-import { getUserWeeklyXP, getUserWeeklyRank, formatCompactXp, getCachedLeaderboard } from '../../services/api.js?v=432.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=432.0';
-import { isEmailVerified } from '../../services/firebase.js?v=432.0';
-import { renderMondayWinnersTicker, updateMondayTickerTabVisibility, initMondayWinnersTickerListener } from './MondayWinnersTicker.js?v=432.0';
-import { isProActive } from '../../services/proState.js?v=432.0';
-import { getCourseBookStrings } from '../pro/courseBookI18n.js?v=432.0';
+import { getCurrentUser, getGuestTrainingCount, GUEST_WORD_LIMIT, getUserAvatar } from '../../services/authService.js?v=433.0';
+import { getUserWeeklyXP, getUserWeeklyRank, formatCompactXp, getCachedLeaderboard } from '../../services/api.js?v=433.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=433.0';
+import { isEmailVerified } from '../../services/firebase.js?v=433.0';
+import { renderMondayWinnersTicker, updateMondayTickerTabVisibility, initMondayWinnersTickerListener } from './MondayWinnersTicker.js?v=433.0';
+import { isProActive } from '../../services/proState.js?v=433.0';
+import { getCourseBookStrings } from '../pro/courseBookI18n.js?v=433.0';
 
 const _lazyLayoutModCache = new Map();
 function lazyLayoutMod(path) {
@@ -407,7 +407,6 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
             </span>
             <span class="drawer-feedback-title">${t('feedback_title')}</span>
           </button>
-          <div class="drawer-app-version">English Breakfast • 2026</div>
         </div>
       </div>
 
@@ -440,7 +439,7 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     shareBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeDrawer();
-      lazyLayoutMod('../modals/ShareModal.js?v=432.0')
+      lazyLayoutMod('../modals/ShareModal.js?v=433.0')
         .then(({ openShareDialog }) => openShareDialog())
         .catch(() => {});
     });
@@ -452,7 +451,7 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     challengeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeDrawer();
-      lazyLayoutMod('../modals/ChallengeModal.js?v=432.0')
+      lazyLayoutMod('../modals/ChallengeModal.js?v=433.0')
         .then(({ openChallengeModal }) => openChallengeModal())
         .catch(() => {});
     });
@@ -467,7 +466,7 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
       if (window.trackEvent) {
         window.trackEvent('drawer_course_pdf_click', { locale: getInterfaceLanguage() });
       }
-      lazyLayoutMod('../pro/CourseBookModal.js?v=432.0')
+      lazyLayoutMod('../pro/CourseBookModal.js?v=433.0')
         .then(({ openCourseBookModal }) => openCourseBookModal())
         .catch(() => {});
     });

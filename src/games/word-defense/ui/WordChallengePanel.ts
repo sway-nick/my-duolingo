@@ -1,6 +1,12 @@
 import { GameEngine } from '../core/GameEngine';
 import { WordDefenseStrings } from '../i18n/wordDefenseI18n';
 import { HostBridge, WordCardOption, WordChallengeBatch } from '../types/game.types';
+import {
+  hyphenateTextForLocale,
+  isLocaleHyphenated,
+  isLocaleRtl,
+  normalizeBaseLocale,
+} from '../utils/syllableHyphenator';
 
 export interface WordPanelCallbacks {
   onClose: () => void;
@@ -16,7 +22,7 @@ export class WordChallengePanel {
 
   private backdropEl: HTMLElement | null = null;
   private batch: WordChallengeBatch | null = null;
-  private selectedIdx = 1; // middle card by default
+  private selectedIdx = 0; // first card by default
   private typedValue = '';
   private lastRewardToast = '';
   private rewardToastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -46,7 +52,7 @@ export class WordChallengePanel {
     if (this.backdropEl) return;
     this.engine.setWordModalOpen(true);
     this.batch = this.engine.generateWordBatch();
-    this.selectedIdx = Math.min(1, Math.max(0, this.batch.options.length - 1));
+    this.selectedIdx = 0;
     this.typedValue = '';
 
     this.backdropEl = document.createElement('div');
@@ -92,15 +98,20 @@ export class WordChallengePanel {
       Boolean(this.host.renderEnglishKeyboard) &&
       (this.host.isCustomKeyboardEnabled ? this.host.isCustomKeyboardEnabled() : true);
 
+    const baseLocale = normalizeBaseLocale(this.host.getInterfaceLanguage());
+    const rtl = isLocaleRtl(baseLocale);
+    const hyphenClass = isLocaleHyphenated(baseLocale) ? '' : ' is-no-hyphens';
+
     const cardsHtml = this.batch.options
       .map((opt, idx) => {
         const isSel = idx === this.selectedIdx;
         const favStar = opt.isFavorite ? '★ ' : '';
         const lenLabel = str.lettersCount.replace('{n}', String(opt.length));
+        const promptHtml = this.escapeHtml(hyphenateTextForLocale(opt.promptTranslation, baseLocale));
         return `
           <button type="button" class="wd-word-card ${isSel ? 'is-selected' : ''}" data-wd-card="${idx}">
             <span class="wd-word-reward">+${opt.rewardGold} 🪙</span>
-            <span class="wd-word-prompt">${favStar}${this.escapeHtml(opt.promptTranslation)}</span>
+            <span class="wd-word-prompt${hyphenClass}" lang="${this.escapeAttr(baseLocale)}" dir="${rtl ? 'rtl' : 'ltr'}">${favStar}${promptHtml}</span>
             <span class="wd-word-len">${lenLabel}</span>
           </button>
         `;
@@ -126,7 +137,7 @@ export class WordChallengePanel {
             : ''
         }
 
-        <div class="wd-word-cards-3">${cardsHtml}</div>
+        <div class="wd-word-cards-2">${cardsHtml}</div>
 
         <div class="wd-input-bar" dir="ltr">
           <input
@@ -228,9 +239,9 @@ export class WordChallengePanel {
           if (toastEl) toastEl.remove();
         }
       }, 1500);
-      // Immediately refresh 3 cards so user can keep translating or return to battle
+      // Immediately refresh 2 cards so user can keep translating or return to battle
       this.batch = this.engine.generateWordBatch();
-      this.selectedIdx = Math.min(1, Math.max(0, this.batch.options.length - 1));
+      this.selectedIdx = 0;
       this.typedValue = '';
       this.render();
     } else {

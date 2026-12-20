@@ -1,7 +1,7 @@
 import {
   getMicroRulesStrings,
   MICRO_RULES_I18N,
-} from './grammarUiTranslations.js?v=432.0';
+} from './grammarUiTranslations.js?v=433.0';
 import {
   speakTextInLangAsync,
   stopAllAudio,
@@ -9,18 +9,18 @@ import {
   triggerHaptic,
   playSuccessSound,
   playErrorSound,
-} from '../../services/audioService.js?v=432.0';
-import { addWeeklyXP, getUserProgress } from '../../services/api.js?v=432.0';
-import { AdService } from '../../services/adService.js?v=432.0';
-import { isProActive, getTestLearnedCount, getMicroRuleQuota, PRO_LIMITS } from '../../services/proState.js?v=432.0';
-import { ProService } from '../../services/proService.js?v=432.0';
-import { getProStrings } from '../../services/proI18n.js?v=432.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=432.0';
-import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=432.0';
-import { WORD_ORDER_TILES_UI_I18N, WORD_ORDER_TILES_BY_RULE_ID } from './wordOrderTilesData.js?v=432.0';
-import { MISTAKE_CARD_LABELS_I18N, RULE_MISTAKE_CARDS } from './ruleMistakeCardsData.js?v=432.0';
-import { getRelatedLinksForMicroRule, getCrossLinkStrings } from './crossLinksMap.js?v=432.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=432.0';
+} from '../../services/audioService.js?v=433.0';
+import { addWeeklyXP, getUserProgress } from '../../services/api.js?v=433.0';
+import { AdService } from '../../services/adService.js?v=433.0';
+import { isProActive, getTestLearnedCount, getMicroRuleQuota, PRO_LIMITS } from '../../services/proState.js?v=433.0';
+import { ProService } from '../../services/proService.js?v=433.0';
+import { getProStrings } from '../../services/proI18n.js?v=433.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=433.0';
+import { formatQuizBlankedHtml, bindQuizWordPopover, closeQuizWordPopover } from './quizWordPopover.js?v=433.0';
+import { WORD_ORDER_TILES_UI_I18N, WORD_ORDER_TILES_BY_RULE_ID } from './wordOrderTilesData.js?v=433.0';
+import { MISTAKE_CARD_LABELS_I18N, RULE_MISTAKE_CARDS } from './ruleMistakeCardsData.js?v=433.0';
+import { getRelatedLinksForMicroRule, getCrossLinkStrings } from './crossLinksMap.js?v=433.0';
+import { navigateWithReturn } from '../../services/navigationStack.js?v=433.0';
 
 export { MICRO_RULES_I18N, getMicroRulesStrings };
 
@@ -1096,7 +1096,7 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
       try { stopAllAudio(); } catch (_) {}
       onBack();
     });
-    cachedDataMod = await import('./microRulesData.js?v=432.0');
+    cachedDataMod = await import('./microRulesData.js?v=433.0');
     if (!container.isConnected) return;
   }
 
@@ -1568,13 +1568,10 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
           doneSet.add(ruleId);
           saveDoneSet(doneSet);
         }
-        expandedDoneSet.delete(ruleId);
+        expandedDoneSet.add(ruleId);
         updateProgressPill();
-        const matchesSmartTarget = initialRuleId === null || initialRuleId === undefined || Number(initialRuleId) === Number(ruleId);
-        if (matchesSmartTarget && typeof window !== 'undefined' && window._returnToSmartPath && typeof window._completeSmartPathStep === 'function') {
-          try { stopAllAudio(); } catch (_) {}
-          window._completeSmartPathStep({ delayMs: 750 });
-        } else if (typeof window !== 'undefined' && typeof window._checkCefrMilestoneNudge === 'function') {
+        const isSmartPathActive = typeof window !== 'undefined' && Boolean(window._returnToSmartPath);
+        if (!isSmartPathActive && typeof window !== 'undefined' && typeof window._checkCefrMilestoneNudge === 'function') {
           setTimeout(() => window._checkCefrMilestoneNudge(), 350);
         }
         return true;
@@ -1603,12 +1600,10 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
           try { playSuccessSound(); } catch (_) {}
           try { triggerHaptic('selection'); } catch (_) {}
 
-          const justCompletedRule = checkAndCompleteRuleQuiz(ruleId, item);
+          checkAndCompleteRuleQuiz(ruleId, item);
           const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
           updateDynamicContent();
-          if (justCompletedRule) {
-            scrollRuleCardToTop(ruleId);
-          } else if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+          if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
             window.scrollTo(0, prevScrollY);
           }
         } else {
@@ -1631,7 +1626,6 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
       const next = mutator(cur, ex, item);
       if (!next) return;
       tileStates.set(stateKey, next);
-      let justCompletedRule = false;
       if (next.status === 'solved') {
         let sSet = tileSolvedMap.get(ruleId);
         if (!sSet) {
@@ -1639,13 +1633,11 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
           tileSolvedMap.set(ruleId, sSet);
         }
         sSet.add(exId);
-        justCompletedRule = checkAndCompleteRuleQuiz(ruleId, item);
+        checkAndCompleteRuleQuiz(ruleId, item);
       }
       const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       updateDynamicContent();
-      if (justCompletedRule) {
-        scrollRuleCardToTop(ruleId);
-      } else if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
         window.scrollTo(0, prevScrollY);
       }
     };

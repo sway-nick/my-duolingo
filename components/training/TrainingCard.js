@@ -22,13 +22,13 @@ import {
   updateMediaSessionStatus,
   primeAudioForAutoplay,
   triggerHaptic,
-} from '../../services/audioService.js?v=432.0';
-import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=432.0';
-import { getProStrings } from '../../services/proI18n.js?v=432.0';
+} from '../../services/audioService.js?v=433.0';
+import { isProActive, getFreeShieldsLeft } from '../../services/proState.js?v=433.0';
+import { getProStrings } from '../../services/proI18n.js?v=433.0';
 import {
   isCustomKeyboardEnabled,
   renderEnglishKeyboard,
-} from './EnglishKeyboard.js?v=432.0';
+} from './EnglishKeyboard.js?v=433.0';
 import {
   saveProgress,
   toggleFavoriteApi,
@@ -44,14 +44,14 @@ import {
   isExcludedFromConveyor,
   isIrregularVerbWord,
   isPatternWord,
-} from '../../services/api.js?v=432.0';
-import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=432.0';
-import { AdService } from '../../services/adService.js?v=432.0';
-import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=432.0';
-import { getPairInfo, getAntonymsFindPairsTitle } from '../../services/confusablePairsData.js?v=432.0';
+} from '../../services/api.js?v=433.0';
+import { t, getInterfaceLanguage, getWordTranslation, getWordNotes } from '../../services/i18n.js?v=433.0';
+import { AdService } from '../../services/adService.js?v=433.0';
+import { getActiveCollectionId, getCollectionTitle, isNumericQuizWord } from '../../services/collectionsService.js?v=433.0';
+import { getPairInfo, getAntonymsFindPairsTitle } from '../../services/confusablePairsData.js?v=433.0';
 export { isNumericQuizWord };
-import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=432.0';
-import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=432.0';
+import { renderWordBlocksExercise } from '../exercises/WordBlocksExercise.js?v=433.0';
+import { openAddWordModal, attachWordLongPress } from '../dictionary/DictionaryView.js?v=433.0';
 
 const _sanitizedCategoryCache = new Map();
 function sanitizeCategory(cat) {
@@ -1846,8 +1846,9 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
 
           await saveProgress(leftId, true, 'pairs', {
             isFavPractice,
-            roundComplete: isLastPairInRound && !isFavPractice,
-            perfectRound: isLastPairInRound && (errorsInRound === 0) && !isFavPractice,
+            isAntonymsPractice,
+            roundComplete: isLastPairInRound && (!isFavPractice || isAntonymsPractice),
+            perfectRound: isLastPairInRound && (errorsInRound === 0) && (!isFavPractice || isAntonymsPractice),
           });
           matchedCount++;
 
@@ -1872,7 +1873,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             });
 
             setTimeout(() => {
-              if (errorsInRound === 0 && !isFavPractice) {
+              if (errorsInRound === 0 && (!isFavPractice || isAntonymsPractice)) {
                 playCoinDropSound();
               }
             }, 1350);

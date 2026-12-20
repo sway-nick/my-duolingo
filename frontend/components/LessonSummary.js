@@ -1,8 +1,8 @@
-import { AudioService } from '../services/audioService.js?v=432.0';
-import { StorageService } from '../services/storageService.js?v=432.0';
-import { t } from '../services/i18n.js?v=432.0';
-import { checkAndPromptReviewFunnel } from './modals/ReviewFunnelModal.js?v=432.0';
-import { showFairyTaleSurveyModal, getFairyTaleStrings } from './modals/FairyTaleSurveyModal.js?v=432.0';
+import { AudioService } from '../services/audioService.js?v=433.0';
+import { StorageService } from '../services/storageService.js?v=433.0';
+import { t } from '../services/i18n.js?v=433.0';
+import { checkAndPromptReviewFunnel } from './modals/ReviewFunnelModal.js?v=433.0';
+import { showFairyTaleSurveyModal, getFairyTaleStrings } from './modals/FairyTaleSurveyModal.js?v=433.0';
 
 export function renderLessonSummary(container, results) {
     if (!container) return;

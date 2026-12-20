@@ -304,6 +304,8 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
     assert.ok(item.goldenCardText && item.goldenCardText.trim().length > 0, `CHALLENGE_TRANSLATIONS.${locale} must have goldenCardText`);
     assert.ok(Array.isArray(item.ideas) && item.ideas.length >= 3, `CHALLENGE_TRANSLATIONS.${locale} must have ideas`);
     assert.ok(Array.isArray(item.rules) && item.rules.length >= 5, `CHALLENGE_TRANSLATIONS.${locale} must have rules`);
+    assert.match(item.rules[1], /(20|۲۰|২০)/, `CHALLENGE_TRANSLATIONS.${locale}.rules[1] must allow up to 20 seconds`);
+    assert.equal(/(10|۱۰|১০)/.test(item.rules[1]), false, `CHALLENGE_TRANSLATIONS.${locale}.rules[1] must not still say 10 seconds`);
     assert.ok(item.email === 'lipniagovnik@gmail.com', `CHALLENGE_TRANSLATIONS.${locale} must have correct email`);
     assert.ok(Array.isArray(item.confirmations) && item.confirmations.length >= 3, `CHALLENGE_TRANSLATIONS.${locale} must have confirmations`);
     assert.ok(item.actionSlogan && item.actionSlogan.trim().length > 0, `CHALLENGE_TRANSLATIONS.${locale} must have actionSlogan`);
