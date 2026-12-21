@@ -29,6 +29,15 @@ interface RingEffect {
   color: number;
 }
 
+export interface LiveBeamDescriptor {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: number;
+  rampRatio: number;
+}
+
 interface FloatingTextEffect {
   textObj: PIXI.Text;
   vy: number;
@@ -63,12 +72,13 @@ export class EffectsLayer {
   }
 
   spawnBeam(x1: number, y1: number, x2: number, y2: number, color: number, width: number): void {
+    const safeWidth = Number.isFinite(width) && width > 0 ? width : 3.5;
     this.beams.push({
       points: [{ x: x1, y: y1 }, { x: x2, y: y2 }],
-      life: 0.14,
-      maxLife: 0.14,
+      life: 0.24,
+      maxLife: 0.24,
       color,
-      width,
+      width: safeWidth,
     });
   }
 
@@ -119,9 +129,34 @@ export class EffectsLayer {
     }
   }
 
-  update(dt: number): void {
+  update(dt: number, liveBeams: LiveBeamDescriptor[] = [], phase = 0): void {
     const g = this.fxGraphics;
     g.clear();
+
+    // Continuous multi-layer arcane laser beams
+    for (const lb of liveBeams) {
+      const ramp = Math.max(0, Math.min(1, lb.rampRatio || 0));
+      const pulse = 0.5 + 0.5 * Math.sin(phase * 18 + lb.x1 * 0.1 + lb.y1 * 0.1);
+      // 1. Wide outer magenta glow
+      g.moveTo(lb.x1, lb.y1)
+        .lineTo(lb.x2, lb.y2)
+        .stroke({ width: 9 + ramp * 9, color: 0xc026d3, alpha: 0.28 + 0.12 * pulse, cap: 'round' });
+      // 2. Main fuchsia beam
+      g.moveTo(lb.x1, lb.y1)
+        .lineTo(lb.x2, lb.y2)
+        .stroke({ width: 4 + ramp * 4.5, color: lb.color, alpha: 0.88, cap: 'round' });
+      // 3. Bright white-pink inner core
+      g.moveTo(lb.x1, lb.y1)
+        .lineTo(lb.x2, lb.y2)
+        .stroke({ width: 1.6 + ramp * 2.0, color: 0xfdf4ff, alpha: 0.95, cap: 'round' });
+      // 4. Pulsing crystal muzzle flare at tower tip
+      g.circle(lb.x1, lb.y1, 7 + ramp * 4 + pulse * 2).fill({ color: 0xc026d3, alpha: 0.42 });
+      g.circle(lb.x1, lb.y1, 3.2 + ramp * 1.8).fill({ color: 0xfdf4ff, alpha: 0.95 });
+      // 5. Target impact glow & pulsing ring
+      g.circle(lb.x2, lb.y2, 8 + ramp * 6 + pulse * 2.5).fill({ color: lb.color, alpha: 0.36 });
+      g.circle(lb.x2, lb.y2, 10 + ramp * 6 + pulse * 3).stroke({ width: 1.8, color: 0xf0abfc, alpha: 0.72 });
+      g.circle(lb.x2, lb.y2, 3.5 + ramp * 2).fill({ color: 0xfdf4ff, alpha: 0.95 });
+    }
 
     // Update particles
     for (let i = this.particles.length - 1; i >= 0; i--) {

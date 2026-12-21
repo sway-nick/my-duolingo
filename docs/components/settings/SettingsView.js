@@ -72,7 +72,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
         </div>
         <div class="profile-details" style="flex: 1 1 auto; min-width: 0; overflow: hidden; padding-right: 8px;">
           <h3 class="profile-name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(displayName)}</h3>
-          <p class="profile-sub" style="${hasSyncIssue ? 'color: #ea580c; font-weight: 500;' : ''} white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">${escapeHtml(displaySub)}</p>
+          <p class="profile-sub" id="settings-profile-email-trigger" style="${hasSyncIssue ? 'color: #ea580c; font-weight: 500;' : ''} white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; user-select: none; cursor: pointer;">${escapeHtml(displaySub)}</p>
         </div>
         <div class="profile-action" style="flex: 0 0 auto; flex-shrink: 0;">
           ${
@@ -226,9 +226,6 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
           ${escapeHtml(AdService.getI18nText('ad_privacy'))}
         </button>
         ` : ''}
-        <div id="settings-secret-stats-trigger" style="margin-top: 6px; font-size: 11px; color: var(--text-muted, #94a3b8); opacity: 0.55; user-select: none; cursor: pointer; padding: 4px 12px; display: inline-block;">
-          English Breakfast v386.0
-        </div>
       </div>
 
     </div>
@@ -1187,13 +1184,12 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     });
   }
 
-  // Secret 5-tap trigger in Settings footer to view live Visitor & Player Statistics
-  const statsFooterArea = container.querySelector('#settings-footer-area');
-  if (statsFooterArea) {
+  // Secret 5-tap trigger on profile email at the top of Settings to view live Visitor & Player Statistics
+  const statsEmailTrigger = container.querySelector('#settings-profile-email-trigger');
+  if (statsEmailTrigger) {
     let statsTapCount = 0;
     let statsTapTimer = null;
-    statsFooterArea.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && (e.target.closest('#open-privacy-btn') || e.target.closest('#open-ad-privacy-btn'))) return;
+    statsEmailTrigger.addEventListener('click', () => {
       statsTapCount++;
       if (statsTapTimer) clearTimeout(statsTapTimer);
       statsTapTimer = setTimeout(() => {

@@ -324,6 +324,7 @@ export class GameScene {
         else if (archetype === 'magic') this.sound.play('shoot_magic');
         else this.sound.play('shoot_lightning');
       }),
+      bus.on('combat:beam', () => this.sound.play('shoot_magic')),
       bus.on('combat:explosion', () => this.sound.play('hit_explosion')),
       bus.on('base:damaged', () => {
         this.sound.play('base_hit');

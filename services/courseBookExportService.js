@@ -1,4 +1,6 @@
 import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=433.0';
+import { getTenseConstructionsStrings } from '../components/favorites/grammarUiTranslations.js?v=433.0';
+import { ACTIVE_MATRIX_EXAMPLES, formatColorCodedFormulaHtml } from '../components/favorites/TenseConstructionsView.js?v=433.0';
 import { PASSIVE_MATRIX_CELLS, getPassiveMatrixStrings } from '../components/favorites/passiveMatrixData.js?v=433.0';
 import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=433.0';
 import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from '../components/favorites/prepositionsData.js?v=433.0';
@@ -12,7 +14,7 @@ import {
 } from '../components/favorites/irregularVerbsPacksData.js?v=433.0';
 import { SPOKEN_ENGLISH_ITEMS, getLocalizedSpokenItem } from '../components/favorites/spokenEnglishData.js?v=433.0';
 import { ANTONYMS_PAIRS, TRICKY_SOUNDS_PAIRS, CONFUSING_WORDS_PAIRS } from './confusablePairsData.js?v=433.0';
-import { getWordTranslation, getInterfaceLanguage } from './i18n.js?v=433.0';
+import { getWordTranslation, getWordNotes, getInterfaceLanguage } from './i18n.js?v=433.0';
 import { RTL_LOCALES } from '../config/locales.js?v=433.0';
 import { getCourseBookStrings } from '../components/pro/courseBookI18n.js?v=433.0';
 
@@ -77,9 +79,166 @@ function formatTranslation(wordObj, lang) {
   return String(tr || '');
 }
 
+function renderTwoColTable(cellsHtmlArr = [], tableClass = 'grid-table') {
+  const cells = (Array.isArray(cellsHtmlArr) ? cellsHtmlArr : []).filter(Boolean);
+  if (cells.length === 0) return '';
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 2) {
+    const left = cells[i];
+    const right = cells[i + 1] || '';
+    rows.push(`<tr><td class="grid-cell">${left}</td><td class="grid-cell">${right}</td></tr>`);
+  }
+  return `<table class="${tableClass}"><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function renderFlowGroupBlock({ title, badge = '', subtitle = '', items = [] }) {
+  const safeItems = (Array.isArray(items) ? items : []).filter(Boolean);
+  return `
+    <div class="group-block">
+      <div class="group-head">
+        <span class="card-title">${escapeHtml(title)}</span>
+        ${badge ? `<span class="badge">${escapeHtml(badge)}</span>` : ''}
+        ${subtitle ? `<p class="group-subtitle">${escapeHtml(subtitle)}</p>` : ''}
+      </div>
+      ${safeItems.length > 0 ? renderTwoColTable(safeItems, 'items-table') : ''}
+    </div>
+  `;
+}
+
+function renderTenseMatrixLandscapeSheet(s, lang, chapterNum, extraBottomHtml = '') {
+  const tcStrings = getTenseConstructionsStrings(lang) || {};
+  const byId = new Map(TENSE_CONSTRUCTIONS.map((tc) => [tc.id, tc]));
+  const aspects = [
+    {
+      key: 'simple',
+      label: 'Simple',
+      sub: tcStrings.simpleSubtitle || '',
+      pos: 'S + V1 / V-s / V2',
+      neg: "S + don't / didn't / won't + V1",
+      ques: 'Do / Did / Will + S + V1?',
+      markers: ['every day', 'always', 'yesterday', 'tomorrow'],
+    },
+    {
+      key: 'continuous',
+      label: 'Continuous',
+      sub: tcStrings.continuousSubtitle || '',
+      pos: 'S + be + V-ing',
+      neg: 'S + be + not + V-ing',
+      ques: 'Be + S + V-ing?',
+      markers: ['now', 'at the moment', 'while', 'at 5 PM'],
+    },
+    {
+      key: 'perfect',
+      label: 'Perfect',
+      sub: tcStrings.perfectSubtitle || '',
+      pos: 'S + have / has / had + V3',
+      neg: "S + haven't / hasn't / hadn't + V3",
+      ques: 'Have / Has / Had + S + V3?',
+      markers: ['already', 'just', 'yet', 'by that time'],
+    },
+    {
+      key: 'perfect_continuous',
+      label: 'Perfect Continuous',
+      sub: tcStrings.perfectContinuousSubtitle || '',
+      pos: 'S + have / had + been + V-ing',
+      neg: "S + haven't / hadn't + been + V-ing",
+      ques: 'Have / Had + S + been + V-ing?',
+      markers: ['for 2 hours', 'since morning', 'how long'],
+    },
+  ];
+  const rows = [
+    { time: 'present', label: tcStrings.presentRow || 'Present', auxBadges: 'do/does · am/is/are · have/has' },
+    { time: 'past', label: tcStrings.pastRow || 'Past', auxBadges: 'did · was/were · had' },
+    { time: 'future', label: tcStrings.futureRow || 'Future', auxBadges: 'will · will be · will have' },
+  ];
+  const specials = TENSE_CONSTRUCTIONS.filter((tc) => tc.group === 'special');
+
+  const headerCells = aspects.map((a) => `
+    <th class="tm-colhead">
+      <div class="tm-aspect-title">${escapeHtml(a.label)}</div>
+      ${a.sub ? `<div class="tm-aspect-sub">${escapeHtml(a.sub)}</div>` : ''}
+      <div class="tm-th-formulas" dir="ltr">
+        <div><span class="tm-sign-pos">(+)</span> ${formatColorCodedFormulaHtml(a.pos, { interactiveVerbs: false })}</div>
+        <div><span class="tm-sign-neg">(-)</span> ${formatColorCodedFormulaHtml(a.neg, { interactiveVerbs: false })}</div>
+        <div><span class="tm-sign-ques">(?)</span> ${formatColorCodedFormulaHtml(a.ques, { interactiveVerbs: false })}</div>
+      </div>
+    </th>
+  `).join('');
+
+  const bodyRows = rows.map((r) => `
+    <tr>
+      <td class="tm-rowhead">
+        <div class="tm-row-label">${escapeHtml(r.label)}</div>
+        <div class="tm-row-badges" dir="ltr">${formatColorCodedFormulaHtml(r.auxBadges, { interactiveVerbs: false })}</div>
+      </td>
+      ${aspects.map((a) => {
+        const id = `${r.time}_${a.key}`;
+        const item = byId.get(id);
+        if (!item) return '<td></td>';
+        const f = item.formula && typeof item.formula === 'object' ? item.formula : {};
+        const ex = ACTIVE_MATRIX_EXAMPLES[id] || {};
+        return `
+          <td class="tm-cell">
+            <div class="tm-cell-head" dir="ltr">
+              <span class="tm-cell-title">${escapeHtml(item.title)}</span>
+              ${item.level ? `<span class="badge-sm">${escapeHtml(item.level)}</span>` : ''}
+            </div>
+            <div class="tm-formula" dir="ltr"><span class="tm-sign-pos">(+)</span> ${formatColorCodedFormulaHtml(f.pos || '', { interactiveVerbs: false })}</div>
+            <div class="tm-formula" dir="ltr"><span class="tm-sign-neg">(-)</span> ${formatColorCodedFormulaHtml(f.neg || '', { interactiveVerbs: false })}</div>
+            <div class="tm-formula" dir="ltr"><span class="tm-sign-ques">(?)</span> ${formatColorCodedFormulaHtml(f.ques || '', { interactiveVerbs: false })}</div>
+            ${(ex.pos || ex.neg || ex.ques) ? `
+              <div class="tm-ex-wrap" dir="ltr">
+                ${ex.pos ? `<div class="tm-ex"><span class="tm-sign-pos">(+)</span> ${escapeHtml(ex.pos)}</div>` : ''}
+                ${ex.neg ? `<div class="tm-ex"><span class="tm-sign-neg">(-)</span> ${escapeHtml(ex.neg)}</div>` : ''}
+                ${ex.ques ? `<div class="tm-ex"><span class="tm-sign-ques">(?)</span> ${escapeHtml(ex.ques)}</div>` : ''}
+              </div>
+            ` : ''}
+          </td>
+        `;
+      }).join('')}
+    </tr>
+  `).join('');
+
+  const markersRow = `
+    <tr>
+      <td class="tm-rowhead">${escapeHtml(tcStrings.markersRow || 'Markers')}</td>
+      ${aspects.map((a) => `<td class="tm-markers" dir="ltr">${escapeHtml(a.markers.join(', '))}</td>`).join('')}
+    </tr>
+  `;
+
+  const specialsStrip = specials.length > 0 ? `
+    <div class="tm-special-strip">
+      <strong>${escapeHtml(tcStrings.filterSpecial || 'Special')}${tcStrings.specialSubtitle ? ` · ${escapeHtml(tcStrings.specialSubtitle)}` : ''}:</strong>
+      <div class="chips-wrap" style="margin-top: 3px;">
+        ${specials.map((sp) => `<span class="chip" dir="ltr"><strong>${escapeHtml(sp.title)}:</strong> ${formatColorCodedFormulaHtml(sp.formula?.pos || '', { interactiveVerbs: false })}</span>`).join(' ')}
+      </div>
+    </div>
+  ` : '';
+
+  return `
+    <section class="book-chapter landscape-sheet">
+      <h2 class="chapter-title" style="margin-bottom: 6px;">${chapterNum}. ${escapeHtml(s.book_sec_tenses)} — ${escapeHtml(tcStrings.tabMatrix || 'Matrix')}</h2>
+      <table class="tense-matrix-table">
+        <thead>
+          <tr>
+            <th class="tm-rowhead"></th>
+            ${headerCells}
+          </tr>
+        </thead>
+        <tbody>
+          ${bodyRows}
+          ${markersRow}
+        </tbody>
+      </table>
+      ${specialsStrip}
+      ${extraBottomHtml}
+    </section>
+  `;
+}
+
 function renderTensesChapter(s, lang, chapterNum) {
   const passiveStrings = getPassiveMatrixStrings(lang);
-  const cardsHtml = TENSE_CONSTRUCTIONS.map((tc) => {
+  const cardsArr = TENSE_CONSTRUCTIONS.map((tc) => {
     const loc = getLocalizedTenseConstruction(tc, lang) || {};
     const f = tc.formula && typeof tc.formula === 'object' ? tc.formula : {};
     const markers = Array.isArray(tc.markers) ? tc.markers.join(', ') : '';
@@ -110,7 +269,7 @@ function renderTensesChapter(s, lang, chapterNum) {
         ` : ''}
       </div>
     `;
-  }).join('');
+  });
 
   const passiveRows = Object.values(PASSIVE_MATRIX_CELLS).map((cell) => {
     if (!cell) return '';
@@ -132,10 +291,11 @@ function renderTensesChapter(s, lang, chapterNum) {
   }).join('');
 
   return `
-    <section class="book-chapter">
+    ${renderTenseMatrixLandscapeSheet(s, lang, chapterNum)}
+    <section class="book-chapter portrait-sheet">
       <h2 class="chapter-title">${chapterNum}. ${escapeHtml(s.book_sec_tenses)}</h2>
-      <div class="two-col-grid">${cardsHtml}</div>
-      <div class="subsection avoid-break" style="margin-top: 14px;">
+      ${renderTwoColTable(cardsArr, 'grid-table')}
+      <div class="subsection avoid-break" style="margin-top: 12px;">
         <h3 class="sub-title">${escapeHtml(passiveStrings.passiveVoiceBtn || 'Passive Voice')}</h3>
         <p class="muted small">${escapeHtml(passiveStrings.passiveHint || '')}</p>
         <table class="book-table">
@@ -219,27 +379,23 @@ function renderIrregularPackCard(pack, lang, wordMap, maxVerbs = Infinity) {
   const title = getLocalizedPackText(pack.title, lang);
   const mnemonic = getLocalizedPackText(pack.mnemonic, lang);
   const hasPackWords = Array.isArray(pack.words) && pack.words.length > 0;
-  const rows = hasPackWords
+  const verbItems = hasPackWords
     ? pack.words.slice(0, maxVerbs).map((w) => {
         const tr = formatTranslation(w, lang);
-        return `<div class="pair-line"><strong dir="ltr">${escapeHtml(w.word)}</strong>${tr ? ` <span class="muted">— ${escapeHtml(tr)}</span>` : ''}</div>`;
-      }).join('')
+        return `<div class="pair-line flow-item"><strong dir="ltr">${escapeHtml(w.word)}</strong>${tr ? ` <span class="muted">— ${escapeHtml(tr)}</span>` : ''}</div>`;
+      })
     : (pack.verbs || []).slice(0, maxVerbs).map((v) => {
         const match = wordMap.get(String(v).toLowerCase());
         const tr = match ? formatTranslation(match, lang) : '';
-        return `<div class="pair-line"><strong dir="ltr">${escapeHtml(match ? match.word : v)}</strong>${tr ? ` <span class="muted">— ${escapeHtml(tr)}</span>` : ''}</div>`;
-      }).join('');
+        return `<div class="pair-line flow-item"><strong dir="ltr">${escapeHtml(match ? match.word : v)}</strong>${tr ? ` <span class="muted">— ${escapeHtml(tr)}</span>` : ''}</div>`;
+      });
 
-  return `
-    <div class="card avoid-break">
-      <div class="card-head">
-        <span class="card-title">${escapeHtml(title)}</span>
-        <span class="badge">${escapeHtml(pack.cefr || '')} · ${escapeHtml(pack.patternBadge || '')}</span>
-      </div>
-      ${mnemonic ? `<p class="muted tiny">${escapeHtml(mnemonic)}</p>` : ''}
-      <div class="two-col-mini">${rows}</div>
-    </div>
-  `;
+  return renderFlowGroupBlock({
+    title,
+    badge: `${pack.cefr || ''} · ${pack.patternBadge || ''}`.trim(),
+    subtitle: mnemonic || '',
+    items: verbItems,
+  });
 }
 
 function renderSpokenCard(item, idx, lang) {
@@ -280,7 +436,7 @@ function renderPairsBlocks(lang, allWords, limits = null) {
         ${(trA || trB) ? `<div class="tiny muted">${escapeHtml(trA)} ↔ ${escapeHtml(trB)}</div>` : ''}
       </div>
     `;
-  }).join('');
+  });
 
   const trickyRows = trickyList.map(([a, b, ipa]) => `
     <div class="pair-chip avoid-break">
@@ -290,22 +446,22 @@ function renderPairsBlocks(lang, allWords, limits = null) {
       </div>
       <div class="tiny muted">${escapeHtml(trFor(a))} • ${escapeHtml(trFor(b))}</div>
     </div>
-  `).join('');
+  `);
 
   const twinRows = twinList.map(([a, b]) => `
     <div class="pair-chip avoid-break">
       <div class="pair-chip-head" dir="ltr"><strong>${escapeHtml(a)}</strong> / <strong>${escapeHtml(b)}</strong></div>
       <div class="tiny muted">${escapeHtml(trFor(a))} • ${escapeHtml(trFor(b))}</div>
     </div>
-  `).join('');
+  `);
 
   return `
     <h3 class="sub-title">⚖️ Antonyms (${ANTONYMS_PAIRS.length})</h3>
-    <div class="two-col-grid">${antonymRows}</div>
+    ${renderTwoColTable(antonymRows, 'grid-table pair-grid-table')}
     <h3 class="sub-title" style="margin-top: 12px;">🎧 Tricky Sounds (${TRICKY_SOUNDS_PAIRS.length})</h3>
-    <div class="two-col-grid">${trickyRows}</div>
+    ${renderTwoColTable(trickyRows, 'grid-table pair-grid-table')}
     <h3 class="sub-title" style="margin-top: 12px;">👯 Look-Alike Twins (${CONFUSING_WORDS_PAIRS.length})</h3>
-    <div class="two-col-grid">${twinRows}</div>
+    ${renderTwoColTable(twinRows, 'grid-table pair-grid-table')}
   `;
 }
 
@@ -342,47 +498,18 @@ function renderPreviewBook(s, lang, allWords = [], userName = '') {
     </section>
   `;
 
-  // Page 2: Tenses & Passive Matrix Cheat Sheet
-  const activeRows = TENSE_CONSTRUCTIONS.map((tc) => {
-    const loc = getLocalizedTenseConstruction(tc, lang) || {};
-    const f = tc.formula && typeof tc.formula === 'object' ? tc.formula : {};
-    const ex0 = Array.isArray(loc.examples) && loc.examples[0] ? loc.examples[0] : null;
-    return `
-      <tr>
-        <td dir="ltr"><strong>${escapeHtml(tc.title)}</strong> <span class="badge-sm">${escapeHtml(tc.level || '')}</span></td>
-        <td dir="ltr"><code>${escapeHtml(f.pos || '')}</code></td>
-        <td>
-          ${ex0 ? `<div dir="ltr">${escapeHtml(ex0.en)}</div>` : ''}
-          ${loc.subtitle ? `<div class="muted tiny">${escapeHtml(loc.subtitle)}</div>` : ''}
-        </td>
-      </tr>
-    `;
-  }).join('');
-
+  // Page 2: Horizontal A4 Landscape 3×4 Color-Coded Tense Matrix + compact Passive strip
   const passiveShort = Object.values(PASSIVE_MATRIX_CELLS)
     .filter((c) => c && !c.notUsed)
     .map((c) => `<span class="chip" dir="ltr"><strong>${escapeHtml(c.title)}:</strong> ${escapeHtml(c.pos)}</span>`)
     .join(' ');
-
-  const page2Tenses = `
-    <section class="book-chapter">
-      <h2 class="chapter-title">1. ${escapeHtml(s.book_sec_tenses)}</h2>
-      <table class="book-table compact-table">
-        <thead>
-          <tr>
-            <th>Tense</th>
-            <th>${escapeHtml(s.book_formula_col)}</th>
-            <th>${escapeHtml(s.book_example_col)}</th>
-          </tr>
-        </thead>
-        <tbody>${activeRows}</tbody>
-      </table>
-      <div class="subsection avoid-break" style="margin-top: 10px;">
-        <h3 class="sub-title">${escapeHtml(passiveStrings.passiveVoiceBtn || 'Passive Voice')}</h3>
-        <div class="chips-wrap">${passiveShort}</div>
-      </div>
-    </section>
+  const passiveStripHtml = `
+    <div class="tm-special-strip" style="margin-top: 5px;">
+      <strong>${escapeHtml(passiveStrings.passiveVoiceBtn || 'Passive Voice')}:</strong>
+      <div class="chips-wrap" style="margin-top: 3px;">${passiveShort}</div>
+    </div>
   `;
+  const page2Tenses = renderTenseMatrixLandscapeSheet(s, lang, 1, passiveStripHtml);
 
   // Page 3: Curated Grammar Micro-Rules (6 cards including 2 with tables)
   const preferredIds = [1, 2, 3, 4, 10, 12];
@@ -399,11 +526,9 @@ function renderPreviewBook(s, lang, allWords = [], userName = '') {
     }
   }
   const page3Micro = `
-    <section class="book-chapter">
+    <section class="book-chapter portrait-sheet">
       <h2 class="chapter-title">2. ${escapeHtml(s.book_sec_microrules)}</h2>
-      <div class="two-col-grid">
-        ${pickedMicro.map((mr) => renderMicroRuleCard(mr, mr.level || 'A1', lang)).join('')}
-      </div>
+      ${renderTwoColTable(pickedMicro.map((mr) => renderMicroRuleCard(mr, mr.level || 'A1', lang)), 'grid-table')}
     </section>
   `;
 
@@ -425,9 +550,7 @@ function renderPreviewBook(s, lang, allWords = [], userName = '') {
   const page5SpokenAndPairs = `
     <section class="book-chapter">
       <h2 class="chapter-title">5. ${escapeHtml(s.book_sec_spoken)}</h2>
-      <div class="two-col-grid">
-        ${SPOKEN_ENGLISH_ITEMS.slice(0, 4).map((item, idx) => renderSpokenCard(item, idx, lang)).join('')}
-      </div>
+      ${renderTwoColTable(SPOKEN_ENGLISH_ITEMS.slice(0, 4).map((item, idx) => renderSpokenCard(item, idx, lang)), 'grid-table')}
       <h2 class="chapter-title" style="margin-top: 10px;">6. ${escapeHtml(s.book_sec_pairs)}</h2>
       ${renderPairsBlocks(lang, allWords, { antonyms: 6, tricky: 4, twins: 4 })}
       ${renderPlayCtaBox(s, { includeQr: true, extraStyle: 'margin-top: 8px;' })}
@@ -450,11 +573,11 @@ function renderMicroRulesChapter(s, lang, chapterNum) {
     .map((lv) => {
       const list = byLevel.get(lv) || [];
       if (list.length === 0) return '';
-      const itemsHtml = list.map((mr) => renderMicroRuleCard(mr, lv, lang)).join('');
+      const itemsArr = list.map((mr) => renderMicroRuleCard(mr, lv, lang));
       return `
         <div class="level-block">
           <h3 class="sub-title">${escapeHtml(lv)} (${list.length})</h3>
-          <div class="two-col-grid">${itemsHtml}</div>
+          ${renderTwoColTable(itemsArr, 'grid-table')}
         </div>
       `;
     })
@@ -472,40 +595,27 @@ function renderReferenceChapter(s, lang, chapterNum) {
   const prepMeta = pickLocalized(PREPOSITIONS_META_I18N, lang);
   const conjMeta = pickLocalized(CONJUNCTIONS_META_I18N, lang);
 
-  const prepHtml = PREPOSITIONS_GROUPS.map((g) => `
-    <div class="card avoid-break">
-      <div class="card-head">
-        <span class="card-title">${escapeHtml(pickLocalized(g.title, lang))}</span>
-        <span class="badge">${escapeHtml(g.cefr || '')}</span>
-      </div>
-      <div class="mini-list">
-        ${(g.items || []).map((it) => `
-          <div class="mini-item">
-            <strong dir="ltr">${escapeHtml(it.word)}</strong> — ${escapeHtml(pickLocalized(it.tr, lang))}
-            ${it.example ? `<div class="tiny muted" dir="ltr">${escapeHtml(it.example)}</div>` : ''}
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+  const prepHtml = PREPOSITIONS_GROUPS.map((g) =>
+    renderFlowGroupBlock({
+      title: pickLocalized(g.title, lang),
+      badge: g.cefr || '',
+      items: (g.items || []).map(
+        (it) => `<div class="flow-item"><strong dir="ltr">${escapeHtml(it.word)}</strong> — ${escapeHtml(pickLocalized(it.tr, lang))}${it.example ? `<div class="tiny muted" dir="ltr">${escapeHtml(it.example)}</div>` : ''}</div>`
+      ),
+    })
+  ).join('');
 
   const pronTableHtml = renderPronounsMatrixTable(lang);
 
-  const pronGroupsHtml = PRONOUNS_GROUPS.map((g) => `
-    <div class="card avoid-break">
-      <div class="card-head">
-        <span class="card-title">${escapeHtml(pickLocalized(g.title, lang))}</span>
-        <span class="badge">${escapeHtml(g.cefr || '')}</span>
-      </div>
-      <div class="mini-list">
-        ${(g.items || []).map((it) => `
-          <div class="mini-item">
-            <strong dir="ltr">${escapeHtml(it.word)}</strong> — ${escapeHtml(pickLocalized(it.tr, lang))}
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+  const pronGroupsHtml = PRONOUNS_GROUPS.map((g) =>
+    renderFlowGroupBlock({
+      title: pickLocalized(g.title, lang),
+      badge: g.cefr || '',
+      items: (g.items || []).map(
+        (it) => `<div class="flow-item"><strong dir="ltr">${escapeHtml(it.word)}</strong> — ${escapeHtml(pickLocalized(it.tr, lang))}</div>`
+      ),
+    })
+  ).join('');
 
   const conjGroups = [];
   for (const sec of CONJUNCTIONS_SECTIONS) {
@@ -515,31 +625,25 @@ function renderReferenceChapter(s, lang, chapterNum) {
       conjGroups.push(sec);
     }
   }
-  const conjHtml = conjGroups.map((g) => `
-    <div class="card avoid-break">
-      <div class="card-head">
-        <span class="card-title">${escapeHtml(pickLocalized(g.title, lang))}</span>
-        ${g.cefr ? `<span class="badge">${escapeHtml(g.cefr)}</span>` : ''}
-      </div>
-      <div class="mini-list">
-        ${(g.items || []).map((it) => `
-          <div class="mini-item">
-            <strong dir="ltr">${escapeHtml(it.word)}</strong> — ${escapeHtml(pickLocalized(it.tr, lang))}
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+  const conjHtml = conjGroups.map((g) =>
+    renderFlowGroupBlock({
+      title: pickLocalized(g.title, lang),
+      badge: g.cefr || '',
+      items: (g.items || []).map(
+        (it) => `<div class="flow-item"><strong dir="ltr">${escapeHtml(it.word)}</strong> — ${escapeHtml(pickLocalized(it.tr, lang))}</div>`
+      ),
+    })
+  ).join('');
 
   return `
     <section class="book-chapter">
       <h2 class="chapter-title">${chapterNum}. ${escapeHtml(s.book_sec_reference)}</h2>
       <h3 class="sub-title">${escapeHtml(prepMeta?.hubTitle || prepMeta?.tileTitle || 'Prepositions')}</h3>
-      <div class="two-col-grid">${prepHtml}</div>
+      <div class="stack-list">${prepHtml}</div>
       ${pronTableHtml}
-      <div class="two-col-grid" style="margin-top: 10px;">${pronGroupsHtml}</div>
-      <h3 class="sub-title" style="margin-top: 14px;">${escapeHtml(conjMeta?.hubTitle || conjMeta?.tileTitle || 'Conjunctions')}</h3>
-      <div class="two-col-grid">${conjHtml}</div>
+      <div class="stack-list" style="margin-top: 8px;">${pronGroupsHtml}</div>
+      <h3 class="sub-title" style="margin-top: 12px;">${escapeHtml(conjMeta?.hubTitle || conjMeta?.tileTitle || 'Conjunctions')}</h3>
+      <div class="stack-list">${conjHtml}</div>
     </section>
   `;
 }
@@ -560,12 +664,12 @@ function renderIrregularChapter(s, lang, allWords, chapterNum) {
 }
 
 function renderSpokenChapter(s, lang, chapterNum) {
-  const itemsHtml = SPOKEN_ENGLISH_ITEMS.map((item, idx) => renderSpokenCard(item, idx, lang)).join('');
+  const itemsArr = SPOKEN_ENGLISH_ITEMS.map((item, idx) => renderSpokenCard(item, idx, lang));
 
   return `
     <section class="book-chapter">
       <h2 class="chapter-title">${chapterNum}. ${escapeHtml(s.book_sec_spoken)}</h2>
-      <div class="two-col-grid">${itemsHtml}</div>
+      ${renderTwoColTable(itemsArr, 'grid-table')}
     </section>
   `;
 }
@@ -592,12 +696,44 @@ function renderFavoritesChapter(s, lang, favoriteWords, chapterNum) {
         ${tr ? `<div class="tiny muted">${escapeHtml(tr)}</div>` : ''}
       </div>
     `;
-  }).join('');
+  });
 
   return `
     <section class="book-chapter">
       <h2 class="chapter-title">${chapterNum}. ${escapeHtml(s.book_sec_favorites)} (${favoriteWords.length})</h2>
-      <div class="two-col-grid">${rows}</div>
+      ${renderTwoColTable(rows, 'grid-table pair-grid-table')}
+    </section>
+  `;
+}
+
+function renderWordCollectionChapter(col, lang, chapterNum) {
+  const words = Array.isArray(col?.words) ? col.words : [];
+  const showNotes = col && (col.id === 'idioms' || col.id === 'phrasal_verbs' || col.id === 'it_terms' || col.id === 'finance_terms');
+  const rows = words.map((w) => {
+    const tr = formatTranslation(w, lang);
+    const ipa = String(w?.transcription || '').replace(/^\/+|\/+$/g, '').trim();
+    const note = showNotes
+      ? String(getWordNotes(w, lang, {
+          hideItNotes: col.id !== 'it_terms',
+          hideFinanceNotes: col.id !== 'finance_terms',
+        }) || '').trim()
+      : '';
+    return `
+      <div class="pair-chip avoid-break">
+        <div class="pair-chip-head" dir="ltr">
+          <strong>${escapeHtml(w?.word || '')}</strong>
+          ${ipa ? `<span class="muted tiny">[${escapeHtml(ipa)}]</span>` : ''}
+        </div>
+        ${tr ? `<div class="tiny muted">${escapeHtml(tr)}</div>` : ''}
+        ${note ? `<div class="tiny muted" style="margin-top:2px;">${escapeHtml(note)}</div>` : ''}
+      </div>
+    `;
+  });
+  const titlePrefix = col?.icon ? `${escapeHtml(col.icon)} ` : '';
+  return `
+    <section class="book-chapter">
+      <h2 class="chapter-title">${chapterNum}. ${titlePrefix}${escapeHtml(col?.title || '')} (${words.length})</h2>
+      ${renderTwoColTable(rows, 'grid-table pair-grid-table')}
     </section>
   `;
 }
@@ -605,6 +741,7 @@ function renderFavoritesChapter(s, lang, favoriteWords, chapterNum) {
 export function buildCourseBookHtml({
   lang = null,
   sections = {},
+  selectedCollections = [],
   allWords = [],
   favoriteWords = [],
   userName = '',
@@ -648,6 +785,11 @@ export function buildCourseBookHtml({
     if (selected.spoken) pushChapter(s.book_sec_spoken, (n) => renderSpokenChapter(s, effectiveLang, n));
     if (selected.pairs) pushChapter(s.book_sec_pairs, (n) => renderPairsChapter(s, effectiveLang, normalizedWords, n));
     if (selected.favorites) pushChapter(`${s.book_sec_favorites} (${favoriteWords.length})`, (n) => renderFavoritesChapter(s, effectiveLang, favoriteWords, n));
+    for (const col of (Array.isArray(selectedCollections) ? selectedCollections : [])) {
+      if (col && Array.isArray(col.words) && col.words.length > 0) {
+        pushChapter(`${col.title} (${col.words.length})`, (n) => renderWordCollectionChapter(col, effectiveLang, n));
+      }
+    }
 
     const dateStr = new Date().toISOString().slice(0, 10);
     const coverHtml = `
@@ -677,7 +819,8 @@ export function buildCourseBookHtml({
   <meta charset="UTF-8" />
   <title>${escapeHtml(s.book_footer)}</title>
   <style>
-    @page { size: A4 portrait; margin: 14mm 13mm 16mm 13mm; }
+    @page { size: A4 portrait; margin: 12mm 11mm 14mm 11mm; }
+    @page landscape-sheet { size: A4 landscape; margin: 8mm 9mm 9mm 9mm; }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
@@ -717,19 +860,121 @@ export function buildCourseBookHtml({
     .cta-qr-wrap svg { width: 100%; height: 100%; display: block; }
     .cta-qr-body { flex: 1; min-width: 0; }
     .book-chapter { break-before: page; page-break-before: always; padding-top: 2mm; }
+    .landscape-sheet {
+      page: landscape-sheet;
+      break-before: page; page-break-before: always;
+      break-after: page; page-break-after: always;
+      padding-top: 0;
+    }
+    .portrait-sheet { page: auto; break-before: page; page-break-before: always; }
+    .tense-matrix-table {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      font-size: 7.4pt; line-height: 1.24;
+    }
+    .tense-matrix-table th, .tense-matrix-table td {
+      border: 1px solid #cbd5e1; padding: 4px 5px;
+      text-align: start; vertical-align: top; word-wrap: break-word;
+    }
+    .tense-matrix-table thead { display: table-header-group; }
+    .tense-matrix-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .tm-rowhead { width: 12%; background: #f8fafc; font-weight: 700; color: #0f172a; }
+    .tm-colhead { width: 22%; background: #f1f5f9; }
+    .tm-aspect-title { font-size: 8.5pt; font-weight: 800; color: #0f172a; }
+    .tm-aspect-sub { font-size: 6.9pt; font-weight: 600; color: #475569; margin: 1px 0 2px; }
+    .tm-th-formulas {
+      font-family: ui-monospace, Consolas, monospace; font-size: 6.7pt;
+      font-weight: 600; color: #1e293b; border-top: 1px dashed #cbd5e1; padding-top: 2px;
+    }
+    .tm-row-label { font-size: 8pt; font-weight: 800; margin-bottom: 2px; }
+    .tm-row-badges { font-size: 6.7pt; line-height: 1.3; font-weight: 600; color: #334155; }
+    .tm-cell { background: #ffffff; }
+    .tm-cell-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 4px;
+      margin-bottom: 2px;
+    }
+    .tm-cell-title { font-weight: 800; font-size: 8pt; color: #0f172a; }
+    .tm-formula {
+      font-family: ui-monospace, Consolas, monospace; font-size: 7pt;
+      color: #0f172a; margin: 1px 0;
+    }
+    .tm-ex-wrap {
+      margin-top: 3px; padding-top: 2px; border-top: 1px dashed #e2e8f0;
+    }
+    .tm-ex { font-size: 6.9pt; color: #334155; margin: 1px 0; }
+    .tm-markers { font-size: 7pt; color: #475569; font-style: italic; background: #f8fafc; }
+    .tm-sign-pos { color: #15803d; font-weight: 800; }
+    .tm-sign-neg { color: #dc2626; font-weight: 800; }
+    .tm-sign-ques { color: #2563eb; font-weight: 800; }
+    .tc-tok-time {
+      color: #c2410c; background: rgba(234, 88, 12, 0.12);
+      padding: 0 2px; border-radius: 3px; font-weight: 700;
+    }
+    .tc-tok-cont {
+      color: #0369a1; background: rgba(14, 165, 233, 0.13);
+      padding: 0 2px; border-radius: 3px; font-weight: 700;
+    }
+    .tc-tok-perf {
+      color: #047857; background: rgba(16, 185, 129, 0.13);
+      padding: 0 2px; border-radius: 3px; font-weight: 700;
+    }
+    .tc-verb-link-badge {
+      color: #7e22ce; background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 0 3px; border-radius: 3px; font-weight: 800; font-size: 6.8pt;
+    }
+    .tm-special-strip {
+      margin-top: 6px; padding: 5px 8px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 7.4pt; break-inside: avoid; page-break-inside: avoid;
+    }
     .chapter-title {
       font-size: 15pt; font-weight: 800; margin: 0 0 10px; padding-bottom: 5px;
       border-bottom: 2px solid #ea580c; color: #0f172a;
+      break-after: avoid; page-break-after: avoid;
     }
-    .sub-title { font-size: 11.5pt; font-weight: 700; margin: 8px 0 6px; color: #1e293b; }
-    .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
-    .two-col-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 4px; }
-    .stack-list { display: flex; flex-direction: column; gap: 8px; }
+    .sub-title {
+      font-size: 11.5pt; font-weight: 700; margin: 8px 0 6px; color: #1e293b;
+      break-after: avoid; page-break-after: avoid;
+    }
+    .grid-table {
+      width: calc(100% + 14px); margin: -4px -7px 4px;
+      border-collapse: separate; border-spacing: 7px 6px; table-layout: fixed;
+    }
+    .pair-grid-table {
+      width: calc(100% + 12px); margin: -2px -6px 4px;
+      border-spacing: 6px 4px;
+    }
+    .grid-table tr, .items-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .grid-cell { width: 50%; vertical-align: top; padding: 0; }
+    .group-block {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px;
+      margin-bottom: 8px; background: #ffffff;
+    }
+    .group-head {
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+      gap: 4px 8px; padding-bottom: 4px; margin-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+      break-after: avoid; page-break-after: avoid;
+    }
+    .group-subtitle { width: 100%; margin: 0; font-size: 8pt; color: #475569; }
+    .items-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .items-table .grid-cell {
+      width: 50%; padding: 2px 6px 2px 0; vertical-align: top;
+      border-bottom: 1px dotted #e2e8f0;
+    }
+    .items-table .grid-cell:last-child { padding-right: 0; padding-left: 6px; }
+    .items-table tr:last-child .grid-cell { border-bottom: none; }
+    .flow-item { font-size: 8.4pt; line-height: 1.35; }
+    .stack-list { display: block; }
+    .stack-list > * { margin-bottom: 8px; }
     .card {
       border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 9px; background: #ffffff;
     }
     .avoid-break { break-inside: avoid; page-break-inside: avoid; }
-    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 3px; }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 3px;
+      break-after: avoid; page-break-after: avoid;
+    }
     .card-title { font-weight: 700; font-size: 10pt; color: #0f172a; }
     .badge, .badge-sm {
       display: inline-block; padding: 1px 6px; border-radius: 999px;
@@ -751,6 +996,8 @@ export function buildCourseBookHtml({
     .tiny { font-size: 8pt; }
     .mono { font-family: ui-monospace, Consolas, monospace; }
     .book-table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+    .book-table thead { display: table-header-group; }
+    .book-table tr { break-inside: avoid; page-break-inside: avoid; }
     .book-table th, .book-table td {
       border: 1px solid #cbd5e1; padding: 4px 6px; text-align: start; vertical-align: top;
     }

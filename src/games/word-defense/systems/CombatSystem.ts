@@ -240,15 +240,19 @@ export class CombatSystem {
       tower.beamTargetUid = target.uid;
       tower.beamRampTime = 0;
     }
-    const mult = 1 + (maxMult - 1) * (tower.beamRampTime / 4.0);
+    const rampRatio = Math.max(0, Math.min(1, tower.beamRampTime / 4.0));
+    const mult = 1 + (maxMult - 1) * rampRatio;
+    const beamWidth = 3 + (mult - 1) * 2.5;
     this.applyRawDamage(target, baseDamage * mult, true, state, economy, bus);
     bus.emit('combat:beam', {
       x1: tower.x,
-      y1: tower.y - 16,
+      y1: tower.y - 44,
       x2: target.x,
-      y2: target.y,
+      y2: target.y - 6,
       color: 0xe879f9,
-      thickness: 2 + (mult - 1) * 2,
+      width: beamWidth,
+      thickness: beamWidth,
+      rampRatio,
     });
   }
 

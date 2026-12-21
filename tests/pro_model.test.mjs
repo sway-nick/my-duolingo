@@ -689,9 +689,35 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   assert.ok(fullHtml.includes('dir="ltr"'), 'RU course book must be LTR');
   assert.ok(fullHtml.includes('@page { size: A4 portrait;'), 'Book HTML must configure A4 print layout');
   assert.ok(fullHtml.includes('break-inside: avoid'), 'Book HTML must prevent card/table splitting');
+  assert.ok(fullHtml.includes('class="grid-table"'), 'Book HTML must use print-safe 2-col table layout');
+  assert.ok(fullHtml.includes('class="group-block"') && fullHtml.includes('class="items-table"'), 'Tall reference & irregular verb groups must use breakable .group-block + .items-table');
+  assert.equal(fullHtml.includes('display: grid;'), false, 'Book HTML must avoid CSS grid pagination bugs in Chromium print');
+  assert.equal(/\.stack-list\s*\{[^}]*flex-direction:\s*column/.test(fullHtml), false, 'stack-list must use display: block instead of flex column for clean page breaks');
+  assert.ok(/\.chapter-title\s*\{[^}]*break-after:\s*avoid/.test(fullHtml), '.chapter-title must set break-after: avoid');
+  assert.ok(/\.sub-title\s*\{[^}]*break-after:\s*avoid/.test(fullHtml), '.sub-title must set break-after: avoid');
+  assert.ok(/\.group-head\s*\{[^}]*break-after:\s*avoid/.test(fullHtml), '.group-head must set break-after: avoid');
+  assert.ok(/\.book-table thead\s*\{[^}]*display:\s*table-header-group/.test(fullHtml), '.book-table thead must repeat on page breaks');
+  assert.equal(fullHtml.includes('class="group-block avoid-break"'), false, 'group-block must remain breakable across pages so headings are never stranded on blank sheets');
   assert.ok(fullHtml.includes('Nikolay'), 'Book cover must include user name');
   assert.ok(fullHtml.includes('Present Simple'), 'Tenses chapter must include Present Simple');
   assert.ok(fullHtml.includes('Present Simple Passive'), 'Tenses chapter must include Passive Matrix');
+  assert.ok(fullHtml.includes('@page landscape-sheet { size: A4 landscape;'), 'Book HTML must define landscape A4 @page rule for Tense Matrix');
+  assert.ok(fullHtml.includes('class="book-chapter landscape-sheet"') && fullHtml.includes('class="tense-matrix-table"'), 'Chapter 1 must include landscape Tense Matrix sheet');
+  assert.ok(
+    fullHtml.indexOf('class="tense-matrix-table"') < fullHtml.indexOf('class="grid-table"'),
+    'Landscape Tense Matrix must appear BEFORE the detailed tense cards'
+  );
+  for (const aspectLabel of ['Simple', 'Continuous', 'Perfect', 'Perfect Continuous']) {
+    assert.ok(fullHtml.includes(`<div class="tm-aspect-title">${aspectLabel}</div>`), `Landscape Tense Matrix must include ${aspectLabel} column`);
+  }
+  assert.ok(
+    fullHtml.includes('tc-tok-time') && fullHtml.includes('tc-tok-cont') && fullHtml.includes('tc-tok-perf'),
+    'Landscape Tense Matrix must render color-coded formula tokens'
+  );
+  assert.ok(
+    fullHtml.includes('I work every day.') && fullHtml.includes('I will have been working for a year.'),
+    'Landscape Tense Matrix must include ACTIVE_MATRIX_EXAMPLES'
+  );
   assert.ok(fullHtml.includes('#157'), 'Micro-Rules chapter must render all 157 micro-rules');
   assert.ok(fullHtml.includes('Pronouns') || fullHtml.includes('Местоимения'), 'Reference chapter must include Pronouns');
   assert.ok(fullHtml.includes('go - went - gone'), 'Irregular Verbs chapter must include dictionary verb');
@@ -730,13 +756,16 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
     assert.ok(previewHtml.includes(COURSE_BOOK_I18N.ru[secKey]), `Free preview TOC must include ${secKey}`);
   }
   assert.equal((previewHtml.match(/<section class="cover-page">/g) || []).length, 1, 'Free preview must have 1 cover page');
-  assert.equal((previewHtml.match(/<section class="book-chapter">/g) || []).length, 4, 'Free preview must have 4 chapter sheets (5 pages total)');
+  assert.equal((previewHtml.match(/<section class="book-chapter\b[^>]*>/g) || []).length, 4, 'Free preview must have 4 chapter sheets (5 pages total)');
   assert.ok(previewHtml.includes('break-before: avoid'), 'print-footer must prevent orphan break onto a blank 6th page');
   assert.equal((previewHtml.match(/class="print-footer"/g) || []).length, 1, 'Free preview must render exactly 1 footer');
   assert.ok(
     previewHtml.indexOf('class="print-footer"') < previewHtml.lastIndexOf('</section>'),
     'Free preview footer must sit inside Page 5 </section> so it never overflows onto a blank Page 6'
   );
+  assert.ok(previewHtml.includes('class="book-chapter landscape-sheet"'), 'Free preview Page 2 must use landscape sheet for Tense Matrix');
+  assert.ok(previewHtml.includes('class="tense-matrix-table"'), 'Free preview Page 2 must render 3x4 tense-matrix-table');
+  assert.ok(previewHtml.includes('I work every day.'), 'Free preview Page 2 must include active matrix examples');
   assert.ok(previewHtml.includes('Present Simple'), 'Free preview must show Tense Matrix');
   assert.ok(previewHtml.includes('#10 '), 'Free preview must show curated Micro-Rules');
   assert.ok(previewHtml.includes('I&#39;m gonna'), 'Free preview must show Spoken English sample');
@@ -835,6 +864,52 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
   assert.ok(wrappedPreview.includes('buy bought bought'), 'Wrapped payload must render full 3 irregular verb forms');
   assert.ok(wrappedPreview.includes('покупать'), 'Wrapped payload must render irregular verb locale translation');
   assert.ok(wrappedPreview.includes('большой ↔ маленький'), 'Wrapped payload must render antonym locale translations');
+
+  // 7. CourseBookModal lists all Favorites folders with scrollable inner list & buildCourseBookHtml exports selectedCollections
+  assert.ok(modalSrc.includes('getAllCollectionsSummary'), 'CourseBookModal must import/use getAllCollectionsSummary');
+  assert.ok(modalSrc.includes('getCollectionWords'), 'CourseBookModal must import/use getCollectionWords');
+  assert.ok(modalSrc.includes('data-book-col='), 'CourseBookModal must render checkboxes for Favorites folders');
+  assert.ok(modalSrc.includes('overflow:hidden') && modalSrc.includes('overflow-y:auto'), 'CourseBookModal must scroll #eb-book-sections inside fixed-height flex modal');
+  assert.ok(
+    modalSrc.includes("'antonyms'") && modalSrc.includes("'tricky_sounds'") && modalSrc.includes("'confusing_words'"),
+    'CourseBookModal must exclude duplicate pair collections already covered by core chapter 6'
+  );
+
+  const foldersOnlyHtml = buildCourseBookHtml({
+    lang: 'ru',
+    sections: {
+      tenses: false,
+      microrules: false,
+      reference: false,
+      irregular: false,
+      spoken: false,
+      pairs: false,
+      favorites: false,
+    },
+    selectedCollections: [
+      {
+        id: 'col_custom_1',
+        icon: '📘',
+        title: 'Мой урок',
+        words: [{ id: 101, word: 'coffee', translation: 'кофе', transcription: 'ˈkɒfi' }],
+      },
+      {
+        id: 'it_terms',
+        icon: '💻',
+        title: 'IT термины',
+        words: [{ id: 102, word: 'deploy', translation: 'развертывать', notes: 'Выкладка кода в прод' }],
+      },
+    ],
+    allWords: sampleWords,
+    favoriteWords: [],
+    isPreviewOnly: false,
+  });
+  assert.ok(foldersOnlyHtml.includes('1. 📘 Мой урок (1)'), 'Selected custom collection must render as numbered chapter 1');
+  assert.ok(foldersOnlyHtml.includes('2. 💻 IT термины (1)'), 'Selected built-in folder must render as numbered chapter 2');
+  assert.ok(foldersOnlyHtml.includes('coffee') && foldersOnlyHtml.includes('кофе'), 'Custom folder word & translation must render');
+  assert.ok(foldersOnlyHtml.includes('deploy') && foldersOnlyHtml.includes('Выкладка кода в прод'), 'IT folder word & note must render');
+  assert.ok(foldersOnlyHtml.includes('class="grid-table pair-grid-table"'), 'Collection chapters must use print-safe table layout');
+  assert.equal(foldersOnlyHtml.includes('Present Simple'), false, 'Unchecked core chapters must be omitted when exporting only folders');
 });
 
 test('PRO Billing Resilience: concurrent getOffer/revalidate deduplication and PBL 8 native guards', async () => {

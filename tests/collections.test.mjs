@@ -1795,12 +1795,53 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
   assert.equal(getCompletedAntonymPairs().size, 150);
   assert.equal(isAntonymsCollectionCompleted(), true);
 
+  // Verify FavoritesView passes pagination metadata when starting practice from Antonyms page 3
+  let capturedPracticeMeta = null;
+  let capturedPracticeWords = null;
+  let startPracticeClickHandler = null;
+  const mockStartBtn = {
+    addEventListener: (ev, fn) => {
+      if (ev === 'click') startPracticeClickHandler = fn;
+    },
+  };
+  const favPage3Container = {
+    innerHTML: '',
+    querySelector: (sel) => (sel === '#start-fav-practice-btn' ? mockStartBtn : null),
+    querySelectorAll: () => [],
+  };
+  global.document.querySelector = (sel) => (sel === '#app-content' ? favPage3Container : null);
+  renderFavoritesView(antonymsWords, '#app-content', {
+    collectionId: ANTONYMS_ID,
+    collectionTitle: 'Антонимы',
+    allWords: wordsData,
+    favoriteIds: [],
+    _currentPage: 3,
+    onStartFavoritePractice: (words, meta) => {
+      capturedPracticeWords = words;
+      capturedPracticeMeta = meta;
+    },
+  });
+  assert.equal(typeof startPracticeClickHandler, 'function', 'FavoritesView must bind #start-fav-practice-btn click handler');
+  startPracticeClickHandler();
+  assert.ok(Array.isArray(capturedPracticeWords) && capturedPracticeWords.length === 300, 'Antonyms start button passes full collection list');
+  assert.deepEqual(capturedPracticeMeta, {
+    currentPage: 3,
+    pageSize: 10,
+    fromCollectionCards: true,
+  }, 'FavoritesView must pass currentPage/pageSize/fromCollectionCards metadata for Antonyms page 3');
+
   // Verify index.html transitions Cards -> Pairs -> next batch without Quiz/Test
   const indexSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/index.html'), 'utf8');
   assert.ok(indexSrc.includes('isAntonymsPractice'), 'index.html must wire isAntonymsPractice');
   assert.ok(indexSrc.includes("if (currentMethod === 'cards' && isAntonymsPractice)"), 'Antonyms Cards must transition straight to Pairs');
   assert.ok(indexSrc.includes('markAntonymPairsCompleted('), 'Antonyms Pairs completion must mark batch pairs done');
   assert.ok(indexSrc.includes('function getAntonymsBatchPage('), 'index.html must define getAntonymsBatchPage helper');
+  assert.ok(indexSrc.includes('function saveCollectionPageDirect('), 'index.html must define saveCollectionPageDirect helper');
+  assert.ok(indexSrc.includes('practiceMeta.currentPage'), 'startPracticeHandler must honor practiceMeta.currentPage');
+  assert.ok(indexSrc.includes('saveCollectionPageDirect(\'antonyms\','), 'index.html must persist reached Antonyms page');
+  assert.ok(indexSrc.includes('nextAntPage = completedPage + 1'), 'Antonyms Pairs completion must advance sequentially to completedPage + 1');
+  assert.ok(indexSrc.includes('window._practiceReturnCollection'), 'index.html must store originating collection for Android Back button return');
+  assert.ok(indexSrc.includes('openCollectionCardsHandler(returnCol.colId, returnCol.extraOptions || {})'), 'handleAndroidBackButton must return to the originating collection cards view');
   const antAdMatches = indexSrc.match(/AdService\.showPaginationInterstitial\('collection_antonyms',/g) || [];
   assert.ok(antAdMatches.length >= 2, 'index.html must call AdService.showPaginationInterstitial for collection_antonyms in both startPracticeHandler and next batch advance');
 });

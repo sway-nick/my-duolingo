@@ -1525,6 +1525,13 @@ test('Gate Batch 2: Story dialogue split (36 locales), multi-word Pattern rule, 
     settingsSrc.includes('eb-ga4-kpi-grid'),
     'SettingsView site stats modal exposes manual refresh, workflow dispatch, KPI strip, and sortable columns'
   );
+  assert.equal(settingsSrc.includes('settings-secret-stats-trigger'), false, 'SettingsView must remove bottom #settings-secret-stats-trigger');
+  assert.equal(settingsSrc.includes('English Breakfast v386.0'), false, 'SettingsView must remove bottom English Breakfast v386.0 label');
+  assert.ok(
+    /id="settings-profile-email-trigger"/.test(settingsSrc) &&
+    /querySelector\('#settings-profile-email-trigger'\)[\s\S]*statsTapCount >= 5[\s\S]*openSiteStatsModal\(\)/.test(settingsSrc),
+    'SettingsView must wire the 5-tap openSiteStatsModal trigger to #settings-profile-email-trigger'
+  );
   assert.ok(
     !ga4SyncSrc.includes("name: 'ecommercePurchases'") &&
     /PRO Purchases[\s\S]*metrics:\s*\[\{\s*name:\s*'totalUsers'\s*\}\]/.test(ga4SyncSrc) &&
@@ -1972,6 +1979,302 @@ test('Regression Task 3: Firebase deadRefreshToken circuit breaker stops 400 USE
     }
     globalThis.localStorage = prevStorage;
     globalThis.fetch = prevFetch;
+    globalThis.window = prevWin;
+  }
+});
+
+test('GrammarReferenceView group mini-test persists in-progress state across re-renders & clears on retry', async () => {
+  const prevStorage = globalThis.localStorage;
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    clear: () => store.clear(),
+  };
+
+  function makeInteractiveContainer() {
+    let html = '';
+    const listeners = { opt: [], next: [], retry: [] };
+    const rebuildListeners = () => {
+      listeners.opt = [];
+      listeners.next = [];
+      listeners.retry = [];
+      for (const m of html.matchAll(/data-gtest-opt="([^"]+)"/g)) {
+        const attr = m[1];
+        listeners.opt.push({
+          getAttribute: (n) => (n === 'data-gtest-opt' ? attr : null),
+          addEventListener: function (ev, fn) {
+            if (ev === 'click') this._click = fn;
+          },
+          click() {
+            if (this._click) this._click();
+          },
+        });
+      }
+      for (const m of html.matchAll(/data-gtest-next="([^"]+)"/g)) {
+        const attr = m[1];
+        listeners.next.push({
+          getAttribute: (n) => (n === 'data-gtest-next' ? attr : null),
+          addEventListener: function (ev, fn) {
+            if (ev === 'click') this._click = fn;
+          },
+          click() {
+            if (this._click) this._click();
+          },
+        });
+      }
+      for (const m of html.matchAll(/data-gtest-retry="([^"]+)"/g)) {
+        const attr = m[1];
+        listeners.retry.push({
+          getAttribute: (n) => (n === 'data-gtest-retry' ? attr : null),
+          addEventListener: function (ev, fn) {
+            if (ev === 'click') this._click = fn;
+          },
+          click() {
+            if (this._click) this._click();
+          },
+        });
+      }
+    };
+    return {
+      isConnected: true,
+      get innerHTML() {
+        return html;
+      },
+      set innerHTML(v) {
+        html = String(v);
+        rebuildListeners();
+      },
+      querySelector: () => null,
+      querySelectorAll: (sel) => {
+        if (sel === '[data-gtest-opt]') return listeners.opt;
+        if (sel === '[data-gtest-next]') return listeners.next;
+        if (sel === '[data-gtest-retry]') return listeners.retry;
+        return [];
+      },
+    };
+  }
+
+  let currentContainer = makeInteractiveContainer();
+  globalThis.document = {
+    querySelector: (sel) => (sel === '#app-content' ? currentContainer : null),
+    querySelectorAll: () => [],
+  };
+  globalThis.window = {
+    localStorage: globalThis.localStorage,
+    trackScreen: () => {},
+  };
+
+  try {
+    const {
+      renderGrammarReferenceView,
+      loadGrammarRefQuizStateMap,
+      saveGrammarRefQuizState,
+    } = await import('../frontend/components/favorites/GrammarReferenceView.js');
+
+    // 1. Fresh render starts at 1 / 32
+    renderGrammarReferenceView('pronouns', '#app-content', { initialGroup: 'matrix' });
+    assert.ok(currentContainer.innerHTML.includes('1 / 32'), 'Initial matrix quiz must start at 1 / 32');
+
+    // 2. Answer 5 questions via opt + next (first 3 correct, next 2 arbitrary)
+    let expectedScore = 0;
+    for (let i = 0; i < 5; i++) {
+      const savedBefore = loadGrammarRefQuizStateMap()['pronouns:matrix'];
+      const optBtns = currentContainer.querySelectorAll('[data-gtest-opt]');
+      assert.equal(optBtns.length, 4, 'Each matrix question must have 4 options');
+      if (i < 3 && savedBefore?.questions?.[i]) {
+        const q = savedBefore.questions[i];
+        const correctIdx = q.options.indexOf(q.answer);
+        optBtns[correctIdx >= 0 ? correctIdx : 0].click();
+        if (correctIdx >= 0) expectedScore += 1;
+      } else {
+        optBtns[0].click();
+      }
+      const savedAfterOpt = loadGrammarRefQuizStateMap()['pronouns:matrix'];
+      assert.equal(savedAfterOpt.checked, true, `Question ${i + 1} must persist checked=true immediately after choosing option`);
+      const nextBtns = currentContainer.querySelectorAll('[data-gtest-next]');
+      assert.equal(nextBtns.length, 1, 'Next button must render after answering');
+      nextBtns[0].click();
+    }
+    const savedAt6 = loadGrammarRefQuizStateMap()['pronouns:matrix'];
+    assert.equal(savedAt6.idx, 5, 'Saved index must be 5 (6 / 32)');
+    assert.equal(savedAt6.checked, false, 'After advancing, checked must be false');
+    assert.ok(currentContainer.innerHTML.includes('6 / 32'), 'UI must show 6 / 32');
+    const scoreAt6 = savedAt6.score;
+    assert.ok(scoreAt6 >= expectedScore, 'Saved score must preserve answered score');
+
+    // 3. Simulate leaving the screen & reopening app (fresh container + fresh renderGrammarReferenceView)
+    currentContainer = makeInteractiveContainer();
+    renderGrammarReferenceView('pronouns', '#app-content', { initialGroup: 'matrix' });
+    assert.ok(currentContainer.innerHTML.includes('6 / 32'), 'Reopening Pronouns matrix must resume at 6 / 32 instead of resetting to 1 / 32');
+    const restoredAfterReopen = loadGrammarRefQuizStateMap()['pronouns:matrix'];
+    assert.equal(restoredAfterReopen.idx, 5);
+    assert.equal(restoredAfterReopen.score, scoreAt6);
+
+    // 4. Answer question 6 WITHOUT clicking Next -> reopening must restore checked state and Next button
+    const opt6 = currentContainer.querySelectorAll('[data-gtest-opt]');
+    const q6 = restoredAfterReopen.questions[5];
+    const correct6 = q6.options.indexOf(q6.answer);
+    opt6[correct6 >= 0 ? correct6 : 0].click();
+    const expectedScore6 = scoreAt6 + (correct6 >= 0 ? 1 : 0);
+
+    currentContainer = makeInteractiveContainer();
+    renderGrammarReferenceView('pronouns', '#app-content', { initialGroup: 'matrix' });
+    assert.ok(currentContainer.innerHTML.includes('6 / 32'), 'Reopening mid-question must stay on 6 / 32');
+    assert.equal(currentContainer.querySelectorAll('[data-gtest-next]').length, 1, 'Reopening mid-question must keep Next button visible');
+    assert.equal(loadGrammarRefQuizStateMap()['pronouns:matrix'].score, expectedScore6, 'Score from answered question must persist');
+    assert.equal(loadGrammarRefQuizStateMap()['pronouns:matrix'].checked, true);
+
+    // 5. Retry button clears saved state and restarts at 1 / 32
+    const finishedState = loadGrammarRefQuizStateMap()['pronouns:matrix'];
+    saveGrammarRefQuizState('pronouns:matrix', { ...finishedState, finished: true });
+    currentContainer = makeInteractiveContainer();
+    renderGrammarReferenceView('pronouns', '#app-content', { initialGroup: 'matrix' });
+    const retryBtns = currentContainer.querySelectorAll('[data-gtest-retry]');
+    assert.equal(retryBtns.length, 1, 'Finished quiz must render Retry button');
+    retryBtns[0].click();
+    assert.equal(loadGrammarRefQuizStateMap()['pronouns:matrix'], undefined, 'Retry must clear persisted state');
+    assert.ok(currentContainer.innerHTML.includes('1 / 32'), 'Retry must restart quiz at 1 / 32');
+  } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
+  }
+});
+
+test('Pronouns GrammarReferenceView: no Widget btn, no 0/40 card pill, edge-to-edge card, and Back returns from Training before Smart Path', async () => {
+  const prevStorage = globalThis.localStorage;
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    clear: () => store.clear(),
+  };
+
+  function makePracticeContainer() {
+    let html = '';
+    const practiceBtns = [];
+    return {
+      isConnected: true,
+      get innerHTML() {
+        return html;
+      },
+      set innerHTML(v) {
+        html = String(v);
+        practiceBtns.length = 0;
+        for (const m of html.matchAll(/data-practice-group="([^"]+)"/g)) {
+          const gId = m[1];
+          practiceBtns.push({
+            getAttribute: (n) => (n === 'data-practice-group' ? gId : null),
+            addEventListener: function (ev, fn) {
+              if (ev === 'click') this._click = fn;
+            },
+            click() {
+              if (this._click) this._click();
+            },
+          });
+        }
+      },
+      querySelector: () => null,
+      querySelectorAll: (sel) => (sel === '[data-practice-group]' ? practiceBtns : []),
+    };
+  }
+
+  const container = makePracticeContainer();
+  globalThis.document = {
+    querySelector: (sel) => (sel === '#app-content' ? container : null),
+    querySelectorAll: () => [],
+  };
+  let syncedTab = null;
+  globalThis.window = {
+    localStorage: globalThis.localStorage,
+    _activeTab: 'favorites',
+    _syncActiveTabUi: (tab) => {
+      syncedTab = tab;
+      globalThis.window._activeTab = tab;
+    },
+    trackScreen: () => {},
+  };
+
+  try {
+    const { renderGrammarReferenceView } = await import('../frontend/components/favorites/GrammarReferenceView.js');
+    const { clearNavReturn, pushNavReturn, popNavReturn, hasNavReturn } = await import('../frontend/services/navigationStack.js');
+    clearNavReturn();
+
+    // 1. Pre-populate nav stack with Smart Path (simulating user entering Pronouns from Smart Path)
+    let smartPathRestored = false;
+    pushNavReturn({
+      label: 'smart_path',
+      restore: () => {
+        smartPathRestored = true;
+      },
+    });
+
+    // 2. Render Pronouns Matrix
+    let startedColId = null;
+    renderGrammarReferenceView('pronouns', '#app-content', {
+      initialGroup: 'matrix',
+      onStartPractice: (_words, colId) => {
+        startedColId = colId;
+        globalThis.window._activeTab = 'training';
+      },
+    });
+    const htmlPronouns = container.innerHTML;
+    assert.equal(htmlPronouns.includes('data-widget-group='), false, 'Pronouns must NOT render Widget button');
+    assert.equal(htmlPronouns.includes('0 / 40'), false, 'Pronouns Matrix card must NOT render 0 / 40 pill');
+    const matrixCardSlice = htmlPronouns.slice(htmlPronouns.indexOf('data-group-card="matrix"'));
+    assert.equal(matrixCardSlice.includes('gref-progress-pill'), false, 'Pronouns Matrix card must NOT render .gref-progress-pill');
+    assert.ok(htmlPronouns.includes('border-radius: 0;'), 'Mobile .gref-card must use border-radius: 0 edge-to-edge');
+    assert.ok(htmlPronouns.includes('border-left: none;') && htmlPronouns.includes('border-right: none;'), 'Mobile .gref-card must drop left/right borders');
+
+    // Also verify non-matrix Pronouns group omits Widget button and card progress pill
+    renderGrammarReferenceView('pronouns', '#app-content', { initialGroup: 'demonstrative' });
+    assert.equal(container.innerHTML.includes('data-widget-group='), false, 'Other Pronouns groups must NOT render Widget button');
+    const demoCardSlice = container.innerHTML.slice(container.innerHTML.indexOf('data-group-card="demonstrative"'));
+    assert.equal(demoCardSlice.includes('gref-progress-pill'), false, 'Other Pronouns groups must NOT render card .gref-progress-pill');
+
+    // 3. Prepositions still keeps Widget button and card progress pill
+    renderGrammarReferenceView('prepositions', '#app-content');
+    assert.ok(container.innerHTML.includes('data-widget-group='), 'Prepositions must keep Widget button');
+    const prepCardSlice = container.innerHTML.slice(container.innerHTML.indexOf('<section class="gref-card'));
+    assert.ok(prepCardSlice.includes('gref-progress-pill'), 'Prepositions cards must keep .gref-progress-pill');
+
+    // 4. Clicking Training inside Pronouns Matrix pushes Pronouns return BEFORE Smart Path
+    renderGrammarReferenceView('pronouns', '#app-content', {
+      initialGroup: 'matrix',
+      onStartPractice: (_words, colId) => {
+        startedColId = colId;
+        globalThis.window._activeTab = 'training';
+      },
+    });
+    const matrixPracticeBtns = container.querySelectorAll('[data-practice-group]');
+    assert.equal(matrixPracticeBtns.length, 1);
+    matrixPracticeBtns[0].click();
+    assert.equal(startedColId, 'gref_pronouns_matrix');
+    assert.equal(hasNavReturn(), true);
+
+    // First Back press must restore Pronouns Matrix (NOT Smart Path)
+    container.innerHTML = '<div>TRAINING</div>';
+    popNavReturn();
+    assert.equal(smartPathRestored, false, 'First Back press from Pronouns Training must NOT jump straight to Smart Path');
+    assert.ok(container.innerHTML.includes('data-group-card="matrix"'), 'First Back press must restore Pronouns Matrix view');
+    assert.equal(syncedTab, 'favorites', 'First Back press must sync origin tab back to favorites');
+
+    // Second Back press now pops Smart Path cleanly
+    popNavReturn();
+    assert.equal(smartPathRestored, true, 'Second Back press must return to Smart Path');
+    assert.equal(hasNavReturn(), false);
+  } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.document = prevDoc;
     globalThis.window = prevWin;
   }
 });

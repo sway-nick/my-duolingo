@@ -11,7 +11,7 @@ import {
   drawStaticMapToContainer,
   drawTowerSprite,
 } from './CartoonSpriteFactory';
-import { EffectsLayer } from './EffectsLayer';
+import { EffectsLayer, LiveBeamDescriptor } from './EffectsLayer';
 
 export interface RendererCallbacks {
   onSlotClick: (slotId: string) => void;
@@ -202,8 +202,15 @@ export class PixiRenderer {
       bus.on('combat:lightning', ({ points, color }) => {
         this.effects.spawnLightning(points, color);
       }),
-      bus.on('combat:beam', ({ x1, y1, x2, y2, color, width }) => {
-        this.effects.spawnBeam(x1, y1, x2, y2, color, width);
+      bus.on('combat:beam', ({ x1, y1, x2, y2, color, width, thickness }) => {
+        const w =
+          Number.isFinite(width) && width > 0
+            ? width
+            : Number.isFinite(thickness) && thickness > 0
+              ? thickness
+              : 3.5;
+        this.effects.spawnBeam(x1, y1, x2, y2, color ?? 0xe879f9, w);
+        this.effects.spawnHit(x2, y2, 0xf0abfc);
       }),
       bus.on('combat:pulse', ({ x, y, radius, color }) => {
         this.effects.spawnPulse(x, y, radius, color);
@@ -362,7 +369,27 @@ export class PixiRenderer {
       }
     }
 
-    this.effects.update(Math.max(0.016, dt));
+    const liveEnemyByUid = new Map<string, (typeof state.enemies)[number]>();
+    for (const e of state.enemies) {
+      if (e.hp > 0) liveEnemyByUid.set(e.uid, e);
+    }
+    const liveBeams: LiveBeamDescriptor[] = [];
+    for (const tower of state.towers) {
+      if (tower.defId !== 'arcane_beam') continue;
+      const targetUid = tower.beamTargetUid || tower.targetUid;
+      const target = targetUid ? liveEnemyByUid.get(targetUid) : undefined;
+      if (!target) continue;
+      liveBeams.push({
+        x1: tower.x,
+        y1: tower.y - 44,
+        x2: target.x,
+        y2: target.y - 6,
+        color: 0xe879f9,
+        rampRatio: Math.max(0, Math.min(1, (tower.beamRampTime || 0) / 4.0)),
+      });
+    }
+
+    this.effects.update(Math.max(0.016, dt), liveBeams, this.portalPhase);
   }
 
   private clearDynamicDisplay(): void {

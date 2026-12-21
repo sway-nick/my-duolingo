@@ -899,7 +899,11 @@ function renderFavoritesView(favoriteWords = [], containerSelector = '#app-conte
       : ((visibleWords && visibleWords.length > 0)
         ? visibleWords
         : getCollectionWords(collectionId, allWords));
-    onStartFavoritePractice(currentWords);
+    onStartFavoritePractice(currentWords, {
+      currentPage: isPaginated ? currentPage : 1,
+      pageSize: effectivePageSize,
+      fromCollectionCards: true,
+    });
   });
 
   if (hasAudioTestBtn) {

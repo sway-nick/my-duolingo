@@ -790,6 +790,14 @@
         return idx >= 0 ? Math.floor(idx / 10) + 1 : 1;
       }
 
+      function saveCollectionPageDirect(colId, page) {
+        try {
+          if (typeof localStorage === 'undefined' || !colId) return;
+          const p = Math.max(1, Math.floor(Number(page) || 1));
+          localStorage.setItem(`myduo_col_page_${colId}`, String(p));
+        } catch (_) {}
+      }
+
       let _trainingRenderSeq = 0;
       async function renderTrainingTab() {
         const renderSeq = ++_trainingRenderSeq;
@@ -2489,17 +2497,29 @@
                 remainingAntWords.push(wA, wB);
               }
             }
-            if (remainingAntWords.length > 0) {
+            const totalAntPages = Math.max(1, Math.ceil(fullAntWords.length / 10));
+            const completedPage = window._antonymsPracticePage || getAntonymsBatchPage(activeWords, fullAntWords);
+            let nextAntPage = null;
+            let nextAntBatch = [];
+            if (completedPage < totalAntPages) {
+              nextAntPage = completedPage + 1;
+              nextAntBatch = fullAntWords.slice((nextAntPage - 1) * 10, nextAntPage * 10);
+            } else if (remainingAntWords.length > 0) {
+              const remPage = getAntonymsBatchPage(remainingAntWords, fullAntWords);
+              nextAntPage = remPage;
+              nextAntBatch = fullAntWords.slice((remPage - 1) * 10, remPage * 10);
+            }
+            if (nextAntBatch.length > 0) {
               try { pushUserDataToCloud(null, null, true); } catch (e) {}
               playFanfareSound();
-              const nextAntBatch = remainingAntWords.slice(0, 10);
-              const nextAntPage = getAntonymsBatchPage(nextAntBatch, fullAntWords);
               if (!ProService.isPro() && nextAntPage > 1) {
                 try {
                   await AdService.showPaginationInterstitial('collection_antonyms', nextAntPage);
                 } catch (_) {}
                 if (renderSeq !== _trainingRenderSeq || window._activePracticeCollectionId !== 'antonyms') return;
               }
+              window._antonymsPracticePage = nextAntPage;
+              saveCollectionPageDirect('antonyms', nextAntPage);
               favoritePracticeWords = [...nextAntBatch];
               window._favOriginalPracticeWords = [...nextAntBatch];
               window._favPracticeCompletedNonCardWord = false;
@@ -2527,6 +2547,8 @@
             window._favFullCollectionWords = null;
             window._activePracticeCollectionId = null;
             window._activePracticeCollectionTitle = null;
+            window._antonymsPracticePage = null;
+            window._practiceReturnCollection = null;
             currentWordIndex = 0;
             activeTab = 'favorites';
             window._activeTab = 'favorites';
@@ -2835,6 +2857,8 @@
             }
             favoritePracticeWords = null;
             favoritePracticeMethod = 'cards';
+            window._antonymsPracticePage = null;
+            window._practiceReturnCollection = null;
             clearActiveConveyorBatch();
             window._pausedRoundState = null;
             userSettings.category = newCategory;
@@ -3148,12 +3172,16 @@
         }
       };
 
-      async function startPracticeHandler(practiceWords, colId = null, colTitle = null) {
+      async function startPracticeHandler(practiceWords, colId = null, colTitle = null, practiceMeta = {}) {
         window._explicitCardsOpened = true;
         window._trainingRoundJustCompleted = false;
         window._showHubScreen = false;
         window._isInsideCollectionCards = false;
         window._currentOpenCollectionId = null;
+
+        if (!(practiceMeta && practiceMeta.fromCollectionCards)) {
+          window._practiceReturnCollection = null;
+        }
 
         const targetId = colId || 'my_favorites';
         window._activePracticeCollectionId = targetId;
@@ -3168,49 +3196,65 @@
         const FAV_BATCH_SIZE = 10;
         let practiceList = rawPracticeList;
         if (targetId === 'antonyms' && Array.isArray(rawPracticeList) && rawPracticeList.length >= 2) {
-          const doneAntSet = getCompletedAntonymPairs();
-          const unfinishedAntWords = [];
-          for (let i = 0; i + 1 < rawPracticeList.length; i += 2) {
-            const wA = rawPracticeList[i];
-            const wB = rawPracticeList[i + 1];
-            if (!wA || !wB) continue;
-            const key = `${String(wA.word || '').toLowerCase().trim()}::${String(wB.word || '').toLowerCase().trim()}`;
-            if (!doneAntSet.has(key)) {
-              unfinishedAntWords.push(wA, wB);
+          const totalAntPages = Math.max(1, Math.ceil(rawPracticeList.length / FAV_BATCH_SIZE));
+          const requestedPageRaw = practiceMeta && Number(practiceMeta.currentPage);
+          if (Number.isFinite(requestedPageRaw) && requestedPageRaw >= 1) {
+            const reqPage = Math.min(totalAntPages, Math.max(1, Math.floor(requestedPageRaw)));
+            const startIdx = (reqPage - 1) * FAV_BATCH_SIZE;
+            practiceList = rawPracticeList.slice(startIdx, startIdx + FAV_BATCH_SIZE);
+            window._antonymsPracticePage = reqPage;
+            saveCollectionPageDirect('antonyms', reqPage);
+          } else {
+            const doneAntSet = getCompletedAntonymPairs();
+            const unfinishedAntWords = [];
+            for (let i = 0; i + 1 < rawPracticeList.length; i += 2) {
+              const wA = rawPracticeList[i];
+              const wB = rawPracticeList[i + 1];
+              if (!wA || !wB) continue;
+              const key = `${String(wA.word || '').toLowerCase().trim()}::${String(wB.word || '').toLowerCase().trim()}`;
+              if (!doneAntSet.has(key)) {
+                unfinishedAntWords.push(wA, wB);
+              }
             }
+            if (unfinishedAntWords.length > 0) {
+              practiceList = unfinishedAntWords.slice(0, FAV_BATCH_SIZE);
+            } else if (rawPracticeList.length > FAV_BATCH_SIZE) {
+              const rotMap = window._favReviewBatchOffsets || (window._favReviewBatchOffsets = {});
+              const rawOffset = Number(rotMap[targetId] || 0);
+              const offset = (rawOffset - (rawOffset % 2)) % rawPracticeList.length;
+              const rotated = [...rawPracticeList.slice(offset), ...rawPracticeList.slice(0, offset)];
+              practiceList = rotated.slice(0, FAV_BATCH_SIZE);
+              rotMap[targetId] = (offset + FAV_BATCH_SIZE) % rawPracticeList.length;
+            }
+            const computedPage = getAntonymsBatchPage(practiceList, rawPracticeList);
+            window._antonymsPracticePage = computedPage;
+            saveCollectionPageDirect('antonyms', computedPage);
           }
-          if (unfinishedAntWords.length > 0) {
-            practiceList = unfinishedAntWords.slice(0, FAV_BATCH_SIZE);
-          } else if (rawPracticeList.length > FAV_BATCH_SIZE) {
-            const rotMap = window._favReviewBatchOffsets || (window._favReviewBatchOffsets = {});
-            const rawOffset = Number(rotMap[targetId] || 0);
-            const offset = (rawOffset - (rawOffset % 2)) % rawPracticeList.length;
-            const rotated = [...rawPracticeList.slice(offset), ...rawPracticeList.slice(0, offset)];
-            practiceList = rotated.slice(0, FAV_BATCH_SIZE);
-            rotMap[targetId] = (offset + FAV_BATCH_SIZE) % rawPracticeList.length;
-          }
-          const antStartPage = getAntonymsBatchPage(practiceList, rawPracticeList);
+          const antStartPage = window._antonymsPracticePage || getAntonymsBatchPage(practiceList, rawPracticeList);
           if (!ProService.isPro() && antStartPage > 1) {
             try {
               await AdService.showPaginationInterstitial('collection_antonyms', antStartPage);
             } catch (_) {}
           }
-        } else if (Array.isArray(rawPracticeList) && rawPracticeList.length > FAV_BATCH_SIZE) {
-          const progMapForBatch = getUserProgress() || {};
-          const unmastered = rawPracticeList.filter((w) => {
-            if (!w || w.id == null) return true;
-            const p = progMapForBatch[w.id] || progMapForBatch[String(w.id)];
-            return !isWordMastered(p);
-          });
-          if (unmastered.length > 0) {
-            practiceList = unmastered.slice(0, FAV_BATCH_SIZE);
-          } else {
-            // All words mastered: rotate 10-word review batches per collection
-            const rotMap = window._favReviewBatchOffsets || (window._favReviewBatchOffsets = {});
-            const offset = Number(rotMap[targetId] || 0) % rawPracticeList.length;
-            const rotated = [...rawPracticeList.slice(offset), ...rawPracticeList.slice(0, offset)];
-            practiceList = rotated.slice(0, FAV_BATCH_SIZE);
-            rotMap[targetId] = (offset + FAV_BATCH_SIZE) % rawPracticeList.length;
+        } else {
+          window._antonymsPracticePage = null;
+          if (Array.isArray(rawPracticeList) && rawPracticeList.length > FAV_BATCH_SIZE) {
+            const progMapForBatch = getUserProgress() || {};
+            const unmastered = rawPracticeList.filter((w) => {
+              if (!w || w.id == null) return true;
+              const p = progMapForBatch[w.id] || progMapForBatch[String(w.id)];
+              return !isWordMastered(p);
+            });
+            if (unmastered.length > 0) {
+              practiceList = unmastered.slice(0, FAV_BATCH_SIZE);
+            } else {
+              // All words mastered: rotate 10-word review batches per collection
+              const rotMap = window._favReviewBatchOffsets || (window._favReviewBatchOffsets = {});
+              const offset = Number(rotMap[targetId] || 0) % rawPracticeList.length;
+              const rotated = [...rawPracticeList.slice(offset), ...rawPracticeList.slice(0, offset)];
+              practiceList = rotated.slice(0, FAV_BATCH_SIZE);
+              rotMap[targetId] = (offset + FAV_BATCH_SIZE) % rawPracticeList.length;
+            }
           }
         }
 
@@ -3433,7 +3477,7 @@
                 });
               }
             : null,
-          onStartFavoritePractice: async (practiceSet) => {
+          onStartFavoritePractice: async (practiceSet, practiceMeta = {}) => {
             if (colId === 'numbers' || colId === 'ordinal_numbers') {
               const { renderNumberAudioTrainerView } = await lazyMod('./components/favorites/NumberAudioTrainerView.js?v=433.0');
               renderNumberAudioTrainerView('#app-content', {
@@ -3449,9 +3493,12 @@
               });
               return;
             }
+            const savedReturnOptions = { ...(extraOptions || {}) };
+            delete savedReturnOptions._currentPage;
+            window._practiceReturnCollection = { colId, extraOptions: savedReturnOptions };
             window._isInsideCollectionCards = false;
             window._currentOpenCollectionId = null;
-            startPracticeHandler(practiceSet, colId, title);
+            startPracticeHandler(practiceSet, colId, title, practiceMeta);
           },
         });
       }
@@ -3706,6 +3753,15 @@
           }
         }
 
+        window._syncActiveTabUi = function syncActiveTabUi(tabName) {
+          if (!tabName) return;
+          activeTab = tabName;
+          window._activeTab = tabName;
+          const tabs = document.querySelectorAll('.nav-tab');
+          tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-tab') === tabName));
+          try { updateMondayTickerTabVisibility(tabName); } catch (_) {}
+        };
+
         activeTab = tabName;
         window._activeTab = tabName;
         if (window.trackScreen && tabName !== 'training' && tabName !== 'favorites' && tabName !== 'games') {
@@ -3732,6 +3788,8 @@
           favoritePracticeMethod = 'cards';
           window._activePracticeCollectionId = null;
           window._activePracticeCollectionTitle = null;
+          window._antonymsPracticePage = null;
+          window._practiceReturnCollection = null;
           window.__favsAutoplayRunning = false;
           releaseScreenWakeLock();
           stopNativeBackgroundPlayback();
@@ -4391,10 +4449,21 @@
               window._currentOpenCollectionId = null;
               if (favoritePracticeWords && favoritePracticeWords.length > 0) {
                 window._favPracticeCompletedNonCardWord = false;
+                window.__favsAutoplayRunning = false;
+                releaseScreenWakeLock();
+                stopNativeBackgroundPlayback();
+                if (window.__favsAutoplayTimer) clearTimeout(window.__favsAutoplayTimer);
+                try {
+                  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                  }
+                } catch (e) {}
                 favoritePracticeWords = null;
                 favoritePracticeMethod = 'cards';
                 window._activePracticeCollectionId = null;
                 window._activePracticeCollectionTitle = null;
+                window._antonymsPracticePage = null;
+                window._practiceReturnCollection = null;
                 window._showHubScreen = true;
                 window._explicitCardsOpened = false;
                 window._trainingRoundJustCompleted = false;
@@ -4417,20 +4486,43 @@
               return true;
             }
 
-            // Priority 4: If inside practice / exercise mode or practicing favorites, return to hub (or to favorites if started from there)
+            // Priority 4: If inside practice / exercise mode or practicing favorites, return to hub (or to the originating collection page / favorites)
             const isFavPracticeRunning = Boolean(favoritePracticeWords && favoritePracticeWords.length > 0);
             if (activeTab === 'training' && (!window._showHubScreen || isFavPracticeRunning)) {
+              const returnCol = window._practiceReturnCollection;
               if (isFavPracticeRunning || window._activePracticeCollectionId) {
                 window._favPracticeCompletedNonCardWord = false;
               }
+              window.__favsAutoplayRunning = false;
+              releaseScreenWakeLock();
+              stopNativeBackgroundPlayback();
+              if (window.__favsAutoplayTimer) clearTimeout(window.__favsAutoplayTimer);
+              try {
+                if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                  window.speechSynthesis.cancel();
+                }
+              } catch (e) {}
               favoritePracticeWords = null;
               favoritePracticeMethod = 'cards';
               window._activePracticeCollectionId = null;
               window._activePracticeCollectionTitle = null;
+              window._antonymsPracticePage = null;
+              window._practiceReturnCollection = null;
               window._showHubScreen = true;
               window._explicitCardsOpened = false;
               window._trainingRoundJustCompleted = false;
-              if (isFavPracticeRunning && tabHistory.length > 1 && tabHistory[tabHistory.length - 1] === 'favorites') {
+              currentWordIndex = 0;
+              if (isFavPracticeRunning && returnCol && returnCol.colId) {
+                if (tabHistory.length > 1 && tabHistory[tabHistory.length - 1] === 'favorites') {
+                  tabHistory.pop();
+                }
+                activeTab = 'favorites';
+                window._activeTab = 'favorites';
+                const tabs = document.querySelectorAll('.nav-tab');
+                tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-tab') === 'favorites'));
+                try { updateMondayTickerTabVisibility('favorites'); } catch (e) {}
+                openCollectionCardsHandler(returnCol.colId, returnCol.extraOptions || {});
+              } else if (isFavPracticeRunning && tabHistory.length > 1 && tabHistory[tabHistory.length - 1] === 'favorites') {
                 tabHistory.pop();
                 const tabs = document.querySelectorAll('.nav-tab');
                 tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-tab') === 'favorites'));

@@ -7,6 +7,7 @@ import { isEmailVerified, sendEmailVerification, checkAndRefreshEmailVerificatio
 import { isProActive } from '../../services/proState.js?v=433.0';
 
 let currentPeriod = typeof localStorage !== 'undefined' ? (localStorage.getItem('myduo_leaderboard_period') || 'week') : 'week'; // 'week' or 'all'
+let _laurelSvgUid = 0;
 
 function shouldShowSyncBadge() {
   try {
@@ -130,6 +131,12 @@ function renderPodiumCard(player, rank, period = 'week') {
   const playerName = escapeHtml(rawPlayerName);
   const initial = escapeHtml(rawPlayerName.trim().charAt(0).toUpperCase() || '👤');
 
+  const laurelUid = rank === 1 ? ++_laurelSvgUid : 0;
+  const gradId = `laurelGoldGrad-${laurelUid}`;
+  const filterId = `wreathGlow-${laurelUid}`;
+  const pairId = `laurel-pair-${laurelUid}`;
+  const tipId = `laurel-tip-${laurelUid}`;
+
   return `
     <div class="podium-card ${rankClass} ${isMe ? 'is-me' : ''}">
       <div class="podium-badge">${badgeIcon}</div>
@@ -139,60 +146,60 @@ function renderPodiumCard(player, rank, period = 'week') {
             ? `
           <svg class="diamond-laurel-wreath" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="laurelGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#ffffff" />
                 <stop offset="25%" stop-color="#fef08a" />
                 <stop offset="55%" stop-color="#f59e0b" />
                 <stop offset="85%" stop-color="#d97706" />
                 <stop offset="100%" stop-color="#78350f" />
               </linearGradient>
-              <filter id="wreathGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <filter id="${filterId}" x="-20%" y="-20%" width="140%" height="140%">
                 <feDropShadow dx="0" dy="0.8" stdDeviation="1.2" flood-color="#451a03" flood-opacity="0.55"/>
               </filter>
 
               <!-- Slender Laurel Leaf Pair Definition at R=41.5 -->
-              <g id="laurel-pair">
+              <g id="${pairId}">
                 <!-- Outer elegant leaf -->
-                <path d="M 50 91.5 C 55 93.5 60 91.5 62 86.5 C 60 83 54 84.5 50 89" fill="url(#laurelGoldGrad)" stroke="#92400e" stroke-width="0.5"/>
+                <path d="M 50 91.5 C 55 93.5 60 91.5 62 86.5 C 60 83 54 84.5 50 89" fill="url(#${gradId})" stroke="#92400e" stroke-width="0.5"/>
                 <!-- Inner slender leaf -->
-                <path d="M 50 91.5 C 53.5 89.5 56 85 54 80.5 C 51.5 81 49 84.5 50 90" fill="url(#laurelGoldGrad)" stroke="#92400e" stroke-width="0.5"/>
+                <path d="M 50 91.5 C 53.5 89.5 56 85 54 80.5 C 51.5 81 49 84.5 50 90" fill="url(#${gradId})" stroke="#92400e" stroke-width="0.5"/>
                 <!-- Small acorn node -->
                 <circle cx="50" cy="91.5" r="0.8" fill="#fef08a"/>
               </g>
               <!-- Single top tip leaf -->
-              <g id="laurel-tip">
-                <path d="M 50 91.5 C 53 93 57 88 56 83 C 53 84 51 88 50 91.5" fill="url(#laurelGoldGrad)" stroke="#92400e" stroke-width="0.5"/>
+              <g id="${tipId}">
+                <path d="M 50 91.5 C 53 93 57 88 56 83 C 53 84 51 88 50 91.5" fill="url(#${gradId})" stroke="#92400e" stroke-width="0.5"/>
               </g>
             </defs>
-            <g filter="url(#wreathGlow)">
+            <g filter="url(#${filterId})">
               <!-- Exact circular branch stems (Radius R=41.5 around 50,50) -->
-              <path d="M 50 91.5 A 41.5 41.5 0 0 1 39.5 10" stroke="url(#laurelGoldGrad)" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M 50 91.5 A 41.5 41.5 0 0 0 60.5 10" stroke="url(#laurelGoldGrad)" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M 50 91.5 A 41.5 41.5 0 0 1 39.5 10" stroke="url(#${gradId})" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M 50 91.5 A 41.5 41.5 0 0 0 60.5 10" stroke="url(#${gradId})" stroke-width="1.6" stroke-linecap="round"/>
               
               <!-- Right branch leaf pairs (Rotated precisely around 50,50) -->
-              <use href="#laurel-pair" transform="rotate(-20 50 50)"/>
-              <use href="#laurel-pair" transform="rotate(-44 50 50)"/>
-              <use href="#laurel-pair" transform="rotate(-68 50 50)"/>
-              <use href="#laurel-pair" transform="rotate(-92 50 50)"/>
-              <use href="#laurel-pair" transform="rotate(-116 50 50)"/>
-              <use href="#laurel-pair" transform="rotate(-140 50 50)"/>
-              <use href="#laurel-tip" transform="rotate(-162 50 50)"/>
+              <use href="#${pairId}" transform="rotate(-20 50 50)"/>
+              <use href="#${pairId}" transform="rotate(-44 50 50)"/>
+              <use href="#${pairId}" transform="rotate(-68 50 50)"/>
+              <use href="#${pairId}" transform="rotate(-92 50 50)"/>
+              <use href="#${pairId}" transform="rotate(-116 50 50)"/>
+              <use href="#${pairId}" transform="rotate(-140 50 50)"/>
+              <use href="#${tipId}" transform="rotate(-162 50 50)"/>
 
               <!-- Left branch leaf pairs (Symmetrically mirrored across vertical axis) -->
               <g transform="translate(100, 0) scale(-1, 1)">
-                <use href="#laurel-pair" transform="rotate(-20 50 50)"/>
-                <use href="#laurel-pair" transform="rotate(-44 50 50)"/>
-                <use href="#laurel-pair" transform="rotate(-68 50 50)"/>
-                <use href="#laurel-pair" transform="rotate(-92 50 50)"/>
-                <use href="#laurel-pair" transform="rotate(-116 50 50)"/>
-                <use href="#laurel-pair" transform="rotate(-140 50 50)"/>
-                <use href="#laurel-tip" transform="rotate(-162 50 50)"/>
+                <use href="#${pairId}" transform="rotate(-20 50 50)"/>
+                <use href="#${pairId}" transform="rotate(-44 50 50)"/>
+                <use href="#${pairId}" transform="rotate(-68 50 50)"/>
+                <use href="#${pairId}" transform="rotate(-92 50 50)"/>
+                <use href="#${pairId}" transform="rotate(-116 50 50)"/>
+                <use href="#${pairId}" transform="rotate(-140 50 50)"/>
+                <use href="#${tipId}" transform="rotate(-162 50 50)"/>
               </g>
 
               <!-- Bottom delicate ribbon knot & tails -->
-              <path d="M 46.5 91.5 C 48 89.5 52 89.5 53.5 91.5 C 52 93.5 48 93.5 46.5 91.5 Z" fill="url(#laurelGoldGrad)" stroke="#92400e" stroke-width="0.5"/>
-              <path d="M 48 92.5 L 45 96.5 L 47.5 95.5 L 49.5 92.5" fill="url(#laurelGoldGrad)"/>
-              <path d="M 52 92.5 L 55 96.5 L 52.5 95.5 L 50.5 92.5" fill="url(#laurelGoldGrad)"/>
+              <path d="M 46.5 91.5 C 48 89.5 52 89.5 53.5 91.5 C 52 93.5 48 93.5 46.5 91.5 Z" fill="url(#${gradId})" stroke="#92400e" stroke-width="0.5"/>
+              <path d="M 48 92.5 L 45 96.5 L 47.5 95.5 L 49.5 92.5" fill="url(#${gradId})"/>
+              <path d="M 52 92.5 L 55 96.5 L 52.5 95.5 L 50.5 92.5" fill="url(#${gradId})"/>
               <circle cx="50" cy="91.5" r="1.6" fill="#fffbeb" stroke="#b45309" stroke-width="0.4"/>
             </g>
           </svg>

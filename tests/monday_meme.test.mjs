@@ -84,6 +84,26 @@ test('Monday Golden Card Meme: renderMondayMemeTop4Cut dynamically renders actua
   assert.ok(container.innerHTML.includes('🥇'), 'Rank 2 must have 🥇');
   assert.ok(container.innerHTML.includes('🥈'), 'Rank 3 must have 🥈');
   assert.ok(container.innerHTML.includes('🥉'), 'Rank 4 must have 🥉');
+
+  // Verify unique SVG defs IDs across consecutive renderPodiumCard(rank=1) calls
+  // so hidden meme DOM cannot shadow the visible leaderboard laurel wreath
+  const { renderPodiumCard } = await import('../frontend/components/leaderboard/LeaderboardView.js');
+  const cardA = renderPodiumCard(expectedTop4[0], 1, 'week');
+  const cardB = renderPodiumCard(expectedTop4[0], 1, 'week');
+  for (const prefix of ['laurelGoldGrad', 'wreathGlow', 'laurel-pair', 'laurel-tip']) {
+    const idA = cardA.match(new RegExp(`id="(${prefix}-\\d+)"`))?.[1];
+    const idB = cardB.match(new RegExp(`id="(${prefix}-\\d+)"`))?.[1];
+    assert.ok(idA, `cardA must define unique id for ${prefix}`);
+    assert.ok(idB, `cardB must define unique id for ${prefix}`);
+    assert.notEqual(idA, idB, `${prefix} IDs must differ between rendered podium cards`);
+    if (prefix === 'laurelGoldGrad' || prefix === 'wreathGlow') {
+      assert.ok(cardA.includes(`url(#${idA})`), `cardA must reference url(#${idA})`);
+      assert.ok(cardB.includes(`url(#${idB})`), `cardB must reference url(#${idB})`);
+    } else {
+      assert.ok(cardA.includes(`href="#${idA}"`), `cardA must reference href="#${idA}"`);
+      assert.ok(cardB.includes(`href="#${idB}"`), `cardB must reference href="#${idB}"`);
+    }
+  }
 });
 
 test('OTA Video Service: ota_manifest exists, resolveVideoUrl resolves fallback and cached video', async () => {

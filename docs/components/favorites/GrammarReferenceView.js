@@ -5,12 +5,13 @@ import { speakWord } from '../../services/audioService.js?v=433.0';
 import { getInterfaceLanguage, t } from '../../services/i18n.js?v=433.0';
 import { RTL_LOCALES } from '../../config/locales.js?v=433.0';
 import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=433.0';
-import { navigateWithReturn } from '../../services/navigationStack.js?v=433.0';
+import { pushNavReturn } from '../../services/navigationStack.js?v=433.0';
 import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=433.0';
 import { getUserProgress, isWordMastered } from '../../services/api.js?v=433.0';
 import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=433.0';
 
 const STORAGE_KEY_DONE = 'myduo_grammar_ref_done';
+const STORAGE_KEY_QUIZ_STATE = 'myduo_grammar_ref_quiz_state_v1';
 
 export const PRONOUN_MATRIX_LABEL_I18N = {
   ar: 'المصفوفة',
@@ -1203,6 +1204,38 @@ export function saveGrammarRefDoneSet(set) {
   } catch (_) {}
 }
 
+export function loadGrammarRefQuizStateMap() {
+  try {
+    if (typeof localStorage === 'undefined') return {};
+    const raw = localStorage.getItem(STORAGE_KEY_QUIZ_STATE);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+export function saveGrammarRefQuizState(quizKey, stateObj) {
+  try {
+    if (typeof localStorage === 'undefined' || !quizKey || !stateObj || typeof stateObj !== 'object') return;
+    const map = loadGrammarRefQuizStateMap();
+    map[String(quizKey)] = stateObj;
+    localStorage.setItem(STORAGE_KEY_QUIZ_STATE, JSON.stringify(map));
+  } catch (_) {}
+}
+
+export function clearGrammarRefQuizState(quizKey) {
+  try {
+    if (typeof localStorage === 'undefined' || !quizKey) return;
+    const map = loadGrammarRefQuizStateMap();
+    if (Object.prototype.hasOwnProperty.call(map, String(quizKey))) {
+      delete map[String(quizKey)];
+      localStorage.setItem(STORAGE_KEY_QUIZ_STATE, JSON.stringify(map));
+    }
+  } catch (_) {}
+}
+
 function getCefrStyle(level) {
   switch (level) {
     case 'A1':
@@ -1227,13 +1260,22 @@ function getStylesHtml() {
         --gref-a1: #15803d;
         --gref-b1: #b45309;
         --gref-b2: #7e22ce;
-        width: 100%;
-        max-width: 760px;
+        width: auto;
+        max-width: none;
         min-width: 0;
-        margin: 0 auto;
-        padding: 4px 14px calc(max(52px, var(--safe-bottom, env(safe-area-inset-bottom, 0px))) + 24px);
+        margin: 0 calc(-1 * max(10px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(10px, env(safe-area-inset-left, 0px)));
+        padding: 4px 0 calc(max(52px, var(--safe-bottom, env(safe-area-inset-bottom, 0px))) + 24px);
         box-sizing: border-box;
         overflow-x: hidden;
+      }
+      @media (min-width: 780px) {
+        .gref-page {
+          width: 100%;
+          max-width: 760px;
+          margin: 0 auto;
+          padding-left: 12px;
+          padding-right: 12px;
+        }
       }
       body.dark-theme .gref-page,
       .dark-theme .gref-page,
@@ -1251,6 +1293,8 @@ function getStylesHtml() {
         justify-content: space-between;
         gap: 10px;
         margin-bottom: 12px;
+        padding-left: 10px;
+        padding-right: 10px;
       }
       .gref-back-btn {
         background: var(--card-bg, #ffffff);
@@ -1279,6 +1323,8 @@ function getStylesHtml() {
       }
       .gref-hero {
         margin-bottom: 14px;
+        padding-left: 10px;
+        padding-right: 10px;
       }
       .gref-hero-title {
         margin: 0;
@@ -1298,7 +1344,7 @@ function getStylesHtml() {
         border: 1.5px solid var(--gref-accent-border);
         border-radius: 16px;
         padding: 13px 14px;
-        margin-bottom: 14px;
+        margin: 0 6px 14px;
         box-shadow: var(--shadow-sm, 0 4px 12px rgba(15, 23, 42, 0.05));
       }
       body.dark-theme .gref-intro-card,
@@ -1348,6 +1394,8 @@ function getStylesHtml() {
         flex-wrap: wrap;
         gap: 6px;
         margin-bottom: 10px;
+        padding-left: 10px;
+        padding-right: 10px;
       }
       .gref-tab-btn {
         border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.28));
@@ -1376,7 +1424,9 @@ function getStylesHtml() {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
+        padding-left: 10px;
+        padding-right: 10px;
       }
       .gref-filter-chip {
         border: 1px solid var(--border-color, rgba(148, 163, 184, 0.28));
@@ -1398,7 +1448,7 @@ function getStylesHtml() {
         border: 1.5px solid rgba(245, 158, 11, 0.36);
         border-radius: 16px;
         padding: 13px 14px;
-        margin-bottom: 14px;
+        margin: 0 6px 14px;
       }
       .gref-callout-title {
         margin: 0 0 6px;
@@ -1432,11 +1482,34 @@ function getStylesHtml() {
       }
       .gref-card {
         background: var(--card-bg, #ffffff);
-        border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.24));
-        border-radius: 18px;
-        padding: 14px;
-        margin-bottom: 14px;
+        border-top: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.24));
+        border-bottom: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.24));
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 12px 8px;
+        margin-bottom: 12px;
         box-shadow: var(--shadow-sm, 0 4px 12px rgba(15, 23, 42, 0.05));
+      }
+      @media (min-width: 780px) {
+        .gref-topbar,
+        .gref-hero,
+        .gref-tabs,
+        .gref-filters {
+          padding-left: 0;
+          padding-right: 0;
+        }
+        .gref-intro-card,
+        .gref-callout,
+        .gref-cross-box {
+          margin-left: 0;
+          margin-right: 0;
+        }
+        .gref-card {
+          border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.24));
+          border-radius: 18px;
+          padding: 14px;
+        }
       }
       .gref-card.is-done {
         border-color: rgba(16, 185, 129, 0.45);
@@ -1519,7 +1592,7 @@ function getStylesHtml() {
       .gref-matrix-wrap {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        border-radius: 12px;
+        border-radius: 10px;
         border: 1px solid var(--border-color, rgba(148, 163, 184, 0.22));
       }
       .gref-matrix-table {
@@ -1531,7 +1604,7 @@ function getStylesHtml() {
       }
       .gref-matrix-table th,
       .gref-matrix-table td {
-        padding: 8px 9px;
+        padding: 7px 8px;
         border-bottom: 1px solid var(--border-color, rgba(148, 163, 184, 0.18));
         border-right: 1px solid var(--border-color, rgba(148, 163, 184, 0.14));
         text-align: left;
@@ -1711,7 +1784,7 @@ function getStylesHtml() {
         font-weight: 600;
       }
       .gref-cross-box {
-        margin-top: 18px;
+        margin: 18px 6px 0;
         padding: 13px 14px;
         border-radius: 16px;
         background: var(--card-bg, #ffffff);
@@ -1752,8 +1825,14 @@ function getStylesHtml() {
         color: #86efac;
       }
       .gref-card.is-done {
-        border: 2px solid #22c55e !important;
+        border-top: 2px solid #22c55e !important;
+        border-bottom: 2px solid #22c55e !important;
         box-shadow: 0 0 14px rgba(34, 197, 94, 0.2);
+      }
+      @media (min-width: 780px) {
+        .gref-card.is-done {
+          border: 2px solid #22c55e !important;
+        }
       }
       .gref-done-pill {
         display: inline-flex;
@@ -1774,8 +1853,8 @@ function getStylesHtml() {
       }
       .gref-test-box {
         margin-top: 14px;
-        padding: 13px;
-        border-radius: 14px;
+        padding: 12px 10px;
+        border-radius: 12px;
         border: 1.5px solid var(--gref-accent-border);
         background: var(--gref-surface-muted);
       }
@@ -2083,6 +2162,7 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
         .map((q) => {
           const hdr = pickLocale(PRONOUNS_MATRIX.headers[q.col], normLang, 'en');
           return {
+            col: q.col,
             blanked: q.sentence,
             prompt: q.sentence,
             hint: hdr,
@@ -2145,16 +2225,81 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
     return questions;
   }
 
+  function persistGroupTest(gId) {
+    const st = groupTests.get(gId);
+    if (!st) return;
+    saveGrammarRefQuizState(`${normalizedKind}:${gId}`, {
+      lang: normLang,
+      questions: st.questions,
+      idx: st.idx,
+      selectedOpt: st.selectedOpt,
+      checked: st.checked,
+      score: st.score,
+      finished: st.finished,
+    });
+  }
+
   function getOrInitGroupTest(gId, groupObj, isMatrix) {
     if (!groupTests.has(gId)) {
-      groupTests.set(gId, {
-        questions: buildGroupMiniTestQuestions(gId, groupObj, isMatrix),
-        idx: 0,
-        selectedOpt: null,
-        checked: false,
-        score: 0,
-        finished: false,
-      });
+      const quizKey = `${normalizedKind}:${gId}`;
+      const saved = loadGrammarRefQuizStateMap()[quizKey];
+      const hasValidQuestions = Boolean(
+        saved &&
+          typeof saved === 'object' &&
+          Array.isArray(saved.questions) &&
+          saved.questions.length > 0 &&
+          saved.questions.every(
+            (q) =>
+              q &&
+              typeof q === 'object' &&
+              typeof q.prompt === 'string' &&
+              q.prompt.length > 0 &&
+              typeof q.answer === 'string' &&
+              q.answer.length > 0 &&
+              Array.isArray(q.options) &&
+              q.options.length >= 2
+          )
+      );
+      const qLen = hasValidQuestions ? saved.questions.length : 0;
+      const isValidSaved =
+        hasValidQuestions &&
+        Number.isInteger(saved.idx) &&
+        saved.idx >= 0 &&
+        saved.idx < qLen &&
+        Number.isInteger(saved.score) &&
+        saved.score >= 0 &&
+        saved.score <= qLen &&
+        typeof saved.finished === 'boolean' &&
+        typeof saved.checked === 'boolean';
+
+      if (isValidSaved) {
+        const restoredQuestions = saved.questions.map((q) => {
+          const cloned = { ...q, options: [...q.options] };
+          if (isMatrix && saved.lang !== normLang && cloned.col && PRONOUNS_MATRIX.headers[cloned.col]) {
+            cloned.hint = pickLocale(PRONOUNS_MATRIX.headers[cloned.col], normLang, 'en');
+          }
+          return cloned;
+        });
+        groupTests.set(gId, {
+          lang: normLang,
+          questions: restoredQuestions,
+          idx: saved.idx,
+          selectedOpt: saved.selectedOpt ?? null,
+          checked: saved.checked,
+          score: saved.score,
+          finished: saved.finished,
+        });
+      } else {
+        groupTests.set(gId, {
+          lang: normLang,
+          questions: buildGroupMiniTestQuestions(gId, groupObj, isMatrix),
+          idx: 0,
+          selectedOpt: null,
+          checked: false,
+          score: 0,
+          finished: false,
+        });
+      }
     }
     return groupTests.get(gId);
   }
@@ -2228,18 +2373,26 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
 
   function saveReturnPoint() {
     try {
-      if (typeof navigateWithReturn === 'function') {
-        navigateWithReturn({
-          view: 'grammar_ref',
-          kind: normalizedKind,
-          group: activeGroup,
-          section: activeSection,
-          restore: () =>
+      if (typeof pushNavReturn === 'function') {
+        const originTab = (typeof window !== 'undefined' && window._activeTab) ? window._activeTab : null;
+        const savedGroup = activeGroup;
+        const savedSection = activeSection;
+        pushNavReturn({
+          label: `grammar_ref:${normalizedKind}:${savedGroup || 'default'}`,
+          restore: () => {
+            if (typeof window !== 'undefined') {
+              if (originTab && typeof window._syncActiveTabUi === 'function') {
+                window._syncActiveTabUi(originTab);
+              }
+              window._isInsideCollectionCards = true;
+              window._currentOpenCollectionId = `grammar_${normalizedKind}`;
+            }
             renderGrammarReferenceView(normalizedKind, containerSelector, {
               ...options,
-              initialGroup: activeGroup,
-              initialSection: activeSection,
-            }),
+              initialGroup: savedGroup,
+              initialSection: savedSection,
+            });
+          },
         });
       }
     } catch (_) {}
@@ -2252,12 +2405,18 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
   function renderStandardGroupActions(gId) {
     const colKey = `gref_${normalizedKind}_${gId}`;
     const isWidgetActive = getActiveCollectionId() === colKey;
+    const showWidgetBtn = normalizedKind !== 'pronouns';
     return `
       <div class="gref-std-actions" style="display: flex; flex-direction: column; gap: 10px; margin: 12px 0 14px; width: 100%; box-sizing: border-box;">
+        ${
+          showWidgetBtn
+            ? `
         <button type="button" class="secondary-button ${isWidgetActive ? 'is-active-widget-btn' : ''}" data-widget-group="${escapeHtml(gId)}" style="width: 100%; min-width: 0; height: 42px; min-height: 42px; font-size: 14px; font-weight: 600; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; cursor: pointer; ${isWidgetActive ? 'border: 1.5px solid #22c55e; color: #16a34a; background: rgba(34, 197, 94, 0.12);' : ''}">
           <span style="font-size: 15px;">${isWidgetActive ? '✓' : '📱'}</span>
           <span>${escapeHtml(widgetBtnText)}</span>
-        </button>
+        </button>`
+            : ''
+        }
         <button type="button" class="primary-button btn-green" data-practice-group="${escapeHtml(gId)}" style="width: 100%; min-width: 0; min-height: 44px; height: 44px; font-size: clamp(13px, 3.4vw, 14.5px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; border-radius: 14px; cursor: pointer;">
           ${heartIconSvg}
           <span>${escapeHtml(repeatBtnText)}</span>
@@ -2306,15 +2465,11 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
               <span class="gref-cefr-badge" style="${getCefrStyle('A1')}">A1</span>
             </div>
           </div>
-          <div class="gref-card-actions">
-            ${
-              isDone
-                ? `<span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span>`
-                : target > 0
-                  ? `<span class="gref-progress-pill" dir="ltr">${current} / ${target}</span>`
-                  : ''
-            }
-          </div>
+          ${
+            isDone
+              ? `<div class="gref-card-actions"><span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span></div>`
+              : ''
+          }
         </div>
         ${renderStandardGroupActions('matrix')}
         <div class="gref-matrix-wrap" dir="ltr">
@@ -2384,15 +2539,13 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
             </div>
             ${desc ? `<p class="gref-card-desc">${escapeHtml(desc)}</p>` : ''}
           </div>
-          <div class="gref-card-actions">
-            ${
-              isDone
-                ? `<span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span>`
-                : target > 0
-                  ? `<span class="gref-progress-pill" dir="ltr">${current} / ${target}</span>`
-                  : ''
-            }
-          </div>
+          ${
+            isDone
+              ? `<div class="gref-card-actions"><span class="gref-done-pill">${escapeHtml(ui.doneBadge)}</span></div>`
+              : (normalizedKind !== 'pronouns' && target > 0)
+                ? `<div class="gref-card-actions"><span class="gref-progress-pill" dir="ltr">${current} / ${target}</span></div>`
+                : ''
+          }
         </div>
         ${renderStandardGroupActions(gId)}
         <div class="gref-items-list">${itemsHtml}</div>
@@ -2677,6 +2830,7 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
         st.selectedOpt = chosen;
         st.checked = true;
         if (chosen === q.answer) st.score += 1;
+        persistGroupTest(gId);
         render();
       });
     });
@@ -2703,6 +2857,7 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
             }
           }
         }
+        persistGroupTest(gId);
         render();
       });
     });
@@ -2711,6 +2866,7 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
       btn.addEventListener('click', () => {
         const gId = btn.getAttribute('data-gtest-retry');
         if (!gId) return;
+        clearGrammarRefQuizState(`${normalizedKind}:${gId}`);
         groupTests.delete(gId);
         render();
       });

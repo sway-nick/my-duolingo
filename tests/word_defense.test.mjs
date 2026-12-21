@@ -1336,3 +1336,60 @@ test('Word Defense: build and upgrade trays reactively update affordability in-p
   const waveClearedSlice = sceneSrc.slice(sceneSrc.indexOf("bus.on('wave:cleared'"), sceneSrc.indexOf("bus.on('hud:goldUrgencyChanged'"));
   assert.ok(waveClearedSlice.includes('this.syncOpenTrayAffordability()'), 'wave:cleared must call syncOpenTrayAffordability()');
 });
+
+test('Word Defense: arcane_beam emits valid ramping beam width and PixiRenderer draws continuous live beams', async () => {
+  const wd = await loadGameEngineTestBundle();
+  const host = makeMockHost({
+    getWords: () => [
+      { id: 1, word: 'apple', translation: 'яблоко', category: 'Elementary' },
+      { id: 2, word: 'book', translation: 'книга', category: 'Elementary' },
+    ],
+  });
+  const engine = new wd.GameEngine(
+    new wd.WordChallengeSystem(new wd.WordService(host)),
+    new wd.ProgressSystem(new wd.SaveService(host))
+  );
+  engine.startMatch('meadow');
+  const map = engine.getMapConfig();
+  engine.economySystem.addGold(engine.state, 9999);
+
+  const tower = engine.buildTower(map.slots[0].id, 'magic');
+  assert.ok(tower, 'Must build magic tower');
+  assert.ok(engine.upgradeTowerL2(tower.uid), 'Must upgrade magic tower to L2');
+  assert.ok(engine.upgradeTowerMastery(tower.uid, 'arcane_beam'), 'Must evolve to arcane_beam');
+
+  const enemy = wd.createEnemyInstance('tank', map.paths[0], 1, 0);
+  enemy.hp = 50000;
+  enemy.maxHp = 50000;
+  enemy.x = tower.x + 40;
+  enemy.y = tower.y;
+  engine.state.enemies.push(enemy);
+  tower.targetUid = enemy.uid;
+
+  const beamEvents = [];
+  engine.bus.on('combat:beam', (ev) => beamEvents.push(ev));
+
+  for (let i = 0; i < 6; i++) {
+    tower.cooldown = 0;
+    tower.targetUid = enemy.uid;
+    engine.combatSystem.update(0.05, engine.state, engine.economySystem, engine.bus);
+  }
+
+  assert.ok(beamEvents.length >= 4, `Expected >= 4 combat:beam events, got ${beamEvents.length}`);
+  const first = beamEvents[0];
+  const last = beamEvents[beamEvents.length - 1];
+  assert.ok(Number.isFinite(first.width) && first.width > 0, 'combat:beam must emit positive numeric width');
+  assert.ok(Number.isFinite(first.thickness) && first.thickness > 0, 'combat:beam must keep numeric thickness');
+  assert.equal(first.y1, tower.y - 44, 'arcane_beam must originate from the crystal spire orb (y - 44)');
+  assert.ok(last.width > first.width, `beam width must ramp up on sustained lock (first=${first.width}, last=${last.width})`);
+  assert.ok(last.rampRatio > first.rampRatio, 'beam rampRatio must increase on sustained lock');
+
+  const rendererSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/rendering/PixiRenderer.ts'), 'utf8');
+  const effectsSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/rendering/EffectsLayer.ts'), 'utf8');
+  const sceneSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/games/word-defense/scenes/GameScene.ts'), 'utf8');
+  assert.ok(rendererSrc.includes('liveBeams'), 'PixiRenderer must collect continuous liveBeams for arcane_beam towers');
+  assert.ok(rendererSrc.includes('this.effects.update(') && rendererSrc.includes('liveBeams'), 'PixiRenderer must pass liveBeams to EffectsLayer.update');
+  assert.ok(rendererSrc.includes("bus.on('combat:beam', ({ x1, y1, x2, y2, color, width, thickness })"), 'PixiRenderer must accept both width and thickness safely');
+  assert.ok(effectsSrc.includes('LiveBeamDescriptor'), 'EffectsLayer must export LiveBeamDescriptor');
+  assert.ok(sceneSrc.includes("bus.on('combat:beam'"), 'GameScene must play SFX on combat:beam');
+});
