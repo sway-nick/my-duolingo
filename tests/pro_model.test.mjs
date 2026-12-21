@@ -786,7 +786,42 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
     assert.ok(rtlHtml.includes(`lang="${rtlLang}" dir="rtl"`), `Book HTML for ${rtlLang} must set dir="rtl"`);
   }
 
-  // 4. AndroidPrintBridge invocation
+  // 3b. Rotated landscape Tense Matrix (Android print fallback vs desktop @page landscape-sheet)
+  assert.equal(fullHtml.includes('landscape-rotated"'), false, 'Desktop fullHtml must NOT add landscape-rotated class');
+  assert.equal(previewHtml.includes('landscape-rotated"'), false, 'Desktop previewHtml must NOT add landscape-rotated class');
+
+  const rotatedFullHtml = buildCourseBookHtml({
+    lang: 'ru',
+    sections: { tenses: true, microrules: false, reference: false, irregular: false, spoken: false, pairs: false, favorites: false },
+    allWords: sampleWords,
+    isPreviewOnly: false,
+    rotateLandscapeSheet: true,
+  });
+  const rotatedPreviewHtml = buildCourseBookHtml({
+    lang: 'ru',
+    allWords: sampleWords,
+    isPreviewOnly: true,
+    rotateLandscapeSheet: true,
+  });
+  const rotatedRtlHtml = buildCourseBookHtml({
+    lang: 'ar',
+    allWords: sampleWords,
+    isPreviewOnly: true,
+    rotateLandscapeSheet: true,
+  });
+  for (const [label, html] of [
+    ['rotatedFullHtml', rotatedFullHtml],
+    ['rotatedPreviewHtml', rotatedPreviewHtml],
+    ['rotatedRtlHtml', rotatedRtlHtml],
+  ]) {
+    assert.ok(html.includes('class="book-chapter landscape-sheet landscape-rotated"'), `${label} must include landscape-rotated class`);
+    assert.ok(html.includes('class="landscape-rot-frame"'), `${label} must include .landscape-rot-frame`);
+    assert.ok(html.includes('class="landscape-rot-inner"'), `${label} must include .landscape-rot-inner`);
+    assert.ok(html.includes('transform: rotate(90deg);'), `${label} must define transform: rotate(90deg);`);
+  }
+  assert.ok(rotatedRtlHtml.includes('lang="ar" dir="rtl"'), 'Rotated RTL HTML must preserve dir="rtl"');
+
+  // 4. AndroidPrintBridge invocation + auto-detection of Android rotated landscape matrix
   const prevWin2 = globalThis.window;
   let printedJob = null;
   let printedHtmlLen = 0;
@@ -800,6 +835,15 @@ test('PRO Course PDF Book: 36-locale i18n, A4 HTML export (all 7 sections + 1-pa
     },
   };
   try {
+    const androidAutoHtml = buildCourseBookHtml({
+      lang: 'ru',
+      allWords: sampleWords,
+      isPreviewOnly: true,
+    });
+    assert.ok(
+      androidAutoHtml.includes('class="book-chapter landscape-sheet landscape-rotated"'),
+      'buildCourseBookHtml must auto-enable landscape-rotated when AndroidPrintBridge is present'
+    );
     const res = await exportCourseBookPdf(fullHtml, 'English_Breakfast_Course');
     assert.equal(res.ok, true);
     assert.equal(res.mode, 'android_print');

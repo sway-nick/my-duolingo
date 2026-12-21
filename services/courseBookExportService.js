@@ -105,7 +105,7 @@ function renderFlowGroupBlock({ title, badge = '', subtitle = '', items = [] }) 
   `;
 }
 
-function renderTenseMatrixLandscapeSheet(s, lang, chapterNum, extraBottomHtml = '') {
+function renderTenseMatrixLandscapeSheet(s, lang, chapterNum, extraBottomHtml = '', rotateLandscape = false) {
   const tcStrings = getTenseConstructionsStrings(lang) || {};
   const byId = new Map(TENSE_CONSTRUCTIONS.map((tc) => [tc.id, tc]));
   const aspects = [
@@ -215,28 +215,36 @@ function renderTenseMatrixLandscapeSheet(s, lang, chapterNum, extraBottomHtml = 
     </div>
   ` : '';
 
+  const sheetClass = rotateLandscape
+    ? 'book-chapter landscape-sheet landscape-rotated'
+    : 'book-chapter landscape-sheet';
+
   return `
-    <section class="book-chapter landscape-sheet">
-      <h2 class="chapter-title" style="margin-bottom: 6px;">${chapterNum}. ${escapeHtml(s.book_sec_tenses)} — ${escapeHtml(tcStrings.tabMatrix || 'Matrix')}</h2>
-      <table class="tense-matrix-table">
-        <thead>
-          <tr>
-            <th class="tm-rowhead"></th>
-            ${headerCells}
-          </tr>
-        </thead>
-        <tbody>
-          ${bodyRows}
-          ${markersRow}
-        </tbody>
-      </table>
-      ${specialsStrip}
-      ${extraBottomHtml}
+    <section class="${sheetClass}">
+      <div class="landscape-rot-frame">
+        <div class="landscape-rot-inner">
+          <h2 class="chapter-title" style="margin-bottom: 6px;">${chapterNum}. ${escapeHtml(s.book_sec_tenses)} — ${escapeHtml(tcStrings.tabMatrix || 'Matrix')}</h2>
+          <table class="tense-matrix-table">
+            <thead>
+              <tr>
+                <th class="tm-rowhead"></th>
+                ${headerCells}
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows}
+              ${markersRow}
+            </tbody>
+          </table>
+          ${specialsStrip}
+          ${extraBottomHtml}
+        </div>
+      </div>
     </section>
   `;
 }
 
-function renderTensesChapter(s, lang, chapterNum) {
+function renderTensesChapter(s, lang, chapterNum, rotateLandscape = false) {
   const passiveStrings = getPassiveMatrixStrings(lang);
   const cardsArr = TENSE_CONSTRUCTIONS.map((tc) => {
     const loc = getLocalizedTenseConstruction(tc, lang) || {};
@@ -291,7 +299,7 @@ function renderTensesChapter(s, lang, chapterNum) {
   }).join('');
 
   return `
-    ${renderTenseMatrixLandscapeSheet(s, lang, chapterNum)}
+    ${renderTenseMatrixLandscapeSheet(s, lang, chapterNum, '', rotateLandscape)}
     <section class="book-chapter portrait-sheet">
       <h2 class="chapter-title">${chapterNum}. ${escapeHtml(s.book_sec_tenses)}</h2>
       ${renderTwoColTable(cardsArr, 'grid-table')}
@@ -465,7 +473,7 @@ function renderPairsBlocks(lang, allWords, limits = null) {
   `;
 }
 
-function renderPreviewBook(s, lang, allWords = [], userName = '') {
+function renderPreviewBook(s, lang, allWords = [], userName = '', rotateLandscape = false) {
   const passiveStrings = getPassiveMatrixStrings(lang);
   const dateStr = new Date().toISOString().slice(0, 10);
   const tocLabels = [
@@ -509,7 +517,7 @@ function renderPreviewBook(s, lang, allWords = [], userName = '') {
       <div class="chips-wrap" style="margin-top: 3px;">${passiveShort}</div>
     </div>
   `;
-  const page2Tenses = renderTenseMatrixLandscapeSheet(s, lang, 1, passiveStripHtml);
+  const page2Tenses = renderTenseMatrixLandscapeSheet(s, lang, 1, passiveStripHtml, rotateLandscape);
 
   // Page 3: Curated Grammar Micro-Rules (6 cards including 2 with tables)
   const preferredIds = [1, 2, 3, 4, 10, 12];
@@ -746,7 +754,16 @@ export function buildCourseBookHtml({
   favoriteWords = [],
   userName = '',
   isPreviewOnly = false,
+  rotateLandscapeSheet = null,
 } = {}) {
+  const isAndroidPrintEnv =
+    typeof window !== 'undefined' &&
+    (
+      Boolean(window.AndroidPrintBridge && typeof window.AndroidPrintBridge.printHtmlDocument === 'function') ||
+      (typeof navigator !== 'undefined' && /Android/i.test(String(navigator.userAgent || '')))
+    );
+  const shouldRotateLandscape =
+    typeof rotateLandscapeSheet === 'boolean' ? rotateLandscapeSheet : isAndroidPrintEnv;
   const effectiveLang = String(lang || getInterfaceLanguage() || 'en').toLowerCase().trim();
   const baseLang = effectiveLang.split(/[-_]/)[0];
   const isRtl = RTL_LOCALES.has(baseLang);
@@ -767,7 +784,7 @@ export function buildCourseBookHtml({
 
   let bodyHtml = '';
   if (isPreviewOnly) {
-    bodyHtml = renderPreviewBook(s, effectiveLang, normalizedWords, userName);
+    bodyHtml = renderPreviewBook(s, effectiveLang, normalizedWords, userName, shouldRotateLandscape);
   } else {
     const chapters = [];
     let num = 1;
@@ -778,7 +795,7 @@ export function buildCourseBookHtml({
       num++;
     };
 
-    if (selected.tenses) pushChapter(s.book_sec_tenses, (n) => renderTensesChapter(s, effectiveLang, n));
+    if (selected.tenses) pushChapter(s.book_sec_tenses, (n) => renderTensesChapter(s, effectiveLang, n, shouldRotateLandscape));
     if (selected.microrules) pushChapter(s.book_sec_microrules, (n) => renderMicroRulesChapter(s, effectiveLang, n));
     if (selected.reference) pushChapter(s.book_sec_reference, (n) => renderReferenceChapter(s, effectiveLang, n));
     if (selected.irregular) pushChapter(s.book_sec_irregular, (n) => renderIrregularChapter(s, effectiveLang, normalizedWords, n));
@@ -867,6 +884,51 @@ export function buildCourseBookHtml({
       padding-top: 0;
     }
     .portrait-sheet { page: auto; break-before: page; page-break-before: always; }
+    .landscape-rot-frame, .landscape-rot-inner { display: block; width: 100%; }
+    .landscape-sheet.landscape-rotated {
+      page: auto;
+      break-before: page; page-break-before: always;
+      break-after: page; page-break-after: always;
+      padding: 0; margin: 0;
+    }
+    .landscape-sheet.landscape-rotated .landscape-rot-frame {
+      position: relative;
+      width: 186mm;
+      height: 266mm;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .landscape-sheet.landscape-rotated .landscape-rot-inner {
+      position: absolute;
+      top: 0;
+      left: 186mm;
+      width: 266mm;
+      height: 186mm;
+      transform-origin: 0 0;
+      transform: rotate(90deg);
+    }
+    .landscape-sheet.landscape-rotated .chapter-title {
+      font-size: 13.5pt; margin-bottom: 5px; padding-bottom: 3px;
+    }
+    .landscape-sheet.landscape-rotated .tense-matrix-table {
+      font-size: 7.9pt; line-height: 1.24;
+    }
+    .landscape-sheet.landscape-rotated .tense-matrix-table th,
+    .landscape-sheet.landscape-rotated .tense-matrix-table td {
+      padding: 4.5px 5.5px;
+    }
+    .landscape-sheet.landscape-rotated .tm-aspect-title { font-size: 9pt; }
+    .landscape-sheet.landscape-rotated .tm-aspect-sub { font-size: 7.2pt; }
+    .landscape-sheet.landscape-rotated .tm-th-formulas { font-size: 7pt; }
+    .landscape-sheet.landscape-rotated .tm-row-label { font-size: 8.6pt; }
+    .landscape-sheet.landscape-rotated .tm-row-badges { font-size: 7pt; }
+    .landscape-sheet.landscape-rotated .tm-cell-title { font-size: 8.6pt; }
+    .landscape-sheet.landscape-rotated .tm-formula { font-size: 7.5pt; }
+    .landscape-sheet.landscape-rotated .tm-ex { font-size: 7.3pt; }
+    .landscape-sheet.landscape-rotated .tm-markers { font-size: 7.4pt; }
+    .landscape-sheet.landscape-rotated .tm-special-strip {
+      font-size: 7.6pt; padding: 4px 7px; margin-top: 5px;
+    }
     .tense-matrix-table {
       width: 100%; border-collapse: collapse; table-layout: fixed;
       font-size: 7.4pt; line-height: 1.24;
