@@ -110,6 +110,8 @@ function cleanStaleAssetsInRoot(assetRoot) {
     'images/aladdin_and_the_magic_lamp.png',
     'images/my_lord_bag_of_rice.png',
     'css/app.css',
+    'video/meme_monday_look.mp4',
+    'video/meme_monday_what.mp4',
   ];
   for (const rel of staleRelPaths) {
     const p = path.join(assetRoot, rel);

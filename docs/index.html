@@ -229,7 +229,7 @@
       import { StorageService } from './services/storageService.js?v=433.0';
       import { AdService } from './services/adService.js?v=433.0';
       import { ProService } from './services/proService.js?v=433.0';
-      import { resolveVideoUrl, syncRemoteVideos } from './services/videoService.js?v=433.0';
+      import { resolveVideoUrl, syncRemoteVideos, getWeeklyMemeConfig, getDailyVideoPlaylist } from './services/videoService.js?v=433.0';
       import { recordSiteVisitFirestore, saveUserGameDataFirestore, loadUserGameDataFirestore } from './services/firebase.js?v=433.0';
       import { isWeb100WordsLimitReached, showWebPlayStoreFunnelModal, renderWebLimitCard, incrementWebTrainedCount } from './components/modals/WebPlayStoreFunnelModal.js?v=433.0';
 
@@ -355,19 +355,25 @@
       let userSettings = { enabledMethods: 'quiz,cards,input', dailyGoal: 10 };
       let cloudWordOfTheDayId = null;
       let wotdPlaylist = ["cat1.mp4","cat2.mp4","cat3.mp4","cat4.mp4","cat5.mp4","cat6.mp4"];
+      wotdPlaylist = getDailyVideoPlaylist(wotdPlaylist);
 
-      // Fetch dynamic playlist if available
+      // Fetch dynamic playlist if available (OTA playlist always takes priority)
       try {
         fetch('assets/video/playlist.json?v=' + Date.now())
           .then((r) => r.json())
           .then((list) => {
             if (Array.isArray(list) && list.length > 0) {
-              wotdPlaylist = list;
+              wotdPlaylist = getDailyVideoPlaylist(list);
               preloadNextWotdVideo();
             }
           })
           .catch(() => {});
       } catch (e) {}
+
+      window.addEventListener('ota-videos-updated', () => {
+        wotdPlaylist = getDailyVideoPlaylist(wotdPlaylist);
+        preloadNextWotdVideo();
+      });
 
       function getDailyVideoDateKey() {
         const d = new Date();
@@ -1374,8 +1380,10 @@
           const completedWeekKey = recentWeeks[1] || curWeekKey;
           const memeSeenKey = `myduo_meme_seen_week_${curWeekKey}`;
           const isWeeklyMemePending = (localStorage.getItem(memeSeenKey) !== '1');
-          const isTrialMeme = (localStorage.getItem('myduo_trial_monday_meme') === '1') || (typeof window !== 'undefined' && window.__forceMondayMeme);
-          const isMemeActive = isWeeklyMemePending || isTrialMeme;
+          const isPreviewMemeParam = (typeof window !== 'undefined' && window.location && new URLSearchParams(window.location.search).get('preview_meme') === '1');
+          const isTrialMeme = (localStorage.getItem('myduo_trial_monday_meme') === '1') || (typeof window !== 'undefined' && window.__forceMondayMeme) || isPreviewMemeParam;
+          const weeklyMemeCfg = getWeeklyMemeConfig();
+          const isMemeActive = (weeklyMemeCfg.enabled && isWeeklyMemePending) || isTrialMeme;
           const canPlayDailyVideo = (lastWatchedVideoDate !== todayVideoKey) || isMemeActive;
 
           if (isMemeActive) {
@@ -1420,7 +1428,7 @@
             let currentIdx = parseInt(localStorage.getItem('myduo_wotd_video_idx') || '0', 10);
             if (isNaN(currentIdx) || currentIdx < 0) currentIdx = 0;
             if (isMemeActive) {
-              currentWotdVideo = 'meme_monday_look.mp4';
+              currentWotdVideo = (weeklyMemeCfg && weeklyMemeCfg.video) || 'meme_christmas.mp4';
             } else {
               currentWotdVideo = wotdPlaylist[currentIdx % wotdPlaylist.length];
             }
@@ -1516,7 +1524,7 @@
                         <!-- Full-size video covering entire golden card face with instant preloading (1 daily clip before round) -->
                         <div id="wotd-video-container" style="display: none; opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; border-radius: inherit; overflow: hidden; background: #000; transition: opacity 0.25s ease; pointer-events: none;">
                           <video id="wotd-card-video" playsinline preload="auto" muted src="assets/video/${currentWotdVideo}" style="width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit;"></video>
-                          <video id="wotd-card-video-what" playsinline preload="auto" muted src="assets/video/meme_monday_what.mp4" style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: inherit;"></video>
+                          ${(weeklyMemeCfg && weeklyMemeCfg.secondVideo) ? `<video id="wotd-card-video-what" playsinline preload="auto" muted src="assets/video/${weeklyMemeCfg.secondVideo}" style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: inherit;"></video>` : ''}
                           <div id="wotd-top4-cut" style="display: none; pointer-events: none;">
                             ${isMemeActive ? (await lazyMod('./components/leaderboard/LeaderboardView.js?v=433.0')).getMondayMemeTop4CutHtml(completedWeekKey) : ''}
                           </div>
@@ -2102,7 +2110,14 @@
                     cardVideo.load();
                   }).catch(() => { if (cardVideo) cardVideo.load(); });
                 }
-                if (cardVideoWhat && isMemeActive) cardVideoWhat.load();
+                if (cardVideoWhat && isMemeActive && weeklyMemeCfg && weeklyMemeCfg.secondVideo) {
+                  resolveVideoUrl(weeklyMemeCfg.secondVideo).then((url) => {
+                    if (url && cardVideoWhat.src !== url && !cardVideoWhat.src.endsWith(url)) {
+                      cardVideoWhat.src = url;
+                    }
+                    cardVideoWhat.load();
+                  }).catch(() => { if (cardVideoWhat) cardVideoWhat.load(); });
+                }
               }
 
               let memeTimeout = null;
@@ -2130,8 +2145,12 @@
                     if (hintEl) hintEl.textContent = 'TOUCH TO FLIP BACK';
 
                     if (isMemeActive) {
-                      currentWotdVideo = 'meme_monday_look.mp4';
-                      cardVideo.src = 'assets/video/meme_monday_look.mp4';
+                      currentWotdVideo = (weeklyMemeCfg && weeklyMemeCfg.video) || 'meme_christmas.mp4';
+                      resolveVideoUrl(currentWotdVideo).then((url) => {
+                        if (url && cardVideo.src !== url && !cardVideo.src.endsWith(url)) {
+                          cardVideo.src = url;
+                        }
+                      }).catch(() => {});
                     } else {
                       let currentIdx = parseInt(localStorage.getItem('myduo_wotd_video_idx') || '0', 10);
                       if (isNaN(currentIdx) || currentIdx < 0) currentIdx = 0;
@@ -2175,6 +2194,8 @@
                         if (!isFlipped || (v1Ended && v2Ended)) {
                           videoContainer.style.display = 'none';
                           if (cardVideoWhat) cardVideoWhat.style.display = 'none';
+                          const cutEl = document.getElementById('wotd-top4-cut');
+                          if (cutEl) cutEl.style.display = 'none';
                         }
                       }, 350);
                     };
@@ -2193,25 +2214,30 @@
                     }, { once: true });
 
                     if (isMemeActive) {
-                      // STEP 1: Video 1 (Cat looks at screen)
+                      // STEP 1: Weekly meme video
                       cardVideo.addEventListener('ended', () => {
                         if (!isFlipped) return;
 
-                        // STEP 2: Show Top 4 Leaders screen cut for 1.8 seconds
-                        cardVideo.style.display = 'none';
-                        if (top4Cut) {
-                          lazyMod('./components/leaderboard/LeaderboardView.js?v=433.0')
-                            .then(({ renderMondayMemeTop4Cut }) => renderMondayMemeTop4Cut(top4Cut, completedWeekKey))
-                            .catch(() => {});
-                          top4Cut.style.display = 'flex';
-                        }
+                        const showTop4 = weeklyMemeCfg.showTop4Cut !== false;
+                        const top4Duration = (weeklyMemeCfg && weeklyMemeCfg.top4DurationMs) || 2600;
+                        const hasSecondVideo = Boolean(cardVideoWhat && weeklyMemeCfg && weeklyMemeCfg.secondVideo);
 
-                        memeTimeout = setTimeout(() => {
-                          memeTimeout = null;
-                          if (!isFlipped) return;
+                        const finishMemeSequence = () => {
+                          dismissVideo();
+                          if (!isPreviewMemeParam) {
+                            localStorage.setItem(memeSeenKey, '1');
+                            localStorage.setItem('myduo_wotd_video_last_date', todayKey);
+                            localStorage.removeItem('myduo_trial_monday_meme');
+                          }
+                          if (window.trackEvent) {
+                            window.trackEvent('cat_video_completed', {
+                              video_name: currentWotdVideo
+                            });
+                          }
+                        };
 
-                          // STEP 3: Cat screams "WHAT?!"
-                          const targetVideo2 = cardVideoWhat || cardVideo;
+                        const startSecondVideo = () => {
+                          const targetVideo2 = cardVideoWhat;
                           targetVideo2.style.display = 'block';
                           targetVideo2.muted = false;
                           targetVideo2.volume = 1.0;
@@ -2223,13 +2249,11 @@
                             if (top4Cut) top4Cut.style.display = 'none';
                           };
 
-                          // Seamlessly transition: hide Top 4 cut ONLY after Video 2 is actually painting frames
                           targetVideo2.addEventListener('playing', revealVideo2, { once: true });
                           targetVideo2.addEventListener('timeupdate', () => {
                             if (targetVideo2.currentTime > 0.04) revealVideo2();
                           }, { once: true });
 
-                          // Safety fallback so cut is never stuck
                           setTimeout(revealVideo2, 350);
 
                           const play2 = targetVideo2.play();
@@ -2245,18 +2269,39 @@
                             });
                           }
 
-                          targetVideo2.addEventListener('ended', () => {
-                            dismissVideo();
-                            localStorage.setItem(memeSeenKey, '1');
-                            localStorage.setItem('myduo_wotd_video_last_date', todayKey);
-                            localStorage.removeItem('myduo_trial_monday_meme');
-                            if (window.trackEvent) {
-                              window.trackEvent('cat_video_completed', {
-                                video_name: 'meme_monday_sequence'
-                              });
-                            }
-                          }, { once: true });
-                        }, 1800);
+                          targetVideo2.addEventListener('ended', finishMemeSequence, { once: true });
+                        };
+
+                        if (!showTop4) {
+                          if (hasSecondVideo) {
+                            cardVideo.style.display = 'none';
+                            startSecondVideo();
+                          } else {
+                            finishMemeSequence();
+                          }
+                          return;
+                        }
+
+                        // STEP 2: Show Top 4 Leaders screen cut
+                        cardVideo.style.display = 'none';
+                        if (top4Cut) {
+                          lazyMod('./components/leaderboard/LeaderboardView.js?v=433.0')
+                            .then(({ renderMondayMemeTop4Cut }) => renderMondayMemeTop4Cut(top4Cut, completedWeekKey))
+                            .catch(() => {});
+                          top4Cut.style.display = 'flex';
+                        }
+
+                        memeTimeout = setTimeout(() => {
+                          memeTimeout = null;
+                          if (!isFlipped) return;
+
+                          if (!hasSecondVideo) {
+                            finishMemeSequence();
+                            return;
+                          }
+
+                          startSecondVideo();
+                        }, top4Duration);
                       }, { once: true });
                     } else {
                       cardVideo.addEventListener('ended', () => {
@@ -2306,6 +2351,9 @@
                   }
                   if (cardVideo && !cardVideo.paused) {
                     cardVideo.pause();
+                  }
+                  if (cardVideo) {
+                    cardVideo.style.display = 'block';
                   }
                   if (cardVideoWhat && !cardVideoWhat.paused) {
                     cardVideoWhat.pause();

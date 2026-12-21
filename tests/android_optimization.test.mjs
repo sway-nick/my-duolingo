@@ -203,7 +203,7 @@ test('Phase 2 Optimization: i18n_lang/ contains strictly 36 locale shards and i1
 test('Phase 2 Optimization: compressed MP4 videos are valid, synced, and under 1.8 MB total', () => {
   const videoFiles = [
     'cat1.mp4', 'cat2.mp4', 'cat3.mp4', 'cat4.mp4', 'cat5.mp4', 'cat6.mp4',
-    'meme_monday_look.mp4', 'meme_monday_what.mp4',
+    'meme_christmas.mp4',
   ];
   const srcVideoDir = path.join(ROOT, 'frontend', 'assets', 'video');
   const androidVideoDir = path.resolve('c:/projects/my-duolingo-android/frontend/assets/video');

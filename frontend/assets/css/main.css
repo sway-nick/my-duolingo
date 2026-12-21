@@ -9545,7 +9545,7 @@ html.is-rtl {
   border-radius: 14px;
 }
 
-/* Monday Gold Card Meme (Cat looks -> Top 4 Leaders screen cut -> Cat screams WHAT) */
+/* Weekly Gold Card Meme (Video -> Top 4 Leaders screen cut -> fade out to translation; optional 2nd clip via OTA) */
 @keyframes subtleHold {
   0% { transform: scale(1.0); }
   100% { transform: scale(1.04); }
@@ -9583,7 +9583,7 @@ html.is-rtl {
   padding: 6px;
   box-sizing: border-box;
   background: #081120;
-  animation: subtleHold 1.8s ease-out forwards;
+  animation: subtleHold 2.6s ease-out forwards;
 }
 
 .wotd-top4-podium-grid {
