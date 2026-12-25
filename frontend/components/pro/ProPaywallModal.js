@@ -140,6 +140,10 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
       let modalTapCount = 0;
       let modalTapTimer = null;
       modalHeaderEl.addEventListener('click', (e) => {
+        const canToggleSim =
+          (typeof localStorage !== 'undefined' && localStorage.getItem('myduo_debug_mode') === 'true') ||
+          isDebugForceFree();
+        if (!canToggleSim) return;
         modalTapCount++;
         if (modalTapTimer) clearTimeout(modalTapTimer);
         modalTapTimer = setTimeout(() => {
@@ -164,8 +168,13 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
     const buyBtn = overlay.querySelector('#eb-pro-buy-btn');
     const rewardedBtn = overlay.querySelector('#eb-pro-rewarded-btn');
     const restoreBtn = overlay.querySelector('#eb-pro-restore-btn');
+    const priceBox = overlay.querySelector('#eb-pro-price-box');
+    const priceEl = overlay.querySelector('#eb-pro-price');
+    const fullEl = overlay.querySelector('#eb-pro-full-price');
+    const discEl = overlay.querySelector('#eb-pro-discount-badge');
 
     const switchToRewardedFallback = () => {
+      if (priceBox) priceBox.style.display = 'none';
       if (buyBtn) buyBtn.style.display = 'none';
       if (rewardedBtn) rewardedBtn.style.display = 'block';
       showStatus(s.pro_billing_unavailable, false);
@@ -178,25 +187,53 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
       if (box) box.style.display = 'none';
     };
 
-    if (typeof ProService.isBillingUnavailable === 'function' && ProService.isBillingUnavailable()) {
+    const isUnavailableNow =
+      typeof ProService.isBillingUnavailable === 'function' && ProService.isBillingUnavailable();
+    const cachedOfferNow =
+      typeof ProService.getCachedOffer === 'function' ? ProService.getCachedOffer() : null;
+    let offerLoadTimer = null;
+
+    if (isUnavailableNow) {
       switchToRewardedFallback();
+    } else if (!cachedOfferNow) {
+      if (priceBox && priceEl) {
+        priceEl.textContent = '⏳ ...';
+        priceBox.style.display = 'flex';
+      }
+      if (buyBtn) buyBtn.disabled = true;
+      offerLoadTimer = setTimeout(() => {
+        offerLoadTimer = null;
+        if (!closed && buyBtn && buyBtn.isConnected) {
+          buyBtn.disabled = false;
+        }
+      }, 4000);
     }
 
     ProService.getOffer().then((offer) => {
+      if (offerLoadTimer) {
+        clearTimeout(offerLoadTimer);
+        offerLoadTimer = null;
+      }
       if (closed) return;
+      if (buyBtn && buyBtn.isConnected) {
+        buyBtn.disabled = false;
+      }
       if (typeof ProService.isBillingUnavailable === 'function' && ProService.isBillingUnavailable()) {
         switchToRewardedFallback();
         return;
       }
-      if (!offer || !offer.formattedPrice) return;
+      if (!offer || !offer.formattedPrice) {
+        if (priceBox) priceBox.style.display = 'none';
+        if (priceEl) priceEl.textContent = '';
+        if (typeof ProService.hasPendingPurchase === 'function' && ProService.hasPendingPurchase()) {
+          showStatus(s.pro_pending, false);
+        }
+        return;
+      }
       restoreBuyButton();
-      const box = overlay.querySelector('#eb-pro-price-box');
-      const priceEl = overlay.querySelector('#eb-pro-price');
-      const fullEl = overlay.querySelector('#eb-pro-full-price');
-      const discEl = overlay.querySelector('#eb-pro-discount-badge');
-      if (box && priceEl) {
+      if (priceBox && priceEl) {
         priceEl.textContent = offer.formattedPrice;
-        box.style.display = 'flex';
+        priceBox.style.display = 'flex';
         if (offer.fullFormattedPrice && offer.discountPercent > 0 && fullEl && discEl) {
           fullEl.textContent = offer.fullFormattedPrice;
           fullEl.style.display = 'inline';
@@ -204,7 +241,17 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           discEl.style.display = 'inline-block';
         }
       }
-    }).catch(() => {});
+    }).catch(() => {
+      if (offerLoadTimer) {
+        clearTimeout(offerLoadTimer);
+        offerLoadTimer = null;
+      }
+      if (!closed) {
+        if (buyBtn && buyBtn.isConnected) buyBtn.disabled = false;
+        if (priceBox) priceBox.style.display = 'none';
+        if (priceEl) priceEl.textContent = '';
+      }
+    });
 
     buyBtn?.addEventListener('click', async () => {
       if (buyBtn.disabled) return;

@@ -53,8 +53,35 @@ function isNative() {
   }
 }
 
+const OFFER_CACHE_TTL_MS = 10 * 60 * 1000;
+const FIRESTORE_REVALIDATE_MIN_INTERVAL_MS = 5 * 60 * 1000;
+
 function isBillingUnavailableError(code, msg) {
-  return Number(code) === 3 || /billing unavailable/i.test(String(msg || ''));
+  const n = Number(code);
+  return n === 3 || n === -2 || /billing unavailable|feature not supported/i.test(String(msg || ''));
+}
+
+function isProductUnavailableError(code, msg) {
+  const n = Number(code);
+  return (
+    n === 4 ||
+    /unfetched:(NO_ELIGIBLE_OFFER|PRODUCT_NOT_FOUND|INVALID_PRODUCT_ID_FORMAT)|item unavailable/i.test(String(msg || ''))
+  );
+}
+
+function isUnavailableForPurchase(code, msg) {
+  return isBillingUnavailableError(code, msg) || isProductUnavailableError(code, msg);
+}
+
+function classifyUnavailableReason(code, msg) {
+  const n = Number(code);
+  const text = String(msg || '');
+  if (n === -2 || /feature not supported/i.test(text)) return 'feature_not_supported';
+  if (/unfetched:NO_ELIGIBLE_OFFER/i.test(text)) return 'no_eligible_offer';
+  if (/unfetched:PRODUCT_NOT_FOUND/i.test(text)) return 'product_not_found';
+  if (/unfetched:INVALID_PRODUCT_ID_FORMAT/i.test(text)) return 'invalid_product_id';
+  if (n === 4 || /item unavailable/i.test(text)) return 'item_unavailable';
+  return 'billing_unavailable';
 }
 
 function isTransientBillingCode(code) {
@@ -163,10 +190,16 @@ class ProServiceImpl {
     this._initPromise = null;
     this._listenerHandle = null;
     this._cachedOffer = null;
+    this._cachedOfferAt = 0;
     this._billingUnavailable = false;
     this._lastBillingCode = 0;
+    this._unavailableReason = null;
+    this._lastOfferError = null;
+    this._hasPendingPurchase = false;
     this._ackInFlight = new Set();
     this._ackedTokens = new Set();
+    this._unackedTokens = new Set();
+    this._lastFirestoreCheckAt = 0;
     this._offerPromise = null;
     this._revalidatePromise = null;
     this._bindLogoutCleanup();
@@ -174,6 +207,31 @@ class ProServiceImpl {
 
   isBillingUnavailable() {
     return Boolean(this._billingUnavailable);
+  }
+
+  getUnavailableReason() {
+    return this._unavailableReason;
+  }
+
+  hasPendingPurchase() {
+    return Boolean(this._hasPendingPurchase);
+  }
+
+  clearCachedOffer() {
+    this._cachedOffer = null;
+    this._cachedOfferAt = 0;
+  }
+
+  getCachedOffer() {
+    if (!this._cachedOffer || !this._cachedOffer.formattedPrice) {
+      this.clearCachedOffer();
+      return null;
+    }
+    if (this._cachedOfferAt > 0 && (Date.now() - this._cachedOfferAt) >= OFFER_CACHE_TTL_MS) {
+      this.clearCachedOffer();
+      return null;
+    }
+    return this._cachedOffer;
   }
 
   _bindLogoutCleanup() {
@@ -203,7 +261,12 @@ class ProServiceImpl {
     });
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && this._initialized && !this.isPro() && isNative()) {
+        if (
+          document.visibilityState === 'visible' &&
+          this._initialized &&
+          isNative() &&
+          (!this.isPro() || this._unackedTokens.size > 0 || this._hasPendingPurchase)
+        ) {
           this.revalidate().catch(() => {});
         }
       });
@@ -248,13 +311,16 @@ class ProServiceImpl {
         }
         const initRes = await Billing.init();
         if (initRes && (initRes.billingUnavailable || isBillingUnavailableError(initRes.responseCode, initRes.debugMessage))) {
+          const code = Number(initRes.responseCode);
           this._billingUnavailable = true;
-          this._lastBillingCode = 3;
+          this._lastBillingCode = Number.isFinite(code) ? code : 3;
+          this._unavailableReason = classifyUnavailableReason(this._lastBillingCode, initRes.debugMessage);
         } else if (initRes?.ready) {
           this._billingUnavailable = false;
           this._lastBillingCode = 0;
+          this._unavailableReason = null;
         }
-        await this.revalidate();
+        await this.revalidate({ forceFirestore: true });
         this._initialized = true;
         return true;
       } catch (err) {
@@ -272,8 +338,12 @@ class ProServiceImpl {
     const list = Array.isArray(payload.purchases) ? payload.purchases : [payload];
     for (const p of list) {
       if (p && p.productId === PRO_PRODUCT_ID && p.state === 'PURCHASED') {
+        this._hasPendingPurchase = false;
         await this._grantFromPlayPurchase(p);
         return;
+      }
+      if (p && p.productId === PRO_PRODUCT_ID && p.state === 'PENDING') {
+        this._hasPendingPurchase = true;
       }
     }
   }
@@ -291,16 +361,42 @@ class ProServiceImpl {
       this._ackInFlight.add(token);
       try {
         const ackRes = await Billing.acknowledge({ purchaseToken: token });
-        if (ackRes?.ok !== false) {
+        if (ackRes?.ok === false) {
+          this._unackedTokens.add(token);
+          if (typeof window !== 'undefined' && window.trackEvent) {
+            window.trackEvent('pro_acknowledge_error', {
+              code: ackRes?.responseCode ?? -1,
+              reason: String(ackRes?.debugMessage || 'ack_failed').slice(0, 100),
+            });
+          }
+        } else {
           this._ackedTokens.add(token);
+          this._unackedTokens.delete(token);
         }
       } catch (err) {
+        this._unackedTokens.add(token);
+        if (typeof window !== 'undefined' && window.trackEvent) {
+          window.trackEvent('pro_acknowledge_error', {
+            code: err?.code ?? -1,
+            reason: String(err?.message || err || 'ack_exception').slice(0, 100),
+          });
+        }
         console.warn('Billing acknowledge error:', err);
       } finally {
         this._ackInFlight.delete(token);
       }
     }
     const tokenHash = token ? await sha256Hex(token) : null;
+    const prev = getEntitlement();
+    if (
+      prev &&
+      prev.active === true &&
+      prev.source === 'play' &&
+      prev.tokenHash === tokenHash &&
+      (Date.now() - Number(prev.verifiedAt || 0)) < 5000
+    ) {
+      return;
+    }
     setEntitlement({
       active: true,
       source: 'play',
@@ -311,7 +407,7 @@ class ProServiceImpl {
     });
   }
 
-  async revalidate() {
+  async revalidate({ forceFirestore = false } = {}) {
     const Billing = getBillingPlugin();
     if (!Billing || !isNative()) return this.isPro();
     if (this._revalidatePromise) return this._revalidatePromise;
@@ -323,8 +419,13 @@ class ProServiceImpl {
         const activePlay = purchases.find(
           (p) => p && p.productId === PRO_PRODUCT_ID && p.state === 'PURCHASED'
         );
+        const pendingPlay = purchases.find(
+          (p) => p && p.productId === PRO_PRODUCT_ID && p.state === 'PENDING'
+        );
+        this._hasPendingPurchase = Boolean(pendingPlay);
 
         if (activePlay) {
+          this._hasPendingPurchase = false;
           await this._grantFromPlayPurchase(activePlay);
           return true;
         }
@@ -335,7 +436,11 @@ class ProServiceImpl {
         if (isAuthoritative && current && current.source === 'play') {
           clearEntitlement();
         }
-        if (!this.isPro()) {
+        if (
+          !this.isPro() &&
+          (forceFirestore || (Date.now() - this._lastFirestoreCheckAt) >= FIRESTORE_REVALIDATE_MIN_INTERVAL_MS)
+        ) {
+          this._lastFirestoreCheckAt = Date.now();
           const fsEnt = await fetchProEntitlementFirestore(getEffectiveUserId());
           if (fsEnt && fsEnt.active) {
             setEntitlement({
@@ -360,8 +465,14 @@ class ProServiceImpl {
     return this._revalidatePromise;
   }
 
-  async getOffer({ allowRetry = true } = {}) {
-    if (this._cachedOffer) return this._cachedOffer;
+  async getOffer({ allowRetry = true, forceRefresh = false } = {}) {
+    if (this._initPromise && !this._initialized) {
+      await this._initPromise.catch(() => {});
+    }
+    if (!forceRefresh) {
+      const cached = this.getCachedOffer();
+      if (cached) return cached;
+    }
     const Billing = getBillingPlugin();
     if (!Billing || !isNative()) return null;
     if (this._offerPromise) return this._offerPromise;
@@ -372,15 +483,37 @@ class ProServiceImpl {
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
           try {
             const details = await Billing.getProductDetails({ productId: PRO_PRODUCT_ID });
-            if (!details) return null;
-
-            this._billingUnavailable = false;
-            this._lastBillingCode = 0;
+            if (!details) {
+              this.clearCachedOffer();
+              this._lastOfferError = { code: -1, reason: 'empty_details' };
+              return null;
+            }
 
             const offers = Array.isArray(details.offers) ? details.offers : [];
             const bestOffer = pickBestOffer(offers);
 
             const formattedPrice = bestOffer?.formattedPrice || details.formattedPrice || null;
+            if (!formattedPrice) {
+              this.clearCachedOffer();
+              this._billingUnavailable = true;
+              this._lastBillingCode = 4;
+              this._unavailableReason = 'no_eligible_offer';
+              this._lastOfferError = { code: 4, reason: 'empty_offer_price' };
+              if (typeof window !== 'undefined' && window.trackEvent) {
+                window.trackEvent('pro_offer_load_error', {
+                  code: 4,
+                  reason: 'empty_offer_price',
+                  permanent: true,
+                });
+              }
+              return null;
+            }
+
+            this._billingUnavailable = false;
+            this._lastBillingCode = 0;
+            this._unavailableReason = null;
+            this._lastOfferError = null;
+
             const currency = bestOffer?.currency || details.currency || null;
             const priceMicros = Number(bestOffer?.priceMicros ?? details.priceMicros ?? 0);
             const fullPriceMicros = Number(
@@ -410,19 +543,39 @@ class ProServiceImpl {
               currency,
               offerToken: bestOffer?.offerToken || details.offerToken || null,
             };
+            this._cachedOfferAt = Date.now();
             return this._cachedOffer;
           } catch (err) {
-            const code = err?.code ?? err?.responseCode;
+            const rawCode = err?.code ?? err?.responseCode;
+            const numCode = rawCode != null && Number.isFinite(Number(rawCode)) ? Number(rawCode) : -1;
             const msg = err?.message || String(err || '');
-            if (isBillingUnavailableError(code, msg)) {
+            if (isUnavailableForPurchase(numCode, msg)) {
+              this.clearCachedOffer();
               this._billingUnavailable = true;
-              this._lastBillingCode = 3;
-              console.warn('ProService getOffer billing unavailable:', msg);
+              this._lastBillingCode = numCode;
+              this._unavailableReason = classifyUnavailableReason(numCode, msg);
+              this._lastOfferError = { code: numCode, reason: msg.slice(0, 100) };
+              if (typeof window !== 'undefined' && window.trackEvent) {
+                window.trackEvent('pro_offer_load_error', {
+                  code: numCode,
+                  reason: msg.slice(0, 100),
+                  permanent: true,
+                });
+              }
+              console.warn('ProService getOffer unavailable:', msg);
               return null;
             }
             if (attempt + 1 < maxAttempts) {
               await new Promise((r) => setTimeout(r, 500));
               continue;
+            }
+            this._lastOfferError = { code: numCode, reason: msg.slice(0, 100) };
+            if (typeof window !== 'undefined' && window.trackEvent) {
+              window.trackEvent('pro_offer_load_error', {
+                code: numCode,
+                reason: msg.slice(0, 100),
+                permanent: false,
+              });
             }
             console.warn('ProService getOffer failed:', err);
             return null;
@@ -443,11 +596,17 @@ class ProServiceImpl {
       return { status: 'error' };
     }
 
+    if (this._initPromise && !this._initialized) {
+      await this._initPromise.catch(() => {});
+    }
+
     if (this._billingUnavailable) {
+      const code = this._lastBillingCode || 3;
+      const reason = this._unavailableReason || 'billing_unavailable';
       if (typeof window !== 'undefined' && window.trackEvent) {
-        window.trackEvent('pro_purchase_billing_unavailable');
+        window.trackEvent('pro_purchase_billing_unavailable', { code, reason });
       }
-      return { status: 'billing_unavailable', responseCode: 3, debugMessage: 'Billing Unavailable' };
+      return { status: 'billing_unavailable', responseCode: code, debugMessage: reason };
     }
 
     if (typeof window !== 'undefined' && window.trackEvent) {
@@ -458,13 +617,16 @@ class ProServiceImpl {
       let res = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         const offer = attempt === 0
-          ? (this._cachedOffer || (await this.getOffer({ allowRetry: false })))
+          ? (this.getCachedOffer() || (await this.getOffer({ allowRetry: false })))
           : null;
+        const hadCachedOfferToken = Boolean(offer?.offerToken);
         if (this._billingUnavailable) {
+          const code = this._lastBillingCode || 3;
+          const reason = this._unavailableReason || 'billing_unavailable';
           if (typeof window !== 'undefined' && window.trackEvent) {
-            window.trackEvent('pro_purchase_billing_unavailable');
+            window.trackEvent('pro_purchase_billing_unavailable', { code, reason });
           }
-          return { status: 'billing_unavailable', responseCode: 3, debugMessage: 'Billing Unavailable' };
+          return { status: 'billing_unavailable', responseCode: code, debugMessage: reason };
         }
         const params = { productId: PRO_PRODUCT_ID };
         if (offer?.offerToken) {
@@ -472,17 +634,20 @@ class ProServiceImpl {
         }
         res = await Billing.purchase(params);
         if (res && isBillingUnavailableError(res.responseCode, res.debugMessage)) {
+          const code = Number.isFinite(Number(res.responseCode)) ? Number(res.responseCode) : 3;
           this._billingUnavailable = true;
-          this._lastBillingCode = 3;
+          this._lastBillingCode = code;
+          this._unavailableReason = classifyUnavailableReason(code, res.debugMessage);
+          this.clearCachedOffer();
           if (typeof window !== 'undefined' && window.trackEvent) {
-            window.trackEvent('pro_purchase_error', {
-              code: 3,
+            window.trackEvent('pro_purchase_billing_unavailable', {
+              code,
               reason: String(res?.debugMessage || 'billing_unavailable').slice(0, 100),
             });
           }
           return {
             status: 'billing_unavailable',
-            responseCode: 3,
+            responseCode: code,
             debugMessage: res?.debugMessage,
           };
         }
@@ -491,11 +656,30 @@ class ProServiceImpl {
           res.status === 'error' &&
           !res.flowLaunched &&
           attempt === 0 &&
-          isTransientBillingCode(res.responseCode)
+          (isTransientBillingCode(res.responseCode) ||
+            (hadCachedOfferToken && (Number(res.responseCode) === 4 || Number(res.responseCode) === 5)))
         ) {
-          this._cachedOffer = null;
+          this.clearCachedOffer();
           await new Promise((r) => setTimeout(r, 600));
           continue;
+        }
+        if (res && isProductUnavailableError(res.responseCode, res.debugMessage)) {
+          const code = Number.isFinite(Number(res.responseCode)) ? Number(res.responseCode) : 4;
+          this._billingUnavailable = true;
+          this._lastBillingCode = code;
+          this._unavailableReason = classifyUnavailableReason(code, res.debugMessage);
+          this.clearCachedOffer();
+          if (typeof window !== 'undefined' && window.trackEvent) {
+            window.trackEvent('pro_purchase_billing_unavailable', {
+              code,
+              reason: String(res?.debugMessage || 'product_unavailable').slice(0, 100),
+            });
+          }
+          return {
+            status: 'billing_unavailable',
+            responseCode: code,
+            debugMessage: res?.debugMessage,
+          };
         }
         break;
       }
@@ -507,23 +691,32 @@ class ProServiceImpl {
         return { status: 'cancelled' };
       }
       if (res.status === 'pending') {
+        this._hasPendingPurchase = true;
         if (typeof window !== 'undefined' && window.trackEvent) {
           window.trackEvent('pro_purchase_pending');
         }
         return { status: 'pending' };
       }
       if (res.status === 'already_owned') {
-        const reval = await this.revalidate();
+        const reval = await this.revalidate({ forceFirestore: true });
         if (reval) {
           if (typeof window !== 'undefined' && window.trackEvent) {
             window.trackEvent('pro_restore_success', { restored_existing: true });
           }
           return { status: 'purchased' };
         }
+        if (this._hasPendingPurchase) {
+          if (typeof window !== 'undefined' && window.trackEvent) {
+            window.trackEvent('pro_purchase_pending', { from_already_owned: true });
+          }
+          return { status: 'pending' };
+        }
       }
       if (res.status === 'purchased') {
         this._billingUnavailable = false;
         this._lastBillingCode = 0;
+        this._unavailableReason = null;
+        this._hasPendingPurchase = false;
         await this._grantFromPlayPurchase({
           productId: PRO_PRODUCT_ID,
           purchaseToken: res.purchaseToken,
@@ -531,10 +724,15 @@ class ProServiceImpl {
           acknowledged: Boolean(res.acknowledged),
         });
         if (typeof window !== 'undefined' && window.trackEvent) {
-          window.trackEvent('pro_purchase_success', { product_id: PRO_PRODUCT_ID });
+          window.trackEvent('pro_purchase_success', {
+            product_id: PRO_PRODUCT_ID,
+            currency: this._cachedOffer?.currency || '',
+            discount_percent: this._cachedOffer?.discountPercent || 0,
+          });
         }
         return { status: 'purchased' };
       }
+      this.clearCachedOffer();
       if (typeof window !== 'undefined' && window.trackEvent) {
         window.trackEvent('pro_purchase_error', {
           code: res?.responseCode ?? -1,
@@ -547,24 +745,27 @@ class ProServiceImpl {
         debugMessage: res?.debugMessage,
       };
     } catch (err) {
-      const code = err?.code ?? err?.responseCode ?? -1;
+      const rawCode = err?.code ?? err?.responseCode;
+      const code = rawCode != null && Number.isFinite(Number(rawCode)) ? Number(rawCode) : -1;
       const msg = String(err?.message || err || 'exception');
-      if (isBillingUnavailableError(code, msg)) {
+      this.clearCachedOffer();
+      if (isUnavailableForPurchase(code, msg)) {
         this._billingUnavailable = true;
-        this._lastBillingCode = 3;
+        this._lastBillingCode = code;
+        this._unavailableReason = classifyUnavailableReason(code, msg);
         if (typeof window !== 'undefined' && window.trackEvent) {
-          window.trackEvent('pro_purchase_error', { code: 3, reason: msg.slice(0, 100) });
+          window.trackEvent('pro_purchase_billing_unavailable', { code, reason: msg.slice(0, 100) });
         }
-        return { status: 'billing_unavailable', responseCode: 3, debugMessage: msg };
+        return { status: 'billing_unavailable', responseCode: code, debugMessage: msg };
       }
       console.warn('ProService purchase failed:', err);
       if (typeof window !== 'undefined' && window.trackEvent) {
         window.trackEvent('pro_purchase_error', {
-          code: -1,
+          code,
           reason: msg.slice(0, 100),
         });
       }
-      return { status: 'error', responseCode: -1, debugMessage: msg };
+      return { status: 'error', responseCode: code, debugMessage: msg };
     }
   }
 
@@ -601,7 +802,7 @@ class ProServiceImpl {
     if (!Billing || !isNative()) {
       return { restored: false, status: 'unavailable' };
     }
-    const active = await this.revalidate();
+    const active = await this.revalidate({ forceFirestore: true });
     if (active && typeof window !== 'undefined' && window.trackEvent) {
       window.trackEvent('pro_restore_success');
     }

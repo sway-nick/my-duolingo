@@ -1249,6 +1249,10 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
     let proTapCount = 0;
     let proTapTimer = null;
     proHeaderEl.addEventListener('click', (e) => {
+      const canToggleSim =
+        (typeof localStorage !== 'undefined' && localStorage.getItem('myduo_debug_mode') === 'true') ||
+        isDebugForceFree();
+      if (!canToggleSim) return;
       proTapCount++;
       if (proTapTimer) clearTimeout(proTapTimer);
       proTapTimer = setTimeout(() => {

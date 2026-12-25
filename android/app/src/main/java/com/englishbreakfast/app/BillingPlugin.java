@@ -35,18 +35,47 @@ import java.util.Locale;
 @CapacitorPlugin(name = "Billing")
 public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
 
-    private BillingClient billingClient;
+    private volatile BillingClient billingClient;
     private boolean isConnecting = false;
+    private Runnable connectTimeoutRunnable = null;
     private final List<Runnable> pendingReadyCallbacks = new ArrayList<>();
     private final List<Runnable> pendingErrorCallbacks = new ArrayList<>();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile int lastSetupResponseCode = BillingClient.BillingResponseCode.OK;
     private volatile String lastSetupDebugMessage = "";
     private static final long PENDING_PURCHASE_STALE_MS = 90_000L;
-    private PluginCall pendingPurchaseCall = null;
+    private static final long PRODUCT_DETAILS_CACHE_TTL_MS = 10 * 60 * 1000L;
+    private static final long CONNECT_TIMEOUT_MS = 12_000L;
+    private volatile PluginCall pendingPurchaseCall = null;
     private volatile long pendingPurchaseStartedAtMs = 0L;
-    private ProductDetails cachedProductDetails = null;
-    private String cachedProductId = null;
+    private volatile ProductDetails cachedProductDetails = null;
+    private volatile String cachedProductId = null;
+    private volatile long cachedProductDetailsAtMs = 0L;
+
+    private synchronized void clearCachedProductDetails() {
+        cachedProductDetails = null;
+        cachedProductId = null;
+        cachedProductDetailsAtMs = 0L;
+    }
+
+    private synchronized void cacheProductDetails(String productId, ProductDetails pd) {
+        cachedProductDetails = pd;
+        cachedProductId = productId;
+        cachedProductDetailsAtMs = System.currentTimeMillis();
+    }
+
+    @Nullable
+    private synchronized ProductDetails getFreshCachedProductDetails(String productId) {
+        if (cachedProductDetails == null || productId == null || !productId.equals(cachedProductId)) {
+            return null;
+        }
+        long ageMs = System.currentTimeMillis() - cachedProductDetailsAtMs;
+        if (cachedProductDetailsAtMs <= 0L || ageMs >= PRODUCT_DETAILS_CACHE_TTL_MS) {
+            clearCachedProductDetails();
+            return null;
+        }
+        return cachedProductDetails;
+    }
 
     private interface ProductDetailsSuccessCallback {
         void onLoaded(ProductDetails pd);
@@ -73,11 +102,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     @Override
     protected void handleOnDestroy() {
         synchronized (this) {
+            if (connectTimeoutRunnable != null) {
+                mainHandler.removeCallbacks(connectTimeoutRunnable);
+                connectTimeoutRunnable = null;
+            }
             pendingReadyCallbacks.clear();
             pendingErrorCallbacks.clear();
             isConnecting = false;
-            cachedProductDetails = null;
-            cachedProductId = null;
+            clearCachedProductDetails();
             if (billingClient != null) {
                 try {
                     billingClient.endConnection();
@@ -148,45 +180,103 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             return;
         }
 
-        client.startConnection(new BillingClientStateListener() {
-            @Override
-            public void onBillingSetupFinished(@NonNull BillingResult billingResult) {
-                List<Runnable> callbacksToRun;
-                int code = billingResult.getResponseCode();
-                boolean ok = code == BillingClient.BillingResponseCode.OK;
-                lastSetupResponseCode = code;
-                lastSetupDebugMessage = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
-                synchronized (BillingPlugin.this) {
-                    isConnecting = false;
-                    callbacksToRun = new ArrayList<>(ok ? pendingReadyCallbacks : pendingErrorCallbacks);
-                    pendingReadyCallbacks.clear();
-                    pendingErrorCallbacks.clear();
+        Runnable timeoutRunnable = () -> {
+            List<Runnable> callbacksToRun;
+            synchronized (BillingPlugin.this) {
+                if (!isConnecting) {
+                    return;
                 }
-                for (Runnable r : callbacksToRun) {
-                    try {
-                        r.run();
-                    } catch (Exception ignored) {}
-                }
+                isConnecting = false;
+                connectTimeoutRunnable = null;
+                lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE;
+                lastSetupDebugMessage = "Billing setup timed out";
+                callbacksToRun = new ArrayList<>(pendingErrorCallbacks);
+                pendingReadyCallbacks.clear();
+                pendingErrorCallbacks.clear();
             }
+            for (Runnable r : callbacksToRun) {
+                try {
+                    r.run();
+                } catch (Exception ignored) {}
+            }
+        };
 
-            @Override
-            public void onBillingServiceDisconnected() {
-                List<Runnable> callbacksToRun;
-                lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_DISCONNECTED;
-                lastSetupDebugMessage = "Billing service disconnected";
-                synchronized (BillingPlugin.this) {
-                    isConnecting = false;
-                    callbacksToRun = new ArrayList<>(pendingErrorCallbacks);
-                    pendingReadyCallbacks.clear();
-                    pendingErrorCallbacks.clear();
-                }
-                for (Runnable r : callbacksToRun) {
-                    try {
-                        r.run();
-                    } catch (Exception ignored) {}
-                }
+        synchronized (this) {
+            if (connectTimeoutRunnable != null) {
+                mainHandler.removeCallbacks(connectTimeoutRunnable);
             }
-        });
+            connectTimeoutRunnable = timeoutRunnable;
+        }
+        mainHandler.postDelayed(timeoutRunnable, CONNECT_TIMEOUT_MS);
+
+        try {
+            client.startConnection(new BillingClientStateListener() {
+                @Override
+                public void onBillingSetupFinished(@NonNull BillingResult billingResult) {
+                    List<Runnable> callbacksToRun;
+                    int code = billingResult.getResponseCode();
+                    boolean ok = code == BillingClient.BillingResponseCode.OK;
+                    lastSetupResponseCode = code;
+                    lastSetupDebugMessage = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
+                    synchronized (BillingPlugin.this) {
+                        if (connectTimeoutRunnable != null) {
+                            mainHandler.removeCallbacks(connectTimeoutRunnable);
+                            connectTimeoutRunnable = null;
+                        }
+                        isConnecting = false;
+                        callbacksToRun = new ArrayList<>(ok ? pendingReadyCallbacks : pendingErrorCallbacks);
+                        pendingReadyCallbacks.clear();
+                        pendingErrorCallbacks.clear();
+                    }
+                    for (Runnable r : callbacksToRun) {
+                        try {
+                            r.run();
+                        } catch (Exception ignored) {}
+                    }
+                }
+
+                @Override
+                public void onBillingServiceDisconnected() {
+                    List<Runnable> callbacksToRun;
+                    lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_DISCONNECTED;
+                    lastSetupDebugMessage = "Billing service disconnected";
+                    synchronized (BillingPlugin.this) {
+                        if (connectTimeoutRunnable != null) {
+                            mainHandler.removeCallbacks(connectTimeoutRunnable);
+                            connectTimeoutRunnable = null;
+                        }
+                        isConnecting = false;
+                        callbacksToRun = new ArrayList<>(pendingErrorCallbacks);
+                        pendingReadyCallbacks.clear();
+                        pendingErrorCallbacks.clear();
+                    }
+                    for (Runnable r : callbacksToRun) {
+                        try {
+                            r.run();
+                        } catch (Exception ignored) {}
+                    }
+                }
+            });
+        } catch (Exception e) {
+            List<Runnable> callbacksToRun;
+            lastSetupResponseCode = BillingClient.BillingResponseCode.ERROR;
+            lastSetupDebugMessage = e.getMessage() != null ? e.getMessage() : "startConnection exception";
+            synchronized (BillingPlugin.this) {
+                if (connectTimeoutRunnable != null) {
+                    mainHandler.removeCallbacks(connectTimeoutRunnable);
+                    connectTimeoutRunnable = null;
+                }
+                isConnecting = false;
+                callbacksToRun = new ArrayList<>(pendingErrorCallbacks);
+                pendingReadyCallbacks.clear();
+                pendingErrorCallbacks.clear();
+            }
+            for (Runnable r : callbacksToRun) {
+                try {
+                    r.run();
+                } catch (Exception ignored) {}
+            }
+        }
     }
 
     @PluginMethod
@@ -280,8 +370,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
                     if (attempt < 2) {
-                        cachedProductDetails = null;
-                        cachedProductId = null;
+                        clearCachedProductDetails();
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -313,14 +402,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     if (code == BillingClient.BillingResponseCode.OK
                         && productDetailsList != null && !productDetailsList.isEmpty()) {
                         ProductDetails pd = productDetailsList.get(0);
-                        cachedProductDetails = pd;
-                        cachedProductId = productId;
+                        cacheProductDetails(productId, pd);
                         onSuccess.onLoaded(pd);
                         return;
                     }
 
                     String unfetchedReason = formatUnfetchedReason(unfetchedList, productId);
                     if (code == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                        clearCachedProductDetails();
                         String finalMsg = !msg.isEmpty() && !unfetchedReason.isEmpty()
                             ? msg + " (" + unfetchedReason + ")"
                             : (!msg.isEmpty() ? msg : (!unfetchedReason.isEmpty() ? unfetchedReason : "Billing unavailable"));
@@ -335,8 +424,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                             || (code == BillingClient.BillingResponseCode.OK
                                 && (productDetailsList == null || productDetailsList.isEmpty())));
                     if (attempt < 2 && shouldRetry) {
-                        cachedProductDetails = null;
-                        cachedProductId = null;
+                        clearCachedProductDetails();
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -345,6 +433,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         return;
                     }
 
+                    clearCachedProductDetails();
                     String finalMsg;
                     if (!msg.isEmpty() && !unfetchedReason.isEmpty()) {
                         finalMsg = msg + " (" + unfetchedReason + ")";
@@ -376,17 +465,45 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         ProductDetails.OneTimePurchaseOfferDetails bestAny = null;
         for (ProductDetails.OneTimePurchaseOfferDetails offer : offerList) {
             if (offer == null) continue;
-            if (bestAny == null || (offer.getPriceAmountMicros() > 0 && offer.getPriceAmountMicros() < bestAny.getPriceAmountMicros())) {
+            long curMicros = offer.getPriceAmountMicros();
+            if (bestAny == null || (curMicros > 0 && (bestAny.getPriceAmountMicros() <= 0 || curMicros < bestAny.getPriceAmountMicros()))) {
                 bestAny = offer;
             }
             String token = offer.getOfferToken();
             if (token != null && !token.isEmpty()) {
-                if (bestWithToken == null || (offer.getPriceAmountMicros() > 0 && offer.getPriceAmountMicros() < bestWithToken.getPriceAmountMicros())) {
+                if (bestWithToken == null || (curMicros > 0 && (bestWithToken.getPriceAmountMicros() <= 0 || curMicros < bestWithToken.getPriceAmountMicros()))) {
                     bestWithToken = offer;
                 }
             }
         }
         return bestWithToken != null ? bestWithToken : bestAny;
+    }
+
+    @Nullable
+    private String resolveValidOfferToken(@NonNull ProductDetails pd, @Nullable String requestedToken) {
+        List<ProductDetails.OneTimePurchaseOfferDetails> offerList = pd.getOneTimePurchaseOfferDetailsList();
+        if (offerList == null || offerList.isEmpty()) {
+            ProductDetails.OneTimePurchaseOfferDetails single = pd.getOneTimePurchaseOfferDetails();
+            if (single != null) {
+                offerList = Collections.singletonList(single);
+            }
+        }
+        if (requestedToken != null && !requestedToken.isEmpty() && offerList != null) {
+            for (ProductDetails.OneTimePurchaseOfferDetails offer : offerList) {
+                if (offer != null && requestedToken.equals(offer.getOfferToken())) {
+                    return requestedToken;
+                }
+            }
+        }
+        ProductDetails.OneTimePurchaseOfferDetails best = selectBestOffer(offerList);
+        if (best != null && best.getOfferToken() != null && !best.getOfferToken().isEmpty()) {
+            return best.getOfferToken();
+        }
+        ProductDetails.OneTimePurchaseOfferDetails single = pd.getOneTimePurchaseOfferDetails();
+        if (single != null && single.getOfferToken() != null && !single.getOfferToken().isEmpty()) {
+            return single.getOfferToken();
+        }
+        return null;
     }
 
     @Nullable
@@ -500,20 +617,28 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         }
                     }
                 }
-                if (primaryOffer != null) {
-                    ret.put("formattedPrice", primaryOffer.getFormattedPrice());
-                    ret.put("priceMicros", primaryOffer.getPriceAmountMicros());
-                    ret.put("currency", primaryOffer.getPriceCurrencyCode());
-                    if (primaryOffer.getOfferToken() != null) {
-                        ret.put("offerToken", primaryOffer.getOfferToken());
-                    }
-                    if (primaryOfferJs != null) {
-                        ret.put("fullPriceMicros", primaryOfferJs.optLong("fullPriceMicros", primaryOffer.getPriceAmountMicros()));
-                        ret.put("discountPercent", primaryOfferJs.optInt("discountPercent", 0));
-                        String primaryFullFormatted = primaryOfferJs.optString("fullFormattedPrice", "");
-                        if (!primaryFullFormatted.isEmpty()) {
-                            ret.put("fullFormattedPrice", primaryFullFormatted);
-                        }
+                if (primaryOffer == null
+                    || primaryOffer.getFormattedPrice() == null
+                    || primaryOffer.getFormattedPrice().isEmpty()) {
+                    clearCachedProductDetails();
+                    call.reject(
+                        "Product details unavailable: unfetched:NO_ELIGIBLE_OFFER",
+                        String.valueOf(BillingClient.BillingResponseCode.ITEM_UNAVAILABLE)
+                    );
+                    return;
+                }
+                ret.put("formattedPrice", primaryOffer.getFormattedPrice());
+                ret.put("priceMicros", primaryOffer.getPriceAmountMicros());
+                ret.put("currency", primaryOffer.getPriceCurrencyCode());
+                if (primaryOffer.getOfferToken() != null) {
+                    ret.put("offerToken", primaryOffer.getOfferToken());
+                }
+                if (primaryOfferJs != null) {
+                    ret.put("fullPriceMicros", primaryOfferJs.optLong("fullPriceMicros", primaryOffer.getPriceAmountMicros()));
+                    ret.put("discountPercent", primaryOfferJs.optInt("discountPercent", 0));
+                    String primaryFullFormatted = primaryOfferJs.optString("fullFormattedPrice", "");
+                    if (!primaryFullFormatted.isEmpty()) {
+                        ret.put("fullFormattedPrice", primaryFullFormatted);
                     }
                 }
                 ret.put("offers", offersArr);
@@ -550,9 +675,10 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             } catch (Exception ignored) {}
         }
 
-        if (cachedProductDetails != null && productId.equals(cachedProductId)) {
+        ProductDetails cached = getFreshCachedProductDetails(productId);
+        if (cached != null) {
             withConnectedClient(
-                () -> launchFlow(activity, cachedProductDetails, call),
+                () -> launchFlow(activity, cached, call),
                 () -> {
                     JSObject ret = new JSObject();
                     ret.put("status", "error");
@@ -585,8 +711,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             try {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
-                    cachedProductDetails = null;
-                    cachedProductId = null;
+                    clearCachedProductDetails();
                     JSObject ret = new JSObject();
                     ret.put("status", "error");
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -599,16 +724,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 BillingFlowParams.ProductDetailsParams.Builder pdParams =
                     BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd);
 
-                String offerToken = call.getString("offerToken", null);
-                if (offerToken == null || offerToken.isEmpty()) {
-                    ProductDetails.OneTimePurchaseOfferDetails best = selectBestOffer(pd.getOneTimePurchaseOfferDetailsList());
-                    if (best != null && best.getOfferToken() != null && !best.getOfferToken().isEmpty()) {
-                        offerToken = best.getOfferToken();
-                    }
-                    if ((offerToken == null || offerToken.isEmpty()) && pd.getOneTimePurchaseOfferDetails() != null) {
-                        offerToken = pd.getOneTimePurchaseOfferDetails().getOfferToken();
-                    }
-                }
+                String offerToken = resolveValidOfferToken(pd, call.getString("offerToken", null));
                 if (offerToken != null && !offerToken.isEmpty()) {
                     pdParams.setOfferToken(offerToken);
                 }
@@ -624,9 +740,9 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
                     pendingPurchaseCall = null;
                     pendingPurchaseStartedAtMs = 0L;
-                    if (isRetryableBillingCode(responseCode)) {
-                        cachedProductDetails = null;
-                        cachedProductId = null;
+                    if (responseCode != BillingClient.BillingResponseCode.USER_CANCELED
+                        && responseCode != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                        clearCachedProductDetails();
                     }
                     JSObject ret = new JSObject();
                     if (responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
@@ -644,6 +760,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             } catch (Exception e) {
                 pendingPurchaseCall = null;
                 pendingPurchaseStartedAtMs = 0L;
+                clearCachedProductDetails();
                 JSObject ret = new JSObject();
                 ret.put("status", "error");
                 ret.put("responseCode", -1);
@@ -661,11 +778,18 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         if (code == BillingClient.BillingResponseCode.OK && purchases != null && !purchases.isEmpty()) {
             JSArray list = new JSArray();
             JSObject firstRet = null;
+            JSObject matchedProRet = null;
             for (Purchase p : purchases) {
                 JSObject obj = purchaseToJS(p);
                 list.put(obj);
                 if (firstRet == null) {
                     firstRet = obj;
+                }
+                if (matchedProRet == null) {
+                    List<String> prods = p.getProducts();
+                    if (prods != null && prods.contains("eb_pro_lifetime")) {
+                        matchedProRet = obj;
+                    }
                 }
             }
 
@@ -677,7 +801,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 PluginCall call = pendingPurchaseCall;
                 pendingPurchaseCall = null;
                 pendingPurchaseStartedAtMs = 0L;
-                JSObject ret = firstRet != null ? firstRet : new JSObject();
+                JSObject ret = matchedProRet != null ? matchedProRet : (firstRet != null ? firstRet : new JSObject());
                 String state = ret.optString("state", "ERROR");
                 if ("PURCHASED".equals(state)) {
                     ret.put("status", "purchased");
@@ -691,6 +815,12 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 call.resolve(ret);
             }
             return;
+        }
+
+        if (code != BillingClient.BillingResponseCode.OK
+            && code != BillingClient.BillingResponseCode.USER_CANCELED
+            && code != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            clearCachedProductDetails();
         }
 
         if (pendingPurchaseCall != null) {
@@ -760,15 +890,31 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         if (token == null || token.isEmpty()) {
             JSObject ret = new JSObject();
             ret.put("ok", false);
+            ret.put("responseCode", BillingClient.BillingResponseCode.DEVELOPER_ERROR);
+            ret.put("debugMessage", "Missing purchaseToken");
             call.resolve(ret);
             return;
         }
+        acknowledgeWithRetry(token, 0, call);
+    }
+
+    private void acknowledgeWithRetry(String token, int attempt, PluginCall call) {
         withConnectedClient(
             () -> {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
+                    if (attempt < 2) {
+                        long delayMs = attempt == 0 ? 500L : 1200L;
+                        mainHandler.postDelayed(
+                            () -> acknowledgeWithRetry(token, attempt + 1, call),
+                            delayMs
+                        );
+                        return;
+                    }
                     JSObject ret = new JSObject();
                     ret.put("ok", false);
+                    ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
+                    ret.put("debugMessage", "Billing client not ready");
                     call.resolve(ret);
                     return;
                 }
@@ -776,14 +922,36 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     .setPurchaseToken(token)
                     .build();
                 client.acknowledgePurchase(params, billingResult -> {
+                    int code = billingResult.getResponseCode();
+                    String msg = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
+                    if (code == BillingClient.BillingResponseCode.OK) {
+                        JSObject ret = new JSObject();
+                        ret.put("ok", true);
+                        ret.put("responseCode", code);
+                        ret.put("debugMessage", "");
+                        call.resolve(ret);
+                        return;
+                    }
+                    if (attempt < 2 && isRetryableBillingCode(code)) {
+                        long delayMs = attempt == 0 ? 500L : 1200L;
+                        mainHandler.postDelayed(
+                            () -> acknowledgeWithRetry(token, attempt + 1, call),
+                            delayMs
+                        );
+                        return;
+                    }
                     JSObject ret = new JSObject();
-                    ret.put("ok", billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK);
+                    ret.put("ok", false);
+                    ret.put("responseCode", code);
+                    ret.put("debugMessage", msg);
                     call.resolve(ret);
                 });
             },
             () -> {
                 JSObject ret = new JSObject();
                 ret.put("ok", false);
+                ret.put("responseCode", lastSetupResponseCode);
+                ret.put("debugMessage", lastSetupDebugMessage);
                 call.resolve(ret);
             }
         );

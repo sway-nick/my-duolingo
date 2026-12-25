@@ -1050,3 +1050,250 @@ test('PRO Billing Resilience: concurrent getOffer/revalidate deduplication and P
     globalThis.window = prevWin;
   }
 });
+
+test('PRO Billing Hardening (Option C): unfetched/code 4/code 3, stale offerToken retry, PENDING already_owned, ack error & Java guards', async () => {
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+  const events = [];
+
+  let getDetailsCalls = 0;
+  let getDetailsImpl = async () => null;
+  let purchaseCalls = 0;
+  let purchaseImpl = async () => ({ status: 'cancelled', responseCode: 1 });
+  let queryPurchasesImpl = async () => ({ ok: true, responseCode: 0, purchases: [] });
+  let ackImpl = async () => ({ ok: true, responseCode: 0, debugMessage: '' });
+
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async () => ({ remove: () => {} }),
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          getProductDetails: async () => {
+            getDetailsCalls++;
+            return getDetailsImpl();
+          },
+          purchase: async (params) => {
+            purchaseCalls++;
+            return purchaseImpl(params);
+          },
+          queryPurchases: async () => queryPurchasesImpl(),
+          acknowledge: async (params) => ackImpl(params),
+        },
+      },
+    },
+    trackEvent: (name, params) => events.push({ name, params: params || {} }),
+  };
+
+  const resetSvc = () => {
+    ProService._initialized = true;
+    ProService._initPromise = null;
+    ProService._cachedOffer = null;
+    ProService._cachedOfferAt = 0;
+    ProService._billingUnavailable = false;
+    ProService._lastBillingCode = 0;
+    ProService._unavailableReason = null;
+    ProService._lastOfferError = null;
+    ProService._hasPendingPurchase = false;
+    ProService._ackInFlight = new Set();
+    ProService._ackedTokens = new Set();
+    ProService._unackedTokens = new Set();
+    ProService._lastFirestoreCheckAt = 0;
+    ProService._offerPromise = null;
+    ProService._revalidatePromise = null;
+    events.length = 0;
+    getDetailsCalls = 0;
+    purchaseCalls = 0;
+  };
+
+  try {
+    // 1. PBL 8 code 0 + unfetched:NO_ELIGIBLE_OFFER / PRODUCT_NOT_FOUND / code 4 -> permanent unavailable, NO retry
+    for (const errCase of [
+      { code: '0', message: 'Product details unavailable: unfetched:NO_ELIGIBLE_OFFER' },
+      { code: '0', message: 'Product details unavailable: unfetched:PRODUCT_NOT_FOUND' },
+      { code: '4', message: 'Product details unavailable: Item unavailable' },
+    ]) {
+      resetSvc();
+      getDetailsImpl = async () => {
+        const err = new Error(errCase.message);
+        err.code = errCase.code;
+        throw err;
+      };
+      const offer = await ProService.getOffer({ allowRetry: true });
+      assert.equal(offer, null);
+      assert.equal(ProService.isBillingUnavailable(), true, `Expected unavailable for ${errCase.message}`);
+      assert.equal(getDetailsCalls, 1, `Must NOT retry permanent error: ${errCase.message}`);
+      const offerErr = events.find((e) => e.name === 'pro_offer_load_error');
+      assert.ok(offerErr, `Expected pro_offer_load_error for ${errCase.message}`);
+      assert.equal(offerErr.params.permanent, true);
+    }
+
+    // 2. Empty offer list (formattedPrice: null) -> must NOT cache null-price offer, marks unavailable
+    resetSvc();
+    getDetailsImpl = async () => ({
+      productId: 'eb_pro_lifetime',
+      offers: [],
+    });
+    const emptyOffer = await ProService.getOffer({ allowRetry: true });
+    assert.equal(emptyOffer, null);
+    assert.equal(ProService._cachedOffer, null);
+    assert.equal(ProService.getCachedOffer(), null);
+    assert.equal(ProService.isBillingUnavailable(), true);
+    assert.ok(events.some((e) => e.name === 'pro_offer_load_error' && e.params.reason === 'empty_offer_price'));
+
+    // 3a. Stale cached offerToken hitting code 4 (flowLaunched: false) -> clears cache & retries once without offerToken -> succeeds
+    resetSvc();
+    ProService._cachedOffer = {
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$9.99',
+      currency: 'USD',
+      discountPercent: 50,
+      offerToken: 'stale_tok_123',
+    };
+    ProService._cachedOfferAt = Date.now();
+    const seenParams = [];
+    purchaseImpl = async (params) => {
+      seenParams.push({ ...params });
+      if (purchaseCalls === 1) {
+        return { status: 'error', responseCode: 4, debugMessage: 'Item unavailable', flowLaunched: false };
+      }
+      return {
+        status: 'purchased',
+        responseCode: 0,
+        purchaseToken: 'tok_after_stale_retry',
+        orderId: 'GPA.STALE.OK',
+        acknowledged: true,
+        flowLaunched: true,
+      };
+    };
+    const staleRecovered = await ProService.purchase();
+    assert.equal(staleRecovered.status, 'purchased');
+    assert.equal(purchaseCalls, 2);
+    assert.equal(seenParams[0].offerToken, 'stale_tok_123');
+    assert.equal(seenParams[1].offerToken, undefined, 'Retry must omit stale offerToken');
+    assert.equal(events.some((e) => e.name === 'pro_purchase_error'), false);
+
+    // 3b. Stale offerToken hitting code 4 twice -> transitions to billing_unavailable, NOT pro_purchase_error
+    resetSvc();
+    ProService._cachedOffer = {
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$9.99',
+      currency: 'USD',
+      offerToken: 'stale_tok_456',
+    };
+    ProService._cachedOfferAt = Date.now();
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 4,
+      debugMessage: 'Item unavailable',
+      flowLaunched: false,
+    });
+    const staleFailed = await ProService.purchase();
+    assert.equal(staleFailed.status, 'billing_unavailable');
+    assert.equal(ProService.isBillingUnavailable(), true);
+    assert.equal(purchaseCalls, 2);
+    assert.ok(events.some((e) => e.name === 'pro_purchase_billing_unavailable' && e.params.code === 4));
+    assert.equal(events.some((e) => e.name === 'pro_purchase_error'), false);
+
+    // 4. code 3 (BILLING_UNAVAILABLE) during purchase -> logs pro_purchase_billing_unavailable, NOT pro_purchase_error
+    resetSvc();
+    getDetailsImpl = async () => ({
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$19.99',
+      priceMicros: 19990000,
+      currency: 'USD',
+      offers: [{ offerToken: 'tok_b3', formattedPrice: '$19.99', priceMicros: 19990000 }],
+    });
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 3,
+      debugMessage: 'Billing Unavailable',
+      flowLaunched: false,
+    });
+    const b3Res = await ProService.purchase();
+    assert.equal(b3Res.status, 'billing_unavailable');
+    assert.ok(events.some((e) => e.name === 'pro_purchase_billing_unavailable' && e.params.code === 3));
+    assert.equal(events.some((e) => e.name === 'pro_purchase_error'), false);
+
+    // 5. already_owned (code 7) with PENDING purchase in queryPurchases -> returns pending & logs pro_purchase_pending
+    resetSvc();
+    getDetailsImpl = async () => ({
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$19.99',
+      priceMicros: 19990000,
+      currency: 'USD',
+      offers: [{ offerToken: 'tok_pending', formattedPrice: '$19.99', priceMicros: 19990000 }],
+    });
+    purchaseImpl = async () => ({
+      status: 'already_owned',
+      responseCode: 7,
+      debugMessage: 'Item already owned',
+      flowLaunched: false,
+    });
+    queryPurchasesImpl = async () => ({
+      ok: true,
+      responseCode: 0,
+      purchases: [{ productId: 'eb_pro_lifetime', state: 'PENDING', purchaseToken: 'tok_pend_1' }],
+    });
+    const pendingRes = await ProService.purchase();
+    assert.equal(pendingRes.status, 'pending');
+    assert.equal(ProService.hasPendingPurchase(), true);
+    assert.ok(events.some((e) => e.name === 'pro_purchase_pending' && e.params.from_already_owned === true));
+    assert.equal(events.some((e) => e.name === 'pro_purchase_error'), false);
+
+    // 6. catch (err) in purchase() preserves numeric err.code (e.g. 6) instead of -1
+    resetSvc();
+    getDetailsImpl = async () => ({
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$19.99',
+      priceMicros: 19990000,
+      currency: 'USD',
+      offers: [{ offerToken: 'tok_err6', formattedPrice: '$19.99', priceMicros: 19990000 }],
+    });
+    purchaseImpl = async () => {
+      const err = new Error('Internal play error');
+      err.code = 6;
+      throw err;
+    };
+    const errRes = await ProService.purchase();
+    assert.equal(errRes.status, 'error');
+    assert.equal(errRes.responseCode, 6);
+    assert.ok(events.some((e) => e.name === 'pro_purchase_error' && e.params.code === 6));
+
+    // 7. Failed acknowledge() logs pro_acknowledge_error and retains token in _unackedTokens
+    resetSvc();
+    ackImpl = async () => ({ ok: false, responseCode: 2, debugMessage: 'Service unavailable' });
+    await ProService._grantFromPlayPurchase({
+      productId: 'eb_pro_lifetime',
+      purchaseToken: 'tok_unacked_1',
+      orderId: 'GPA.ACK.FAIL',
+      acknowledged: false,
+    });
+    assert.equal(ProService._unackedTokens.has('tok_unacked_1'), true);
+    assert.ok(events.some((e) => e.name === 'pro_acknowledge_error' && e.params.code === 2));
+
+    // 8. Native BillingPlugin.java & ProPaywallModal.js source guards
+    const billingJava = fs.readFileSync(
+      path.resolve('android/app/src/main/java/com/englishbreakfast/app/BillingPlugin.java'),
+      'utf8'
+    );
+    assert.ok(billingJava.includes('PRODUCT_DETAILS_CACHE_TTL_MS'), 'BillingPlugin must define PRODUCT_DETAILS_CACHE_TTL_MS');
+    assert.ok(billingJava.includes('CONNECT_TIMEOUT_MS'), 'BillingPlugin must define CONNECT_TIMEOUT_MS');
+    assert.ok(billingJava.includes('clearCachedProductDetails()'), 'BillingPlugin must centralize cache clearing');
+    assert.ok(billingJava.includes('resolveValidOfferToken('), 'BillingPlugin must validate JS offerToken against fresh ProductDetails');
+    assert.ok(billingJava.includes('acknowledgeWithRetry('), 'BillingPlugin must retry transient acknowledge failures');
+
+    const paywallSrc = fs.readFileSync(
+      path.resolve('frontend/components/pro/ProPaywallModal.js'),
+      'utf8'
+    );
+    assert.ok(paywallSrc.includes('switchToRewardedFallback()'), 'ProPaywallModal must invoke switchToRewardedFallback()');
+    assert.ok(paywallSrc.includes('myduo_debug_mode'), 'ProPaywallModal must gate 5-tap free simulation behind debug mode');
+  } finally {
+    resetSvc();
+    clearEntitlement();
+    globalThis.window = prevWin;
+  }
+});
