@@ -1112,8 +1112,10 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
   const quizDoneSet = loadQuizDoneSet();
   const expandedDoneSet = new Set(Array.isArray(options._restoreExpandedIds) ? options._restoreExpandedIds.map(Number) : []);
   const solvedQuestions = new Map();
+  const mistakenQuestions = new Set();
   const tileStates = new Map();
   const tileSolvedMap = new Map();
+  const mistakenTiles = new Set();
   let audioSeq = 0;
 
   if (initialRuleId !== null && initialRuleId !== undefined) {
@@ -1590,13 +1592,18 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
         const q = item?.quiz?.[qIdx];
         if (!q) return;
 
+        const qKey = `${ruleId}:${qIdx}`;
         if (chosen === q.answer) {
           let solvedSet = solvedQuestions.get(ruleId);
           if (!solvedSet) {
             solvedSet = new Set();
             solvedQuestions.set(ruleId, solvedSet);
           }
+          const wasSolved = solvedSet.has(qIdx) || quizDoneSet.has(ruleId);
           solvedSet.add(qIdx);
+          if (!wasSolved && !mistakenQuestions.has(qKey)) {
+            try { addWeeklyXP(1); } catch (_) {}
+          }
           try { playSuccessSound(); } catch (_) {}
           try { triggerHaptic('selection'); } catch (_) {}
 
@@ -1607,6 +1614,7 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
             window.scrollTo(0, prevScrollY);
           }
         } else {
+          mistakenQuestions.add(qKey);
           quizBtn.classList.add('is-wrong');
           quizBtn.disabled = true;
           try { playErrorSound(); } catch (_) {}
@@ -1632,7 +1640,11 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
           sSet = new Set();
           tileSolvedMap.set(ruleId, sSet);
         }
+        const wasTileSolved = sSet.has(exId) || quizDoneSet.has(ruleId);
         sSet.add(exId);
+        if (!wasTileSolved && !mistakenTiles.has(stateKey)) {
+          try { addWeeklyXP(1); } catch (_) {}
+        }
         checkAndCompleteRuleQuiz(ruleId, item);
       }
       const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
@@ -1684,6 +1696,7 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
             try { triggerHaptic('selection'); } catch (_) {}
             return { placed: cur.placed, status: 'solved' };
           }
+          mistakenTiles.add(`${ruleId}:${exId}`);
           try { playErrorSound(); } catch (_) {}
           try { triggerHaptic('selection'); } catch (_) {}
           return { placed: cur.placed, status: 'wrong' };

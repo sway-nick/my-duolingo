@@ -1,11 +1,8 @@
 name: Generate Daily News (Global Edition)
 
 on:
-  schedule:
-    # Single daily run at 05:23 UTC (:23 off-peak minute)
-    # = 07:23 Kyiv / 08:23 Moscow / 10:23 Almaty / 00:23 NY & Bogota / 02:23 Sao Paulo & Buenos Aires.
-    # Uses a single global UTC edition date so all active countries update synchronously once per 24h.
-    - cron: '23 5 * * *'
+  # Triggered once daily at 05:00 UTC via external workflow_dispatch scheduler.
+  # Redundant schedule cron removed to prevent double daily generation and wasted tokens.
   workflow_dispatch:
     inputs:
       force_countries:

@@ -128,7 +128,7 @@ function saveLocalUser(user) {
   localStorage.setItem('myduo_registered_users', JSON.stringify(users));
 }
 
-const WORDS_CACHE_VERSION = 'v433_lemma_cleanup_7554';
+const WORDS_CACHE_VERSION = 'v433_fur_fix_7554';
 const VOCAB_UPDATES_SYNC_TTL = 10 * 60 * 1000; // 10 minutes cooldown for /shared/vocabulary_updates
 let _lastVocabUpdatesSyncAt = 0;
 
@@ -2218,6 +2218,9 @@ async function saveProgress(wordId, isCorrect, method = 'cards', options = {}) {
         prog.inputCorrect = (prog.inputCorrect || 0) + 1;
         prog.needsTestRepeat = false;
         prog.mastered = true;
+        if (!prog.masteredAt) {
+          prog.masteredAt = Date.now();
+        }
         prog.stage = 'mastered';
         prog.lastReviewedAt = Date.now();
         // Confirm Spoken English item completion only after passing final Test (input)
@@ -2254,6 +2257,30 @@ async function saveProgress(wordId, isCorrect, method = 'cards', options = {}) {
     }
     if (options.isAntonymsPractice && method === 'pairs' && isCorrect && (options.roundComplete || options.perfectRound)) {
       xpDelta = 5; // +5 XP for completing a set of pairs in Antonyms
+    } else if (options.isIrregularPractice) {
+      if (method === 'quiz') {
+        xpDelta = isCorrect ? (options.skipXp ? 0 : 1) : -5;
+      } else if (method === 'pairs') {
+        if (isCorrect) {
+          if (options.roundComplete || options.perfectRound) {
+            xpDelta = 5; // +5 XP for completing a set of pairs in Irregular verbs
+          }
+        } else {
+          xpDelta = -5; // -5 XP for mistake or timeout in Irregular verbs pairs
+        }
+      } else if (method === 'input') {
+        if (isCorrect) {
+          xpDelta = options.secondChanceFix ? -1 : 3;
+        } else if (options.shieldUsed) {
+          xpDelta = 0;
+        } else if (options.isOfflineFallback) {
+          xpDelta = -10;
+        } else if (typeof options.penaltyOverride === 'number') {
+          xpDelta = options.penaltyOverride;
+        } else {
+          xpDelta = -20;
+        }
+      }
     } else {
       xpDelta = 0; // Practice in Favorites does NOT change XP at all
     }

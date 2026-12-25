@@ -367,11 +367,55 @@ export function closeNewsWordPopover() {
   });
 }
 
-function splitIntoSentences(text) {
+export function splitIntoSentences(text) {
   const clean = String(text || '').trim();
   if (!clean) return [];
-  const parts = clean.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
-  return (parts || [clean]).map((s) => s.trim()).filter(Boolean);
+  const sentences = [];
+  let start = 0;
+  const abbrRe = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|U\.S|U\.K|Inc|Ltd|Corp|No|Fig|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)$/i;
+
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (ch !== '.' && ch !== '!' && ch !== '?') continue;
+
+    let end = i;
+    while (end + 1 < clean.length && (clean[end + 1] === '.' || clean[end + 1] === '!' || clean[end + 1] === '?')) {
+      end++;
+    }
+    while (end + 1 < clean.length && /["'”’)\]]/.test(clean[end + 1])) {
+      end++;
+    }
+
+    const nextChar = clean[end + 1];
+    if (nextChar !== undefined && !/\s/.test(nextChar)) {
+      i = end;
+      continue;
+    }
+
+    if (ch === '.' && end === i) {
+      const beforeDot = clean.slice(start, i);
+      if (abbrRe.test(beforeDot)) {
+        i = end;
+        continue;
+      }
+    }
+
+    const piece = clean.slice(start, end + 1).trim();
+    if (piece) sentences.push(piece);
+    let nextStart = end + 1;
+    while (nextStart < clean.length && /\s/.test(clean[nextStart])) {
+      nextStart++;
+    }
+    start = nextStart;
+    i = nextStart - 1;
+  }
+
+  if (start < clean.length) {
+    const tail = clean.slice(start).trim();
+    if (tail) sentences.push(tail);
+  }
+
+  return sentences.length > 0 ? sentences : [clean];
 }
 
 function tokenizeWordsHtml(text, articleIdx) {
@@ -395,6 +439,15 @@ function getCategoryMeta(category, strings) {
   }
   if (cat === 'finance' || cat === 'business' || cat === 'economy') {
     return { icon: '📈', label: strings.catFinance, cls: 'cat-finance' };
+  }
+  if (cat === 'science' || cat === 'discovery' || cat === 'space' || cat === 'health') {
+    return { icon: '🔬', label: strings.catScience || 'Science', cls: 'cat-science' };
+  }
+  if (cat === 'culture' || cat === 'art' || cat === 'arts' || cat === 'history' || cat === 'heritage') {
+    return { icon: '🎭', label: strings.catCulture || 'Culture', cls: 'cat-culture' };
+  }
+  if (cat === 'ecology' || cat === 'environment' || cat === 'nature' || cat === 'climate') {
+    return { icon: '🌿', label: strings.catEcology || 'Ecology', cls: 'cat-ecology' };
   }
   return { icon: '✨', label: strings.catPositive, cls: 'cat-positive' };
 }
@@ -691,12 +744,30 @@ export function renderDailyNewsView(containerSelector = '#app-content', options 
         background: rgba(245, 158, 11, 0.16);
         color: #b45309;
       }
+      .news-cat-pill.cat-science {
+        background: rgba(99, 102, 241, 0.14);
+        color: #4338ca;
+      }
+      .news-cat-pill.cat-culture {
+        background: rgba(217, 70, 239, 0.14);
+        color: #a21caf;
+      }
+      .news-cat-pill.cat-ecology {
+        background: rgba(34, 197, 94, 0.14);
+        color: #15803d;
+      }
       body.dark-theme .news-cat-pill.cat-tech,
       .dark-theme .news-cat-pill.cat-tech { color: #60a5fa; }
       body.dark-theme .news-cat-pill.cat-finance,
       .dark-theme .news-cat-pill.cat-finance { color: #34d399; }
       body.dark-theme .news-cat-pill.cat-positive,
       .dark-theme .news-cat-pill.cat-positive { color: #fbbf24; }
+      body.dark-theme .news-cat-pill.cat-science,
+      .dark-theme .news-cat-pill.cat-science { color: #818cf8; }
+      body.dark-theme .news-cat-pill.cat-culture,
+      .dark-theme .news-cat-pill.cat-culture { color: #e879f9; }
+      body.dark-theme .news-cat-pill.cat-ecology,
+      .dark-theme .news-cat-pill.cat-ecology { color: #4ade80; }
       .news-audio-controls {
         display: inline-flex;
         align-items: center;

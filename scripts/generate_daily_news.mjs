@@ -395,33 +395,160 @@ export function collectGlobalTargetLocales(countryLocalesMap, maxLocales = MAX_G
   return result;
 }
 
+export const DAILY_CATEGORY_PLANS = [
+  ['science', 'culture', 'ecology'],
+  ['science', 'ecology', 'tech'],
+  ['culture', 'science', 'finance'],
+];
+
+export function getDailyCategoryPlan(editionDate = getEditionDateKey()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(editionDate || '').trim());
+  const dayNum = m
+    ? Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000)
+    : Math.floor(Date.now() / 86400000);
+  const idx = ((dayNum % DAILY_CATEGORY_PLANS.length) + DAILY_CATEGORY_PLANS.length) % DAILY_CATEGORY_PLANS.length;
+  return [...DAILY_CATEGORY_PLANS[idx]];
+}
+
 async function fetchGlobalHeadlines() {
-  const headlines = await fetchRegionalHeadlines('US');
-  if (headlines.length > 0) return headlines;
-  return [
+  const feeds = [
     {
-      topic: 'technology',
-      title: 'Recent major global civilian technology, AI, computing, and digital innovation updates',
-      sourceName: 'Tech Wire',
-    },
-    {
-      topic: 'business',
-      title: 'Recent global civilian business, startups, trade, and economic developments',
-      sourceName: 'Business Wire',
+      topic: 'science',
+      url: 'https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en',
+      maxItems: 4,
     },
     {
       topic: 'science',
-      title: 'Recent global scientific breakthroughs, green energy, spacecraft, medicine, and discovery news',
+      url: `https://news.google.com/rss/search?q=${encodeURIComponent('"scientific discovery" OR "researchers discovered" OR "archaeology" OR "space telescope" OR "medical breakthrough" when:4d')}&hl=en-US&gl=US&ceid=US:en`,
+      maxItems: 4,
+    },
+    {
+      topic: 'ecology',
+      url: `https://news.google.com/rss/search?q=${encodeURIComponent('"wildlife conservation" OR "coral reef" OR "endangered species" OR "reforestation" OR "ecology" OR "ocean conservation" OR "renewable energy" when:4d')}&hl=en-US&gl=US&ceid=US:en`,
+      maxItems: 4,
+    },
+    {
+      topic: 'culture',
+      url: `https://news.google.com/rss/search?q=${encodeURIComponent('"museum exhibition" OR "cultural heritage" OR "architecture" OR "film festival" OR "orchestra" OR "art restoration" OR "archaeological site" when:4d')}&hl=en-US&gl=US&ceid=US:en`,
+      maxItems: 4,
+    },
+    {
+      topic: 'tech',
+      url: 'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en',
+      maxItems: 3,
+    },
+    {
+      topic: 'finance',
+      url: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en',
+      maxItems: 3,
+    },
+  ];
+
+  const buckets = new Map([
+    ['science', []],
+    ['ecology', []],
+    ['culture', []],
+    ['tech', []],
+    ['finance', []],
+  ]);
+  const seenTitles = new Set();
+
+  for (const feed of feeds) {
+    try {
+      const res = await fetch(feed.url, {
+        signal: AbortSignal.timeout(12_000),
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      });
+      if (!res.ok) {
+        console.warn(`[${GLOBAL_NEWS_DOC_ID}] RSS fetch ${feed.topic} HTTP ${res.status}`);
+        continue;
+      }
+      const xml = await res.text();
+      const parsed = parseRssHeadlines(xml, feed.topic, feed.maxItems);
+      const bucket = buckets.get(feed.topic);
+      for (const item of parsed) {
+        const normTitle = String(item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        if (!normTitle || seenTitles.has(normTitle)) continue;
+        seenTitles.add(normTitle);
+        bucket.push(item);
+      }
+    } catch (err) {
+      console.warn(`[${GLOBAL_NEWS_DOC_ID}] RSS fetch failed for ${feed.topic}:`, err.message);
+    }
+  }
+
+  // Interleave across topics so all 5 topics are fairly represented in the prompt
+  const balanced = [];
+  const topicOrder = ['science', 'ecology', 'culture', 'tech', 'finance'];
+  let idx = 0;
+  let added = true;
+  while (added && balanced.length < 20) {
+    added = false;
+    for (const topic of topicOrder) {
+      const arr = buckets.get(topic);
+      if (idx < arr.length && balanced.length < 20) {
+        balanced.push(arr[idx]);
+        added = true;
+      }
+    }
+    idx++;
+  }
+
+  if (balanced.length > 0) return balanced;
+  return [
+    {
+      topic: 'science',
+      title: 'Recent global scientific breakthroughs, astronomy, archaeology, medicine, and biology discoveries',
       sourceName: 'Science Wire',
+    },
+    {
+      topic: 'culture',
+      title: 'Recent global culture, museum exhibitions, architecture, film, music, and heritage stories',
+      sourceName: 'Culture Wire',
+    },
+    {
+      topic: 'ecology',
+      title: 'Recent global ecology, wildlife conservation, ocean protection, reforestation, and clean energy stories',
+      sourceName: 'Ecology Wire',
     },
   ];
 }
 
 export const BANNED_OUTPUT_KEYWORDS_REGEX = /\b(drone|drones|uav|uavs|missile|missiles|rocket|rockets|war|warfare|military|weapon|weapons|weaponry|explosive|explosives|bomb|bombs|bombing|ammunition|artillery|tank|tanks|warship|warships|corvette|gun|guns|pistol|pistols|rifle|rifles|troops|soldier|soldiers|casualt|casualties|sanction|sanctions)\b/i;
 
+export function isMalformedTextFragment(str) {
+  const s = String(str || '').trim();
+  if (!s) return true;
+  if (/^[,.;:!?)\]]/.test(s)) return true;
+  if (/^\d+[,;:]/.test(s)) return true;
+  // Allow valid camel-cased brand names like iPhone, iPad, macOS, eBay, eSIM
+  if (/^[a-z]{2,}\b/.test(s) && !/^[a-z][A-Z]/.test(s)) return true;
+  return false;
+}
+
 export function normalizeGeneratedArticles(rawArticles, targetLocales = ['en']) {
   if (!Array.isArray(rawArticles)) return [];
-  const validCategories = new Set(['tech', 'finance', 'positive']);
+  const validCategories = new Set(['tech', 'finance', 'positive', 'science', 'culture', 'ecology']);
+  const categoryAliases = {
+    business: 'finance',
+    economy: 'finance',
+    technology: 'tech',
+    environment: 'ecology',
+    nature: 'ecology',
+    climate: 'ecology',
+    art: 'culture',
+    arts: 'culture',
+    history: 'culture',
+    heritage: 'culture',
+    discovery: 'science',
+    space: 'science',
+    health: 'science',
+  };
   const cleanGlossaryObj = (obj) => {
     const res = {};
     if (!obj || typeof obj !== 'object') return res;
@@ -437,14 +564,19 @@ export function normalizeGeneratedArticles(rawArticles, targetLocales = ['en']) 
 
   return rawArticles
     .map((a) => {
-      const rawCat = String(a?.category || 'positive').toLowerCase();
-      const cat = rawCat === 'business' ? 'finance' : rawCat;
+      const rawCat = String(a?.category || 'positive').toLowerCase().trim();
+      const cat = categoryAliases[rawCat] || rawCat;
       const paragraphs = Array.isArray(a?.paragraphs)
-        ? a.paragraphs.map((p) => String(p || '').trim()).filter(Boolean)
+        ? a.paragraphs.map((p) => String(p || '').replace(/\s+/g, ' ').trim()).filter(Boolean)
         : [];
-      const title = String(a?.title || '').trim();
+      const title = String(a?.title || '').replace(/\s+/g, ' ').trim();
       const sourceName = String(a?.sourceName || 'News Digest').trim().slice(0, 60);
       if (!title || paragraphs.length === 0) return null;
+
+      if (isMalformedTextFragment(title) || paragraphs.some((p) => isMalformedTextFragment(p))) {
+        console.warn(`[SAFETY] Dropping malformed/truncated article "${title}".`);
+        return null;
+      }
 
       const combinedText = `${title} ${paragraphs.join(' ')}`;
       if (BANNED_OUTPUT_KEYWORDS_REGEX.test(combinedText)) {
@@ -524,11 +656,12 @@ export function parseJsonLenient(rawText) {
   }
 }
 
-export function buildGeminiPrompt(country, targetLocales, headlines, previousArticles = []) {
+export function buildGeminiPrompt(country, targetLocales, headlines, previousArticles = [], editionDate = getEditionDateKey()) {
   const isGlobal = !country || country === GLOBAL_NEWS_DOC_ID || country === 'GLOBAL';
   const cfg = COUNTRY_NEWS_CONFIG[country] || { name: country };
+  const [slot1, slot2, slot3] = getDailyCategoryPlan(editionDate);
   const headlinesText = headlines
-    .slice(0, 15)
+    .slice(0, 20)
     .map((h, i) => `${i + 1}. [${h.topic}] ${h.title} (Source: ${h.sourceName})`)
     .join('\n');
 
@@ -570,22 +703,23 @@ export function buildGeminiPrompt(country, targetLocales, headlines, previousArt
     '   - Elections, government disputes, geopolitical sanctions, or politics.',
     '   Even if a news item mentions "drones" or "military technology" in a technology or business context, REJECT IT ENTIRELY.',
     '   For peaceful space exploration stories, use civilian words like "spacecraft", "satellite", or "launch vehicle" (never use the word "rocket" or "rockets").',
-    '   Select ONLY 100% peaceful civilian stories (consumer gadgets, AI tools, software, space exploration, medicine, battery tech, clean energy, positive culture, startups).',
+    '   Select ONLY 100% peaceful civilian stories covering diverse real-world domains: scientific discoveries (space, biology, medicine, archaeology, physics), culture & arts (museums, heritage, architecture, music, literature, film), ecology & environment (wildlife conservation, oceans, forests, clean energy, climate solutions), and constructive economy.',
     previousTitles.length > 0
       ? '2. Strictly DO NOT repeat or cover the same events/stories featured yesterday (listed above). Pick 3 COMPLETELY FRESH stories.'
       : '2. Pick 3 completely fresh and engaging stories.',
-    '3. Pick EXACTLY 3 stories: 1 top Technology ("tech"), 1 top Finance/Business ("finance" — neutral/constructive company, market, startup, or economy news), and 1 top Positive/Science ("positive").',
-    '4. For each story, write a short, engaging original digest in natural learner-friendly English (A2–B1 level, 2 short paragraphs, 75–110 words total). Do NOT copy full copyrighted articles.',
+    `3. Pick EXACTLY 3 diverse stories matching today's rotating category plan: 1 "${slot1}", 1 "${slot2}", and 1 "${slot3}".`,
+    '   ANTI-REPETITION & ANTI-AI RULE: Avoid repetitive AI, chatbot, GPU, or software-bug stories. NEVER select more than 1 "tech" story per edition, and prefer non-AI real-world stories whenever possible.',
+    '4. For each story, write a short, engaging original digest in natural, clean, grammatical learner-friendly English (A2–B1 level, 2 short paragraphs, 75–110 words total). Every title and paragraph must be complete sentences with proper capitalization and NO truncated fragments. Do NOT copy full copyrighted articles.',
     `5. For each story, include a "glossaries" object containing contextual word-by-word translations for these active interface languages: { ${langSpec} }. For each language, include 8–10 key non-trivial lowercase English BASE LEMMAS (singular nouns and bare infinitive verbs ONLY — NEVER use regular plural nouns, 3rd-person singular Present Simple -s/-es verbs, or conjugated past-tense verbs as glossary keys; skip basic A1–A2 words already known by beginners) from that story's title and paragraphs, with natural base-form translations.`,
     '6. Include "sourceName" (just the publication name as plain text, NO URLs).',
     '',
     'Return ONLY valid JSON matching this exact schema:',
-    '{ "articles": [ { "category": "tech"|"finance"|"positive", "title": "...", "paragraphs": ["...", "..."], "sourceName": "...", "glossaries": { "ru": { "word": "translation" } } } ] }',
+    '{ "articles": [ { "category": "science"|"culture"|"ecology"|"tech"|"finance"|"positive", "title": "...", "paragraphs": ["...", "..."], "sourceName": "...", "glossaries": { "ru": { "word": "translation" } } } ] }',
   ].filter(Boolean).join('\n');
 }
 
-async function generateArticlesWithGemini(country, targetLocales, headlines, apiKey, previousArticles = []) {
-  const prompt = buildGeminiPrompt(country, targetLocales, headlines, previousArticles);
+async function generateArticlesWithGemini(country, targetLocales, headlines, apiKey, previousArticles = [], editionDate = getEditionDateKey()) {
+  const prompt = buildGeminiPrompt(country, targetLocales, headlines, previousArticles, editionDate);
   const url = 'https://generativelanguage.googleapis.com/v1/interactions';
 
   let lastErr = null;
@@ -920,7 +1054,8 @@ async function generateGlobalEditionAndMirror({
     console.log(`[${GLOBAL_NEWS_DOC_ID}] Found ${previousArticles.length} previous stories for deduplication.`);
   }
 
-  console.log(`[${GLOBAL_NEWS_DOC_ID}] Fetching global RSS (Tech + Business + Science)...`);
+  const dailyPlan = getDailyCategoryPlan(editionDate);
+  console.log(`[${GLOBAL_NEWS_DOC_ID}] Fetching diverse global RSS (Science + Ecology + Culture + Tech + Finance) | Plan: ${dailyPlan.join(', ')}...`);
   const headlines = await fetchGlobalHeadlines();
 
   console.log(
@@ -932,6 +1067,7 @@ async function generateGlobalEditionAndMirror({
     headlines,
     apiKey,
     previousArticles,
+    editionDate,
   );
 
   if (dryRun) {

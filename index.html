@@ -993,6 +993,10 @@
         // Check if practicing favorites mode is active
         const isFavPracticeActive = Boolean(favoritePracticeWords && favoritePracticeWords.length > 0);
         const isAntonymsPractice = Boolean(isFavPracticeActive && window._activePracticeCollectionId === 'antonyms');
+        const isIrregularPractice = Boolean(
+          isFavPracticeActive &&
+          /^(irregular_|pack_)/.test(String(window._activePracticeCollectionId || ''))
+        );
         if (isAntonymsPractice && favoritePracticeMethod !== 'cards' && favoritePracticeMethod !== 'pairs') {
           favoritePracticeMethod = 'cards';
         }
@@ -2830,6 +2834,7 @@
           availableModes,
           isFavPractice: isFavPracticeActive,
           isAntonymsPractice,
+          isIrregularPractice,
           favQuizStage: (isFavPracticeActive && currentMethod === 'quiz')
             ? (((typeof isSfxMuted === 'function' && isSfxMuted()) ? [0, 2, 3] : [0, 1, 2, 3])[Math.min(window._favQuizPassIndex || 0, ((typeof isSfxMuted === 'function' && isSfxMuted()) ? 2 : 3))])
             : null,

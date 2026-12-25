@@ -582,6 +582,7 @@ export function renderNumberAudioTrainerView(containerSelector = '#app-content',
 
         if (isCorrect) {
           correctCount += 1;
+          try { addWeeklyXP(1); } catch (_) {}
           try { playSuccessSound(); } catch (_) {}
         } else {
           try { playErrorSound(); } catch (_) {}

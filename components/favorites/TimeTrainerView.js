@@ -8,6 +8,7 @@ import {
   triggerHaptic,
 } from '../../services/audioService.js?v=433.0';
 import { getInterfaceLanguage } from '../../services/i18n.js?v=433.0';
+import { addWeeklyXP } from '../../services/api.js?v=433.0';
 
 export const TIME_TRAINER_TRANSLATIONS = {
   ru: {
@@ -1746,6 +1747,7 @@ export function renderTimeTrainerView(containerSelector = '#app-content', option
 
         if (isCorrect) {
           correctCount += 1;
+          try { addWeeklyXP(1); } catch (_) {}
           try { playSuccessSound(); } catch (_) {}
         } else {
           try { playErrorSound(); } catch (_) {}

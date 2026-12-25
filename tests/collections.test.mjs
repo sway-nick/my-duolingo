@@ -1784,8 +1784,7 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
 
   const trainingCardSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/components/training/TrainingCard.js'), 'utf8');
   assert.ok(
-    trainingCardSrc.includes('isAntonymsPractice,\n            roundComplete: isLastPairInRound && (!isFavPractice || isAntonymsPractice)') ||
-    /isAntonymsPractice,\s*roundComplete:\s*isLastPairInRound\s*&&\s*\(!isFavPractice\s*\|\|\s*isAntonymsPractice\)/.test(trainingCardSrc),
+    /isAntonymsPractice,\s*(?:isIrregularPractice,\s*)?roundComplete:\s*isLastPairInRound\s*&&\s*\(!isFavPractice\s*\|\|\s*isAntonymsPractice(?:\s*\|\|\s*isIrregularPractice)?\)/.test(trainingCardSrc),
     'TrainingCard.js must pass isAntonymsPractice and enable roundComplete for Antonyms Pairs'
   );
 
@@ -1844,6 +1843,231 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
   assert.ok(indexSrc.includes('openCollectionCardsHandler(returnCol.colId, returnCol.extraOptions || {})'), 'handleAndroidBackButton must return to the originating collection cards view');
   const antAdMatches = indexSrc.match(/AdService\.showPaginationInterstitial\('collection_antonyms',/g) || [];
   assert.ok(antAdMatches.length >= 2, 'index.html must call AdService.showPaginationInterstitial for collection_antonyms in both startPracticeHandler and next batch advance');
+});
+
+test('Irregular verbs packs award standard training XP while generic Favorites remain 0 XP', async () => {
+  const { saveProgress, getUserWeeklyXP, addWeeklyXP } = await import('../frontend/services/api.js');
+  const wordId = 900101;
+  // Seed enough XP so penalties are clearly observable above 0 floor
+  addWeeklyXP(100);
+  const startXp = getUserWeeklyXP();
+
+  // cards_learn & blocks -> 0 XP
+  await saveProgress(wordId, true, 'cards_learn', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp, 'Irregular cards_learn must award 0 XP');
+  await saveProgress(wordId, true, 'blocks', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp, 'Irregular blocks must award 0 XP');
+
+  // quiz: +1, skipXp: 0, wrong: -5
+  await saveProgress(wordId, true, 'quiz', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp + 1, 'Irregular quiz correct must award +1 XP');
+  await saveProgress(wordId, true, 'quiz', { isFavPractice: true, isIrregularPractice: true, skipXp: true });
+  assert.equal(getUserWeeklyXP(), startXp + 1, 'Irregular quiz skipXp must award 0 XP');
+  await saveProgress(wordId, false, 'quiz', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp - 4, 'Irregular quiz wrong must deduct -5 XP');
+
+  // pairs: non-final 0, roundComplete +5, wrong -5
+  await saveProgress(wordId, true, 'pairs', { isFavPractice: true, isIrregularPractice: true, roundComplete: false, perfectRound: false });
+  assert.equal(getUserWeeklyXP(), startXp - 4, 'Irregular pairs non-final must award 0 XP');
+  await saveProgress(wordId, true, 'pairs', { isFavPractice: true, isIrregularPractice: true, roundComplete: true, perfectRound: true });
+  assert.equal(getUserWeeklyXP(), startXp + 1, 'Irregular pairs roundComplete must award +5 XP');
+  await saveProgress(wordId, false, 'pairs', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp - 4, 'Irregular pairs wrong must deduct -5 XP');
+
+  // input: correct +3, secondChanceFix -1, shieldUsed 0, isOfflineFallback -10, wrong default -20
+  const masteredProg = await saveProgress(wordId, true, 'input', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp - 1, 'Irregular input correct must award +3 XP');
+  assert.equal(masteredProg.mastered, true, 'Irregular input correct must master word');
+  assert.ok(masteredProg.masteredAt, 'Irregular input correct must set masteredAt');
+
+  await saveProgress(wordId, true, 'input', { isFavPractice: true, isIrregularPractice: true, secondChanceFix: true });
+  assert.equal(getUserWeeklyXP(), startXp - 2, 'Irregular input secondChanceFix must deduct -1 XP');
+  await saveProgress(wordId, false, 'input', { isFavPractice: true, isIrregularPractice: true, shieldUsed: true });
+  assert.equal(getUserWeeklyXP(), startXp - 2, 'Irregular input shieldUsed must deduct 0 XP');
+  await saveProgress(wordId, false, 'input', { isFavPractice: true, isIrregularPractice: true, isOfflineFallback: true });
+  assert.equal(getUserWeeklyXP(), startXp - 12, 'Irregular input isOfflineFallback must deduct -10 XP');
+  await saveProgress(wordId, false, 'input', { isFavPractice: true, isIrregularPractice: true });
+  assert.equal(getUserWeeklyXP(), startXp - 32, 'Irregular input wrong default must deduct -20 XP');
+
+  // Generic Favorites (no isIrregularPractice) must still be 0 XP across quiz, pairs, input
+  const favXp = getUserWeeklyXP();
+  await saveProgress(900102, true, 'quiz', { isFavPractice: true });
+  await saveProgress(900102, false, 'quiz', { isFavPractice: true });
+  await saveProgress(900102, true, 'pairs', { isFavPractice: true, roundComplete: true, perfectRound: true });
+  await saveProgress(900102, false, 'pairs', { isFavPractice: true });
+  await saveProgress(900102, true, 'input', { isFavPractice: true });
+  await saveProgress(900102, false, 'input', { isFavPractice: true });
+  assert.equal(getUserWeeklyXP(), favXp, 'Generic Favorites practice must remain 0 XP');
+
+  // Source wiring checks
+  const indexSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/index.html'), 'utf8');
+  assert.ok(
+    /const\s+isIrregularPractice\s*=\s*Boolean\([\s\S]*?\/\^\(irregular_\|pack_\)\/\.test/.test(indexSrc),
+    'index.html must compute isIrregularPractice for /^(irregular_|pack_)/'
+  );
+  assert.ok(
+    /isAntonymsPractice,\s*isIrregularPractice,/.test(indexSrc),
+    'index.html must pass isIrregularPractice to renderTrainingCard'
+  );
+
+  const tcSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/components/training/TrainingCard.js'), 'utf8');
+  assert.ok(
+    /isFavPractice\s*=\s*false,\s*isAntonymsPractice\s*=\s*false,\s*isIrregularPractice\s*=\s*false,/.test(tcSrc),
+    'TrainingCard.js must accept isIrregularPractice option'
+  );
+  assert.ok(
+    tcSrc.includes('const isIrregularQuiz = Boolean('),
+    'TrainingCard.js must rename local variable in getQuizDistractorWords to avoid shadowing isIrregularPractice'
+  );
+  assert.ok(
+    /if\s*\(errorsInRound === 0 && \(!isFavPractice \|\| isAntonymsPractice \|\| isIrregularPractice\)\)\s*\{\s*playCoinDropSound\(\);/.test(tcSrc),
+    'TrainingCard.js must play coin drop sound on perfect Irregular Verbs Pairs round'
+  );
+  const saveCallsWithFlag = tcSrc.match(/isIrregularPractice/g) || [];
+  assert.ok(saveCallsWithFlag.length >= 10, 'TrainingCard.js must propagate isIrregularPractice to all quiz/pairs/input saveProgress calls');
+});
+
+test('All interactive test views award +1 XP per mistake-free correct answer while keeping completion bonuses', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // Functional check on GrammarReferenceView (Pronouns matrix quiz)
+  const prevStorage = globalThis.localStorage;
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(String(k)) ? mem.get(String(k)) : null),
+    setItem: (k, v) => mem.set(String(k), String(v)),
+    removeItem: (k) => mem.delete(String(k)),
+    clear: () => mem.clear(),
+  };
+
+  function makeContainer() {
+    let html = '';
+    const listeners = { opt: [], next: [] };
+    const rebuild = () => {
+      listeners.opt = [];
+      listeners.next = [];
+      for (const m of html.matchAll(/<button[^>]*data-gtest-opt="([^"]+)"[^>]*>/g)) {
+        const val = m[1];
+        const disabled = /\bdisabled\b/.test(m[0]);
+        let onClick = null;
+        listeners.opt.push({
+          disabled,
+          getAttribute: (n) => (n === 'data-gtest-opt' ? val : null),
+          addEventListener: (ev, fn) => { if (ev === 'click') onClick = fn; },
+          click: () => { if (!disabled && onClick) onClick(); },
+        });
+      }
+      for (const m of html.matchAll(/<button[^>]*data-gtest-next="([^"]+)"[^>]*>/g)) {
+        const val = m[1];
+        let onClick = null;
+        listeners.next.push({
+          getAttribute: (n) => (n === 'data-gtest-next' ? val : null),
+          addEventListener: (ev, fn) => { if (ev === 'click') onClick = fn; },
+          click: () => { if (onClick) onClick(); },
+        });
+      }
+    };
+    return {
+      get innerHTML() { return html; },
+      set innerHTML(v) { html = String(v); rebuild(); },
+      querySelector: () => null,
+      querySelectorAll: (sel) => {
+        if (sel === '[data-gtest-opt]') return listeners.opt;
+        if (sel === '[data-gtest-next]') return listeners.next;
+        return [];
+      },
+    };
+  }
+
+  const container = makeContainer();
+  globalThis.document = {
+    querySelector: (sel) => (sel === '#app-content' ? container : null),
+    querySelectorAll: () => [],
+  };
+  globalThis.window = {
+    localStorage: globalThis.localStorage,
+    trackScreen: () => {},
+    dispatchEvent: () => {},
+  };
+
+  try {
+    const { getUserWeeklyXP } = await import('../frontend/services/api.js');
+    const {
+      renderGrammarReferenceView,
+      saveGrammarRefQuizState,
+    } = await import('../frontend/components/favorites/GrammarReferenceView.js');
+
+    const startXp = getUserWeeklyXP();
+    saveGrammarRefQuizState('pronouns:matrix', {
+      lang: 'ru',
+      questions: [
+        { blanked: '___ am here.', prompt: 'I', hint: '', answer: 'I', options: ['I', 'Me', 'My', 'Mine'] },
+        { blanked: 'Give it to ___.', prompt: 'me', hint: '', answer: 'me', options: ['I', 'me', 'my', 'mine'] },
+      ],
+      idx: 0,
+      selectedOpt: null,
+      checked: false,
+      score: 0,
+      finished: false,
+    });
+    renderGrammarReferenceView('pronouns', '#app-content', { initialGroup: 'matrix' });
+
+    // Q1: correct answer ('I' at index 0) -> +1 XP
+    const opts1 = container.querySelectorAll('[data-gtest-opt]');
+    opts1[0].click();
+    assert.equal(getUserWeeklyXP(), startXp + 1, 'Correct GrammarReferenceView answer must award +1 XP');
+
+    // Re-click already checked Q1 -> no extra XP
+    opts1[0].click();
+    assert.equal(getUserWeeklyXP(), startXp + 1, 'Re-clicking checked question must not award extra XP');
+
+    // Advance to Q2: wrong answer ('I' at index 0 instead of 'me') -> 0 XP
+    container.querySelectorAll('[data-gtest-next]')[0].click();
+    container.querySelectorAll('[data-gtest-opt]')[0].click();
+    assert.equal(getUserWeeklyXP(), startXp + 1, 'Wrong GrammarReferenceView answer must award 0 XP');
+  } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
+  }
+
+  // Source assertions across all 6 test/quiz views
+  const read = (p) => fs.readFileSync(path.resolve(p), 'utf8');
+
+  const mrSrc = read('frontend/components/favorites/MicroRulesView.js');
+  assert.ok(mrSrc.includes('const mistakenQuestions = new Set();'), 'MicroRulesView must track mistakenQuestions');
+  assert.ok(mrSrc.includes('const mistakenTiles = new Set();'), 'MicroRulesView must track mistakenTiles');
+  assert.ok(mrSrc.includes('if (!wasSolved && !mistakenQuestions.has(qKey))'), 'MicroRulesView quiz must guard +1 XP against retries/mistakes');
+  assert.ok(mrSrc.includes('if (!wasTileSolved && !mistakenTiles.has(stateKey))'), 'MicroRulesView tiles must guard +1 XP against retries/mistakes');
+  assert.ok(mrSrc.includes('mistakenQuestions.add(qKey);'), 'MicroRulesView must record wrong quiz answers');
+  assert.ok(mrSrc.includes('mistakenTiles.add(`${ruleId}:${exId}`);'), 'MicroRulesView must record wrong tile checks');
+  assert.ok(mrSrc.includes('addWeeklyXP(1)') && mrSrc.includes('addWeeklyXP(5)'), 'MicroRulesView must keep +5 completion bonus and award +1 per clean answer');
+
+  const tcSrc = read('frontend/components/favorites/TenseConstructionsView.js');
+  assert.ok(tcSrc.includes('const mistakenQuestions = new Set();'), 'TenseConstructionsView must track mistakenQuestions');
+  assert.ok(tcSrc.includes('if (!wasSolved && !mistakenQuestions.has(qKey))'), 'TenseConstructionsView must guard +1 XP against retries/mistakes');
+  assert.ok(tcSrc.includes('mistakenQuestions.add(qKey);'), 'TenseConstructionsView must record wrong quiz answers');
+  assert.ok(tcSrc.includes('addWeeklyXP(1)') && tcSrc.includes('addWeeklyXP(5)'), 'TenseConstructionsView must keep +5 completion bonus and award +1 per clean answer');
+
+  const grSrc = read('frontend/components/favorites/GrammarReferenceView.js');
+  assert.ok(/import\s*\{[^}]*addWeeklyXP[^}]*\}\s*from\s*'\.\.\/\.\.\/services\/api\.js/.test(grSrc), 'GrammarReferenceView must import addWeeklyXP');
+  assert.ok(/if\s*\(chosen === q\.answer\)\s*\{\s*st\.score \+= 1;\s*try\s*\{\s*addWeeklyXP\(1\);\s*\}\s*catch/.test(grSrc), 'GrammarReferenceView must award +1 XP on correct answer');
+
+  const lmSrc = read('frontend/components/favorites/LevelMatrixView.js');
+  assert.ok(/if\s*\(isCorrect\)\s*\{\s*examScore\+\+;\s*try\s*\{\s*addWeeklyXP\(1\);\s*\}\s*catch/.test(lmSrc), 'LevelMatrixView must award +1 XP on correct exam answer');
+  assert.ok(lmSrc.includes('addWeeklyXP(50)'), 'LevelMatrixView must keep +50 exam pass bonus');
+
+  const ttSrc = read('frontend/components/favorites/TimeTrainerView.js');
+  assert.ok(/import\s*\{[^}]*addWeeklyXP[^}]*\}\s*from\s*'\.\.\/\.\.\/services\/api\.js/.test(ttSrc), 'TimeTrainerView must import addWeeklyXP');
+  assert.ok(/if\s*\(isCorrect\)\s*\{\s*correctCount \+= 1;\s*try\s*\{\s*addWeeklyXP\(1\);\s*\}\s*catch/.test(ttSrc), 'TimeTrainerView must award +1 XP on correct answer');
+
+  const natSrc = read('frontend/components/favorites/NumberAudioTrainerView.js');
+  assert.ok(/if\s*\(isCorrect\)\s*\{\s*correctCount \+= 1;\s*try\s*\{\s*addWeeklyXP\(1\);\s*\}\s*catch/.test(natSrc), 'NumberAudioTrainerView must award +1 XP on correct answer');
+  assert.ok(natSrc.includes('addWeeklyXP(wasAlreadyDone ? 5 : 15)'), 'NumberAudioTrainerView must keep round pass bonus');
 });
 
 

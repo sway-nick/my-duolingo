@@ -17,6 +17,9 @@ import {
   GLOBAL_NEWS_DOC_ID as CLIENT_GLOBAL_NEWS_DOC_ID,
 } from '../frontend/services/newsService.js';
 import {
+  DAILY_CATEGORY_PLANS,
+  getDailyCategoryPlan,
+  isMalformedTextFragment,
   GLOBAL_NEWS_DOC_ID,
   DEFAULT_GLOBAL_LOCALES,
   MAX_GLOBAL_ACTIVE_LOCALES,
@@ -50,6 +53,9 @@ test('NEWS_I18N covers all 36 supported locales with Finance category and comple
   assert.equal(SUPPORTED_LOCALE_CODES.length, 36);
   const requiredKeys = Object.keys(NEWS_I18N.en);
   assert.ok(requiredKeys.includes('catFinance'), 'Expected catFinance key');
+  assert.ok(requiredKeys.includes('catScience'), 'Expected catScience key');
+  assert.ok(requiredKeys.includes('catCulture'), 'Expected catCulture key');
+  assert.ok(requiredKeys.includes('catEcology'), 'Expected catEcology key');
   assert.ok(!requiredKeys.includes('catSports'), 'catSports should be replaced by catFinance');
 
   for (const code of SUPPORTED_LOCALE_CODES) {
@@ -357,10 +363,11 @@ test('isNewsEditionStale flags zombie editions older than 2 days while keeping t
   assert.equal(isNewsEditionStale('', '2026-12-06', 2), true);
 });
 
-test('generate_daily_news.yml defines exactly one daily cron schedule and concurrency guard', () => {
+test('generate_daily_news.yml disables duplicate cron schedule and keeps workflow_dispatch + concurrency guard', () => {
   const wf = fs.readFileSync(path.resolve('.github/workflows/generate_daily_news.yml'), 'utf8');
   const cronMatches = wf.match(/^\s*-\s*cron:\s*['"][^'"]+['"]/gm) || [];
-  assert.equal(cronMatches.length, 1, `Expected exactly 1 cron schedule, found ${cronMatches.length}`);
+  assert.equal(cronMatches.length, 0, `Expected 0 cron schedules (single daily external workflow_dispatch), found ${cronMatches.length}`);
+  assert.ok(wf.includes('workflow_dispatch:'), 'Expected workflow_dispatch trigger in generate_daily_news.yml');
   assert.ok(wf.includes('concurrency:'), 'Expected concurrency lock in generate_daily_news.yml');
 });
 
@@ -409,6 +416,57 @@ test('Global Daily News mode: valid WW doc ID, active locales aggregation, compa
     viewSrc.includes("editionCountry === 'WW'"),
     'DailyNewsView must hide region suffix for global WW editions'
   );
+});
+
+test('splitIntoSentences is lossless for version numbers, decimals, domains, and abbreviations', async () => {
+  const { splitIntoSentences } = await import('../frontend/components/favorites/DailyNewsView.js');
+
+  const title = 'Linux 6.19.4 adds HDMI 2.1 support for AMD graphics cards';
+  assert.deepEqual(splitIntoSentences(title), [title]);
+
+  const body =
+    'Dr. Smith said the U.S. team invested $3.5 billion into clean ocean tech. Targets keep warming below 1.5°C! More updates appear on science.org today.';
+  assert.deepEqual(splitIntoSentences(body), [
+    'Dr. Smith said the U.S. team invested $3.5 billion into clean ocean tech.',
+    'Targets keep warming below 1.5°C!',
+    'More updates appear on science.org today.',
+  ]);
+});
+
+test('Daily News rotation covers science, culture, ecology with anti-AI cap and rejects malformed fragments', () => {
+  assert.equal(DAILY_CATEGORY_PLANS.length, 3);
+  const seen = new Set();
+  for (const d of ['2026-12-25', '2026-12-26', '2026-12-27']) {
+    const plan = getDailyCategoryPlan(d);
+    assert.equal(plan.length, 3);
+    assert.equal(new Set(plan).size, 3, 'Each day must have 3 distinct categories');
+    const techCount = plan.filter((c) => c === 'tech').length;
+    assert.ok(techCount <= 1, 'At most 1 tech story per day');
+    const diverseCount = plan.filter((c) => c === 'science' || c === 'culture' || c === 'ecology').length;
+    assert.ok(diverseCount >= 2, 'At least 2 science/culture/ecology stories per day');
+    for (const c of plan) seen.add(c);
+  }
+  for (const expected of ['science', 'culture', 'ecology', 'tech', 'finance']) {
+    assert.ok(seen.has(expected), `3-day rotation must cover ${expected}`);
+  }
+
+  // Category aliases and fragment filtering
+  assert.equal(isMalformedTextFragment('4, brings exciting news for computer users.'), true);
+  assert.equal(isMalformedTextFragment(', broken title'), true);
+  assert.equal(isMalformedTextFragment('support for AMD graphics cards'), true);
+  assert.equal(isMalformedTextFragment('iPhone 17 Battery Upgrade'), false);
+
+  const normalized = normalizeGeneratedArticles([
+    { category: 'environment', title: 'Coral Reef Recovery Accelerates', paragraphs: ['Divers documented healthy new coral growth.'], sourceName: 'Nature' },
+    { category: 'arts', title: 'Ancient Fresco Restored in Rome', paragraphs: ['Curators opened a restored gallery this week.'], sourceName: 'Culture Wire' },
+    { category: 'discovery', title: 'Astronomers Map Distant Ocean World', paragraphs: ['Researchers used a space telescope to study the atmosphere.'], sourceName: 'Space' },
+    { category: 'tech', title: '1 support for AMD graphics cards', paragraphs: ['4, brings exciting news.'], sourceName: 'Broken' },
+  ], ['en']);
+  assert.deepEqual(normalized.map((a) => a.category), ['ecology', 'culture', 'science']);
+
+  const prompt = buildGeminiPrompt('WW', ['en', 'ru'], [{ topic: 'science', title: 'Test', sourceName: 'Wire' }], [], '2026-12-25');
+  assert.ok(prompt.includes('ANTI-REPETITION & ANTI-AI RULE'), 'Prompt must include anti-AI repetition rule');
+  assert.ok(prompt.includes('rotating category plan'), 'Prompt must include rotating category plan');
 });
 
 

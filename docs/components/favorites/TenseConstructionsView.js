@@ -1276,6 +1276,7 @@ export function renderTenseConstructionsView(containerSelector = '#app-content',
   }
   const collapsedOpenSet = new Set();
   const solvedQuestions = new Map();
+  const mistakenQuestions = new Set();
   let audioSeq = 0;
 
   function scrollTenseCardToTop(id, smooth = false) {
@@ -2073,13 +2074,18 @@ export function renderTenseConstructionsView(containerSelector = '#app-content',
         const q = item?.quiz?.[qIdx];
         if (!q) return;
 
+        const qKey = `${tenseId}:${qIdx}`;
         if (chosen === q.answer) {
           let solvedSet = solvedQuestions.get(tenseId);
           if (!solvedSet) {
             solvedSet = new Set();
             solvedQuestions.set(tenseId, solvedSet);
           }
+          const wasSolved = solvedSet.has(qIdx) || quizDoneSet.has(tenseId);
           solvedSet.add(qIdx);
+          if (!wasSolved && !mistakenQuestions.has(qKey)) {
+            try { addWeeklyXP(1); } catch (_) {}
+          }
           try { playSuccessSound(); } catch (_) {}
           try { triggerHaptic('selection'); } catch (_) {}
 
@@ -2116,6 +2122,7 @@ export function renderTenseConstructionsView(containerSelector = '#app-content',
             window.scrollTo(0, prevScrollY);
           }
         } else {
+          mistakenQuestions.add(qKey);
           quizBtn.classList.add('is-wrong');
           quizBtn.disabled = true;
           try { playErrorSound(); } catch (_) {}

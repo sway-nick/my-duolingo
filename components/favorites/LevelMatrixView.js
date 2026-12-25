@@ -1728,6 +1728,7 @@ export function renderLevelMatrixView(allWords = [], containerSelector = '#app-c
         });
         if (isCorrect) {
           examScore++;
+          try { addWeeklyXP(1); } catch (_) {}
           try { playSuccessSound(); } catch (_) {}
           try { triggerHaptic('selection'); } catch (_) {}
         } else {

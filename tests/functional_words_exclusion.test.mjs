@@ -186,7 +186,7 @@ test('Irregular verbs exclusion: never enter regular conveyor queues, Quiz distr
   const trainingCardSrc = fs.readFileSync(path.resolve('frontend/components/training/TrainingCard.js'), 'utf8');
   assert.ok(
     trainingCardSrc.includes('isIrregularVerbWord') &&
-    trainingCardSrc.includes('!isIrregularPractice && isIrregularVerbWord(w)') &&
+    trainingCardSrc.includes('!isIrregularQuiz && isIrregularVerbWord(w)') &&
     trainingCardSrc.includes('isIrregularPairs'),
     'TrainingCard must isolate irregular verbs in Quiz distractors and Pairs padding'
   );

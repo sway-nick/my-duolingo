@@ -7,7 +7,7 @@ import { RTL_LOCALES } from '../../config/locales.js?v=433.0';
 import { getRelatedMicroRulesForCollection, getCrossLinkStrings } from './crossLinksMap.js?v=433.0';
 import { pushNavReturn } from '../../services/navigationStack.js?v=433.0';
 import { getActiveCollectionId, setActiveCollectionId } from '../../services/collectionsService.js?v=433.0';
-import { getUserProgress, isWordMastered } from '../../services/api.js?v=433.0';
+import { addWeeklyXP, getUserProgress, isWordMastered } from '../../services/api.js?v=433.0';
 import { openWidgetConfigBottomSheet } from '../modals/WidgetConfigBottomSheet.js?v=433.0';
 
 const STORAGE_KEY_DONE = 'myduo_grammar_ref_done';
@@ -2829,7 +2829,10 @@ function buildGroupMiniTestQuestions(gId, groupObj, isMatrix) {
         if (chosen === undefined) return;
         st.selectedOpt = chosen;
         st.checked = true;
-        if (chosen === q.answer) st.score += 1;
+        if (chosen === q.answer) {
+          st.score += 1;
+          try { addWeeklyXP(1); } catch (_) {}
+        }
         persistGroupTest(gId);
         render();
       });
