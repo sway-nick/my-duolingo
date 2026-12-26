@@ -1089,6 +1089,7 @@ async function run() {
     { id: 1338, word: 'father', lang: 'ru', expected: 'отец' },
     { id: 3781, word: 'her', lang: 'ru', expected: 'её, ей' },
     { id: 3826, word: 'and', lang: 'ru', expected: 'и' },
+    { id: 4464, word: 'fur', lang: 'ru', expected: 'мех, шкура' },
     { id: 4562, word: 'year', lang: 'ru', expected: 'год' }
   ];
 
@@ -1254,6 +1255,7 @@ async function run() {
     3837, // among
     4270, // fuck away
     4279, // fart
+    4464, // fur
     4562, // year
     5063, // go bananas
     5064, // when pigs fly

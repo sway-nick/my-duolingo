@@ -1630,9 +1630,24 @@ test('syncRemoteVocabularyUpdates: prevents +1 index shift when remote update is
   assert.equal(ruShard['1338'], 'отец', 'words_lang/ru.json entry 1338 (father) must equal "отец"');
   assert.equal(Array.isArray(ruShard['3781']) ? ruShard['3781'][0] : ruShard['3781'], 'её, ей', 'words_lang/ru.json entry 3781 (her) must equal "её, ей"');
 
+  const furEntry = wordsData.find((w) => w.id === 4464 && w.word === 'fur');
+  assert.ok(furEntry, 'fur (4464) must exist in words.json');
+  assert.equal(furEntry.translation, 'мех, шкура', 'fur must have exact translation "мех, шкура"');
+  assert.equal(furEntry.translations.ru, undefined, 'fur must not have stale translations.ru override');
+  assert.equal(furEntry.notes, undefined, 'fur must not have conflicting notes');
+  assert.equal(furEntry.all_notes, undefined, 'fur must not have conflicting all_notes');
+  assert.equal(ruShard['4464'], 'мех, шкура', 'words_lang/ru.json entry 4464 (fur) must equal "мех, шкура"');
+  assert.equal(furEntry.translations.uk, 'хутро, шкура', 'fur uk translation');
+  assert.equal(furEntry.translations.pl, 'futro', 'fur pl translation');
+  assert.equal(furEntry.translations.cs, 'kožešina', 'fur cs translation');
+  assert.equal(furEntry.translations.kk, 'үлбір, аң терісі', 'fur kk translation');
+  assert.equal(furEntry.translations.bn, 'ফার, লোমশ চামড়া', 'fur bn translation');
+  assert.equal(furEntry.translations.ja, '毛皮、ファー', 'fur ja translation');
+  assert.equal(furEntry.translations.ko, '모피, 털가죽', 'fur ko translation');
+
   const apiSrc = fs.readFileSync(path.resolve('frontend/services/api.js'), 'utf8');
   assert.ok(
-    apiSrc.includes("const WORDS_CACHE_VERSION = 'v433_lemma_cleanup_7554';"),
+    apiSrc.includes("const WORDS_CACHE_VERSION = 'v433_fur_fix_7554';"),
     'WORDS_CACHE_VERSION must be bumped to invalidate poisoned localStorage caches'
   );
 });
