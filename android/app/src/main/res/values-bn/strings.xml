@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">English Breakfast</string>
+    <string name="title_activity_main">English Breakfast</string>
+    <string name="package_name">com.englishbreakfast.app</string>
+    <string name="custom_url_scheme">com.englishbreakfast.app</string>
+    <string name="widget_gold_card_name">গোল্ড কার্ড</string>
+    <string name="widget_gold_card_description">পছন্দের শব্দ অনুশীলনের জন্য গোল্ড কার্ড</string>
+    <string name="widget_reminder_default_alert">⚡ অনুশীলনের গতি বজায় রাখুন!</string>
+    <string name="shortcut_widget_title">উইজেট যোগ করুন</string>
+    <string name="shortcut_widget_short">উইজেট যোগ করুন</string>
+    <string name="reminder_channel_name">পড়াশোনার রিমাইন্ডার</string>
+    <string name="reminder_channel_desc">English Breakfast-এ শব্দ রিভিশনের দৈনিক রিমাইন্ডার</string>
+    <string name="reminder_notif_title">English Breakfast-এর সময় হয়েছে!</string>
+    <string name="reminder_notif_word_of_day">গতি ধরে রাখুন! আজকের শব্দ: %1$s (%2$s)</string>
+    <string name="reminder_notif_fallback">গতি ধরে রাখুন! শব্দ রিভিশন দিন এবং আপনার র‌্যাঙ্ক ধরে রাখুন!</string>
+    <string name="audio_channel_name">পছন্দসমূহ অডিও প্লেয়ার</string>
+    <string name="audio_channel_desc">লক স্ক্রিনে ব্যাকগ্রাউন্ডে শব্দ প্লেব্যাক</string>
+    <string name="audio_notif_fallback">পছন্দসমূহ • ব্যাকগ্রাউন্ড অডিও</string>
+    <string name="audio_action_pause">বিরতি</string>
+    <string name="audio_action_play">চালান</string>
+    <string name="audio_action_next">পরবর্তী</string>
+    <string name="rank_channel_name">লিগ অ্যালার্ট</string>
+    <string name="rank_channel_desc">লিডারবোর্ডে র‌্যাঙ্ক পরিবর্তনের বিজ্ঞপ্তি</string>
+    <string name="rank_overtaken_default">লিগে কেউ আপনাকে ছাড়িয়ে গেছে!</string>
+    <string name="rank_overtaken_body">সপ্তাহ শেষ হওয়ার আগে টপ ৪-এ ফিরে আসুন!</string>
+    <string name="back_press_exit_toast">বের হতে আবার Back চাপুন</string>
+    <string name="share_chooser_title">শেয়ার করুন</string>
+    <string name="google_signin_not_ready">Google Sign-In পরিষেবা প্রস্তুত নয়</string>
+    <string name="google_signin_failed">Google দিয়ে সাইন ইন করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="google_signin_network_error">Google-এর সাথে সংযোগে নেটওয়ার্ক ত্রুটি। ইন্টারনেট পরীক্ষা করুন।</string>
+    <string name="widget_empty_fav_title">এখনো কোনো পছন্দ নেই</string>
+    <string name="widget_empty_fav_translation">অ্যাপে পছন্দে শব্দ যোগ করুন</string>
+    <string name="widget_empty_fav_hint">অ্যাপে ❤️ ট্যাপ করুন</string>
+    <string name="widget_starter_knowledge">জ্ঞান</string>
+    <string name="widget_starter_opportunity">সুযোগ</string>
+    <string name="widget_starter_confidence">আত্মবিশ্বাস</string>
+    <string name="widget_starter_inspiration">অনুপ্রেরণা</string>
+    <string name="widget_starter_success">সাফল্য</string>
+    <string name="widget_starter_english">ইংরেজি ভাষা</string>
+</resources>

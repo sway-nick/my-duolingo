@@ -9,7 +9,7 @@ Učte se anglická slova: kartičky, 7000 slov, příběhy a widget na plochu!
 ### Úplný popis (do 4000 znaků)
 English Breakfast je váš chytrý každodenní trenér anglické slovní zásoby s interaktivním widgetem na domovskou obrazovku!
 
-Zapomeňte na zdlouhavé biflování vzácných slovíček. Naučte se 7 000+ nejdůležitějších slov moderní mluvené angličtiny podle Zipfova zákona frekvence (úrovně A1 až C2), čtěte ilustrované příběhy každých 50 slov, skenujte texty fotoaparátem a poslouchejte podcast s vypnutým displejem. 100% zdarma — bez drahého předplatného a bez limitů životů!
+Zapomeňte na zdlouhavé biflování vzácných slovíček. Naučte se 7 000+ nejdůležitějších slov moderní mluvené angličtiny podle Zipfova zákona frekvence (úrovně A1 až C2), čtěte ilustrované příběhy každých 50 slov, skenujte texty fotoaparátem a poslouchejte podcast s vypnutým displejem. Základní slovní zásoba a tréninky jsou zdarma — bez nuceného předplatného a bez limitů životů!
 
 🍳 10 HLAVNÍCH VÝHOD ENGLISH BREAKFAST:
 
@@ -22,8 +22,8 @@ Učte se anglicky při každém zvednutí telefonu! Přidejte si stylovou Zlatou
 3. 📖 38 INTERAKTIVNÍCH PŘÍBĚHŮ A POHÁDEK (KAŽDÝCH 50 SLOV)
 Ukotvěte slovíčka v přirozeném kontextu! Každých 50 naučených slov odemkne nový čtivý příběh nebo klasickou pohádku (včetně „My Lord Bag of Rice“), napsanou výhradně ze slov, která už znáte. Klepněte na jakékoliv slovo pro okamžitý překlad a poslech.
 
-4. 🔓 100% ZDARMA — BEZ PŘEDPLATNÉHO A ZAMČENÉHO OBSAHU
-Všech 7 000 slov, příběhy, audia i tréninky máte k dispozici hned. Žádné nucené poplatky, skryté platby ani limity „životů“ — studujte vlastním tempem, kolik chcete!
+4. 🔓 SVOBODNÉ UČENÍ — BEZ NUCENÉHO PŘEDPLATNÉHO
+Základní slovník 7 000+ slov, kartičky, audio i hlavní tréninky máte k dispozici hned. Žádné povinné měsíční poplatky ani umělé limity „životů“ — další funkce si můžete odemknout podle potřeby a studovat vlastním tempem!
 
 5. 🧠 CHYTRÉ INTERVALOVÉ OPAKOVÁNÍ (SRS)
 Inteligentní algoritmus analyzuje vaše odpovědi v reálném čase. Pokud v nějakém anglickém slově váháte, systém ho adaptivně vrací do procvičování, dokud si ho neosvojíte na 100 %.

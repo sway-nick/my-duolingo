@@ -19,11 +19,11 @@ Metoda se bazează pe frecvența reală din engleza modernă (nivelurile CEFR A1
 2. 📱 WIDGET INTERACTIV PENTRU ECRANUL PRINCIPAL (GOLDEN CARD)
 Învață engleza de fiecare dată când iei telefonul în mână! Plasează elegantul widget Cardul de Aur pe ecranul principal: întoarce cardul cu o atingere pentru a verifica traducerea, ascultă pronunția de studio și răsfoiește cuvintele fără să deschizi aplicația. Conectează teme sau Favoritele tale.
 
-3. 📖 POVEȘTI INTERACTIVE LA FIECARE 100 DE CUVINTE
-Fixează vocabularul într-un context viu! La fiecare 100 de cuvinte stăpânite, deblochezi o poveste captivantă, compusă exclusiv din termenii pe care i-ai învățat deja. Atinge orice cuvânt pentru traducere instantanee direct deasupra lui, salvează la Favorite sau deschide traducerea completă.
+3. 📖 POVEȘTI INTERACTIVE LA FIECARE 50 DE CUVINTE
+Fixează vocabularul într-un context viu! La fiecare 50 de cuvinte stăpânite, deblochezi o poveste captivantă, compusă exclusiv din termenii pe care i-ai învățat deja. Atinge orice cuvânt pentru traducere instantanee direct deasupra lui, salvează la Favorite sau deschide traducerea completă.
 
 4. 🔓 FĂRĂ ABONAMENTE SCUMPE ȘI FĂRĂ LIMITE
-Fără plăți forțate, fără abonamente lunare și fără limite de vieți (inimi). Acces complet la toate cuvintele și modurile de studiu — înveți în ritmul tău oricând dorești.
+Fără abonamente lunare obligatorii și fără limite de vieți (inimi). Vocabularul de bază și modurile principale sunt disponibile imediat — deblochezi opțiuni extra oricând dorești și înveți în ritmul tău.
 
 5. 🧠 ARHITECT INTELIGENT AL RUNDEI
 Algoritmul analizează răspunsurile tale în timp real. Dacă eziți la un cuvânt, sistemul adaptiv îl readuce în pașii următori până când îl stăpânești 100%.

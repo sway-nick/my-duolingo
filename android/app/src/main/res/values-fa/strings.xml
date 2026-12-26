@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">English Breakfast</string>
+    <string name="title_activity_main">English Breakfast</string>
+    <string name="package_name">com.englishbreakfast.app</string>
+    <string name="custom_url_scheme">com.englishbreakfast.app</string>
+    <string name="widget_gold_card_name">کارت طلایی</string>
+    <string name="widget_gold_card_description">کارت طلایی تعاملی برای تمرین کلمات علاقه‌مندی‌ها</string>
+    <string name="widget_reminder_default_alert">⚡ سرعت یادگیری خود را حفظ کنید!</string>
+    <string name="shortcut_widget_title">افزودن ویجت</string>
+    <string name="shortcut_widget_short">افزودن ویجت</string>
+    <string name="reminder_channel_name">یادآورهای مطالعه</string>
+    <string name="reminder_channel_desc">یادآورهای روزانه برای مرور کلمات در English Breakfast</string>
+    <string name="reminder_notif_title">وقت English Breakfast است!</string>
+    <string name="reminder_notif_word_of_day">عقب نمانید! کلمه روز: %1$s (%2$s)</string>
+    <string name="reminder_notif_fallback">عقب نمانید! برای مرور کلمات و حفظ جایگاهتان برگردید!</string>
+    <string name="audio_channel_name">پخش‌کننده صوتی علاقه‌مندی‌ها</string>
+    <string name="audio_channel_desc">پخش کلمات در پس‌زمینه روی صفحه قفل</string>
+    <string name="audio_notif_fallback">علاقه‌مندی‌ها • پخش پس‌زمینه</string>
+    <string name="audio_action_pause">توقف</string>
+    <string name="audio_action_play">پخش</string>
+    <string name="audio_action_next">بعدی</string>
+    <string name="rank_channel_name">هشدارهای لیگ</string>
+    <string name="rank_channel_desc">اعلان‌های تغییر رتبه در جدول امتیازات</string>
+    <string name="rank_overtaken_default">در لیگ از شما جلو زدند!</string>
+    <string name="rank_overtaken_body">قبل از پایان هفته به ۴ نفر برتر برگردید!</string>
+    <string name="back_press_exit_toast">برای خروج دوباره دکمه بازگشت را بزنید</string>
+    <string name="share_chooser_title">اشتراک‌گذاری</string>
+    <string name="google_signin_not_ready">سرویس ورود با Google آماده نیست</string>
+    <string name="google_signin_failed">ورود با Google انجام نشد. دوباره تلاش کنید.</string>
+    <string name="google_signin_network_error">خطای شبکه در اتصال به Google. اینترنت را بررسی کنید.</string>
+    <string name="widget_empty_fav_title">هنوز موردی نیست</string>
+    <string name="widget_empty_fav_translation">کلمات را در برنامه به علاقه‌مندی‌ها اضافه کنید</string>
+    <string name="widget_empty_fav_hint">در برنامه روی ❤️ بزنید</string>
+    <string name="widget_starter_knowledge">دانش</string>
+    <string name="widget_starter_opportunity">فرصت</string>
+    <string name="widget_starter_confidence">اعتماد به نفس</string>
+    <string name="widget_starter_inspiration">الهام</string>
+    <string name="widget_starter_success">موفقیت</string>
+    <string name="widget_starter_english">زبان انگلیسی</string>
+</resources>

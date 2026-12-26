@@ -5645,7 +5645,7 @@ export const CEFR_EXAM_TOPICS = {
             'Когда мы отдаём машину в ремонт мастеру, используется каузатив "had my car fixed".',
             'Keď si dáme niečo opraviť odborníkovi, použijeme "had my car fixed".',
             'Ko damo nekaj popraviti strokovnjaku, uporabimo kavzativ: "had my car fixed".',
-            'Cuando encargamos a un mecánico que arregle el coche, usamos "had my car fixed".',
+            'Cuando encargamos a un mecánico que arregle el auto, usamos "had my car fixed".',
             'När man låter en mekaniker laga bilen används kausativ: "had my car fixed".',
             'เมื่อให้ช่างซ่อมรถให้เรา ใช้โครงสร้าง Causative "had + กรรม + V3": "had my car fixed"',
             'Bir işi başkasına (ustaya) yaptırdığımızda "had my car fixed" kalıbını kullanırız.',

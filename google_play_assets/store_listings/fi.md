@@ -9,7 +9,7 @@ Opi englantia: muistikortit, 7 000 sanaa, tarinat ja aloitusnäytön widget!
 ### Täysi kuvaus (enintään 4000 merkkiä)
 English Breakfast on älykäs päivittäinen englannin sanaston tehotreeni interaktiivisella aloitusnäytön widgetillä!
 
-Unohda harvinaiset sanat ja mekaaninen pänttäys. Opi 7 000+ tärkeintä sanaa Zipf-yleisyyslain mukaan (A1–C2), lue tarinoita 50 sanan välein, skannaa tekstit kameralla ja kuuntele podcastia näyttö pimeänä. 100 % ilmainen — ei kalliita tilauksia tai sydänrajoituksia!
+Unohda harvinaiset sanat ja mekaaninen pänttäys. Opi 7 000+ tärkeintä sanaa Zipf-yleisyyslain mukaan (A1–C2), lue tarinoita 50 sanan välein, skannaa tekstit kameralla ja kuuntele podcastia näyttö pimeänä. Perussanasto ja harjoitukset ovat ilmaisia — ei pakollisia tilauksia tai sydänrajoituksia!
 
 🍳 10 TÄRKEINTÄ SYYTÄ VALITA ENGLISH BREAKFAST:
 
@@ -22,8 +22,8 @@ Opi englantia aina puhelinta avatessasi! Lisää kultainen kortti kotinäytölle
 3. 📖 38 INTERAKTIIVISTA TARINAA JA SATUA (JOKA 50 SANAN VÄLEIN)
 Kiinnitä sanat aitoon kontekstiin! Joka 50 opitun sanan välein avautuu uusi tarina tai satu (kuten "My Lord Bag of Rice"), joka on kirjoitettu täysin tutuilla sanoilla. Napauta mitä tahansa sanaa nähdäksesi käännöksen ja ääntämisen.
 
-4. 🔓 100 % ILMAINEN — EI KALLIITA TILAUSMAKSUJA EIKÄ MUUREJA
-Kaikki 7 000 sanaa, tarinat, äänet ja harjoitukset ovat heti auki. Ei pakollisia tilauksia, ei maksumuureja eikä elämärajoituksia — opiskele vapaasti omaan tahtiisi.
+4. 🔓 VAPAATA OPPIMISTA — EI PAKOLLISIA TILAUKSIA
+Yli 7 000 sanan perussanasto, kortit, ääntämys ja pääharjoitukset ovat heti käytössäsi. Ei pakollisia kuukausitilauksia eikä keinotekoisia elämärajoituksia — avaa lisäominaisuuksia halutessasi ja opiskele omaan tahtiisi.
 
 5. 🧠 ÄLYKÄS JAKSOTETTU KERTAUS (SRS)
 Älykäs algoritmi analysoi vastauksiasi reaaliajassa. Jos jokin englannin sana tuntuu haastavalta, järjestelmä palauttaa sen joustavasti harjoituksiin, kunnes hallitset sanan sataprosenttisesti.

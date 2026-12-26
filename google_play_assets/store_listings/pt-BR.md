@@ -19,11 +19,11 @@ O método é baseado na frequência real de uso (níveis CEFR A1 a C2). As prime
 2. 📱 WIDGET INTERATIVO NA TELA INICIAL (GOLDEN CARD)
 Aprenda inglês toda vez que pegar o celular! Coloque o elegante widget Cartão Dourado na sua tela inicial: vire o cartão com um toque para ver a tradução, ouça a pronúncia de estúdio e passe as palavras sem abrir o app. Conecte temas ou seus Favoritos.
 
-3. 📖 HISTÓRIAS INTERATIVAS A CADA 100 PALAVRAS
-Fixe o vocabulário em um contexto real! A cada 100 palavras dominadas, você desbloqueia uma história empolgante, composta estritamente com os termos que você já aprendeu. Toque em qualquer palavra para ver a tradução instantânea logo acima dela, salve nos Favoritos ou abra a tradução completa.
+3. 📖 HISTÓRIAS INTERATIVAS A CADA 50 PALAVRAS
+Fixe o vocabulário em um contexto real! A cada 50 palavras dominadas, você desbloqueia uma história empolgante, composta estritamente com os termos que você já aprendeu. Toque em qualquer palavra para ver a tradução instantânea logo acima dela, salve nos Favoritos ou abra a tradução completa.
 
 4. 🔓 SEM MENSALIDADES CARAS E SEM LIMITES
-Sem barreiras de pagamento forçadas, sem assinaturas mensais e sem limites de vidas (corações). Acesso ilimitado a todas as palavras e modos — aprenda no seu próprio ritmo sempre que quiser.
+Sem assinaturas mensais obrigatórias e sem limites de vidas (corações). O vocabulário essencial e os modos principais estão disponíveis desde já — desbloqueie recursos extras quando quiser e aprenda no seu ritmo.
 
 5. 🧠 ARQUITETO INTELIGENTE DE RODADAS
 O algoritmo analisa suas respostas em tempo real. Se tiver dúvida em uma palavra, o sistema adaptativo a reapresenta nos passos seguintes até você dominá-la 100%.

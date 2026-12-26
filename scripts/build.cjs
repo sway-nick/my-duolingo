@@ -142,7 +142,7 @@ function copyRecursiveSync(src, dest) {
   } else {
     if (fs.existsSync(dest)) {
       const destStats = fs.statSync(dest);
-      if (destStats.size === stats.size && Math.abs(destStats.mtimeMs - stats.mtimeMs) < 1000) {
+      if (destStats.size === stats.size && (Math.abs(destStats.mtimeMs - stats.mtimeMs) < 1000 || fs.readFileSync(src).equals(fs.readFileSync(dest)))) {
         return;
       }
     }
@@ -277,8 +277,10 @@ function build() {
     const playlistRegex = /let wotdPlaylist = \[.*?\];/;
     const newPlaylistCode = `let wotdPlaylist = ${JSON.stringify(validPlaylist)};`;
     if (playlistRegex.test(indexHtml)) {
-      indexHtml = indexHtml.replace(playlistRegex, newPlaylistCode);
-      fs.writeFileSync(indexPath, indexHtml, 'utf8');
+      const updatedHtml = indexHtml.replace(playlistRegex, newPlaylistCode);
+      if (updatedHtml !== indexHtml) {
+        fs.writeFileSync(indexPath, updatedHtml, 'utf8');
+      }
     }
   }
 
@@ -340,7 +342,7 @@ function build() {
   rootFilesToSync.forEach((filename) => {
     const srcFile = path.join('./frontend', filename);
     if (fs.existsSync(srcFile)) {
-      fs.copyFileSync(srcFile, path.join('./', filename));
+      copyRecursiveSync(srcFile, path.join('./', filename));
     }
   });
 

@@ -19,11 +19,11 @@ A szavak valós gyakoriságára épül (CEFR A1–C2). Az első 1 000 szó a min
 2. 📱 INTERAKTÍV KEZDŐKÉPERNYŐ WIDGET (GOLDEN CARD)
 Tanulj angolul minden alkalommal, amikor a kezedbe veszed a telefont! Helyezd el az Arany kártya widgetet a kezdőképernyőn: fordítsd meg a kártyát egy érintéssel a fordításért, hallgasd meg a kiejtést, és lapozz szavakat az app megnyitása nélkül.
 
-3. 📖 INTERAKTÍV TÖRTÉNETEK MINDEN 100 SZÓ UTÁN
-Gyakorolj valós szövegkörnyezetben! Minden 100 elsajátított szó után egy új, motiváló történet nyílik meg, amely szigorúan csak az ismert szavaidból áll. Érints meg bármely szót az azonnali fordításért, mentsd Kedvencnek, vagy nyisd meg a teljes fordítást.
+3. 📖 INTERAKTÍV TÖRTÉNETEK MINDEN 50 SZÓ UTÁN
+Gyakorolj valós szövegkörnyezetben! Minden 50 elsajátított szó után egy új, motiváló történet nyílik meg, amely szigorúan csak az ismert szavaidból áll. Érints meg bármely szót az azonnali fordításért, mentsd Kedvencnek, vagy nyisd meg a teljes fordítást.
 
 4. 🔓 ELŐFIZETÉSEK ÉS KORLÁTOZÁSOK NÉLKÜL
-Nincsenek kötelező havidíjak és mesterséges „életek” (szívecskék). Korlátlan hozzáférés minden szóhoz — tanulj saját tempódban, amennyit csak szeretnél.
+Nincsenek kötelező havidíjak és mesterséges „életek” (szívecskék). Az alapszókincs és a fő gyakorlómódok azonnal elérhetők — extra funkciókat tetszés szerint nyithatsz meg, és saját tempódban tanulhatsz.
 
 5. 🧠 INTELLIGENS KÖR-TERVEZŐ
 A rendszer valós időben elemzi a válaszaidat. Ha egy szó nehézséget okoz, az algoritmus a következő lépésekben intelligensen újra feladja, amíg 100%-osan el nem sajátítod.

@@ -183,7 +183,7 @@
   "auth_google_authorizing": "Google के ज़रिए प्रमाणित किया जा रहा है...",
   "auth_err_name_required": "कृपया अपना नाम दर्ज करें",
   "auth_err_password_match": "पासवर्ड मेल नहीं खाते। कृपया समान पासवर्ड दर्ज करें।",
-  "auth_err_password_length": "पासवर्ड कम से कम 4 अक्षरों का होना चाहिए",
+  "auth_err_password_length": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
   "auth_err_failed": "प्रमाणीकरण त्रुटि उत्पन्न हुई",
   "auth_google_connecting": "Google सेवाओं से जुड़ रहा है, थोड़ी देर में पुनः प्रयास करें...",
   "avatar_img_process_error": "छवि संसाधित करने में विफल। कृपया कोई अन्य फ़ाइल आज़माएं।",
@@ -340,7 +340,7 @@
   "dict_err_need_vowel": "⚠️ अंग्रेजी शब्द में कम से कम एक स्वर अक्षर (a, e, i, o, u, y) होना चाहिए।",
   "dict_err_gibberish": "⚠️ शब्द यादृच्छिक अक्षरों जैसा लग रहा है। कृपया वर्तनी की जाँच करें।",
   "dict_err_profanity": "अभद्र भाषा का प्रयोग सख्त वर्जित है।",
-  "dict_err_english_chars_only": "⚠️ केवल छोटे अंग्रेजी अक्षरों की अनुमति है (कोई अंक या सिरिलिक नहीं)।",
+  "dict_err_english_chars_only": "⚠️ केवल छोटे अंग्रेज़ी अक्षरों की अनुमति है (अंक या अन्य लिपि नहीं)।",
   "dict_err_save_word": "शब्द सहेजने में त्रुटि।",
   "scan_group_cat_title": "सभी शब्दों के लिए श्रेणी बदलें",
   "scan_group_cat_all": "🏷️ सभी:",
@@ -376,5 +376,14 @@
   "games": "गेम्स",
   "train_cat_completed_title": "आपने \"{category}\" श्रेणी के सभी शब्द सीख लिए हैं!",
   "train_cat_download_next": "\"{next}\" श्रेणी का ऑडियो डाउनलोड करें",
-  "train_cat_switch_next": "\"{next}\" श्रेणी पर जाएं"
+  "train_cat_switch_next": "\"{next}\" श्रेणी पर जाएं",
+  "auth_err_invalid_email": "कृपया एक मान्य ईमेल पता दर्ज करें।",
+  "auth_err_email_exists": "यह ईमेल पहले से पंजीकृत है। कृपया लॉग इन पर जाएं।",
+  "auth_err_invalid_credential": "गलत ईमेल या पासवर्ड।",
+  "auth_err_user_disabled": "यह खाता अक्षम कर दिया गया है।",
+  "ad_offline_notice": "इंटरनेट कनेक्शन आवश्यक है",
+  "wotd_card_sub": "आज का शब्द",
+  "wotd_meaning_sub": "अर्थ और संदर्भ",
+  "wotd_touch_watch": "🎬 देखने के लिए टैप करें",
+  "wotd_touch_flip": "पलटने के लिए टैप करें"
 }

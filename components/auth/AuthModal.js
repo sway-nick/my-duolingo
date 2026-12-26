@@ -136,6 +136,20 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
     if (e.target === modal) modal.remove();
   });
 
+  function resolveAuthErrorMessage(err) {
+    const code = err && err.code;
+    if (code === 'auth/weak-password') return t('auth_err_password_length');
+    if (code === 'auth/email-already-in-use') return t('auth_err_email_exists');
+    if (code === 'auth/invalid-email') return t('auth_err_invalid_email');
+    if (code === 'auth/invalid-credential') return t('auth_err_invalid_credential');
+    if (code === 'auth/user-disabled') return t('auth_err_user_disabled');
+    let errMsg = err && err.message ? err.message : '';
+    if (errMsg && /[А-Яа-яЁё]/.test(errMsg) && t('auth_btn_login') !== 'Войти') {
+      errMsg = t('auth_err_failed');
+    }
+    return errMsg || t('auth_err_failed');
+  }
+
   // Handle Google OAuth Token Response (Universal for PC and Mobile)
   async function handleGoogleOAuthToken(tokenResponse) {
     if (!tokenResponse || tokenResponse.error) {
@@ -214,11 +228,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
         throw new Error(res?.error || t('auth_err_failed'));
       }
     } catch (err) {
-      let errMsg = (err && err.code === 'auth/weak-password') ? t('auth_err_password_length') : (err && err.message ? err.message : '');
-      if (errMsg && /[А-Яа-яЁё]/.test(errMsg) && t('auth_btn_login') !== 'Войти') {
-        errMsg = t('auth_err_failed');
-      }
-      errorBox.textContent = errMsg || t('auth_err_failed');
+      errorBox.textContent = resolveAuthErrorMessage(err);
       errorBox.style.display = 'block';
     } finally {
       isSubmitting = false;
@@ -300,11 +310,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
         throw new Error(res?.error || t('auth_err_failed'));
       }
     } catch (err) {
-      let errMsg = (err && err.code === 'auth/weak-password') ? t('auth_err_password_length') : (err && err.message ? err.message : '');
-      if (errMsg && /[А-Яа-яЁё]/.test(errMsg) && t('auth_btn_login') !== 'Войти') {
-        errMsg = t('auth_err_failed');
-      }
-      errorBox.textContent = errMsg || t('auth_err_failed');
+      errorBox.textContent = resolveAuthErrorMessage(err);
       errorBox.style.display = 'block';
     } finally {
       isSubmitting = false;
@@ -612,11 +618,7 @@ function renderAuthModal(onSuccessCallback, initialMode = 'login') {
         }
       }
     } catch (err) {
-      let errMsg = (err && err.code === 'auth/weak-password') ? t('auth_err_password_length') : (err && err.message ? err.message : '');
-      if (errMsg && /[А-Яа-яЁё]/.test(errMsg) && t('auth_btn_login') !== 'Войти') {
-        errMsg = t('auth_err_failed');
-      }
-      errorBox.textContent = errMsg || t('auth_err_failed');
+      errorBox.textContent = resolveAuthErrorMessage(err);
       errorBox.style.display = 'block';
     } finally {
       isSubmitting = false;

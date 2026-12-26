@@ -4,6 +4,10 @@ import { getInterfaceLanguage } from '../../services/i18n.js?v=433.0';
 import { RTL_LOCALES } from '../../config/locales.js?v=433.0';
 import { showToast } from '../layout/AppLayout.js?v=433.0';
 import { isDebugForceFree, setDebugForceFree } from '../../services/proState.js?v=433.0';
+import { getFunnelStrings } from '../modals/WebPlayStoreFunnelModal.js?v=433.0';
+
+const WEB_PRO_PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.englishbreakfast.app&referrer=utm_source%3Dweb_pro_paywall';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -187,6 +191,46 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
       if (box) box.style.display = 'none';
     };
 
+    const isNativeApp =
+      typeof ProService.isNativePlatform === 'function'
+        ? ProService.isNativePlatform()
+        : Boolean(
+            typeof window !== 'undefined' &&
+              window.Capacitor &&
+              typeof window.Capacitor.isNativePlatform === 'function' &&
+              window.Capacitor.isNativePlatform()
+          );
+
+    if (!isNativeApp) {
+      if (priceBox) priceBox.style.display = 'none';
+      if (restoreBtn) restoreBtn.style.display = 'none';
+      if (rewardedBtn) rewardedBtn.style.display = 'none';
+      if (buyBtn) {
+        buyBtn.disabled = false;
+        buyBtn.textContent = `▶ ${getFunnelStrings(lang).btn}`;
+        buyBtn.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && window.trackEvent) {
+            window.trackEvent('pro_web_play_store_click', { reason });
+          }
+          try {
+            const win = typeof window !== 'undefined'
+              ? window.open(WEB_PRO_PLAY_STORE_URL, '_blank', 'noopener,noreferrer')
+              : null;
+            if (!win && typeof window !== 'undefined' && window.location) {
+              window.location.href = WEB_PRO_PLAY_STORE_URL;
+            }
+          } catch (_) {
+            if (typeof window !== 'undefined' && window.location) {
+              window.location.href = WEB_PRO_PLAY_STORE_URL;
+            }
+          }
+          finish('play_store');
+        });
+      }
+      document.body.appendChild(overlay);
+      return;
+    }
+
     const isUnavailableNow =
       typeof ProService.isBillingUnavailable === 'function' && ProService.isBillingUnavailable();
     const cachedOfferNow =
@@ -279,6 +323,12 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           return;
         }
         if (res.status === 'error') {
+          const hasCachedOffer =
+            typeof ProService.getCachedOffer === 'function' && Boolean(ProService.getCachedOffer());
+          if (!hasCachedOffer && !res.flowLaunched) {
+            switchToRewardedFallback();
+            return;
+          }
           showStatus(s.pro_purchase_err || s.pro_restore_none, false);
           return;
         }

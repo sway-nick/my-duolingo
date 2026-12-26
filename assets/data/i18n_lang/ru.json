@@ -106,7 +106,7 @@
   "train_categories_title": "Выберите категорию",
   "train_categories_sub": "Слова и тренировки будут сформированы из выбранной группы",
   "train_no_words_test": "Нет слов для Теста",
-  "train_no_words_test_sub": "Сюди попадают слова, прошедшие режим «Пары».",
+  "train_no_words_test_sub": "Сюда попадают слова, прошедшие режим «Пары».",
   "train_no_words_quiz": "Нет слов для Квиза",
   "train_no_words_quiz_sub": "Сюда попадают слова из Карточек по кнопке «Учить».",
   "train_no_words_pairs": "Нет слов для режима «Пары»",
@@ -188,7 +188,7 @@
   "auth_google_authorizing": "Авторизация через Google...",
   "auth_err_name_required": "Пожалуйста, введите ваше имя",
   "auth_err_password_match": "Пароли не совпадают. Введите одинаковые пароли.",
-  "auth_err_password_length": "Пароль должен содержать не менее 4 символов",
+  "auth_err_password_length": "Пароль должен содержать не менее 6 символов",
   "auth_err_failed": "Произошла ошибка при авторизации",
   "auth_google_connecting": "Сервис Google подключается, попробуйте ещё раз через секунду...",
   "avatar_img_process_error": "Не удалось обработать изображение. Попробуйте другой файл.",
@@ -376,5 +376,14 @@
   "games": "Игры",
   "train_cat_completed_title": "Вы выучили все слова в категории «{category}»!",
   "train_cat_download_next": "Скачать аудио категории «{next}»",
-  "train_cat_switch_next": "Перейти к категории «{next}»"
+  "train_cat_switch_next": "Перейти к категории «{next}»",
+  "auth_err_invalid_email": "Пожалуйста, введите корректный адрес электронной почты.",
+  "auth_err_email_exists": "Этот email уже зарегистрирован. Переключитесь на вкладку «Вход».",
+  "auth_err_invalid_credential": "Неверный email или пароль. Если у вас ещё нет аккаунта, перейдите на «Регистрацию».",
+  "auth_err_user_disabled": "Этот аккаунт отключён.",
+  "ad_offline_notice": "Требуется подключение к интернету",
+  "wotd_card_sub": "СЛОВО ДНЯ",
+  "wotd_meaning_sub": "ЗНАЧЕНИЕ И КОНТЕКСТ",
+  "wotd_touch_watch": "🎬 НАЖМИТЕ, ЧТОБЫ СМОТРЕТЬ",
+  "wotd_touch_flip": "НАЖМИТЕ, ЧТОБЫ ПЕРЕВЕРНУТЬ"
 }

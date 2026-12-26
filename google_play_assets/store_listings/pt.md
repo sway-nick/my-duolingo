@@ -37,8 +37,8 @@ Pratique seu vocabulário favorito no formato que preferir:
 • 🎧 PODCAST DE ÁUDIO COM TELA APAGADA:
 Estude no transporte, no trânsito, caminhando ou na academia sem precisar olhar para o celular! O modo de reprodução em segundo plano funciona mesmo com a tela apagada para economizar bateria: ouça a tradução em português, uma pausa para lembrar e pronúncia em inglês com qualidade de estúdio.
 
-• 🌍 33 IDIOMAS E SINCRONIZAÇÃO NA NUVEM:
-Interface traduzida para 33 idiomas. Login em 1 toque com o Google para manter suas palavras, notas e ofensiva salvas com segurança na nuvem em qualquer aparelho.
+• 🌍 36 IDIOMAS E SINCRONIZAÇÃO NA NUVEM:
+Interface traduzida para 36 idiomas. Login em 1 toque com o Google para manter suas palavras, notas e ofensiva salvas com segurança na nuvem em qualquer aparelho.
 
 • 🏆 LIGAS SEMANAIS E OFENSIVA (STREAK):
 Dispute posições nas tabelas semanais, mantenha o hábito diário e conquiste um lugar no pódio.

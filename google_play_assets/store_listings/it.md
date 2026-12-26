@@ -19,11 +19,11 @@ Il metodo si basa sulla reale frequenza d'uso (QCER A1–C2). I primi 1.000 voca
 2. 📱 WIDGET INTERATTIVO PER SCHERMATA INIZIALE (GOLDEN CARD)
 Impara vocaboli ogni volta che prendi in mano il telefono! Inserisci il widget Carta Dorata sulla schermata home: capovolgi la carta con un tocco per verificare la traduzione, ascolta la pronuncia chiara e cambia parola senza aprire l'app.
 
-3. 📖 STORIE INTERATTIVE OGNI 100 PAROLE
-Consolida il lessico in un contesto vivo! Ogni 100 parole padroneggiate sbloccano una nuova storia, composta rigorosamente solo da vocaboli che conosci già. Tocca qualsiasi parola per vederne la traduzione istantanea, aggiungila ai Preferiti o apri la traduzione completa.
+3. 📖 STORIE INTERATTIVE OGNI 50 PAROLE
+Consolida il lessico in un contesto vivo! Ogni 50 parole padroneggiate sbloccano una nuova storia, composta rigorosamente solo da vocaboli che conosci già. Tocca qualsiasi parola per vederne la traduzione istantanea, aggiungila ai Preferiti o apri la traduzione completa.
 
 4. 🔓 SENZA COSTOSI ABBONAMENTI NÉ LIMITI
-Nessun paywall forzato e nessun limite artificiale di vite (cuoricini). Accesso illimitato a tutti i vocaboli e modalità: impara al tuo ritmo quando vuoi.
+Nessun abbonamento obbligatorio né limiti artificiali di vite (cuoricini). Il lessico base e le modalità principali sono subito disponibili: sblocca le funzioni extra quando vuoi e impara al tuo ritmo.
 
 5. 🧠 ARCHITETTO INTELLIGENTE DEI ROUND
 L'algoritmo analizza le risposte in tempo reale. Se hai dubbi su una parola, il sistema la ripropone in modo adattivo nei passaggi successivi fino a quando non la padroneggi al 100%.

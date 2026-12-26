@@ -148,10 +148,10 @@ public class BackgroundAudioService extends Service {
 
             NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "Аудиоплеер Избранного",
+                getString(R.string.audio_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             );
-            channel.setDescription("Фоновое воспроизведение слов на экране блокировки");
+            channel.setDescription(getString(R.string.audio_channel_desc));
             channel.setShowBadge(true);
             channel.setSound(null, null);
             channel.enableVibration(false);
@@ -195,10 +195,10 @@ public class BackgroundAudioService extends Service {
         PendingIntent pendingNextIntent = PendingIntent.getService(this, 2, nextIntent, pendingFlags);
 
         String title = (currentWord != null && !currentWord.trim().isEmpty()) ? currentWord.trim() : "English Breakfast";
-        String text = (currentTranslation != null && !currentTranslation.trim().isEmpty()) ? currentTranslation.trim() : "Избранное • Фоновое аудио";
+        String text = (currentTranslation != null && !currentTranslation.trim().isEmpty()) ? currentTranslation.trim() : getString(R.string.audio_notif_fallback);
 
         int toggleIcon = isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
-        String toggleLabel = isPlaying ? "Пауза" : "Пуск";
+        String toggleLabel = isPlaying ? getString(R.string.audio_action_pause) : getString(R.string.audio_action_play);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_artwork_cup)
@@ -213,7 +213,7 @@ public class BackgroundAudioService extends Service {
             .setStyle(new MediaStyle()
                 .setShowActionsInCompactView(0, 1))
             .addAction(toggleIcon, toggleLabel, pendingToggleIntent)
-            .addAction(android.R.drawable.ic_media_next, "Следующее", pendingNextIntent);
+            .addAction(android.R.drawable.ic_media_next, getString(R.string.audio_action_next), pendingNextIntent);
 
         Bitmap artwork = getArtworkBitmap();
         if (artwork != null) {

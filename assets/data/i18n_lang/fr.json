@@ -183,7 +183,7 @@
   "auth_google_authorizing": "Connexion Google en cours...",
   "auth_err_name_required": "Veuillez saisir votre nom",
   "auth_err_password_match": "Les mots de passe ne correspondent pas.",
-  "auth_err_password_length": "Le mot de passe doit comporter au moins 4 caractères",
+  "auth_err_password_length": "Le mot de passe doit comporter au moins 6 caractères",
   "auth_err_failed": "Erreur lors de l'authentification",
   "auth_google_connecting": "Connexion à Google en cours, réessayez dans un instant...",
   "avatar_img_process_error": "Impossible de traiter l'image. Veuillez essayer un autre fichier.",
@@ -340,7 +340,7 @@
   "dict_err_need_vowel": "⚠️ Le mot anglais doit contenir au moins une voyelle (a, e, i, o, u, y).",
   "dict_err_gibberish": "⚠️ Le mot ressemble à une suite aléatoire de lettres. Vérifiez l'orthographe.",
   "dict_err_profanity": "Le langage vulgaire est strictement interdit.",
-  "dict_err_english_chars_only": "⚠️ Seules les lettres anglaises minuscules sont autorisées (pas de chiffres ni de cyrillique).",
+  "dict_err_english_chars_only": "⚠️ Seules les lettres anglaises minuscules sont autorisées (pas de chiffres ni de caractères spéciaux).",
   "dict_err_save_word": "Erreur lors de l'enregistrement du mot.",
   "scan_group_cat_title": "Changer la catégorie pour tous les mots",
   "scan_group_cat_all": "🏷️ Tous:",
@@ -376,5 +376,14 @@
   "games": "Jeux",
   "train_cat_completed_title": "Vous avez appris tous les mots de la catégorie « {category} » !",
   "train_cat_download_next": "Télécharger l’audio de « {next} »",
-  "train_cat_switch_next": "Passer à « {next} »"
+  "train_cat_switch_next": "Passer à « {next} »",
+  "auth_err_invalid_email": "Veuillez saisir une adresse e-mail valide.",
+  "auth_err_email_exists": "Cet e-mail est déjà enregistré. Passez à la connexion.",
+  "auth_err_invalid_credential": "E-mail ou mot de passe incorrect.",
+  "auth_err_user_disabled": "Ce compte a été désactivé.",
+  "ad_offline_notice": "Connexion Internet requise",
+  "wotd_card_sub": "MOT DU JOUR",
+  "wotd_meaning_sub": "SENS & CONTEXTE",
+  "wotd_touch_watch": "🎬 TOUCHER POUR VOIR",
+  "wotd_touch_flip": "TOUCHER POUR RETOURNER"
 }

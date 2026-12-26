@@ -9,7 +9,7 @@ English Breakfast: Inglise
 ### Täielik kirjeldus (kuni 4000 märki)
 English Breakfast on sinu nutikas igapäevane inglise keele sõnavara treener koos interaktiivse avakuva vidinaga!
 
-Unusta haruldaste sõnade tüütu tuupimine. Õpi üle 7 000 elava kõnekeele olulisema sõna Zipfi sagedusseaduse järgi (tasemed A1 kuni C2), loe illustreeritud jutte iga 50 sõna järel, skanni teksti kaameraga ja kuula taskuhäälingut suletud ekraaniga. 100% tasuta — ilma kallite tellimuste ja elupiiranguteta!
+Unusta haruldaste sõnade tüütu tuupimine. Õpi üle 7 000 elava kõnekeele olulisema sõna Zipfi sagedusseaduse järgi (tasemed A1 kuni C2), loe illustreeritud jutte iga 50 sõna järel, skanni teksti kaameraga ja kuula taskuhäälingut suletud ekraaniga. Põhisõnavara ja harjutused on tasuta — ilma kohustuslike tellimuste ja elupiiranguteta!
 
 🍳 10 PÕHJUST, MIKS VALIDA ENGLISH BREAKFAST:
 
@@ -22,8 +22,8 @@ Unusta haruldaste sõnade tüütu tuupimine. Õpi üle 7 000 elava kõnekeele ol
 3. 📖 38 INTERAKTIIVSET JUTTU JA MUINASJUTTU (IGA 50 SÕNA JÄREL)
 Kinnista sõnad elavas kontekstis! Iga 50 omandatud sõna järel avaneb uus haarav lugu või klassikaline muinasjutt (sealhulgas "My Lord Bag of Rice"), mis on kirjutatud ainult juba tuttavate sõnadega. Puuduta mis tahes sõna kohese tõlke ja häälduse nägemiseks.
 
-4. 🔓 100% TASUTA — ILMA TELLIMUSTE JA PIIRANGUTETA
-Erinevalt teistest rakendustest on kogu 7 000 sõnaga andmebaas, jutud, helifailid ja harjutused kohe avatud. Ei mingeid kohustuslikke kuutasusid ega tüütuid elude (südamete) piiranguid — õpi omas tempos nii palju kui soovid!
+4. 🔓 VABA ÕPPIMINE — ILMA KOHUSTUSLIKE TELLIMUSTETA
+Erinevalt teistest rakendustest on põhisõnavara (7 000+ sõna), õppekaardid, helifailid ja põhiharjutused kohe avatud. Ei mingeid kohustuslikke kuutasusid ega tüütuid elude (südamete) piiranguid — ava lisavõimalusi vastavalt soovile ja õpi omas tempos!
 
 5. 🧠 NUTIKAS INTERVALLKORDUS (SRS)
 Nutikas algoritm analüüsib sinu vastuseid reaalajas. Kui mõni ingliskeelne sõna tekitab raskusi, suunab süsteem selle paindlikult kordamisele, kuni see on 100% omandatud.

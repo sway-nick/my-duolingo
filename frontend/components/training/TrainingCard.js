@@ -580,6 +580,15 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
       if (lastDigit >= 2 && lastDigit <= 4) return `${cnt} ${t('word_2')}`;
       return `${cnt} ${t('words')}`;
     }
+    if (lang === 'pl') {
+      if (cnt === 1) return `${cnt} ${t('word_1')}`;
+      const lastDigit = cnt % 10;
+      const lastTwo = cnt % 100;
+      if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) {
+        return `${cnt} ${t('word_2')}`;
+      }
+      return `${cnt} ${t('words')}`;
+    }
     if (lang === 'ko') {
       return `${cnt}개 ${t('words')}`;
     }

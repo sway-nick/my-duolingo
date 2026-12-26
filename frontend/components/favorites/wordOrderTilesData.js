@@ -1584,7 +1584,7 @@ export const WORD_ORDER_TILES_BY_RULE_ID = {
         "ru": "Стильный современный японский спортивный автомобиль",
         "sk": "Elegantné moderné japonské športové auto",
         "sl": "Eleganten sodoben japonski športni avto",
-        "es": "Un elegante coche deportivo japonés moderno",
+        "es": "Un elegante auto deportivo japonés moderno",
         "sv": "En snygg modern japansk sportbil",
         "th": "รถสปอร์ตญี่ปุ่นสมัยใหม่สุดโฉบเฉี่ยว",
         "tr": "Şık, modern bir Japon spor arabası",

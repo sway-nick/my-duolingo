@@ -183,7 +183,7 @@
   "auth_google_authorizing": "Đang xác thực qua Google...",
   "auth_err_name_required": "Vui lòng nhập tên của bạn",
   "auth_err_password_match": "Mật khẩu không khớp. Vui lòng nhập mật khẩu trùng nhau.",
-  "auth_err_password_length": "Mật khẩu phải dài ít nhất 4 ký tự",
+  "auth_err_password_length": "Mật khẩu phải dài ít nhất 6 ký tự",
   "auth_err_failed": "Đã xảy ra lỗi xác thực",
   "auth_google_connecting": "Đang kết nối với dịch vụ Google, vui lòng thử lại sau giây lát...",
   "avatar_img_process_error": "Không thể xử lý hình ảnh. Vui lòng thử tệp khác.",
@@ -340,7 +340,7 @@
   "dict_err_need_vowel": "⚠️ Từ tiếng Anh phải chứa ít nhất một nguyên âm (a, e, i, o, u, y).",
   "dict_err_gibberish": "⚠️ Từ có vẻ như một chuỗi chữ cái ngẫu nhiên. Kiểm tra chính tả.",
   "dict_err_profanity": "Ngôn từ tục tĩu bị nghiêm cấm.",
-  "dict_err_english_chars_only": "⚠️ Chỉ cho phép chữ thường tiếng Anh (không có số hoặc chữ Cyrillic).",
+  "dict_err_english_chars_only": "⚠️ Chỉ cho phép chữ thường tiếng Anh (không có số hoặc ký tự đặc biệt).",
   "dict_err_save_word": "Lỗi khi lưu từ.",
   "scan_group_cat_title": "Thay đổi danh mục cho tất cả các từ",
   "scan_group_cat_all": "🏷️ Tất cả:",
@@ -376,5 +376,14 @@
   "games": "Trò chơi",
   "train_cat_completed_title": "Bạn đã học hết tất cả các từ trong danh mục \"{category}\"!",
   "train_cat_download_next": "Tải âm thanh danh mục \"{next}\"",
-  "train_cat_switch_next": "Chuyển sang danh mục \"{next}\""
+  "train_cat_switch_next": "Chuyển sang danh mục \"{next}\"",
+  "auth_err_invalid_email": "Vui lòng nhập địa chỉ email hợp lệ.",
+  "auth_err_email_exists": "Email này đã được đăng ký. Vui lòng chuyển sang Đăng nhập.",
+  "auth_err_invalid_credential": "Email hoặc mật khẩu không đúng.",
+  "auth_err_user_disabled": "Tài khoản này đã bị vô hiệu hóa.",
+  "ad_offline_notice": "Cần có kết nối internet",
+  "wotd_card_sub": "TỪ CỦA NGÀY",
+  "wotd_meaning_sub": "NGHĨA & NGỮ CẢNH",
+  "wotd_touch_watch": "🎬 CHẠM ĐỂ XEM",
+  "wotd_touch_flip": "CHẠM ĐỂ LẬT"
 }

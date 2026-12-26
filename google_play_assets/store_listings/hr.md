@@ -9,7 +9,7 @@ Uči engleske riječi: kartice, 7000 riječi, priče i widget za početni zaslon
 ### Puni opis (do 4000 znakova)
 English Breakfast je tvoj pametni svakodnevni trener engleskog vokabulara s interaktivnim widgetom za početni zaslon!
 
-Zaboravi na dosadno bubećenje rijetkih riječi. Nauči više od 7.000 najpotrebnijih riječi poredanih prema Zipfovom zakonu učestalosti (CEFR od A1 do C2), čitaj ilustrirane priče svakih 50 riječi, skeniraj tekstove kamerom i slušaj podcast s ugašenim zaslonom. 100% besplatno — bez skupih pretplata i bez ograničenja života!
+Zaboravi na dosadno bubećenje rijetkih riječi. Nauči više od 7.000 najpotrebnijih riječi poredanih prema Zipfovom zakonu učestalosti (CEFR od A1 do C2), čitaj ilustrirane priče svakih 50 riječi, skeniraj tekstove kamerom i slušaj podcast s ugašenim zaslonom. Osnovni rječnik i vježbe dostupni su besplatno — bez nametnutih pretplata i bez ograničenja života!
 
 🍳 10 GLAVNIH PREDNOSTI ENGLISH BREAKFASTA:
 
@@ -22,8 +22,8 @@ Uči engleski svaki put kada uzmeš mobitel u ruku! Postavi elegantnu Zlatnu kar
 3. 📖 38 INTERAKTIVNIH PRIČA I BAJKI (SVAKIH 50 RIJEČI)
 Učvrsti riječi u stvarnom kontekstu! Svakih 50 naučenih riječi otključava novu uzbudljivu priču ili bajku (uključujući "My Lord Bag of Rice"), napisanu isključivo riječima koje već znaš. Dodirni bilo koju riječ za trenutačni prijevod i izgovor.
 
-4. 🔓 100% BESPLATNO — BEZ SKUPIH PRETPLATA I ZIDOVA PLAĆANJA
-Za razliku od drugih aplikacija, svih 7.000 riječi, priče, audio zapisi i treninzi dostupni su odmah. Nema nametnutih mjesečnih naknada niti dosadnog čekanja "života" (srca) — uči vlastitim tempom koliko god želiš!
+4. 🔓 SLOBODNO UČENJE — BEZ NAMETNUTIH PRETPLATA
+Za razliku od drugih aplikacija, osnovnih 7.000+ riječi, kartice, audio zapisi i glavni treninzi dostupni su odmah. Nema obaveznih mjesečnih pretplata niti čekanja "života" (srca) — otključaj dodatne mogućnosti kad poželiš i uči vlastitim tempom!
 
 5. 🧠 PAMETNO RAZMAKNUTO PONAVLJANJE (SRS)
 Inteligentni algoritam analizira tvoje odgovore u stvarnom vremenu. Ako ti neka engleska riječ stvara poteškoće, sustav je automatski vraća u vježbe sve dok je ne savladaš 100%.

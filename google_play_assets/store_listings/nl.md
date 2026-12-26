@@ -37,8 +37,8 @@ Oefen je favoriete woorden in de modus die het beste bij jou past:
 • 🎧 PENDEL-PODCAST MET UITGESCHAKELD SCHERM:
 Leer onderweg, in de auto, tijdens het wandelen of hardlopen zonder naar je scherm te kijken! De audiomodus speelt naadloos af op de achtergrond, zelfs met een volledig vergrendeld scherm om batterij te besparen: hoor de vertaling, een denkpauze en tweemaal een natuurlijke Engelse uitspraak in studiokwaliteit.
 
-• 🌍 33 TALEN & VOLLEDIGE RTL-ONDERSTEUNING:
-Volledig gelokaliseerd in 33 talen, inclusief volledige ondersteuning voor Arabisch (RTL).
+• 🌍 36 TALEN & VOLLEDIGE RTL-ONDERSTEUNING:
+Volledig gelokaliseerd in 36 talen, inclusief volledige ondersteuning voor Arabisch (RTL).
 
 • ☁️ VEILIGE CLOUDSYNCHRONISATIE:
 Meld je aan met Google in één klik. Al je woorden, notities, favorieten en streaks worden veilig opgeslagen in de cloud op al je apparaten.

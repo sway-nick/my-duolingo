@@ -183,7 +183,7 @@
   "auth_google_authorizing": "جارٍ التفويض عبر Google...",
   "auth_err_name_required": "يرجى إدخال اسمك",
   "auth_err_password_match": "كلمتا المرور غير متطابقتين. يرجى إدخال كلمات مرور متطابقة.",
-  "auth_err_password_length": "يجب أن تتكون كلمة المرور من 4 أحرف على الأقل",
+  "auth_err_password_length": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
   "auth_err_failed": "حدث خطأ في المصادقة",
   "auth_google_connecting": "جارٍ الاتصال بخدمات Google، يرجى المحاولة بعد لحظات...",
   "avatar_img_process_error": "فشل في معالجة الصورة. يرجى تجربة ملف آخر.",
@@ -340,7 +340,7 @@
   "dict_err_need_vowel": "⚠️ يجب أن تحتوي الكلمة الإنجليزية على حرف علة واحد على الأقل (a, e, i, o, u, y).",
   "dict_err_gibberish": "⚠️ تبدو الكلمة كمجموعة أحرف عشوائية. يرجى التحقق من الإملاء.",
   "dict_err_profanity": "الألفاظ النابية ممنوعة تماماً.",
-  "dict_err_english_chars_only": "⚠️ يُسمح فقط بالأحرف الإنجليزية الصغيرة (بدون أرقام أو سيريلية).",
+  "dict_err_english_chars_only": "⚠️ يُسمح فقط بالأحرف الإنجليزية الصغيرة (بدون أرقام أو رموز خاصة).",
   "dict_err_save_word": "خطأ في حفظ الكلمة.",
   "scan_group_cat_title": "تغيير الفئة لجميع الكلمات",
   "scan_group_cat_all": "🏷️ الكل:",
@@ -376,5 +376,14 @@
   "games": "ألعاب",
   "train_cat_completed_title": "لقد تعلمت جميع الكلمات في فئة «{category}»!",
   "train_cat_download_next": "تنزيل صوت فئة «{next}»",
-  "train_cat_switch_next": "الانتقال إلى فئة «{next}»"
+  "train_cat_switch_next": "الانتقال إلى فئة «{next}»",
+  "auth_err_invalid_email": "يرجى إدخال عنوان بريد إلكتروني صحيح.",
+  "auth_err_email_exists": "هذا البريد الإلكتروني مسجل بالفعل. انتقل إلى تسجيل الدخول.",
+  "auth_err_invalid_credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "auth_err_user_disabled": "تم تعطيل هذا الحساب.",
+  "ad_offline_notice": "يتطلب اتصالاً بالإنترنت",
+  "wotd_card_sub": "كلمة اليوم",
+  "wotd_meaning_sub": "المعنى والسياق",
+  "wotd_touch_watch": "🎬 اضغط للمشاهدة",
+  "wotd_touch_flip": "اضغط للقلب"
 }

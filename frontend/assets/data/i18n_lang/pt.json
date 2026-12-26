@@ -179,7 +179,7 @@
   "auth_google_authorizing": "Autenticando com o Google...",
   "auth_err_name_required": "Por favor, digite seu nome",
   "auth_err_password_match": "As senhas não coincidem. Digite senhas iguais.",
-  "auth_err_password_length": "A senha deve conter pelo menos 4 caracteres",
+  "auth_err_password_length": "A senha deve conter pelo menos 6 caracteres",
   "auth_err_failed": "Erro de autenticação",
   "auth_google_connecting": "Conectando ao Google...",
   "avatar_img_process_error": "Erro ao processar imagem. Tente outro arquivo.",
@@ -260,7 +260,7 @@
   "dict_quick_add": "➕ Adicionar \"{query}\" ao dicionário",
   "stats_load_error": "Erro ao carregar estatísticas.",
   "lead_verify_email_title": "Confirme seu e-mail",
-  "lead_verify_email_desc": "Para participar do placar e sincronizar o progresso, confirme seu e-mail.",
+  "lead_verify_email_desc": "Para participar do placar e sincronizar o progresso, confirme seu e-mail ({email}).",
   "lead_verify_email_resend": "Reenviar link",
   "lead_verify_email_check": "Já confirmei",
   "lead_verify_email_sending": "Enviando...",
@@ -376,5 +376,14 @@
   "games": "Jogos",
   "train_cat_completed_title": "Você aprendeu todas as palavras da categoria \"{category}\"!",
   "train_cat_download_next": "Baixar áudio de \"{next}\"",
-  "train_cat_switch_next": "Ir para \"{next}\""
+  "train_cat_switch_next": "Ir para \"{next}\"",
+  "auth_err_invalid_email": "Por favor, insira um e-mail válido.",
+  "auth_err_email_exists": "Este e-mail já está cadastrado. Mude para Entrar.",
+  "auth_err_invalid_credential": "E-mail ou senha incorretos.",
+  "auth_err_user_disabled": "Esta conta foi desativada.",
+  "ad_offline_notice": "É necessária conexão com a internet",
+  "wotd_card_sub": "PALAVRA DO DIA",
+  "wotd_meaning_sub": "SIGNIFICADO E CONTEXTO",
+  "wotd_touch_watch": "🎬 TOQUE PARA ASSISTIR",
+  "wotd_touch_flip": "TOQUE PARA VIRAR"
 }

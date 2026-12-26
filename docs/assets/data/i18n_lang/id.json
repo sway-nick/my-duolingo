@@ -183,7 +183,7 @@
   "auth_google_authorizing": "Mengotorisasi lewat Google...",
   "auth_err_name_required": "Harap masukkan nama kamu",
   "auth_err_password_match": "Kata sandi tidak cocok. Harap masukkan kata sandi yang sama.",
-  "auth_err_password_length": "Kata sandi harus minimal 4 karakter",
+  "auth_err_password_length": "Kata sandi harus minimal 6 karakter",
   "auth_err_failed": "Terjadi kesalahan autentikasi",
   "auth_google_connecting": "Menghubungkan ke layanan Google, coba lagi sebentar lagi...",
   "avatar_img_process_error": "Gagal memproses gambar. Silakan coba file lain.",
@@ -340,7 +340,7 @@
   "dict_err_need_vowel": "⚠️ Kata bahasa Inggris harus mengandung setidaknya satu huruf vokal (a, e, i, o, u, y).",
   "dict_err_gibberish": "⚠️ Kata terlihat seperti deretan huruf acak. Periksa ejaannya.",
   "dict_err_profanity": "Bahasa kasar sangat dilarang.",
-  "dict_err_english_chars_only": "⚠️ Hanya huruf kecil bahasa Inggris yang diperbolehkan (tanpa angka atau sirilik).",
+  "dict_err_english_chars_only": "⚠️ Hanya huruf kecil bahasa Inggris yang diperbolehkan (tanpa angka atau simbol).",
   "dict_err_save_word": "Kesalahan saat menyimpan kata.",
   "scan_group_cat_title": "Ubah kategori untuk semua kata",
   "scan_group_cat_all": "🏷️ Semua:",
@@ -376,5 +376,14 @@
   "games": "Game",
   "train_cat_completed_title": "Kamu telah mempelajari semua kata di kategori \"{category}\"!",
   "train_cat_download_next": "Unduh audio kategori \"{next}\"",
-  "train_cat_switch_next": "Pindah ke kategori \"{next}\""
+  "train_cat_switch_next": "Pindah ke kategori \"{next}\"",
+  "auth_err_invalid_email": "Harap masukkan alamat email yang valid.",
+  "auth_err_email_exists": "Email ini sudah terdaftar. Silakan beralih ke Masuk.",
+  "auth_err_invalid_credential": "Email atau kata sandi salah.",
+  "auth_err_user_disabled": "Akun ini telah dinonaktifkan.",
+  "ad_offline_notice": "Diperlukan koneksi internet",
+  "wotd_card_sub": "KATA HARI INI",
+  "wotd_meaning_sub": "ARTI & KONTEKS",
+  "wotd_touch_watch": "🎬 KETUK UNTUK MENONTON",
+  "wotd_touch_flip": "KETUK UNTUK MEMBALIK"
 }

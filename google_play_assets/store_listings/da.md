@@ -19,11 +19,11 @@ Indlæringen følger den reelle hyppighed i moderne engelsk (CEFR A1–C2). De f
 2. 📱 INTERAKTIV HJEMMESKÆRM-WIDGET (GYLDENT KORT)
 Lær engelsk, hver gang du tager telefonen i hånden! Placer den stilfulde Gyldent Kort-widget direkte på din startskærm: vend kortet med ét tryk for at tjekke oversættelsen, lyt til krystalklar udtale og skift ord uden at åbne appen. Forbind samlinger eller gentag dine personlige Favoritter.
 
-3. 📖 INTERAKTIVE HISTORIER FOR HVER 100 ORD
-Træn ordforrådet i en levende kontekst! For hver 100 mestrede ord låser du op for en motiverende historie, der udelukkende består af ord, du allerede har lært. Tryk på ethvert ord for at se oversættelsen lige over ordet, gem i Favoritter med ét tryk eller åbn den fulde parallelle oversættelse.
+3. 📖 INTERAKTIVE HISTORIER FOR HVER 50 ORD
+Træn ordforrådet i en levende kontekst! For hver 50 mestrede ord låser du op for en motiverende historie, der udelukkende består af ord, du allerede har lært. Tryk på ethvert ord for at se oversættelsen lige over ordet, gem i Favoritter med ét tryk eller åbn den fulde parallelle oversættelse.
 
 4. 🔓 UDEN DYRE ABONNEMENTER OG BEGRÆNSNINGER
-Ingen betalingsmure, ingen tvungne månedsgebyrer og ingen kunstige grænser for liv (hjerter). Ubegrænset adgang til alle ord og funktioner — lær i dit eget tempo, så meget du vil.
+Ingen tvungne månedsgebyrer og ingen kunstige grænser for liv (hjerter). Kerneordforrådet og de vigtigste øvelser er klar med det samme — lås ekstra funktioner op, når du ønsker det, og lær i dit eget tempo.
 
 5. 🧠 INTELLIGENT RUNDE-ARKITEKT
 Algoritmen analyserer dine svar i realtid. Hvis et ord driller, genindfører systemet det automatisk i de næste trin, indtil du mestrer det 100%.

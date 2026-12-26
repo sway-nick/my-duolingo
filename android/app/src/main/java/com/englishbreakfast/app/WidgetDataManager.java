@@ -225,13 +225,13 @@ public class WidgetDataManager {
         // Fallback: If list is empty (e.g. before first sync or 0 favorites), provide clear context
         if (list.isEmpty()) {
             if (hasFavs) {
-                list.add(new WidgetWord("fav_empty", "No Favorites Yet", "", "Добавьте слова в избранное в приложении", "FAVORITES", "Нажмите ❤️ в приложении", false, true));
+                list.add(new WidgetWord("fav_empty", context.getString(R.string.widget_empty_fav_title), "", context.getString(R.string.widget_empty_fav_translation), "FAVORITES", context.getString(R.string.widget_empty_fav_hint), false, true));
             } else {
-                list.add(new WidgetWord("w_know", "Knowledge", "/ˈnɒl.ɪdʒ/", "Знание, познания", "ELEMENTARY", "Knowledge is power.", false, true));
-                list.add(new WidgetWord("w_opp", "Opportunity", "/ˌɒp.əˈtjuː.nə.ti/", "Возможность, удобный случай", "INTERMEDIATE", "Every day brings new opportunities.", false, true));
-                list.add(new WidgetWord("w_conf", "Confidence", "/ˈkɒn.fɪ.dəns/", "Уверенность, доверие", "INTERMEDIATE", "Practice builds your confidence.", false, true));
-                list.add(new WidgetWord("w_insp", "Inspiration", "/ˌɪn.spɪˈreɪ.ʃən/", "Вдохновение", "ELEMENTARY", "Find inspiration in small things.", false, true));
-                list.add(new WidgetWord("w_succ", "Success", "/səkˈses/", "Успех, удача", "ELEMENTARY", "Success comes with persistence.", false, true));
+                list.add(new WidgetWord("w_know", "Knowledge", "/ˈnɒl.ɪdʒ/", context.getString(R.string.widget_starter_knowledge), "ELEMENTARY", "Knowledge is power.", false, true));
+                list.add(new WidgetWord("w_opp", "Opportunity", "/ˌɒp.əˈtjuː.nə.ti/", context.getString(R.string.widget_starter_opportunity), "INTERMEDIATE", "Every day brings new opportunities.", false, true));
+                list.add(new WidgetWord("w_conf", "Confidence", "/ˈkɒn.fɪ.dəns/", context.getString(R.string.widget_starter_confidence), "INTERMEDIATE", "Practice builds your confidence.", false, true));
+                list.add(new WidgetWord("w_insp", "Inspiration", "/ˌɪn.spɪˈreɪ.ʃən/", context.getString(R.string.widget_starter_inspiration), "ELEMENTARY", "Find inspiration in small things.", false, true));
+                list.add(new WidgetWord("w_succ", "Success", "/səkˈses/", context.getString(R.string.widget_starter_success), "ELEMENTARY", "Success comes with persistence.", false, true));
             }
         }
 
@@ -247,7 +247,8 @@ public class WidgetDataManager {
     public static synchronized WidgetWord getCurrentWord(Context context) {
         List<WidgetWord> words = getWords(context);
         if (words.isEmpty()) {
-            return new WidgetWord("def", "English", "/ˈɪŋ.ɡlɪʃ/", "Английский язык", "A2", "Practice makes perfect", false, true);
+            String fallbackTr = context != null ? context.getString(R.string.widget_starter_english) : "English language";
+            return new WidgetWord("def", "English", "/ˈɪŋ.ɡlɪʃ/", fallbackTr, "A2", "Practice makes perfect", false, true);
         }
 
         SharedPreferences prefs = getPrefs(context);
@@ -446,8 +447,8 @@ public class WidgetDataManager {
     }
 
     public static synchronized String getAlertBannerText(Context context) {
-        if (context == null) return "⚡ Не отставай от других!";
-        return getPrefs(context).getString(KEY_ALERT_BANNER_TEXT, "⚡ Не отставай от других!");
+        if (context == null) return "⚡ Keep up the pace!";
+        return getPrefs(context).getString(KEY_ALERT_BANNER_TEXT, context.getString(R.string.widget_reminder_default_alert));
     }
 
     public static synchronized void setAlertBannerText(Context context, String text) {

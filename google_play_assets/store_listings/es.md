@@ -19,11 +19,11 @@ El método se basa en la frecuencia real de uso (niveles MCER A1 a C2). Las prim
 2. 📱 WIDGET INTERACTIVO DE PANTALLA DE INICIO (GOLDEN CARD)
 ¡Aprende inglés cada vez que tomas tu teléfono! Coloca el elegante widget Tarjeta Dorada en tu pantalla de inicio: gira la tarjeta con un toque para ver la traducción, escucha pronunciación de estudio y cambia palabras sin abrir la app. Conecta colecciones temáticas o tus Favoritos.
 
-3. 📖 HISTORIAS INTERACTIVAS CADA 100 PALABRAS
-¡Afianza el vocabulario en un contexto real y motivador! Cada 100 palabras dominadas desbloquean una historia entretenida, redactada estrictamente con palabras que ya has aprendido. Toca cualquier palabra para ver su traducción instantánea justo encima, guárdala en Favoritos o accede a la traducción completa.
+3. 📖 HISTORIAS INTERACTIVAS CADA 50 PALABRAS
+¡Afianza el vocabulario en un contexto real y motivador! Cada 50 palabras dominadas desbloquean una historia entretenida, redactada estrictamente con palabras que ya has aprendido. Toca cualquier palabra para ver su traducción instantánea justo encima, guárdala en Favoritos o accede a la traducción completa.
 
 4. 🔓 SIN COSTOSAS SUSCRIPCIONES NI LÍMITES
-Sin barreras de pago forzadas, sin cuotas mensuales y sin límites artificiales de vidas (corazones). Acceso total a todas las palabras y modos: aprende a tu propio ritmo cuando quieras.
+Sin cuotas mensuales obligatorias ni límites artificiales de vidas (corazones). El vocabulario esencial y los modos principales están disponibles desde el inicio; desbloquea extras cuando quieras y aprende a tu ritmo.
 
 5. 🧠 ARQUITECTO INTELIGENTE DE CADA RONDA
 El algoritmo analiza tus respuestas en tiempo real. Si dudas en una palabra, el sistema la reintroduce de forma adaptativa en los siguientes pasos hasta que la domines al 100 %.

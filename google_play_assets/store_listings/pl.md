@@ -19,11 +19,11 @@ Metoda opiera się na rzeczywistej częstotliwości użycia (poziomy CEFR A1–C
 2. 📱 INTERAKTYWNY WIDŻET NA EKRAN GŁÓWNY (ZŁOTA KARTA)
 Ucz się angielskiego za każdym razem, gdy bierzesz telefon do ręki! Umieść stylowy widżet Złotej Karty na pulpicie: odwracaj kartę jednym dotknięciem, aby sprawdzić znaczenie, słuchaj studyjnej wymowy i przeglądaj słówka bez otwierania aplikacji. Podłącz gotowe kolekcje lub własne Ulubione.
 
-3. 📖 INTERAKTYWNE OPOWIADANIA CO 100 SŁÓWEK
-Utrwalaj słownictwo w naturalnym kontekście! Każde 100 opanowanych słówek odblokowuje nowe opowiadanie, złożone wyłącznie z poznanych już przez Ciebie słów. Dotknij dowolnego słowa, aby wyświetlić tłumaczenie tuż nad nim, dodaj do Ulubionych lub otwórz pełne tłumaczenie równoległe.
+3. 📖 INTERAKTYWNE OPOWIADANIA CO 50 SŁÓWEK
+Utrwalaj słownictwo w naturalnym kontekście! Każde 50 opanowanych słówek odblokowuje nowe opowiadanie, złożone wyłącznie z poznanych już przez Ciebie słów. Dotknij dowolnego słowa, aby wyświetlić tłumaczenie tuż nad nim, dodaj do Ulubionych lub otwórz pełne tłumaczenie równoległe.
 
 4. 🔓 BEZ DROGICH SUBSKRYPCJI I LIMITÓW
-Brak ukrytych opłat, wymuszonych abonamentów i sztucznych limitów „żyć” (serduszek). Pełny dostęp do wszystkich słówek i trybów nauki — ucz się we własnym tempie, kiedy tylko chcesz.
+Brak wymuszonych abonamentów i sztucznych limitów „żyć” (serduszek). Podstawowe słownictwo i główne tryby są dostępne od razu — odblokuj dodatkowe funkcje, gdy zechcesz, i ucz się we własnym tempie.
 
 5. 🧠 INTELIGENTNY ARCHITEKT RUNDY
 Algorytm analizuje Twoje odpowiedzi w czasie rzeczywistym. Jeśli dane słówko sprawia trudność, system adaptacyjnie powtórzy je w kolejnych krokach, dopóki nie opanujesz go w 100%.

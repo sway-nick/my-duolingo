@@ -188,7 +188,7 @@
   "auth_google_authorizing": "Authorizing via Google...",
   "auth_err_name_required": "Please enter your name",
   "auth_err_password_match": "Passwords do not match. Please enter matching passwords.",
-  "auth_err_password_length": "Password must be at least 4 characters long",
+  "auth_err_password_length": "Password must be at least 6 characters long",
   "auth_err_failed": "Authentication error occurred",
   "auth_google_connecting": "Connecting to Google services, try again in a moment...",
   "avatar_img_process_error": "Failed to process image. Please try another file.",
@@ -340,7 +340,7 @@
   "dict_err_need_vowel": "⚠️ English word must contain at least one vowel letter (a, e, i, o, u, y).",
   "dict_err_gibberish": "⚠️ The word looks like random letters. Check the spelling.",
   "dict_err_profanity": "Profanity is strictly prohibited.",
-  "dict_err_english_chars_only": "⚠️ Only lowercase English letters are allowed (no digits or Cyrillic).",
+  "dict_err_english_chars_only": "⚠️ Only lowercase English letters are allowed (no digits or special characters).",
   "dict_err_save_word": "Error saving word.",
   "scan_group_cat_title": "Change category for all words",
   "scan_group_cat_all": "🏷️ All:",
@@ -376,5 +376,14 @@
   "games": "Games",
   "train_cat_completed_title": "You have learned all words in the \"{category}\" category!",
   "train_cat_download_next": "Download audio for \"{next}\"",
-  "train_cat_switch_next": "Switch to \"{next}\""
+  "train_cat_switch_next": "Switch to \"{next}\"",
+  "auth_err_invalid_email": "Please enter a valid email address.",
+  "auth_err_email_exists": "This email is already registered. Please switch to Log In.",
+  "auth_err_invalid_credential": "Incorrect email or password.",
+  "auth_err_user_disabled": "This account has been disabled.",
+  "ad_offline_notice": "Internet connection required",
+  "wotd_card_sub": "WORD OF THE DAY",
+  "wotd_meaning_sub": "MEANING & CONTEXT",
+  "wotd_touch_watch": "🎬 TOUCH TO WATCH",
+  "wotd_touch_flip": "TOUCH TO FLIP BACK"
 }

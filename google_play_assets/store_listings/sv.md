@@ -37,8 +37,8 @@ Träna dina favoritord i det format som passar dig bäst:
 • 🎧 PENDLAR-PODCAST MED SLÄCKT SKÄRM:
 Lär dig engelska på bussen, i bilen, under promenaden eller löprundan utan att röra telefonen! Ljudläget fungerar sömlöst i bakgrunden med helt släckt skärm för att spara batteri: hör översättningen på svenska, få en tankepaus och hör naturligt engelskt uttal två gånger i studiokvalitet.
 
-• 🌍 33 SPRÅK & FULLT RTL-STÖD:
-Helt översatt till 33 språk världen över, inklusive arabiska (RTL) med skyddad engelsk fonetik.
+• 🌍 36 SPRÅK & FULLT RTL-STÖD:
+Helt översatt till 36 språk världen över, inklusive arabiska (RTL) med skyddad engelsk fonetik.
 
 • ☁️ SMIDIG MOLNSYNRONISERING:
 Logga in med Google med ett tryck. Dina personliga ord, anteckningar, favoriter och statistik sparas tryggt i molnet på alla dina enheter.

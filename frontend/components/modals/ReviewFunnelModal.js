@@ -64,17 +64,17 @@ export const REVIEW_TRANSLATIONS = {
   },
   es: {
     step1Title: '¿Te gusta English Breakfast?',
-    step1Sub: 'Tus comentarios nos ayudan a mejorar la aplicación cada día.',
+    step1Sub: 'Tus comentarios nos ayudan a mejorar la app todos los días.',
     step1Yes: '👍 ¡Me gusta todo!',
     step1No: 'Tengo sugerencias',
-    step1Later: 'Preguntar más tarde',
-    step2PosTitle: '¡Muchas gracias! 💖',
-    step2PosSub: '¿Podrías dedicarnos 5 segundos para calificarnos con 5 estrellas en Google Play? ¡Nos ayuda muchísimo!',
+    step1Later: 'Más tarde',
+    step2PosTitle: '¡Muchísimas gracias! 💖',
+    step2PosSub: '¿Nos regalas 5 segundos para calificarnos con 5 estrellas en Google Play? ¡Ayuda un montón al proyecto!',
     step2PosRate: '⭐ Calificar en Google Play',
     step2PosDone: 'Listo',
     step2NegTitle: 'Ayúdanos a mejorar 💬',
-    step2NegSub: '¿Qué podemos mejorar? Escríbenos directamente: leemos todos los mensajes.',
-    step2NegFeedback: '✉️ Enviar comentarios',
+    step2NegSub: '¿Qué podemos hacer mejor? Escríbenos directo, leemos cada mensaje.',
+    step2NegFeedback: '✉️ Enviar opinión',
     step2NegClose: 'Cerrar'
   },
   'es-mx': {

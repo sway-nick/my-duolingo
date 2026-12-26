@@ -15551,7 +15551,7 @@ export const QUIZ_WORDS_MAP = {
     "uk": "сонцезахисні окуляри",
     "en": "sunglasses",
     "de": "Sonnenbrille",
-    "es": "gafas de sol",
+    "es": "lentes de sol",
     "fr": "lunettes de soleil",
     "pl": "okulary przeciwsłoneczne",
     "tr": "güneş gözlüğü",

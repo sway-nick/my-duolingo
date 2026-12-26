@@ -99,6 +99,19 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         }
     }
 
+    private synchronized void recycleStaleClientIfIdle() {
+        if (pendingPurchaseCall != null || isConnecting) {
+            return;
+        }
+        clearCachedProductDetails();
+        if (billingClient != null) {
+            try {
+                billingClient.endConnection();
+            } catch (Exception ignored) {}
+            billingClient = null;
+        }
+    }
+
     @Override
     protected void handleOnDestroy() {
         synchronized (this) {
@@ -144,6 +157,11 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     );
                     return;
                 }
+                if (code == BillingClient.BillingResponseCode.ERROR
+                    || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
+                    || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
+                    recycleStaleClientIfIdle();
+                }
                 if (onError != null) {
                     onError.run();
                 }
@@ -154,6 +172,15 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private void connectOnce(Runnable onReady, Runnable onError) {
         BillingClient client;
         synchronized (this) {
+            if (billingClient != null
+                && billingClient.getConnectionState() == BillingClient.ConnectionState.CLOSED
+                && pendingPurchaseCall == null
+                && !isConnecting) {
+                try {
+                    billingClient.endConnection();
+                } catch (Exception ignored) {}
+                billingClient = null;
+            }
             ensureClient();
             client = billingClient;
             if (client != null && client.isReady()) {
@@ -194,6 +221,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 pendingReadyCallbacks.clear();
                 pendingErrorCallbacks.clear();
             }
+            recycleStaleClientIfIdle();
             for (Runnable r : callbacksToRun) {
                 try {
                     r.run();
@@ -271,6 +299,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 pendingReadyCallbacks.clear();
                 pendingErrorCallbacks.clear();
             }
+            recycleStaleClientIfIdle();
             for (Runnable r : callbacksToRun) {
                 try {
                     r.run();
@@ -378,6 +407,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         );
                         return;
                     }
+                    recycleStaleClientIfIdle();
                     onError.onError(BillingClient.BillingResponseCode.SERVICE_DISCONNECTED, "Billing client not ready");
                     return;
                 }
@@ -434,6 +464,10 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     }
 
                     clearCachedProductDetails();
+                    if (code == BillingClient.BillingResponseCode.ERROR
+                        || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
+                        recycleStaleClientIfIdle();
+                    }
                     String finalMsg;
                     if (!msg.isEmpty() && !unfetchedReason.isEmpty()) {
                         finalMsg = msg + " (" + unfetchedReason + ")";
@@ -712,6 +746,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
                     clearCachedProductDetails();
+                    recycleStaleClientIfIdle();
                     JSObject ret = new JSObject();
                     ret.put("status", "error");
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -740,6 +775,10 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
                     pendingPurchaseCall = null;
                     pendingPurchaseStartedAtMs = 0L;
+                    if (responseCode == BillingClient.BillingResponseCode.ERROR
+                        || responseCode == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
+                        recycleStaleClientIfIdle();
+                    }
                     if (responseCode != BillingClient.BillingResponseCode.USER_CANCELED
                         && responseCode != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
                         clearCachedProductDetails();
@@ -761,6 +800,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 pendingPurchaseCall = null;
                 pendingPurchaseStartedAtMs = 0L;
                 clearCachedProductDetails();
+                recycleStaleClientIfIdle();
                 JSObject ret = new JSObject();
                 ret.put("status", "error");
                 ret.put("responseCode", -1);
@@ -911,6 +951,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         );
                         return;
                     }
+                    recycleStaleClientIfIdle();
                     JSObject ret = new JSObject();
                     ret.put("ok", false);
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -939,6 +980,10 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                             delayMs
                         );
                         return;
+                    }
+                    if (code == BillingClient.BillingResponseCode.ERROR
+                        || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
+                        recycleStaleClientIfIdle();
                     }
                     JSObject ret = new JSObject();
                     ret.put("ok", false);

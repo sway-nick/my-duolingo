@@ -9,7 +9,7 @@ Apprendre l'anglais : flashcards, 7 000 mots, histoires et widget d'accueil !
 ### Description complète (jusqu'à 4000 caractères)
 English Breakfast est votre entraîneur intelligent de vocabulaire anglais avec widget interactif pour l'écran d'accueil !
 
-Oubliez le par cœur fastidieux. Apprenez 7 000+ mots essentiels classés par fréquence réelle (loi de Zipf, CECRL A1 à C2), lisez des histoires tous les 50 mots, scannez vos textes par photo et écoutez en mode podcast écran éteint. 100 % gratuit — sans abonnement coûteux ni limites de vies !
+Oubliez le par cœur fastidieux. Apprenez 7 000+ mots essentiels classés par fréquence réelle (loi de Zipf, CECRL A1 à C2), lisez des histoires tous les 50 mots, scannez vos textes par photo et écoutez en mode podcast écran éteint. Le vocabulaire essentiel et les entraînements de base sont gratuits — sans abonnement obligatoire ni limites de vies !
 
 🍳 LES 10 ATOUTS D'ENGLISH BREAKFAST :
 
@@ -22,8 +22,8 @@ Apprenez à chaque déverrouillage ! Placez la Carte d'or sur l'écran d'accueil
 3. 📖 38 HISTOIRES ET CONTES INTERACTIFS (TOUS LES 50 MOTS)
 Ancrez les mots dans un contexte vivant ! Tous les 50 mots appris, débloquez une histoire ou un conte (dont « My Lord Bag of Rice ») rédigé avec vos acquis. Touchez un mot pour afficher sa traduction et sa prononciation instantanées.
 
-4. 🔓 100 % GRATUIT — SANS ABONNEMENT NI PAYWALL
-Tous les 7 000 mots, histoires, audios et entraînements sont accessibles immédiatement. Sans abonnement obligatoire, sans frais cachés et sans limites artificielles de vies — apprenez librement à votre rythme.
+4. 🔓 APPRENTISSAGE LIBRE — SANS ABONNEMENT OBLIGATOIRE
+Les 7 000+ mots essentiels, flashcards, audios et exercices de base sont ouverts dès le départ. Sans abonnement forcé ni limites de vies — débloquez des extras selon vos besoins.
 
 5. 🧠 RÉPÉTITION ESPACÉE INTELLIGENTE (SRS)
 Un algorithme intelligent analyse vos réponses en direct. Si un mot vous pose problème, le système le réintègre automatiquement au bon moment jusqu'à assimilation parfaite à 100 %.

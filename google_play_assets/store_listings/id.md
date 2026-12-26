@@ -19,11 +19,11 @@ Kosakata disusun berdasarkan frekuensi penggunaan nyata (CEFR A1–C2). 1.000 ka
 2. 📱 WIDGET INTERAKTIF LAYAR UTAMA (GOLDEN CARD)
 Pelajari kosakata baru setiap kali memegang ponsel! Pasang widget Golden Card langsung di layar utama: balik kartu dengan sekali ketuk untuk memeriksa terjemahan, dengarkan pelafalan studio, dan ganti kata tanpa membuka aplikasi.
 
-3. 📖 CERITA INTERAKTIF SETIAP 100 KATA
-Kuasai kosakata dalam konteks nyata! Setiap 100 kata yang Anda kuasai membuka cerita baru yang memotivasi, ditulis khusus hanya dari kata-kata yang telah Anda pelajari. Ketuk kata apa pun untuk melihat terjemahan instan, simpan ke Favorit, atau buka terjemahan lengkap.
+3. 📖 CERITA INTERAKTIF SETIAP 50 KATA
+Kuasai kosakata dalam konteks nyata! Setiap 50 kata yang Anda kuasai membuka cerita baru yang memotivasi, ditulis khusus hanya dari kata-kata yang telah Anda pelajari. Ketuk kata apa pun untuk melihat terjemahan instan, simpan ke Favorit, atau buka terjemahan lengkap.
 
-4. 🔓 TANPA BIAYA LANGGANAN MAHAL & TANPA BATASAN
-Bebas biaya langganan dan tanpa batasan jumlah "nyawa" (hati). Akses penuh ke semua kata dan mode latihan — belajar sesuai kecepatan Anda sendiri kapan saja.
+4. 🔓 BELAJAR BEBAS TANPA LANGGANAN WAJIB
+Tanpa biaya langganan wajib dan tanpa batasan jumlah "nyawa" (hati). Kata-kata inti dan mode latihan utama langsung tersedia — buka fitur tambahan kapan pun Anda mau dan belajar sesuai kecepatan sendiri.
 
 5. 🧠 ARSITEK PUTARAN LATIHAN CERDAS
 Algoritma cerdas menganalisis jawaban secara real-time. Jika Anda kesulitan pada suatu kata, sistem adaptif akan menampilkannya kembali di langkah berikutnya sampai Anda benar-benar menguasainya 100%.

@@ -1581,6 +1581,15 @@ function formatWordCount(count) {
     if (mod10 >= 2 && mod10 <= 4) return `${count} ${t('word_2')}`;
     return `${count} ${t('words')}`;
   }
+  if (lang === 'pl') {
+    if (count === 1) return `${count} ${t('word_1')}`;
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) {
+      return `${count} ${t('word_2')}`;
+    }
+    return `${count} ${t('words')}`;
+  }
   if (lang === 'ko') {
     return `${count}개 ${t('words')}`;
   }

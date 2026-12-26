@@ -59,19 +59,19 @@
 
 ---
 
-## 3. Поддержка всех 33 языков интерфейса и переводов (Gate 3)
+## 3. Поддержка всех 36 локалей интерфейса и переводов (Gate 3)
 
 ### Обязательные требования:
-1. **Список 33 поддерживаемых языков:**
-   `ru`, `uk`, `en`, `de`, `es`, `fr`, `pl`, `tr`, `it`, `ro`, `bg`, `hu`, `el`, `da`, `ga`, `lv`, `lt`, `mt`, `pt`, `sk`, `sl`, `fi`, `hr`, `cs`, `sv`, `et`, `hi`, `ar`, `id`, `vi`, `th`, `ko`, `ja`.
-2. **Словарь (`words.json`):**
-   * Содержит более 2 000 базовых слов и 12 тематических коллекций.
-   * Полные переводы на все 33 языка.
+1. **Список ровно 36 официальных локалей:**
+   `ar`, `bn`, `bg`, `zh`, `hr`, `cs`, `da`, `en`, `et`, `fi`, `fr`, `de`, `el`, `hi`, `hu`, `id`, `it`, `ja`, `kk`, `ko`, `lv`, `lt`, `fa`, `pl`, `pt`, `ro`, `ru`, `sk`, `sl`, `es`, `sv`, `th`, `tr`, `uk`, `ur`, `vi` (ирландский `ga` и мальтийский `mt` окончательно удалены).
+2. **Словарь (`words.json` / `words_base.json` / `words_lang/*.json`):**
+   * Содержит 7 500+ слов и все тематические коллекции.
+   * Полные переводы на все 36 локалей в шардах `frontend/assets/data/words_lang/<locale>.json`.
    * Строгий запрет на символы повреждения кодировки `U+FFFD` (`\ufffd`).
-3. **Сервис переводов (`i18n.js`):**
-   * Каждый из 33 языков имеет свой словарь в `const translations`.
-   * Словарь виджета `WIDGET_TRANSLATIONS` полностью локализован на все 33 языка.
-   * `getWordTranslation(wordObj)` отдаёт точный перевод для выбранного языка без утечки случайных иностранных языков.
+3. **Сервис переводов (`i18n.js` и `frontend/assets/data/i18n_lang/*.json`):**
+   * Каждый из 36 языков имеет свой шард `frontend/assets/data/i18n_lang/<locale>.json` с 100% паритетом ключей.
+   * Словарь виджета `WIDGET_TRANSLATIONS` полностью локализован на все 36 локалей.
+   * `getWordTranslation(wordObj)` отдаёт точный перевод для выбранного языка (включая слова-когнаты для латинских локалей) без утечки случайных иностранных языков.
 
 ---
 
@@ -115,3 +115,65 @@ node scripts/build_android_apk.mjs
 # 4. Стандартизированная сборка AAB (для Google Play Console)
 node scripts/build_android_aab.mjs
 ```
+
+---
+
+## 6. Чек-лист проверки качества и полноты локализации (36 локалей + Geo-QA)
+
+Обязательная проверка перед запуском рекламы или релиза на новую страну (по опыту аудита Мексики):
+
+### 6.1 Нативный Android (главный триггер мгновенных удалений)
+* [ ] **Ноль кириллицы/хардкода в Java-коде** (`android/app/src/main/java/com/englishbreakfast/app/*.java`):
+  * Ежедневные напоминания (`StudyReminderReceiver.java`) — канал, заголовок, текст со словом дня и fallback.
+  * Уведомление об обгоне в лиге (`MainActivity.java`) — канал, заголовок и тело уведомления.
+  * Фоновый аудиоплеер на экране блокировки (`BackgroundAudioService.java`) — канал, подпись и кнопки «Пауза / Пуск / Следующее».
+  * Тост выхода по кнопке «Назад», окно «Поделиться» (`createChooser`), ошибки Google Sign-In (`MainActivity.java`).
+  * Стартовые слова, баннер напоминания и пустое состояние виджета (`WidgetDataManager.java`).
+* [ ] **Ресурсы `android/app/src/main/res/values*/strings.xml`**:
+  * Все обязательные ключи присутствуют в `values`, `values-b+zh+Hans` и всех 35 не-английских `values-<locale>`.
+  * Переведены `widget_gold_card_name`, `widget_gold_card_description`, `shortcut_widget_*`.
+  * Все XML валидны (экранированы `\'`, `&amp;`, сохранены плейсхолдеры `%1$s`, `%2$s`).
+* [ ] **TTS и определение локали (`MainActivity.java`)**:
+  * `getSystemLanguage()` корректно отдаёт системную локаль устройства.
+  * Для региональных языков (`es`, `pt`) TTS не зашит на европейский акцент (`es-ES` / `pt-PT`) при целевом рынке LatAm / Бразилия.
+* [ ] **Актуальность бандла в Android**:
+  * Перед сборкой AAB проверить, что `android/app/src/main/assets/public/` синхронизирован с актуальной версией `frontend/`.
+
+### 6.2 Основной веб-интерфейс (`frontend/assets/data/i18n_lang/*.json`)
+* [ ] Ровно **36 файлов** по `SUPPORTED_LOCALE_CODES` (без `mt` и `ga`), 0 символов `U+FFFD`.
+* [ ] 100% паритет ключей с `en.json` и `ru.json`; нет пустых строк (кроме допустимого `lead_position_end`).
+* [ ] В 32 не-кириллических локалях (все, кроме `ru`, `uk`, `bg`, `kk`) — **ноль кириллицы**.
+* [ ] Нет «висячих» статических вызовов `t('key')` в `frontend/` (каждый ключ есть в `i18n_lang/*.json`, `i18n.js` или `widgetTranslations.js`).
+* [ ] Совпадают плейсхолдеры (`{n}`, `{total}`, `{level}`, `{email}`, `{category}`, `{current}`, `{next}`) с `en.json`.
+* [ ] Ограничения в текстах совпадают с кодом (например, минимум **6** символов пароля в `auth_err_password_length` = `password.length < 6`).
+* [ ] Все коды ошибок Firebase Auth маппятся на локализованные ключи, а не на общее «Ошибка».
+* [ ] Нет хардкода на главном экране (Золотая карточка «Слово дня», подсказки переворота), сплэше, модалках, `alert`/`confirm`, `placeholder`, `title` и `navigator.mediaSession.metadata.album`.
+
+### 6.3 Вторичные и встроенные модули
+* [ ] Монетизация, реклама, воронки и правовые документы: `proI18n.js`, `adService.js`, `widgetTranslations.js`, `courseBookI18n.js`, `ReviewFunnelModal.js`, `FairyTaleSurveyModal.js`, `SmartPathModal.js`, `WebPlayStoreFunnelModal.js`, `challengeTranslations.js`, `privacyTranslations.js`, `privacy.html`, `terms.html`.
+* [ ] Грамматика, тренажёры и сказки: `grammarUiTranslations.js`, `levelMatrixData.js`, `microRulesData.js`, `tenseConstructionsData.js`, `tenseAuxGuideData.js`, `passiveMatrixData.js`, `prepositionsData.js`, `pronounsData.js`, `conjunctionsData.js`, `irregularVerbsPacksData.js`, `ruleMistakeCardsData.js`, `wordOrderTilesData.js`, `spokenEnglishI18n.js`, `spokenEnglishData.js`, `quizWordsTranslations.js`, `crossLinksMap.js`, `cefrExamBankData.js`, `TimeTrainerView.js`, `NumberAudioTrainerView.js`, `NumbersFolderView.js`, `collectionsService.js`, `confusablePairsData.js`, `lemmaGuard.js`, `storyTranslations.js`, `storyPollTranslations.js`, `MilestoneStoryModal.js`.
+* [ ] Новости и игры: `newsI18n.js`, **демо-глоссарии** `getStarterDemoEdition()` в `newsService.js`, `src/games/word-defense/i18n/*`.
+* [ ] Региональные правки внесены и в базовую ветку (`es`, `pt`), а не только в `es-mx`/`pt-br`, так как `normalizeLocaleCode` приводит регион к базовому коду.
+
+### 6.4 Словарь (`words.json` / `words_lang/<locale>.json`)
+* [ ] 100% покрытие всех 7 500+ слов, 0 символов `U+FFFD`, 0 утечек кириллицы/английского.
+* [ ] **Слова-когнаты** для латинских локалей (`LATIN_COGNATE_LOCALES` в `i18n.js`, например `hospital`, `hotel`, `animal`, `pizza`, `chocolate`, `taxi`, `internet`, `video`) возвращают непустой перевод (при сохранении fallback для `en`).
+* [ ] Покрытие примечаний (`all_notes` / `notes_<loc>`) соответствует базовому (`ru`).
+* [ ] Канонические формы (леммы — Critical Rule #3) проходят `tests/dictionary_lemma_rule.test.mjs`.
+
+### 6.5 Региональная, культурная и UX-адаптация (Geo-QA)
+* [ ] **Мексика / LatAm (`es`)**: без `vosotros`, **0 вхождений `coger`**, `Duplicar XP`, `bocina` (не `altavoz`), `calificar` (не `valorar`), `auto`/`carro` (не `coche`), `lentes` (не `gafas`), `laptop` (не `portátil`), `agregar` (не `añadir`), `bandeja de entrada` (не `buzón`).
+* [ ] **Бразилия (`pt`)**: `Dobrar XP` (не `Duplicar`), бразильский вариант (`você`, `celular`, `baixar`).
+* [ ] **Индия (`hi`)**: естественный хинди (`XP दोगुना करें`), читаемость деванагари.
+* [ ] **RTL-локали (`ar`, `fa`, `ur`)**: корректный `dir="rtl"`, прогресс-бары, дроби `3/10` и стрелки.
+* [ ] Длинные строки (`de`, `es`, `pt`, `fr`, `el`, `fi`, `tr`) не ломают кнопки, табы, чипы и виджет `4×1`/`4×2`.
+* [ ] Инструкции квизов уровня A1 понятны без знания английского.
+* [ ] Названия режимов и фич в `google_play_assets/store_listings/<loc>.md` и рекламных креативах совпадают с UI приложения.
+
+### 6.6 Быстрый 5-минутный smoke-тест на Android
+1. Переключить системный язык телефона на целевую страну и поставить чистую сборку.
+2. Проверить сплэш, главный экран и обе стороны Золотой карточки «Слово дня».
+3. Пройти 1 раунд (`Cards → Quiz → Pairs → Test`) и проверить слова-когнаты в словаре.
+4. Ввести неверный email и пароль из 4 символов — проверить понятность ошибок.
+5. Проверить системную кнопку «Назад», фоновое аудио на экране блокировки, виджет и уведомление.
+6. Прогнать `node scripts/build.cjs` и `npm test` (включая `tests/es_mx_localization.test.mjs`).

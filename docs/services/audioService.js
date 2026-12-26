@@ -1,3 +1,5 @@
+import { t } from './i18n.js?v=433.0';
+
 let currentWordKey = null;
 let clickCount = 0;
 let audioCtx = null;
@@ -2020,7 +2022,7 @@ function updateMediaSessionStatus(isPlaying, currentWord = null, translationText
           navigator.mediaSession.metadata = new MediaMetadata({
             title: currentWord.word,
             artist: artistText,
-            album: 'English Breakfast • Избранное',
+            album: 'English Breakfast • ' + (t('favorites') || 'Favorites'),
             artwork: artworkList,
           });
         }

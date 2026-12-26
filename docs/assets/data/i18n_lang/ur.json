@@ -181,7 +181,7 @@
   "auth_switch_to_login": "پہلے سے اکاؤنٹ ہے؟ لاگ ان کریں",
   "auth_err_email_invalid": "براہ کرم درست ای میل پتہ درج کریں",
   "auth_err_password_mismatch": "پاس ورڈز ایک جیسے ہونے چاہئیں",
-  "auth_err_password_length": "پاس ورڈ کم از کم 4 حروف پر مشتمل ہونا چاہیے",
+  "auth_err_password_length": "پاس ورڈ کم از کم 6 حروف پر مشتمل ہونا چاہیے",
   "auth_err_failed": "تصدیق میں خرابی پیش آگئی",
   "auth_google_connecting": "گوگل سروسز سے رابطہ ہو رہا ہے...",
   "avatar_img_process_error": "تصویر پروسیس نہیں ہو سکی۔ براہ کرم دوسری فائل آزمائیں۔",
@@ -513,5 +513,14 @@
   "games": "گیمز",
   "train_cat_completed_title": "آپ نے \"{category}\" زمرے کے تمام الفاظ سیکھ لیے ہیں!",
   "train_cat_download_next": "\"{next}\" زمرے کی آڈیو ڈاؤن لوڈ کریں",
-  "train_cat_switch_next": "\"{next}\" زمرے پر جائیں"
+  "train_cat_switch_next": "\"{next}\" زمرے پر جائیں",
+  "auth_err_invalid_email": "براہ کرم درست ای میل پتہ درج کریں۔",
+  "auth_err_email_exists": "یہ ای میل پہلے ہی رجسٹرڈ ہے۔ لاگ ان پر جائیں۔",
+  "auth_err_invalid_credential": "غلط ای میل یا پاس ورڈ۔",
+  "auth_err_user_disabled": "یہ اکاؤنٹ معطل کر دیا گیا ہے۔",
+  "ad_offline_notice": "انٹرنیٹ کنکشن ضروری ہے",
+  "wotd_card_sub": "آج کا لفظ",
+  "wotd_meaning_sub": "مطلب اور سیاق و سباق",
+  "wotd_touch_watch": "🎬 دیکھنے کے لیے ٹیپ کریں",
+  "wotd_touch_flip": "پلٹنے کے لیے ٹیپ کریں"
 }

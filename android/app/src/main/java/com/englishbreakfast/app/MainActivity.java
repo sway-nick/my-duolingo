@@ -275,7 +275,7 @@ public class MainActivity extends BridgeActivity {
                                     finish();
                                 } else {
                                     lastBackPressTime = now;
-                                    Toast.makeText(MainActivity.this, "Нажмите «Назад» еще раз, чтобы выйти", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(MainActivity.this, getString(R.string.back_press_exit_toast), Toast.LENGTH_SHORT).show();
                                 }
                             }
                         }
@@ -509,10 +509,10 @@ public class MainActivity extends BridgeActivity {
                                         googleSignInLauncher.launch(signInIntent);
                                     });
                                 } else {
-                                    notifyJsGoogleAuthError("Сервис Google Sign-In не инициализирован");
+                                    notifyJsGoogleAuthError(getString(R.string.google_signin_not_ready));
                                 }
                             } catch (Exception e) {
-                                notifyJsGoogleAuthError("Не удалось запустить Google Sign-In: " + e.getMessage());
+                                notifyJsGoogleAuthError(getString(R.string.google_signin_failed));
                             }
                         });
                     }
@@ -552,7 +552,7 @@ public class MainActivity extends BridgeActivity {
 
                 notifyJsGoogleAuthSuccess(json.toString());
             } else {
-                notifyJsGoogleAuthError("Не удалось получить профиль Google");
+                notifyJsGoogleAuthError(getString(R.string.google_signin_failed));
             }
         } catch (ApiException e) {
             int statusCode = e.getStatusCode();
@@ -562,15 +562,15 @@ public class MainActivity extends BridgeActivity {
             }
             String errorMsg;
             if (statusCode == 10) {
-                errorMsg = "Ошибка конфигурации Google Sign-In (Код 10). Требуется добавить SHA-1 ключ в Firebase Console.";
+                errorMsg = getString(R.string.google_signin_failed);
             } else if (statusCode == 7) {
-                errorMsg = "Ошибка сети при подключении к Google. Проверьте интернет-соединение.";
+                errorMsg = getString(R.string.google_signin_network_error);
             } else {
-                errorMsg = "Ошибка Google Sign-In (код " + statusCode + "): " + e.getMessage();
+                errorMsg = getString(R.string.google_signin_failed);
             }
             notifyJsGoogleAuthError(errorMsg);
         } catch (Exception e) {
-            notifyJsGoogleAuthError("Ошибка авторизации: " + e.getMessage());
+            notifyJsGoogleAuthError(getString(R.string.google_signin_failed));
         }
     }
 
@@ -801,8 +801,11 @@ public class MainActivity extends BridgeActivity {
                                         locale = Locale.GERMANY;
                                     } else if ("fr".equalsIgnoreCase(langCode) || "fr-FR".equalsIgnoreCase(langCode)) {
                                         locale = Locale.FRANCE;
-                                    } else if ("es".equalsIgnoreCase(langCode) || "es-ES".equalsIgnoreCase(langCode)) {
+                                    } else if ("es-ES".equalsIgnoreCase(langCode)) {
                                         locale = new Locale("es", "ES");
+                                    } else if ("es".equalsIgnoreCase(langCode)) {
+                                        Locale defLoc = Locale.getDefault();
+                                        locale = (defLoc != null && "es".equalsIgnoreCase(defLoc.getLanguage())) ? defLoc : new Locale("es", "MX");
                                     } else if (langCode != null && langCode.contains("-")) {
                                         String[] parts = langCode.split("-");
                                         locale = new Locale(parts[0], parts[1]);
@@ -1000,7 +1003,7 @@ public class MainActivity extends BridgeActivity {
                             try {
                                 String text = (localizedMessage != null && !localizedMessage.trim().isEmpty())
                                     ? localizedMessage.trim()
-                                    : "Вас обошли соперники!";
+                                    : getString(R.string.rank_overtaken_default);
                                 WidgetDataManager.setAlertBannerText(MainActivity.this, "⚡ " + text);
                                 WidgetDataManager.setReminderAlertActive(MainActivity.this, true);
                                 GoldCardWidgetProvider.updateAllWidgets(MainActivity.this);
@@ -1012,10 +1015,10 @@ public class MainActivity extends BridgeActivity {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                         NotificationChannel channel = new NotificationChannel(
                                             "english_breakfast_rank_alert",
-                                            "Оповещения турнира",
+                                            getString(R.string.rank_channel_name),
                                             NotificationManager.IMPORTANCE_HIGH
                                         );
-                                        channel.setDescription("Оповещения о смещении в таблице лидеров");
+                                        channel.setDescription(getString(R.string.rank_channel_desc));
                                         channel.enableVibration(true);
                                         AudioAttributes audioAttributes = new AudioAttributes.Builder()
                                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -1034,7 +1037,7 @@ public class MainActivity extends BridgeActivity {
                                     NotificationCompat.Builder builder = new NotificationCompat.Builder(MainActivity.this, "english_breakfast_rank_alert")
                                         .setSmallIcon(R.mipmap.ic_launcher)
                                         .setContentTitle("🏆 " + text)
-                                        .setContentText("Вернитесь в топ-4 лидеров, пока неделя не завершилась!")
+                                        .setContentText(getString(R.string.rank_overtaken_body))
                                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                                         .setSound(soundUri)
                                         .setAutoCancel(true)
@@ -1159,7 +1162,7 @@ public class MainActivity extends BridgeActivity {
                                 Intent sendIntent = new Intent(Intent.ACTION_SEND);
                                 sendIntent.setType("text/plain");
                                 sendIntent.putExtra(Intent.EXTRA_TEXT, combined);
-                                Intent chooser = Intent.createChooser(sendIntent, "Поделиться");
+                                Intent chooser = Intent.createChooser(sendIntent, getString(R.string.share_chooser_title));
                                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(chooser);
                             } catch (Exception ignored) {}

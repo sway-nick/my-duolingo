@@ -1496,7 +1496,7 @@
                         <div class="card-header">
                           <div class="brand-group">
                             <div class="card-brand">ENGLISH BREAKFAST</div>
-                            <div class="card-sub">WORD OF THE DAY</div>
+                            <div class="card-sub">${t('wotd_card_sub')}</div>
                           </div>
                           <button type="button" class="card-fav ${isWotdFav ? 'is-active' : 'is-off'}" id="wotd-fav-front" title="${t('train_to_favorites')}">
                             <svg class="heart-svg" viewBox="0 0 24 24" width="26" height="26">
@@ -1513,7 +1513,7 @@
                         </div>
 
                         <div class="card-footer">
-                          <div class="hint" id="wotd-card-hint" style="white-space: nowrap;">${canPlayDailyVideo ? '🎬 TOUCH TO WATCH' : 'TOUCH TO FLIP BACK'}</div>
+                          <div class="hint" id="wotd-card-hint" style="white-space: nowrap;">${canPlayDailyVideo ? t('wotd_touch_watch') : t('wotd_touch_flip')}</div>
                           <div class="badge-tier">${wotdTier}</div>
                         </div>
                       </div>
@@ -1537,7 +1537,7 @@
                         <div class="card-header" style="z-index: 2;">
                           <div class="brand-group">
                             <div class="card-brand">ENGLISH BREAKFAST</div>
-                            <div class="card-sub">MEANING &amp; CONTEXT</div>
+                            <div class="card-sub">${t('wotd_meaning_sub')}</div>
                           </div>
                           <button type="button" class="card-fav ${isWotdFav ? 'is-active' : 'is-off'}" id="wotd-fav-back" title="${t('train_to_favorites')}">
                             <svg class="heart-svg" viewBox="0 0 24 24" width="26" height="26">
@@ -2146,7 +2146,7 @@
                     }
 
                     const hintEl = flashcard.querySelector('#wotd-card-hint');
-                    if (hintEl) hintEl.textContent = 'TOUCH TO FLIP BACK';
+                    if (hintEl) hintEl.textContent = t('wotd_touch_flip');
 
                     if (isMemeActive) {
                       currentWotdVideo = (weeklyMemeCfg && weeklyMemeCfg.video) || 'meme_christmas.mp4';

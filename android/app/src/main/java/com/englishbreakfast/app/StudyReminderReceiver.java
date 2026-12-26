@@ -34,10 +34,10 @@ public class StudyReminderReceiver extends BroadcastReceiver {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     NotificationChannel channel = new NotificationChannel(
                         CHANNEL_ID,
-                        "Напоминания о занятиях",
+                        context.getString(R.string.reminder_channel_name),
                         NotificationManager.IMPORTANCE_DEFAULT
                     );
-                    channel.setDescription("Ежедневные напоминания повторить слова в English Breakfast");
+                    channel.setDescription(context.getString(R.string.reminder_channel_desc));
                     channel.setSound(null, null);
                     nm.createNotificationChannel(channel);
                 }
@@ -51,10 +51,10 @@ public class StudyReminderReceiver extends BroadcastReceiver {
                 PendingIntent pi = PendingIntent.getActivity(context, 7001, launchIntent, flags);
 
                 WidgetDataManager.WidgetWord word = WidgetDataManager.getCurrentWord(context);
-                String title = "Время для English Breakfast!";
+                String title = context.getString(R.string.reminder_notif_title);
                 String text = (word != null && !word.word.isEmpty())
-                    ? "Не отставай от других! Слово дня: " + word.word + " (" + word.translation + ")"
-                    : "Не отставай от других! Зайдите повторить слова и удержать место в рейтинге!";
+                    ? context.getString(R.string.reminder_notif_word_of_day, word.word, word.translation)
+                    : context.getString(R.string.reminder_notif_fallback);
 
                 NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.mipmap.ic_launcher)

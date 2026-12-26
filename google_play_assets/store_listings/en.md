@@ -9,7 +9,7 @@ English vocabulary builder: 7000 words, flashcards, stories & home screen widget
 ### Full Description (up to 4000 chars)
 English Breakfast is your ultimate English vocabulary app and daily words trainer with an interactive home screen widget!
 
-Master English vocabulary fast with real-world frequency: study 7,000+ most used English words from CEFR A1 to C2, learn with flashcards, read illustrated milestone stories unlocked every 50 words, scan homework with OCR, and practice offline. 100% free with no paywalls or forced subscriptions!
+Master English vocabulary fast with real-world frequency: study 7,000+ most used English words from CEFR A1 to C2, learn with flashcards, read illustrated milestone stories unlocked every 50 words, scan homework with OCR, and practice offline. Core vocabulary and daily practice are free — no forced subscriptions or "lives" limits!
 
 🍳 10 REASONS TO LEARN ENGLISH WITH ENGLISH BREAKFAST:
 
@@ -22,8 +22,8 @@ Learn English words effortlessly every time you unlock your phone! Place the sty
 3. 📖 38 ILLUSTRATED MILESTONE STORIES (EVERY 50 WORDS)
 Reinforce your vocabulary in context! Unlock illustrated stories and fairy tales every 50 mastered words, using strictly the words you have learned. Tap any word for instant translation and audio.
 
-4. 🔓 100% FREE VOCABULARY — NO PAYWALLS
-All 7,000 words, stories, audio, and modes are completely unlocked. No expensive monthly subscriptions, no paywalls, and no artificial "hearts" or lives limiting your daily study.
+4. 🔓 FREE LEARNING — NO FORCED SUBSCRIPTIONS
+Core vocabulary (7,000+ words), flashcards, audio, and practice modes are open right away. No forced monthly fees or artificial "lives" limits — unlock extras anytime.
 
 5. 🧠 ADAPTIVE SPACED REPETITION ENGINE
 Smart round architecture tracks your answers in real time. If an English word gives you trouble, the algorithm schedules it across multiple retention steps until you achieve 100% mastery.

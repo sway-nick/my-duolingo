@@ -37,8 +37,8 @@ Luyện tập các từ bạn yêu thích qua nhiều hình thức phong phú:
 • 🎧 PODCAST TRÊN ĐƯỜNG ĐI - TẮT MÀN HÌNH:
 Học từ vựng khi đang đi xe buýt, lái xe, đi dạo hoặc chạy bộ mà không cần nhìn vào màn hình! Chế độ phát âm thanh nền hoạt động mượt mà ngay cả khi tắt màn hình giúp tiết kiệm pin: nghe bản dịch tiếng Việt, khoảng lặng ngắn để bạn nhớ lại, và phát âm tiếng Anh chuẩn xác 2 lần.
 
-• 🌍 HỖ TRỢ 33 NGÔN NGỮ GIAO DIỆN:
-Giao diện tiếng Việt hoàn chỉnh cùng 32 ngôn ngữ khác trên toàn cầu.
+• 🌍 HỖ TRỢ 36 NGÔN NGỮ GIAO DIỆN:
+Giao diện tiếng Việt hoàn chỉnh cùng 35 ngôn ngữ khác trên toàn cầu.
 
 • ☁️ ĐỒNG BỘ ĐÁM MÂY TIỆN LỢI:
 Đăng nhập 1 chạm qua Google. Danh sách từ vựng, ghi chú cá nhân, từ yêu thích và chuỗi ngày học liên tục (Streak) luôn được sao lưu an toàn.

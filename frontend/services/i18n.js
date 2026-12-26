@@ -500,7 +500,7 @@ export function t(key, params = null) {
     val = map[lang] || map['en'] || "Listen";
   } else if (key === 'fav_autoplay_stop') {
     const map = {
-      ru: "Пауза", uk: "Пауза", en: "Stop", de: "Stopp", es: "Parar",
+      ru: "Пауза", uk: "Пауза", en: "Stop", de: "Stopp", es: "Detener",
       fr: "Arrêter", pl: "Stop", tr: "Durdur", it: "Stop", ro: "Stop",
       bg: "Стоп", hu: "Állj", el: "Διακοπή", da: "Stop",
       lv: "Apturēt", lt: "Sustabdyti", pt: "Parar", sk: "Stop",
@@ -681,6 +681,11 @@ export function getUserWordOverride(wordObj) {
   return null;
 }
 
+const LATIN_COGNATE_LOCALES = new Set([
+  'es', 'pt', 'fr', 'it', 'de', 'ro', 'pl', 'cs', 'sk', 'sl', 'hr',
+  'hu', 'da', 'sv', 'fi', 'et', 'lv', 'lt', 'tr', 'id', 'vi'
+]);
+
 export function getWordTranslation(wordObj, explicitLang) {
   if (!wordObj) return '';
   const lang = explicitLang || getInterfaceLanguage();
@@ -689,8 +694,8 @@ export function getWordTranslation(wordObj, explicitLang) {
   const isInvalidTranslation = (val) => {
     if (!val || typeof val !== 'string') return true;
     const clean = val.trim().toLowerCase();
-    if (clean.includes('\ufffd')) return true;
-    if (rawWord && clean === rawWord) return true;
+    if (!clean || clean.includes('\ufffd')) return true;
+    if (rawWord && clean === rawWord && !LATIN_COGNATE_LOCALES.has(lang)) return true;
     return false;
   };
 
@@ -1075,25 +1080,45 @@ export function getCategoryDetails(rawCategory) {
   }
 
   // Fallback for custom user categories added to Google Sheet
-  const fallbackDesc = lang === 'ru'
-    ? `Слова из категории «${rawCategory}»`
-    : lang === 'uk'
-      ? `Слова з категорії «${rawCategory}»`
-      : lang === 'ar'
-        ? `كلمات من فئة «${rawCategory}»`
-        : lang === 'fa'
-          ? `کلمات از دسته‌بندی «${rawCategory}»`
-          : lang === 'ur'
-            ? `زمرہ «${rawCategory}» کے الفاظ`
-            : lang === 'pt'
-              ? `Palavras da categoria «${rawCategory}»`
-              : lang === 'hi'
-                ? `श्रेणी "${rawCategory}" के शब्द`
-                : lang === 'ko'
-                  ? `'${rawCategory}' 카테고리의 단어`
-                  : lang === 'es'
-                    ? `Palabras de la categoría "${rawCategory}"`
-                    : `Words from "${rawCategory}" category`;
+  const CATEGORY_FALLBACK_DESC = {
+    ru: `Слова из категории «${rawCategory}»`,
+    uk: `Слова з категорії «${rawCategory}»`,
+    bg: `Думи от категория „${rawCategory}“`,
+    kk: `«${rawCategory}» санатындағы сөздер`,
+    en: `Words from "${rawCategory}" category`,
+    de: `Wörter aus der Kategorie „${rawCategory}“`,
+    es: `Palabras de la categoría "${rawCategory}"`,
+    fr: `Mots de la catégorie « ${rawCategory} »`,
+    pl: `Słowa z kategorii „${rawCategory}”`,
+    tr: `"${rawCategory}" kategorisindeki kelimeler`,
+    it: `Parole della categoria «${rawCategory}»`,
+    ro: `Cuvinte din categoria „${rawCategory}”`,
+    hu: `Szavak a(z) „${rawCategory}” kategóriából`,
+    el: `Λέξεις από την κατηγορία «${rawCategory}»`,
+    da: `Ord fra kategorien "${rawCategory}"`,
+    lv: `Vārdi no kategorijas "${rawCategory}"`,
+    lt: `Žodžiai iš kategorijos „${rawCategory}“`,
+    pt: `Palavras da categoria «${rawCategory}»`,
+    sk: `Slová z kategórie „${rawCategory}“`,
+    sl: `Besede iz kategorije „${rawCategory}“`,
+    fi: `Sanat kategoriasta "${rawCategory}"`,
+    hr: `Riječi iz kategorije „${rawCategory}”`,
+    cs: `Slova z kategorie „${rawCategory}“`,
+    sv: `Ord från kategorin "${rawCategory}"`,
+    et: `Sõnad kategooriast "${rawCategory}"`,
+    hi: `श्रेणी "${rawCategory}" के शब्द`,
+    bn: `"${rawCategory}" বিভাগের শব্দ`,
+    ar: `كلمات من فئة «${rawCategory}»`,
+    fa: `کلمات از دسته‌بندی «${rawCategory}»`,
+    ur: `زمرہ «${rawCategory}» کے الفاظ`,
+    id: `Kata-kata dari kategori "${rawCategory}"`,
+    vi: `Từ trong danh mục "${rawCategory}"`,
+    th: `คำศัพท์จากหมวดหมู่ "${rawCategory}"`,
+    ko: `'${rawCategory}' 카테고리의 단어`,
+    ja: `「${rawCategory}」カテゴリの単語`,
+    zh: `“${rawCategory}”分类中的单词`,
+  };
+  const fallbackDesc = CATEGORY_FALLBACK_DESC[lang] || CATEGORY_FALLBACK_DESC.en;
   return { title: rawCategory || 'Category', desc: fallbackDesc };
 }
 

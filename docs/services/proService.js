@@ -205,6 +205,10 @@ class ProServiceImpl {
     this._bindLogoutCleanup();
   }
 
+  isNativePlatform() {
+    return isNative();
+  }
+
   isBillingUnavailable() {
     return Boolean(this._billingUnavailable);
   }
@@ -364,8 +368,10 @@ class ProServiceImpl {
         if (ackRes?.ok === false) {
           this._unackedTokens.add(token);
           if (typeof window !== 'undefined' && window.trackEvent) {
+            const ackCode = ackRes?.responseCode ?? -1;
             window.trackEvent('pro_acknowledge_error', {
-              code: ackRes?.responseCode ?? -1,
+              code: ackCode,
+              error_code: String(ackCode),
               reason: String(ackRes?.debugMessage || 'ack_failed').slice(0, 100),
             });
           }
@@ -376,8 +382,10 @@ class ProServiceImpl {
       } catch (err) {
         this._unackedTokens.add(token);
         if (typeof window !== 'undefined' && window.trackEvent) {
+          const ackCode = err?.code ?? -1;
           window.trackEvent('pro_acknowledge_error', {
-            code: err?.code ?? -1,
+            code: ackCode,
+            error_code: String(ackCode),
             reason: String(err?.message || err || 'ack_exception').slice(0, 100),
           });
         }
@@ -502,6 +510,7 @@ class ProServiceImpl {
               if (typeof window !== 'undefined' && window.trackEvent) {
                 window.trackEvent('pro_offer_load_error', {
                   code: 4,
+                  error_code: '4',
                   reason: 'empty_offer_price',
                   permanent: true,
                 });
@@ -558,6 +567,7 @@ class ProServiceImpl {
               if (typeof window !== 'undefined' && window.trackEvent) {
                 window.trackEvent('pro_offer_load_error', {
                   code: numCode,
+                  error_code: String(numCode),
                   reason: msg.slice(0, 100),
                   permanent: true,
                 });
@@ -573,6 +583,7 @@ class ProServiceImpl {
             if (typeof window !== 'undefined' && window.trackEvent) {
               window.trackEvent('pro_offer_load_error', {
                 code: numCode,
+                error_code: String(numCode),
                 reason: msg.slice(0, 100),
                 permanent: false,
               });
@@ -593,7 +604,7 @@ class ProServiceImpl {
   async purchase() {
     const Billing = getBillingPlugin();
     if (!Billing || !isNative()) {
-      return { status: 'error' };
+      return { status: 'error', flowLaunched: false };
     }
 
     if (this._initPromise && !this._initialized) {
@@ -604,7 +615,7 @@ class ProServiceImpl {
       const code = this._lastBillingCode || 3;
       const reason = this._unavailableReason || 'billing_unavailable';
       if (typeof window !== 'undefined' && window.trackEvent) {
-        window.trackEvent('pro_purchase_billing_unavailable', { code, reason });
+        window.trackEvent('pro_purchase_billing_unavailable', { code, error_code: String(code), reason });
       }
       return { status: 'billing_unavailable', responseCode: code, debugMessage: reason };
     }
@@ -624,7 +635,7 @@ class ProServiceImpl {
           const code = this._lastBillingCode || 3;
           const reason = this._unavailableReason || 'billing_unavailable';
           if (typeof window !== 'undefined' && window.trackEvent) {
-            window.trackEvent('pro_purchase_billing_unavailable', { code, reason });
+            window.trackEvent('pro_purchase_billing_unavailable', { code, error_code: String(code), reason });
           }
           return { status: 'billing_unavailable', responseCode: code, debugMessage: reason };
         }
@@ -642,6 +653,7 @@ class ProServiceImpl {
           if (typeof window !== 'undefined' && window.trackEvent) {
             window.trackEvent('pro_purchase_billing_unavailable', {
               code,
+              error_code: String(code),
               reason: String(res?.debugMessage || 'billing_unavailable').slice(0, 100),
             });
           }
@@ -672,6 +684,7 @@ class ProServiceImpl {
           if (typeof window !== 'undefined' && window.trackEvent) {
             window.trackEvent('pro_purchase_billing_unavailable', {
               code,
+              error_code: String(code),
               reason: String(res?.debugMessage || 'product_unavailable').slice(0, 100),
             });
           }
@@ -685,8 +698,9 @@ class ProServiceImpl {
       }
 
       if (!res || res.status === 'cancelled') {
+        const cancelCode = res?.responseCode ?? 1;
         if (typeof window !== 'undefined' && window.trackEvent) {
-          window.trackEvent('pro_purchase_cancelled', { code: res?.responseCode ?? 1 });
+          window.trackEvent('pro_purchase_cancelled', { code: cancelCode, error_code: String(cancelCode) });
         }
         return { status: 'cancelled' };
       }
@@ -733,16 +747,19 @@ class ProServiceImpl {
         return { status: 'purchased' };
       }
       this.clearCachedOffer();
+      const errCode = res?.responseCode ?? -1;
       if (typeof window !== 'undefined' && window.trackEvent) {
         window.trackEvent('pro_purchase_error', {
-          code: res?.responseCode ?? -1,
+          code: errCode,
+          error_code: String(errCode),
           reason: String(res?.debugMessage || 'unknown_error').slice(0, 100),
         });
       }
       return {
         status: 'error',
-        responseCode: res?.responseCode ?? -1,
+        responseCode: errCode,
         debugMessage: res?.debugMessage,
+        flowLaunched: Boolean(res?.flowLaunched),
       };
     } catch (err) {
       const rawCode = err?.code ?? err?.responseCode;
@@ -754,7 +771,7 @@ class ProServiceImpl {
         this._lastBillingCode = code;
         this._unavailableReason = classifyUnavailableReason(code, msg);
         if (typeof window !== 'undefined' && window.trackEvent) {
-          window.trackEvent('pro_purchase_billing_unavailable', { code, reason: msg.slice(0, 100) });
+          window.trackEvent('pro_purchase_billing_unavailable', { code, error_code: String(code), reason: msg.slice(0, 100) });
         }
         return { status: 'billing_unavailable', responseCode: code, debugMessage: msg };
       }
@@ -762,10 +779,11 @@ class ProServiceImpl {
       if (typeof window !== 'undefined' && window.trackEvent) {
         window.trackEvent('pro_purchase_error', {
           code,
+          error_code: String(code),
           reason: msg.slice(0, 100),
         });
       }
-      return { status: 'error', responseCode: code, debugMessage: msg };
+      return { status: 'error', responseCode: code, debugMessage: msg, flowLaunched: false };
     }
   }
 

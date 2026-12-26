@@ -1297,3 +1297,162 @@ test('PRO Billing Hardening (Option C): unfetched/code 4/code 3, stale offerToke
     globalThis.window = prevWin;
   }
 });
+
+test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallback, string error_code & web CTA', async () => {
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+  const events = [];
+
+  // 1. Gap #1: BillingPlugin.java source guards
+  const billingJava = fs.readFileSync(
+    path.resolve('android/app/src/main/java/com/englishbreakfast/app/BillingPlugin.java'),
+    'utf8'
+  );
+  assert.ok(billingJava.includes('recycleStaleClientIfIdle()'), 'BillingPlugin must define recycleStaleClientIfIdle()');
+  assert.ok(billingJava.includes('if (pendingPurchaseCall != null || isConnecting)'), 'recycleStaleClientIfIdle must guard active purchase/connect');
+  assert.ok(billingJava.includes('BillingClient.ConnectionState.CLOSED'), 'connectOnce must detect CLOSED client before startConnection');
+  assert.equal(billingJava.includes('resetClient('), false, 'BillingPlugin must NOT use resetClient mid-retry');
+
+  // 2. Gap #4: ProService.isNativePlatform() web vs native + paywall source guards
+  globalThis.window = {
+    trackEvent: (name, params) => events.push({ name, params: params || {} }),
+  };
+  assert.equal(ProService.isNativePlatform(), false, 'isNativePlatform() must be false on web');
+
+  const paywallSrc = fs.readFileSync(
+    path.resolve('frontend/components/pro/ProPaywallModal.js'),
+    'utf8'
+  );
+  assert.ok(paywallSrc.includes('getFunnelStrings'), 'ProPaywallModal must import getFunnelStrings for 36-locale Play Store CTA');
+  assert.ok(paywallSrc.includes('isNativePlatform'), 'ProPaywallModal must check isNativePlatform');
+  assert.ok(paywallSrc.includes('utm_source%3Dweb_pro_paywall'), 'ProPaywallModal web CTA must use web_pro_paywall referrer');
+  assert.ok(paywallSrc.includes('pro_web_play_store_click'), 'ProPaywallModal must track pro_web_play_store_click');
+  assert.ok(
+    paywallSrc.includes('!hasCachedOffer && !res.flowLaunched'),
+    'ProPaywallModal must switch to rewarded fallback on pre-launch error without cached offer (AF/IR code 6)'
+  );
+
+  // 3. Gap #2 & Gap #3: Native simulation for code 6 fallback, flowLaunched preservation & string error_code
+  let getDetailsImpl = async () => null;
+  let purchaseImpl = async () => ({ status: 'cancelled', responseCode: 1 });
+  let ackImpl = async () => ({ ok: true, responseCode: 0 });
+
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async () => ({ remove: () => {} }),
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          getProductDetails: async () => getDetailsImpl(),
+          purchase: async (p) => purchaseImpl(p),
+          queryPurchases: async () => ({ ok: true, responseCode: 0, purchases: [] }),
+          acknowledge: async (p) => ackImpl(p),
+        },
+      },
+    },
+    trackEvent: (name, params) => events.push({ name, params: params || {} }),
+  };
+
+  const resetSvc = () => {
+    ProService._initialized = true;
+    ProService._initPromise = null;
+    ProService._cachedOffer = null;
+    ProService._cachedOfferAt = 0;
+    ProService._billingUnavailable = false;
+    ProService._lastBillingCode = 0;
+    ProService._unavailableReason = null;
+    ProService._lastOfferError = null;
+    ProService._hasPendingPurchase = false;
+    ProService._ackInFlight = new Set();
+    ProService._ackedTokens = new Set();
+    ProService._unackedTokens = new Set();
+    ProService._offerPromise = null;
+    ProService._revalidatePromise = null;
+    events.length = 0;
+  };
+
+  try {
+    assert.equal(ProService.isNativePlatform(), true, 'isNativePlatform() must be true on Capacitor Android');
+
+    // 3a. AF/IR code=6 before Play sheet launches -> flowLaunched: false, cachedOffer: null, error_code: '6'
+    resetSvc();
+    getDetailsImpl = async () => {
+      const err = new Error('Product details unavailable: An internal error occurred.');
+      err.code = 6;
+      throw err;
+    };
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 6,
+      debugMessage: 'Product details unavailable: An internal error occurred.',
+      flowLaunched: false,
+    });
+    const afRes = await ProService.purchase();
+    assert.equal(afRes.status, 'error');
+    assert.equal(afRes.responseCode, 6);
+    assert.equal(afRes.flowLaunched, false);
+    assert.equal(ProService.getCachedOffer(), null);
+    const offerErr6 = events.find((e) => e.name === 'pro_offer_load_error');
+    const purErr6 = events.find((e) => e.name === 'pro_purchase_error');
+    assert.equal(offerErr6?.params?.error_code, '6');
+    assert.equal(purErr6?.params?.error_code, '6');
+
+    // 3b. Post-launch card error -> flowLaunched: true preserved (modal keeps Buy button)
+    resetSvc();
+    getDetailsImpl = async () => ({
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$9.99',
+      priceMicros: 9990000,
+      currency: 'USD',
+      offers: [{ offerToken: 'tok_ok', formattedPrice: '$9.99', priceMicros: 9990000 }],
+    });
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 6,
+      debugMessage: 'Payment declined',
+      flowLaunched: true,
+    });
+    const postLaunchRes = await ProService.purchase();
+    assert.equal(postLaunchRes.status, 'error');
+    assert.equal(postLaunchRes.flowLaunched, true);
+
+    // 3c. Cancelled -> error_code: '1'
+    resetSvc();
+    purchaseImpl = async () => ({ status: 'cancelled', responseCode: 1 });
+    await ProService.purchase();
+    assert.equal(events.find((e) => e.name === 'pro_purchase_cancelled')?.params?.error_code, '1');
+
+    // 3d. Billing unavailable code=3 -> error_code: '3'
+    resetSvc();
+    purchaseImpl = async () => ({ status: 'error', responseCode: 3, debugMessage: 'Billing Unavailable', flowLaunched: false });
+    await ProService.purchase();
+    assert.equal(events.find((e) => e.name === 'pro_purchase_billing_unavailable')?.params?.error_code, '3');
+
+    // 3e. Offer unavailable code=4 -> error_code: '4'
+    resetSvc();
+    getDetailsImpl = async () => {
+      const err = new Error('Item unavailable');
+      err.code = 4;
+      throw err;
+    };
+    await ProService.getOffer();
+    assert.equal(events.find((e) => e.name === 'pro_offer_load_error')?.params?.error_code, '4');
+
+    // 3f. Acknowledge error code=2 -> error_code: '2'
+    resetSvc();
+    ackImpl = async () => ({ ok: false, responseCode: 2, debugMessage: 'Service unavailable' });
+    await ProService._grantFromPlayPurchase({
+      productId: 'eb_pro_lifetime',
+      purchaseToken: 'tok_ack_err_2',
+      orderId: 'GPA.ACK.2',
+      acknowledged: false,
+    });
+    assert.equal(events.find((e) => e.name === 'pro_acknowledge_error')?.params?.error_code, '2');
+  } finally {
+    resetSvc();
+    clearEntitlement();
+    globalThis.window = prevWin;
+  }
+});

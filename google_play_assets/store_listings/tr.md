@@ -23,8 +23,8 @@ Telefonu her elinize aldığınızda İngilizce öğrenin! Şık Altın Kart wid
 • 📖 HER 50 KELİMEDE BİR RESİMLİ HİKAYE:
 Kelimeleri gerçek bağlamda pekiştirin! Öğrendiğiniz her 50 kelime, yalnızca bildiğiniz kelimelerden oluşan yeni bir resimli hikaye veya masalın kilidini açar. Metindeki herhangi bir kelimeye dokunarak anında çevirisini ve telaffuzunu görün.
 
-• 🔓 PAHALI ABONELİK YOK, SINIR YOK:
-Zorunlu ödeme duvarı, aylık abonelik veya yapay "can" (kalp) sınırı yok. Tüm kelimelere ve modlara tam erişim — kendi hızınızda, istediğiniz kadar çalışın.
+• 🔓 ZORUNLU ABONELİK OLMADAN ÖZGÜRCE ÖĞRENİN:
+Zorunlu aylık abonelik veya yapay "can" (kalp) sınırı yok. Temel kelimeler ve ana çalışma modları anında erişime açık — dilediğinizde ek özellikleri açarak kendi hızınızda çalışın.
 
 • 📝 KİŞİSEL SÖZLÜK VE ÖZEL NOTLAR:
 Okuduğunuz bir kitapta veya dizide yeni bir kelime mi gördünüz? Tek dokunuşla sözlüğünüze ekleyin ve kendi çağrışımlarınızı, örneklerinizi not edin — kişisel notlar en güçlü hafıza bağlarını oluşturur.

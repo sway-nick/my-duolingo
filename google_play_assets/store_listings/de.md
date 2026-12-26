@@ -19,11 +19,11 @@ Die Methode folgt der tatsächlichen Häufigkeit (CEFR A1–C2). Die ersten 1.00
 2. 📱 INTERAKTIVES STARTBILDSCHIRM-WIDGET (GOLDENE KARTE)
 Lerne Englisch jedes Mal, wenn du dein Smartphone zur Hand nimmst! Platziere das stylische Goldene-Karte-Widget auf deinem Home-Bildschirm: Karte mit einem Fingertipp umdrehen, Übersetzung prüfen, Studio-Aussprache hören und Wörter durchblättern – ohne die App zu öffnen.
 
-3. 📖 INTERAKTIVE GESCHICHTEN ALLE 100 WÖRTER
-Festige deinen Wortschatz im echten Kontext! Alle 100 gemeisterten Vokabeln schaltest du eine Kurzgeschichte frei, die ausschließlich aus bereits gelernten Wörtern besteht. Tippe auf jedes Wort für die Sofort-Übersetzung direkt darüber, speichere es in den Favoriten oder lies die parallele Übersetzung.
+3. 📖 INTERAKTIVE GESCHICHTEN ALLE 50 WÖRTER
+Festige deinen Wortschatz im echten Kontext! Alle 50 gemeisterten Vokabeln schaltest du eine Kurzgeschichte frei, die ausschließlich aus bereits gelernten Wörtern besteht. Tippe auf jedes Wort für die Sofort-Übersetzung direkt darüber, speichere es in den Favoriten oder lies die parallele Übersetzung.
 
 4. 🔓 OHNE TEURE ABOS UND LIMITS
-Keine versteckten Bezahlschranken und keine Limits für „Leben“ (Herzen). Uneingeschränkter Zugriff auf alle Wörter und Modi — lerne in deinem eigenen Tempo.
+Keine verpflichtenden Abos und keine Limits für „Leben“ (Herzen). Grundwortschatz und Hauptmodi sind sofort verfügbar — schalte zusätzliche Funktionen nach Wunsch frei und lerne in deinem eigenen Tempo.
 
 5. 🧠 SMARTER RUNDEN-ARCHITEKT
 Der Algorithmus analysiert deine Antworten in Echtzeit. Machst du bei einem Wort einen Fehler, bringt das adaptive System es in den nächsten Schritten geschickt wieder ein, bis du es zu 100 % beherrschst.

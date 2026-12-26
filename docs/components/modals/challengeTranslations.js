@@ -187,7 +187,7 @@ export const CHALLENGE_TRANSLATIONS = {
     "ideasTitle": "🐱 ¿De qué puede tratar tu video?",
     "ideas": [
       "Nuestro héroe gato pelirrojo y sus divertidas aventuras.",
-      "Un sketch corto inspirado en dibujos animados, películas, series o memes populares.",
+      "Un sketch corto inspirado en caricaturas, películas, series o memes populares.",
       "Un chiste gracioso, una situación inesperada o una idea original.",
       "¡Cualquier cosa creativa y divertida que jugadores de diferentes países puedan disfrutar!"
     ],
@@ -199,7 +199,7 @@ export const CHALLENGE_TRANSLATIONS = {
       "Sin publicidad ni contenido promocional.",
       "Sin declaraciones políticas.",
       "Sin insultos, incitación al odio ni discriminación por nacionalidad, género o religión.",
-      "Puedes añadir tu foto o avatar al final del video si lo deseas.",
+      "Puedes agregar tu foto o avatar al final del video si lo deseas.",
       "Tu video debe ser una creación original tuya. Debes tener permiso para usar música, imágenes, personajes u otros materiales.",
       "Si tu video muestra a otras personas, debes tener su permiso para usar y publicar sus imágenes.",
       "Debes poseer los derechos o permisos necesarios de todo lo incluido en tu video."
