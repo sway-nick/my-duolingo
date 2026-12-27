@@ -888,6 +888,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             () -> {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
+                    recycleStaleClientIfIdle();
                     JSObject ret = new JSObject();
                     ret.put("ok", false);
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -906,6 +907,9 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         for (Purchase p : purchases) {
                             arr.put(purchaseToJS(p));
                         }
+                    } else if (code == BillingClient.BillingResponseCode.ERROR
+                        || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
+                        recycleStaleClientIfIdle();
                     }
                     JSObject ret = new JSObject();
                     ret.put("ok", ok);

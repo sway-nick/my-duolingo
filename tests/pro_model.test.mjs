@@ -1312,6 +1312,13 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
   assert.ok(billingJava.includes('if (pendingPurchaseCall != null || isConnecting)'), 'recycleStaleClientIfIdle must guard active purchase/connect');
   assert.ok(billingJava.includes('BillingClient.ConnectionState.CLOSED'), 'connectOnce must detect CLOSED client before startConnection');
   assert.equal(billingJava.includes('resetClient('), false, 'BillingPlugin must NOT use resetClient mid-retry');
+  const qpIdx = billingJava.indexOf('public void queryPurchases(');
+  const ackIdx = billingJava.indexOf('public void acknowledge(');
+  assert.ok(qpIdx >= 0 && ackIdx > qpIdx, 'BillingPlugin must contain queryPurchases before acknowledge');
+  assert.ok(
+    billingJava.slice(qpIdx, ackIdx).includes('recycleStaleClientIfIdle()'),
+    'queryPurchases must call recycleStaleClientIfIdle() on ERROR / SERVICE_DISCONNECTED'
+  );
 
   // 2. Gap #4: ProService.isNativePlatform() web vs native + paywall source guards
   globalThis.window = {
@@ -1328,8 +1335,8 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
   assert.ok(paywallSrc.includes('utm_source%3Dweb_pro_paywall'), 'ProPaywallModal web CTA must use web_pro_paywall referrer');
   assert.ok(paywallSrc.includes('pro_web_play_store_click'), 'ProPaywallModal must track pro_web_play_store_click');
   assert.ok(
-    paywallSrc.includes('!hasCachedOffer && !res.flowLaunched'),
-    'ProPaywallModal must switch to rewarded fallback on pre-launch error without cached offer (AF/IR code 6)'
+    paywallSrc.includes('!hadOffer && !res.flowLaunched'),
+    'ProPaywallModal must switch to rewarded fallback on pre-launch error without loaded offer (AF/IR code 6)'
   );
 
   // 3. Gap #2 & Gap #3: Native simulation for code 6 fallback, flowLaunched preservation & string error_code
@@ -1393,11 +1400,32 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
     assert.equal(afRes.status, 'error');
     assert.equal(afRes.responseCode, 6);
     assert.equal(afRes.flowLaunched, false);
+    assert.equal(afRes.hadOffer, false);
     assert.equal(ProService.getCachedOffer(), null);
     const offerErr6 = events.find((e) => e.name === 'pro_offer_load_error');
     const purErr6 = events.find((e) => e.name === 'pro_purchase_error');
     assert.equal(offerErr6?.params?.error_code, '6');
     assert.equal(purErr6?.params?.error_code, '6');
+
+    // 3a-2. Pre-launch error AFTER offer WAS loaded (supported region transient failure) -> hadOffer: true preserved
+    resetSvc();
+    getDetailsImpl = async () => ({
+      productId: 'eb_pro_lifetime',
+      formattedPrice: '$9.99',
+      priceMicros: 9990000,
+      currency: 'USD',
+      offers: [{ offerToken: 'tok_pre_ok', formattedPrice: '$9.99', priceMicros: 9990000 }],
+    });
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 6,
+      debugMessage: 'An internal error occurred.',
+      flowLaunched: false,
+    });
+    const transientSupportedRes = await ProService.purchase();
+    assert.equal(transientSupportedRes.status, 'error');
+    assert.equal(transientSupportedRes.flowLaunched, false);
+    assert.equal(transientSupportedRes.hadOffer, true);
 
     // 3b. Post-launch card error -> flowLaunched: true preserved (modal keeps Buy button)
     resetSvc();

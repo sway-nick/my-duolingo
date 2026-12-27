@@ -323,9 +323,10 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           return;
         }
         if (res.status === 'error') {
-          const hasCachedOffer =
-            typeof ProService.getCachedOffer === 'function' && Boolean(ProService.getCachedOffer());
-          if (!hasCachedOffer && !res.flowLaunched) {
+          const hadOffer =
+            Boolean(res.hadOffer) ||
+            (typeof ProService.getCachedOffer === 'function' && Boolean(ProService.getCachedOffer()));
+          if (!hadOffer && !res.flowLaunched) {
             switchToRewardedFallback();
             return;
           }

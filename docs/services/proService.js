@@ -604,7 +604,7 @@ class ProServiceImpl {
   async purchase() {
     const Billing = getBillingPlugin();
     if (!Billing || !isNative()) {
-      return { status: 'error', flowLaunched: false };
+      return { status: 'error', flowLaunched: false, hadOffer: false };
     }
 
     if (this._initPromise && !this._initialized) {
@@ -626,10 +626,14 @@ class ProServiceImpl {
 
     try {
       let res = null;
+      let hadOffer = Boolean(this.getCachedOffer());
       for (let attempt = 0; attempt < 2; attempt++) {
         const offer = attempt === 0
           ? (this.getCachedOffer() || (await this.getOffer({ allowRetry: false })))
           : null;
+        if (offer?.formattedPrice) {
+          hadOffer = true;
+        }
         const hadCachedOfferToken = Boolean(offer?.offerToken);
         if (this._billingUnavailable) {
           const code = this._lastBillingCode || 3;
@@ -760,6 +764,7 @@ class ProServiceImpl {
         responseCode: errCode,
         debugMessage: res?.debugMessage,
         flowLaunched: Boolean(res?.flowLaunched),
+        hadOffer,
       };
     } catch (err) {
       const rawCode = err?.code ?? err?.responseCode;
@@ -783,7 +788,7 @@ class ProServiceImpl {
           reason: msg.slice(0, 100),
         });
       }
-      return { status: 'error', responseCode: code, debugMessage: msg, flowLaunched: false };
+      return { status: 'error', responseCode: code, debugMessage: msg, flowLaunched: false, hadOffer: false };
     }
   }
 
