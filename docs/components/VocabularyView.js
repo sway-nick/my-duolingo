@@ -1,6 +1,6 @@
-import { WORDS, CATEGORIES } from '../services/initialData.js?v=433.0';
-import { StorageService } from '../services/storageService.js?v=433.0';
-import { AudioService } from '../services/audioService.js?v=433.0';
+import { WORDS, CATEGORIES } from '../services/initialData.js?v=434.0';
+import { StorageService } from '../services/storageService.js?v=434.0';
+import { AudioService } from '../services/audioService.js?v=434.0';
 
 export function renderVocabulary(container, favoritesOnly = false) {
     if (!container) return;

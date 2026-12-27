@@ -158,7 +158,7 @@ test('Word Defense: Config integrity — 5 maps, 16 turrets, 10 enemies, 20 wave
   assert.equal(byId.canyon.difficultyMultiplier, 1.364);
   assert.equal(byId.frost.difficultyMultiplier, 1.5525);
   assert.equal(byId.citadel.difficultyMultiplier, 1.776);
-  assert.equal(byId.citadel.finalBossTowerStrikeInterval, 3, 'Citadel finalboss must strike towers every 3s');
+  assert.equal(byId.citadel.finalBossTowerStrikeInterval, 4.5, 'Citadel finalboss must strike towers every 4.5s');
   for (const mId of ['meadow', 'river', 'canyon', 'frost']) {
     assert.ok(!byId[mId].finalBossTowerStrikeInterval, `${mId} must not strike towers`);
   }
@@ -772,7 +772,7 @@ test('Word Defense: Lazy loading, bundle size (< 1.5 MB gzip) & host integration
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'games/dist/word-defense.bundle.js')), 'root games/ must be synced');
 });
 
-test('Word Defense: Obsidian Citadel super-boss destroys 1 whole tower every 3s', async () => {
+test('Word Defense: Obsidian Citadel super-boss destroys 1 whole tower every 4.5s', async () => {
   const wd = await loadGameEngineTestBundle();
   globalThis.localStorage = createMemoryStorage();
 
@@ -812,21 +812,21 @@ test('Word Defense: Obsidian Citadel super-boss destroys 1 whole tower every 3s'
     for (let i = 0; i < steps; i++) engine.stepSimulation(0.1);
   };
 
-  stepSec(2.9);
-  assert.equal(strikes.length, 0, 'Must not strike before 3 seconds');
+  stepSec(4.4);
+  assert.equal(strikes.length, 0, 'Must not strike before 4.5 seconds');
   assert.equal(engine.state.towers.length, 2);
   assert.equal(built.level, 3);
 
   stepSec(0.2);
-  assert.equal(strikes.length, 1, '1st strike fires at 3s and destroys L3 tower completely');
+  assert.equal(strikes.length, 1, '1st strike fires at 4.5s and destroys L3 tower completely');
   assert.equal(strikes[0].previousLevel, 3);
   assert.equal(strikes[0].newLevel, 0);
   assert.equal(strikes[0].destroyed, true);
   assert.equal(engine.state.towers.length, 1);
   assert.equal(engine.state.selectedTowerUid, null);
 
-  stepSec(3.0);
-  assert.equal(strikes.length, 2, '2nd strike fires at 6s and destroys L2 tower completely');
+  stepSec(4.5);
+  assert.equal(strikes.length, 2, '2nd strike fires at 9s and destroys L2 tower completely');
   assert.equal(strikes[1].previousLevel, 2);
   assert.equal(strikes[1].newLevel, 0);
   assert.equal(strikes[1].destroyed, true);

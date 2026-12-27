@@ -591,7 +591,7 @@ export const MAPS_CONFIG: MapConfig[] = [
     victoryXpReward: 60,
     finalBossMultiplier: 2.85,
     finalBossArmorBonus: 0.2,
-    finalBossTowerStrikeInterval: 3,
+    finalBossTowerStrikeInterval: 4.5,
     waypoints: CITADEL_PATHS[0],
     paths: CITADEL_PATHS,
     slots: buildSlots(CITADEL_PATHS, [
