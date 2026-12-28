@@ -1,5 +1,7 @@
 // Service Worker: versioned App Shell + offline support while preserving OTA video cache
-const SW_CACHE_NAME = 'eb-pwa-shell-v434';
+// Uses Network-First for HTML/JS/CSS/JSON (prevents stale ESM export mismatches across deployments)
+// and Stale-While-Revalidate for immutable media/image/font assets.
+const SW_CACHE_NAME = 'eb-pwa-shell-v435';
 const PRESERVED_CACHES = new Set([SW_CACHE_NAME, 'myduo-video-cache-v1']);
 const APP_SHELL_URLS = [
   './',
@@ -43,15 +45,15 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin GET requests; never intercept Firebase/Google/GAS API calls
   if (url.origin !== self.location.origin) return;
 
-  // Navigation / HTML / JSON: Network-First with cache fallback for offline resilience
-  const isDocOrData =
+  // Code, HTML & Data (HTML, JS, MJS, CSS, JSON): Network-First with cache fallback
+  // Guarantees consistent ES module exports when online and full offline fallback when disconnected.
+  const isCodeOrDoc =
     req.mode === 'navigate' ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('.json') ||
     url.pathname === '/' ||
-    url.pathname.endsWith('/');
+    url.pathname.endsWith('/') ||
+    /\.(html|js|mjs|css|json|webmanifest)(\?.*)?$/i.test(url.pathname);
 
-  if (isDocOrData) {
+  if (isCodeOrDoc) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -66,9 +68,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (JS, CSS, images, fonts, icons): Stale-While-Revalidate
-  const isStaticAsset = /\.(js|mjs|css|svg|png|webp|ico|woff2?|mp3)(\?.*)?$/i.test(url.pathname);
-  if (!isStaticAsset) return;
+  // Immutable media/icons/fonts (SVG, PNG, WebP, ICO, WOFF2, MP3): Stale-While-Revalidate
+  const isMediaAsset = /\.(svg|png|webp|ico|woff2?|mp3)(\?.*)?$/i.test(url.pathname);
+  if (!isMediaAsset) return;
 
   event.respondWith(
     caches.open(SW_CACHE_NAME).then((cache) =>
