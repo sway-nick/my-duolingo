@@ -32,11 +32,11 @@ test('Wave 2 GAS Backend & Sheets Script hardening', () => {
   assert.ok(wordsApi.includes('wordsList.length > 100'), 'wordsBatchAddPost must bound batch size');
 
   const firestoreSync = readText('backend/src/services/firestoreSync.js');
-  assert.ok(!firestoreSync.includes('SyncPassword2026!Sec'), 'firestoreSync.js must not hardcode admin password');
+  assert.ok(!/FS_ADMIN_PASS\s*=\s*['"][^'"]{4,}['"]/.test(firestoreSync), 'firestoreSync.js must not hardcode admin password');
   assert.ok(firestoreSync.includes("getProperty('FS_ADMIN_PASS')"), 'firestoreSync.js must read FS_ADMIN_PASS from ScriptProperties');
 
   const sheetsScript = readText('GOOGLE_SHEETS_SCRIPT.js');
-  assert.ok(!sheetsScript.includes('SyncPassword2026!Sec'), 'GOOGLE_SHEETS_SCRIPT.js must not hardcode admin password');
+  assert.ok(!/ADMIN_PASS\s*:\s*['"][^'"]{4,}['"]/.test(sheetsScript), 'GOOGLE_SHEETS_SCRIPT.js must not hardcode admin password');
   assert.ok(!sheetsScript.includes('"ga"') && !sheetsScript.includes('"mt"'), 'GOOGLE_SHEETS_SCRIPT.js must not contain removed ga/mt locales');
   assert.ok(sheetsScript.includes('"kk"'), 'GOOGLE_SHEETS_SCRIPT.js must include Kazakh (kk) locale');
 });

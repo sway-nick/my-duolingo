@@ -55,3 +55,7 @@ reports/
 .secrets/
 *credentials*.json
 ga-*.json
+*.jks
+*.keystore
+keystore.properties
+*KEYSTORE_INFO*

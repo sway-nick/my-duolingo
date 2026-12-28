@@ -12,7 +12,10 @@ const WORDS_JSON_PATH = path.join(ROOT_DIR, 'frontend', 'assets', 'data', 'words
 const FS_PROJECT_ID = 'english-breakfast-181ba';
 const FS_API_KEY = 'AIzaSyD_-Zrs0NEhIerHyg3S6jlNsXVt5RevABc';
 const FS_ADMIN_EMAIL = 'sheet-sync-admin@english-breakfast.app';
-const FS_ADMIN_PASS = 'SyncPassword2026!Sec';
+const FS_ADMIN_PASS = process.env.FIREBASE_ADMIN_PASS || process.env.FS_ADMIN_PASS || '';
+if (!FS_ADMIN_PASS) {
+  throw new Error('Missing FIREBASE_ADMIN_PASS (or FS_ADMIN_PASS) environment variable.');
+}
 const FS_DOC_PATH = 'shared/vocabulary_updates';
 
 async function getFirebaseAuthToken() {
