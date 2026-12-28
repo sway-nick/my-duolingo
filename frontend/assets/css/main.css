@@ -11101,6 +11101,31 @@ body.is-android-app .challenge-modal-overlay {
   background: rgba(15, 23, 42, 0.82);
 }
 
+/* ========================================================
+   ACCESSIBILITY: KEYBOARD FOCUS-VISIBLE & REDUCED MOTION
+   ======================================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--primary-color, #ff6a00) !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
 
 
 

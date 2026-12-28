@@ -1,5 +1,5 @@
 {
-  "name": "English Breakfast - Учи слова",
+  "name": "English Breakfast",
   "short_name": "English Breakfast",
   "id": "com.swaynick.englishbreakfast",
   "start_url": "./index.html",
@@ -72,8 +72,8 @@
     "language",
     "learning"
   ],
-  "description": "Интерактивный тренажёр английских слов с аудио, карточками, тестами и распознаванием речи.",
-  "lang": "ru",
+  "description": "Interactive English vocabulary, grammar, and games trainer across 36 languages.",
+  "lang": "en",
   "dir": "ltr",
   "prefer_related_applications": false
 }
