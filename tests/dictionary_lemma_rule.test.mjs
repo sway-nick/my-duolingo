@@ -41,7 +41,7 @@ test('Dictionary canonical lemma audit: frontend and docs words.json contain 0 d
   const frontendWords = JSON.parse(fs.readFileSync(path.resolve('frontend/assets/data/words.json'), 'utf8'));
   const docsWords = JSON.parse(fs.readFileSync(path.resolve('docs/assets/data/words.json'), 'utf8'));
 
-  assert.equal(frontendWords.length, 7554, 'frontend words.json should have exactly 7554 entries after cleanup');
+  assert.equal(frontendWords.length, 7553, 'frontend words.json should have exactly 7553 entries after cleanup');
   assert.equal(docsWords.length, frontendWords.length, 'docs words.json must stay synced with frontend words.json');
 
   for (const label of ['frontend', 'docs']) {
