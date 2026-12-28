@@ -529,7 +529,7 @@ test('13. Active Days Tracker: Increments exactly once per calendar day and pers
   assert.equal(StorageService.getActiveDaysCount(), 2);
 });
 
-test('14. Fairy Tale Survey: 7-day and 30-day translations present across all 36 locales', () => {
+test('14. Fairy Tale Survey: 30-day and 60-day translations present across all 36 locales (day 7 removed)', () => {
   const supportedLocales = [
     'ru', 'uk', 'en', 'de', 'es', 'es-mx', 'fr', 'pl', 'tr', 'it', 'ro', 'bg',
     'hu', 'el', 'da', 'lv', 'lt', 'pt', 'pt-br', 'sk', 'sl', 'fi', 'hr', 'cs',
@@ -539,40 +539,34 @@ test('14. Fairy Tale Survey: 7-day and 30-day translations present across all 36
   for (const loc of supportedLocales) {
     const t = FAIRY_TALE_SURVEY_TRANSLATIONS[loc];
     assert.ok(t, `Locale ${loc} must exist in FAIRY_TALE_SURVEY_TRANSLATIONS`);
-    assert.ok(typeof t.day7Title === 'string' && t.day7Title.length > 0, `Locale ${loc} must have day7Title`);
-    assert.ok(typeof t.day7Subtitle === 'string' && t.day7Subtitle.length > 0, `Locale ${loc} must have day7Subtitle`);
+    assert.equal(t.day7Title, undefined, `Locale ${loc} must not have removed day7Title`);
+    assert.equal(t.day7Subtitle, undefined, `Locale ${loc} must not have removed day7Subtitle`);
     assert.ok(typeof t.day30Title === 'string' && t.day30Title.length > 0, `Locale ${loc} must have day30Title`);
     assert.ok(typeof t.day30Subtitle === 'string' && t.day30Subtitle.length > 0, `Locale ${loc} must have day30Subtitle`);
+    assert.ok(typeof t.day60Title === 'string' && t.day60Title.length > 0, `Locale ${loc} must have day60Title`);
+    assert.ok(typeof t.day60Subtitle === 'string' && t.day60Subtitle.length > 0, `Locale ${loc} must have day60Subtitle`);
   }
 });
 
-test('15. Fairy Tale Survey: 7-day and 30-day triggers and completion flags', () => {
+test('15. Fairy Tale Survey: 30-day and 60-day triggers and completion flags (no 7-day repeat)', () => {
   storage.clear();
 
-  // Helper evaluating trigger eligibility as in LessonSummary
   function shouldTriggerSurvey(activeDays) {
+    const isDay60Done = storage.get('myduo_ft_survey_day60_done') === 'true';
     const isDay30Done = storage.get('myduo_ft_survey_day30_done') === 'true';
-    const isDay7Done = storage.get('myduo_ft_survey_day7_done') === 'true';
     const isInitialDone = storage.get('myduo_fairy_tale_survey_done') === 'true';
 
+    if (activeDays >= 60 && !isDay60Done) return 'auto_day_60';
     if (activeDays >= 30 && !isDay30Done) return 'auto_day_30';
-    if (activeDays >= 7 && !isDay7Done) return 'auto_day_7';
     if (!isInitialDone) return 'auto_lesson_3';
     return null;
   }
 
-  // Day 1 to 6 (after initial survey done)
+  // Day 1 to 29 (after initial survey done) — day 7 must NOT trigger
   storage.set('myduo_fairy_tale_survey_done', 'true');
   assert.equal(shouldTriggerSurvey(1), null);
-  assert.equal(shouldTriggerSurvey(6), null);
-
-  // Day 7 arrives
-  assert.equal(shouldTriggerSurvey(7), 'auto_day_7', 'Must trigger 7-day survey on day 7');
-
-  // Complete day 7 survey
-  storage.set('myduo_ft_survey_day7_done', 'true');
-  assert.equal(shouldTriggerSurvey(7), null, 'Must not re-trigger day 7 once completed');
-  assert.equal(shouldTriggerSurvey(15), null, 'Must not trigger on intermediate days');
+  assert.equal(shouldTriggerSurvey(7), null, 'Day 7 must NOT trigger repeat survey');
+  assert.equal(shouldTriggerSurvey(29), null);
 
   // Day 30 arrives
   assert.equal(shouldTriggerSurvey(30), 'auto_day_30', 'Must trigger 30-day survey on day 30');
@@ -580,7 +574,15 @@ test('15. Fairy Tale Survey: 7-day and 30-day triggers and completion flags', ()
   // Complete day 30 survey
   storage.set('myduo_ft_survey_day30_done', 'true');
   assert.equal(shouldTriggerSurvey(30), null, 'Must not re-trigger day 30 once completed');
-  assert.equal(shouldTriggerSurvey(60), null, 'All surveys completed');
+  assert.equal(shouldTriggerSurvey(45), null, 'Must not trigger on intermediate days');
+
+  // Day 60 arrives
+  assert.equal(shouldTriggerSurvey(60), 'auto_day_60', 'Must trigger 60-day survey on day 60');
+
+  // Complete day 60 survey
+  storage.set('myduo_ft_survey_day60_done', 'true');
+  assert.equal(shouldTriggerSurvey(60), null, 'Must not re-trigger day 60 once completed');
+  assert.equal(shouldTriggerSurvey(90), null, 'All surveys completed');
 });
 
 test('16. AdService Rewarded Cascade: SHIELD -> PACKS fallback and story rewarded dual listeners', async () => {

@@ -34,10 +34,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Send Feedback",
     "negSentToast": "Thank you! We will carefully review your feedback ❤️",
     "btnClose": "Done",
-    "day7Title": "7 Days with English Breakfast! 🎉",
-    "day7Subtitle": "You've been practicing for a full week! How is your learning going? Share your feedback.",
     "day30Title": "1 Month with English Breakfast! 🏆",
-    "day30Subtitle": "A whole month together! Help us make your learning experience even better."
+    "day30Subtitle": "A whole month together! Help us make your learning experience even better.",
+    "day60Title": "2 Months with English Breakfast! 🏆",
+    "day60Subtitle": "60 days of learning together! Share how your English progress is going and what we should build next."
   },
   "ru": {
     "congratsTitle": "Поздравляем! Заберите бонусную японскую сказку 🎁",
@@ -69,10 +69,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Отправить отзыв",
     "negSentToast": "Спасибо! Мы обязательно учтём ваш отзыв ❤️",
     "btnClose": "Готово",
-    "day7Title": "7 дней с English Breakfast! 🎉",
-    "day7Subtitle": "Вы занимаетесь уже целую неделю! Поделитесь впечатлениями, чтобы помочь нам стать лучше.",
     "day30Title": "1 месяц с English Breakfast! 🏆",
-    "day30Subtitle": "Целый месяц вместе! Помогите нам сделать обучение ещё удобнее и эффективнее."
+    "day30Subtitle": "Целый месяц вместе! Помогите нам сделать обучение ещё удобнее и эффективнее.",
+    "day60Title": "2 месяца с English Breakfast! 🏆",
+    "day60Subtitle": "Уже 60 дней вместе! Расскажите о вашем прогрессе и что нам улучшить дальше."
   },
   "uk": {
     "congratsTitle": "Вітаємо! Заберіть бонусну японську казку 🎁",
@@ -104,10 +104,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Надіслати відгук",
     "negSentToast": "Дякуємо! Ми обов’язково врахуємо ваш відгук ❤️",
     "btnClose": "Готово",
-    "day7Title": "7 днів з English Breakfast! 🎉",
-    "day7Subtitle": "Ви навчаєтесь уже цілий тиждень! Поділіться враженнями, щоб допомогти нам стати кращими.",
     "day30Title": "1 місяць з English Breakfast! 🏆",
-    "day30Subtitle": "Цілий місяць разом! Допоможіть нам зробити навчання ще зручнішим та ефективнішим."
+    "day30Subtitle": "Цілий місяць разом! Допоможіть нам зробити навчання ще зручнішим та ефективнішим.",
+    "day60Title": "2 місяці з English Breakfast! 🏆",
+    "day60Subtitle": "Уже 60 днів разом! Поділіться вашим прогресом і тим, що нам покращити далі."
   },
   "de": {
     "congratsTitle": "Herzlichen Glückwunsch! Hol dir dein Bonus-Märchen 🎁",
@@ -139,10 +139,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Feedback senden",
     "negSentToast": "Vielen Dank! Wir prüfen dein Feedback sorgfältig ❤️",
     "btnClose": "Fertig",
-    "day7Title": "7 Tage mit English Breakfast! 🎉",
-    "day7Subtitle": "Du lernst schon seit einer ganzen Woche! Wie gefällt es dir? Teile dein Feedback mit uns.",
     "day30Title": "1 Monat mit English Breakfast! 🏆",
-    "day30Subtitle": "Ein ganzer Monat zusammen! Hilf uns, dein Lernerlebnis noch besser zu machen."
+    "day30Subtitle": "Ein ganzer Monat zusammen! Hilf uns, dein Lernerlebnis noch besser zu machen.",
+    "day60Title": "2 Monate mit English Breakfast! 🏆",
+    "day60Subtitle": "Schon 60 Tage gemeinsam! Teile uns mit, wie dein Fortschritt läuft und was wir als Nächstes verbessern können."
   },
   "es": {
     "congratsTitle": "¡Felicidades! Consigue tu cuento japonés de regalo 🎁",
@@ -174,10 +174,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Enviar comentarios",
     "negSentToast": "¡Muchas gracias! Tomaremos muy en cuenta tus sugerencias ❤️",
     "btnClose": "Listo",
-    "day7Title": "¡7 días con English Breakfast! 🎉",
-    "day7Subtitle": "¡Llevas practicando una semana entera! ¿Cómo va tu aprendizaje? Comparte tu opinión.",
     "day30Title": "¡1 mes con English Breakfast! 🏆",
-    "day30Subtitle": "¡Un mes entero juntos! Ayúdanos a hacer tu experiencia de aprendizaje aún mejor."
+    "day30Subtitle": "¡Un mes entero juntos! Ayúdanos a hacer tu experiencia de aprendizaje aún mejor.",
+    "day60Title": "¡2 meses con English Breakfast! 🏆",
+    "day60Subtitle": "¡Ya son 60 días aprendiendo juntos! Cuéntanos cómo va tu progreso y qué podemos mejorar."
   },
   "es-mx": {
     "congratsTitle": "¡Felicidades! Consigue tu cuento japonés de regalo 🎁",
@@ -209,10 +209,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Enviar comentarios",
     "negSentToast": "¡Muchas gracias! Tomaremos muy en cuenta tus sugerencias ❤️",
     "btnClose": "Listo",
-    "day7Title": "¡7 días con English Breakfast! 🎉",
-    "day7Subtitle": "¡Llevas practicando una semana entera! ¿Cómo va tu aprendizaje? Comparte tu opinión.",
     "day30Title": "¡1 mes con English Breakfast! 🏆",
-    "day30Subtitle": "¡Un mes entero juntos! Ayúdanos a hacer tu experiencia de aprendizaje aún mejor."
+    "day30Subtitle": "¡Un mes entero juntos! Ayúdanos a hacer tu experiencia de aprendizaje aún mejor.",
+    "day60Title": "¡2 meses con English Breakfast! 🏆",
+    "day60Subtitle": "¡Ya son 60 días aprendiendo juntos! Cuéntanos cómo va tu progreso y qué podemos mejorar."
   },
   "fr": {
     "congratsTitle": "Félicitations ! Obtenez votre conte japonais en bonus 🎁",
@@ -244,10 +244,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Envoyer mon avis",
     "negSentToast": "Merci beaucoup ! Nous étudierons votre retour avec attention ❤️",
     "btnClose": "Terminé",
-    "day7Title": "7 jours avec English Breakfast ! 🎉",
-    "day7Subtitle": "Vous apprenez depuis une semaine entière ! Comment ça se passe ? Partagez vos impressions.",
     "day30Title": "1 mois avec English Breakfast ! 🏆",
-    "day30Subtitle": "Tout un mois ensemble ! Aidez-nous à rendre votre apprentissage encore plus agréable."
+    "day30Subtitle": "Tout un mois ensemble ! Aidez-nous à rendre votre apprentissage encore plus agréable.",
+    "day60Title": "2 mois avec English Breakfast ! 🏆",
+    "day60Subtitle": "Déjà 60 jours ensemble ! Partagez vos progrès et dites-nous ce que nous pouvons améliorer."
   },
   "pl": {
     "congratsTitle": "Gratulacje! Odbierz bonusową japońską baśń 🎁",
@@ -279,10 +279,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Wyślij opinię",
     "negSentToast": "Dziękujemy! Uważnie przeanalizujemy Twoją wiadomość ❤️",
     "btnClose": "Gotowe",
-    "day7Title": "7 dni z English Breakfast! 🎉",
-    "day7Subtitle": "Uczysz się już cały tydzień! Jak wrażenia? Podziel się swoją opinią, aby pomóc nam ulepszyć aplikację.",
     "day30Title": "1 miesiąc z English Breakfast! 🏆",
-    "day30Subtitle": "Cały miesiąc razem! Pomóż nam uczynić Twoją naukę jeszcze lepszą i skuteczniejszą."
+    "day30Subtitle": "Cały miesiąc razem! Pomóż nam uczynić Twoją naukę jeszcze lepszą i skuteczniejszą.",
+    "day60Title": "2 miesiące z English Breakfast! 🏆",
+    "day60Subtitle": "Już 60 dni wspólnej nauki! Podziel się swoimi postępami i powiedz, co możemy jeszcze ulepszyć."
   },
   "tr": {
     "congratsTitle": "Tebrikler! Bonus Japon masalınızı alın 🎁",
@@ -314,10 +314,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Geri Bildirim Gönder",
     "negSentToast": "Teşekkürler! Geri bildirimini dikkatle inceleyeceğiz ❤️",
     "btnClose": "Tamam",
-    "day7Title": "English Breakfast ile 7 Gün! 🎉",
-    "day7Subtitle": "Tam bir haftadır pratik yapıyorsunuz! Nasıl gidiyor? Bize görüşlerinizi bildirin.",
     "day30Title": "English Breakfast ile 1 Ay! 🏆",
-    "day30Subtitle": "Birlikte koskoca bir ay! Deneyiminizi daha da iyileştirmemize yardımcı olun."
+    "day30Subtitle": "Birlikte koskoca bir ay! Deneyiminizi daha da iyileştirmemize yardımcı olun.",
+    "day60Title": "English Breakfast ile 2 Ay! 🏆",
+    "day60Subtitle": "Birlikte 60 gün! İngilizce gelişiminizi ve neleri daha da iyileştirebileceğimizi paylaşın."
   },
   "it": {
     "congratsTitle": "Congratulazioni! Riscatta la favola giapponese bonus 🎁",
@@ -349,10 +349,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Invia commento",
     "negSentToast": "Grazie mille! Leggeremo attentamente la tua proposta ❤️",
     "btnClose": "Fatto",
-    "day7Title": "7 giorni con English Breakfast! 🎉",
-    "day7Subtitle": "Ti alleni da un'intera settimana! Come sta andando? Condividi la tua opinione.",
     "day30Title": "1 mese con English Breakfast! 🏆",
-    "day30Subtitle": "Un intero mese insieme! Aiutaci a rendere la tua esperienza di studio ancora migliore."
+    "day30Subtitle": "Un intero mese insieme! Aiutaci a rendere la tua esperienza di studio ancora migliore.",
+    "day60Title": "2 mesi con English Breakfast! 🏆",
+    "day60Subtitle": "Già 60 giorni insieme! Raccontaci i tuoi progressi e cosa possiamo migliorare ancora."
   },
   "ro": {
     "congratsTitle": "Felicitări! Ia-ți povestea japoneză bonus 🎁",
@@ -384,10 +384,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Trimite părerea ta",
     "negSentToast": "Îți mulțumim! Vom ține cont de sugestia ta ❤️",
     "btnClose": "Gata",
-    "day7Title": "7 zile cu English Breakfast! 🎉",
-    "day7Subtitle": "Exersezi de o săptămână întreagă! Cum ți se pare? Împărtășește-ne impresiile tale.",
     "day30Title": "1 lună cu English Breakfast! 🏆",
-    "day30Subtitle": "O lună întreagă împreună! Ajută-ne să facem învățarea și mai eficientă."
+    "day30Subtitle": "O lună întreagă împreună! Ajută-ne să facem învățarea și mai eficientă.",
+    "day60Title": "2 luni cu English Breakfast! 🏆",
+    "day60Subtitle": "Deja 60 de zile împreună! Spune-ne cum merge progresul tău și ce putem îmbunătăți în continuare."
   },
   "bg": {
     "congratsTitle": "Поздравления! Вземи своята бонус японска приказка 🎁",
@@ -419,10 +419,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Изпрати отзив",
     "negSentToast": "Благодарим ти! Ще разгледаме внимателно обратната връзка ❤️",
     "btnClose": "Готово",
-    "day7Title": "7 дни с English Breakfast! 🎉",
-    "day7Subtitle": "Учите вече цяла седмица! Как върви? Споделете впечатленията си, за да станем още по-добри.",
     "day30Title": "1 месец с English Breakfast! 🏆",
-    "day30Subtitle": "Цял месец заедно! Помогнете ни да направим обучението ви още по-удобно."
+    "day30Subtitle": "Цял месец заедно! Помогнете ни да направим обучението ви още по-удобно.",
+    "day60Title": "2 месеца с English Breakfast! 🏆",
+    "day60Subtitle": "Вече 60 дни заедно! Споделете как върви напредъкът ви и какво можем да подобрим."
   },
   "hu": {
     "congratsTitle": "Gratulálunk! Vedd át a bónusz japán mesét 🎁",
@@ -454,10 +454,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Visszajelzés küldése",
     "negSentToast": "Köszönjük! Alaposan átnézzük az üzenetedet ❤️",
     "btnClose": "Kész",
-    "day7Title": "7 nap az English Breakfasttel! 🎉",
-    "day7Subtitle": "Már egy hete gyakorolsz! Hogy tetszik? Oszd meg véleményed, hogy még jobbá válhassunk.",
     "day30Title": "1 hónap az English Breakfasttel! 🏆",
-    "day30Subtitle": "Egy egész hónap együtt! Segíts, hogy a tanulási élmény még hatékonyabb legyen."
+    "day30Subtitle": "Egy egész hónap együtt! Segíts, hogy a tanulási élmény még hatékonyabb legyen.",
+    "day60Title": "2 hónap az English Breakfasttel! 🏆",
+    "day60Subtitle": "Már 60 napja együtt! Oszd meg a fejlődésed, és mondd el, miben lehetnénk még jobbak."
   },
   "el": {
     "congratsTitle": "Συγχαρητήρια! Πάρτε το μπόνους ιαπωνικό παραμύθι 🎁",
@@ -489,10 +489,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Αποστολή πρότασης",
     "negSentToast": "Ευχαριστούμε! Θα εξετάσουμε προσεκτικά τα σχόλιά σας ❤️",
     "btnClose": "Τέλος",
-    "day7Title": "7 μέρες με το English Breakfast! 🎉",
-    "day7Subtitle": "Εξασκείστε εδώ και μία ολόκληρη εβδομάδα! Πώς σας φαίνεται; Μοιραστείτε τις εντυπώσεις σας.",
     "day30Title": "1 μήνας με το English Breakfast! 🏆",
-    "day30Subtitle": "Ένας ολόκληρος μήνας μαζί! Βοηθήστε μας να κάνουμε τη μάθηση ακόμα καλύτερη."
+    "day30Subtitle": "Ένας ολόκληρος μήνας μαζί! Βοηθήστε μας να κάνουμε τη μάθηση ακόμα καλύτερη.",
+    "day60Title": "2 μήνες με το English Breakfast! 🏆",
+    "day60Subtitle": "Ήδη 60 ημέρες μαζί! Πείτε μας πώς πάει η πρόοδός σας και τι μπορούμε να βελτιώσουμε."
   },
   "da": {
     "congratsTitle": "Tillykke! Få dit bonus japanske eventyr 🎁",
@@ -524,10 +524,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Send feedback",
     "negSentToast": "Tusind tak! Vi kigger grundigt på det ❤️",
     "btnClose": "Færdig",
-    "day7Title": "7 dage med English Breakfast! 🎉",
-    "day7Subtitle": "Du har øvet dig i en hel uge! Hvordan går det? Del din feedback med os.",
     "day30Title": "1 måned med English Breakfast! 🏆",
-    "day30Subtitle": "En hel måned sammen! Hjælp os med at gøre din læring endnu bedre."
+    "day30Subtitle": "En hel måned sammen! Hjælp os med at gøre din læring endnu bedre.",
+    "day60Title": "2 måneder med English Breakfast! 🏆",
+    "day60Subtitle": "Allerede 60 dage sammen! Fortæl os om dine fremskridt, og hvad vi kan gøre endnu bedre."
   },
   "lv": {
     "congratsTitle": "Apsveicam! Saņem savu bonusa japāņu pasaku 🎁",
@@ -559,10 +559,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Nosūtīt atsauksmi",
     "negSentToast": "Liels paldies! Mēs rūpīgi izskatīsim ieteikumu ❤️",
     "btnClose": "Gatavs",
-    "day7Title": "7 dienas ar English Breakfast! 🎉",
-    "day7Subtitle": "Mācāties jau veselu nedēļu! Kā veicas? Dalieties ar savu viedokli, lai palīdzētu mums augt.",
     "day30Title": "1 mēnesis ar English Breakfast! 🏆",
-    "day30Subtitle": "Vesels mēnesis kopā! Palīdziet mums padarīt mācīšanos vēl ērtāku un noderīgāku."
+    "day30Subtitle": "Vesels mēnesis kopā! Palīdziet mums padarīt mācīšanos vēl ērtāku un noderīgāku.",
+    "day60Title": "2 mēneši ar English Breakfast! 🏆",
+    "day60Subtitle": "Jau 60 dienas kopā! Pastāstiet par savu progresu un ko mēs varam uzlabot tālāk."
   },
   "lt": {
     "congratsTitle": "Sveikiname! Atsiimk bonusinę japonų pasaką 🎁",
@@ -594,10 +594,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Siųsti atsiliepimą",
     "negSentToast": "Labai ačiū! Būtinai atsižvelgsime į tavo nuomonę ❤️",
     "btnClose": "Atlikta",
-    "day7Title": "7 dienos su English Breakfast! 🎉",
-    "day7Subtitle": "Mokotės jau visą savaitę! Kaip sekasi? Pasidalykite atsiliepimu, kad taptume geresni.",
     "day30Title": "1 mėnuo su English Breakfast! 🏆",
-    "day30Subtitle": "Visas mėnuo kartu! Padėkite mums padaryti jūsų mokymąsi dar patogesnį."
+    "day30Subtitle": "Visas mėnuo kartu! Padėkite mums padaryti jūsų mokymąsi dar patogesnį.",
+    "day60Title": "2 mėnesiai su English Breakfast! 🏆",
+    "day60Subtitle": "Jau 60 dienų kartu! Pasidalinkite savo pažanga ir tuo, ką galime patobulinti toliau."
   },
   "pt": {
     "congratsTitle": "Parabéns! Resgate o seu conto bônus japonês 🎁",
@@ -629,10 +629,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Enviar feedback",
     "negSentToast": "Muito obrigado! Vamos analisar sua mensagem com carinho ❤️",
     "btnClose": "Concluir",
-    "day7Title": "7 dias com English Breakfast! 🎉",
-    "day7Subtitle": "Já pratica há uma semana inteira! O que está achando? Compartilhe seu feedback.",
     "day30Title": "1 mês com English Breakfast! 🏆",
-    "day30Subtitle": "Um mês inteiro juntos! Ajude-nos a tornar seu aprendizado ainda melhor."
+    "day30Subtitle": "Um mês inteiro juntos! Ajude-nos a tornar seu aprendizado ainda melhor.",
+    "day60Title": "2 meses com o English Breakfast! 🏆",
+    "day60Subtitle": "Já são 60 dias juntos! Conte como está o seu progresso e o que podemos melhorar."
   },
   "pt-br": {
     "congratsTitle": "Parabéns! Resgate seu conto japonês bônus 🎁",
@@ -664,10 +664,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Enviar sugestão",
     "negSentToast": "Muito obrigado! Vamos analisar sua sugestão com todo carinho ❤️",
     "btnClose": "Pronto",
-    "day7Title": "7 dias com English Breakfast! 🎉",
-    "day7Subtitle": "Você já está praticando há uma semana inteira! O que está achando? Compartilhe seu feedback.",
     "day30Title": "1 mês com English Breakfast! 🏆",
-    "day30Subtitle": "Um mês inteiro juntos! Ajude-nos a deixar o seu aprendizado ainda melhor."
+    "day30Subtitle": "Um mês inteiro juntos! Ajude-nos a deixar o seu aprendizado ainda melhor.",
+    "day60Title": "2 meses com o English Breakfast! 🏆",
+    "day60Subtitle": "Já são 60 dias juntos! Conte como está o seu progresso e o que podemos melhorar."
   },
   "sk": {
     "congratsTitle": "Gratulujeme! Získaj bonusovú japonskú rozprávku 🎁",
@@ -699,10 +699,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Odoslať spätnú väzbu",
     "negSentToast": "Ďakujeme! Tvoj podnet si dôkladne prejdeme ❤️",
     "btnClose": "Hotovo",
-    "day7Title": "7 dní s English Breakfast! 🎉",
-    "day7Subtitle": "Učíte sa už celý týždeň! Ako sa vám darí? Podeľte sa o svoje dojmy.",
     "day30Title": "1 mesiac s English Breakfast! 🏆",
-    "day30Subtitle": "Celý mesiac spolu! Pomôžte nám zlepšiť vaše učenie."
+    "day30Subtitle": "Celý mesiac spolu! Pomôžte nám zlepšiť vaše učenie.",
+    "day60Title": "2 mesiace s English Breakfast! 🏆",
+    "day60Subtitle": "Už 60 dní spolu! Podeľte sa o svoj pokrok a povedzte nám, čo môžeme ešte zlepšiť."
   },
   "sl": {
     "congratsTitle": "Čestitke! Prevzemi svojo bonus japonsko pravljico 🎁",
@@ -734,10 +734,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Pošlji mnenje",
     "negSentToast": "Hvala! Tvoj predlog bomo skrbno pregledali ❤️",
     "btnClose": "Končano",
-    "day7Title": "7 dni z English Breakfast! 🎉",
-    "day7Subtitle": "Vadite že cel teden! Kako vam gre? Delite svoje vtise in nam pomagajte postati boljši.",
     "day30Title": "1 mesec z English Breakfast! 🏆",
-    "day30Subtitle": "Cel mesec skupaj! Pomagajte nam vaše učenje narediti še boljše."
+    "day30Subtitle": "Cel mesec skupaj! Pomagajte nam vaše učenje narediti še boljše.",
+    "day60Title": "2 meseca z English Breakfast! 🏆",
+    "day60Subtitle": "Že 60 dni skupaj! Delite svoj napredek in nam povejte, kaj lahko še izboljšamo."
   },
   "fi": {
     "congratsTitle": "Onnittelut! Lunasta japanilainen bonussatusi 🎁",
@@ -769,10 +769,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Lähetä palaute",
     "negSentToast": "Kiitos paljon! Otamme palautteesi huomioon ❤️",
     "btnClose": "Valmis",
-    "day7Title": "7 päivää English Breakfastin kanssa! 🎉",
-    "day7Subtitle": "Olet harjoitellut jo kokonaisen viikon! Miten sujuu? Jaa mielipiteesi kanssamme.",
     "day30Title": "1 kuukausi English Breakfastin kanssa! 🏆",
-    "day30Subtitle": "Kokonainen kuukausi yhdessä! Auta meitä tekemään oppimiskokemuksestasi vielä parempi."
+    "day30Subtitle": "Kokonainen kuukausi yhdessä! Auta meitä tekemään oppimiskokemuksestasi vielä parempi.",
+    "day60Title": "2 kuukautta English Breakfastin kanssa! 🏆",
+    "day60Subtitle": "Jo 60 päivää yhdessä! Kerro edistymisestäsi ja mitä voisimme parantaa seuraavaksi."
   },
   "hr": {
     "congratsTitle": "Čestitamo! Preuzmi svoju bonus japansku bajku 🎁",
@@ -804,10 +804,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Pošalji povratnu informaciju",
     "negSentToast": "Hvala ti! Pažljivo ćemo proučiti tvoj prijedlog ❤️",
     "btnClose": "Gotovo",
-    "day7Title": "7 dana uz English Breakfast! 🎉",
-    "day7Subtitle": "Vježbate već cijeli tjedan! Kako vam ide? Podijelite svoje dojmove s nama.",
     "day30Title": "1 mjesec uz English Breakfast! 🏆",
-    "day30Subtitle": "Cijeli mjesec zajedno! Pomozite nam poboljšati vaše učenje."
+    "day30Subtitle": "Cijeli mjesec zajedno! Pomozite nam poboljšati vaše učenje.",
+    "day60Title": "2 mjeseca uz English Breakfast! 🏆",
+    "day60Subtitle": "Već 60 dana zajedno! Podijelite svoj napredak i recite nam što još možemo poboljšati."
   },
   "cs": {
     "congratsTitle": "Gratulujeme! Vyzvedni si bonusovou japonskou pohádku 🎁",
@@ -839,10 +839,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Odeslat zpětnou vazbu",
     "negSentToast": "Děkujeme! Tvůj podnět si pečlivě projdeme ❤️",
     "btnClose": "Hotovo",
-    "day7Title": "7 dní s English Breakfast! 🎉",
-    "day7Subtitle": "Učíte se už celý týden! Jak se vám daří? Podělte se o své dojmy.",
     "day30Title": "1 měsíc s English Breakfast! 🏆",
-    "day30Subtitle": "Celý měsíc spolu! Pomozte nám udělat výuku ještě příjemnější a efektivnější."
+    "day30Subtitle": "Celý měsíc spolu! Pomozte nám udělat výuku ještě příjemnější a efektivnější.",
+    "day60Title": "2 měsíce s English Breakfast! 🏆",
+    "day60Subtitle": "Už 60 dní spolu! Podělte se o svůj pokrok a řekněte nám, co můžeme ještě vylepšit."
   },
   "sv": {
     "congratsTitle": "Grattis! Hämta din japanska bonussaga 🎁",
@@ -874,10 +874,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Skicka feedback",
     "negSentToast": "Tack så mycket! Vi kommer att gå igenom dina synpunkter noga ❤️",
     "btnClose": "Klart",
-    "day7Title": "7 dagar med English Breakfast! 🎉",
-    "day7Subtitle": "Du har övat i en hel vecka! Hur går det? Dela din feedback med oss.",
     "day30Title": "1 månad med English Breakfast! 🏆",
-    "day30Subtitle": "En hel månad tillsammans! Hjälp oss att göra ditt lärande ännu bättre."
+    "day30Subtitle": "En hel månad tillsammans! Hjälp oss att göra ditt lärande ännu bättre.",
+    "day60Title": "2 månader med English Breakfast! 🏆",
+    "day60Subtitle": "Redan 60 dagar tillsammans! Berätta hur det går med din engelska och vad vi kan förbättra."
   },
   "et": {
     "congratsTitle": "Palju õnne! Võta oma jaapani boonusmuinasjutt 🎁",
@@ -909,10 +909,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Saada tagasiside",
     "negSentToast": "Suur aitäh! Vaatame su ettepaneku kindlasti läbi ❤️",
     "btnClose": "Valmis",
-    "day7Title": "7 päeva English Breakfastiga! 🎉",
-    "day7Subtitle": "Oled õppinud juba terve nädala! Kuidas läheb? Jaga oma tagasisidet.",
     "day30Title": "1 kuu English Breakfastiga! 🏆",
-    "day30Subtitle": "Terve kuu koos! Aita meil muuta õppimine veelgi paremaks."
+    "day30Subtitle": "Terve kuu koos! Aita meil muuta õppimine veelgi paremaks.",
+    "day60Title": "2 kuud English Breakfastiga! 🏆",
+    "day60Subtitle": "Juba 60 päeva koos! Jaga oma edusamme ja anna teada, mida saaksime veel paremaks teha."
   },
   "hi": {
     "congratsTitle": "बधाई हो! अपनी बोनस जापानी लोककथा प्राप्त करें 🎁",
@@ -944,10 +944,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ सुझाव भेजें",
     "negSentToast": "धन्यवाद! हम आपके सुझाव पर गंभीरता से काम करेंगे ❤️",
     "btnClose": "हो गया",
-    "day7Title": "English Breakfast के साथ 7 दिन! 🎉",
-    "day7Subtitle": "आप पूरे एक सप्ताह से अभ्यास कर रहे हैं! कैसा चल रहा है? अपनी राय साझा करें।",
     "day30Title": "English Breakfast के साथ 1 महीना! 🏆",
-    "day30Subtitle": "पूरा एक महीना साथ! सीखने के अनुभव को और बेहतर बनाने में हमारी मदद करें।"
+    "day30Subtitle": "पूरा एक महीना साथ! सीखने के अनुभव को और बेहतर बनाने में हमारी मदद करें।",
+    "day60Title": "English Breakfast के साथ 2 महीने! 🏆",
+    "day60Subtitle": "एक साथ 60 दिन! अपनी प्रगति साझा करें और बताएं कि हम आगे क्या बेहतर बना सकते हैं।"
   },
   "bn": {
     "congratsTitle": "অভিনন্দন! আপনার বোনাস জাপানি রূপকথা সংগ্রহ করুন 🎁",
@@ -979,10 +979,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ মতামত পাঠান",
     "negSentToast": "ধন্যবাদ! আমরা আপনার মূল্যবান মতামত গুরুত্ব সহকারে পর্যালোচনা করব ❤️",
     "btnClose": "সম্পন্ন",
-    "day7Title": "English Breakfast এর সাথে ৭ দিন! 🎉",
-    "day7Subtitle": "আপনি পুরো এক সপ্তাহ ধরে অনুশীলন করছেন! কেমন লাগছে? আপনার মতামত জানান।",
     "day30Title": "English Breakfast এর সাথে ১ মাস! 🏆",
-    "day30Subtitle": "পুরো এক মাস একসঙ্গে! আপনার শেখার অভিজ্ঞতা আরও ভালো করতে সাহায্য করুন।"
+    "day30Subtitle": "পুরো এক মাস একসঙ্গে! আপনার শেখার অভিজ্ঞতা আরও ভালো করতে সাহায্য করুন।",
+    "day60Title": "English Breakfast-এর সাথে ২ মাস! 🏆",
+    "day60Subtitle": "একসাথে ৬০ দিন! আপনার অগ্রগতি কেমন চলছে এবং আমরা আরও কী উন্নত করতে পারি তা জানান।"
   },
   "ar": {
     "congratsTitle": "تهانينا! احصل على القصة اليابانية الإضافية 🎁",
@@ -1014,10 +1014,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ إرسال الملاحظات",
     "negSentToast": "شكراً جزيلاً! سنأخذ رأيك بعين الاعتبار والاهتمام ❤️",
     "btnClose": "تم",
-    "day7Title": "7 أيام مع English Breakfast! 🎉",
-    "day7Subtitle": "لقد تدربت لمدة أسبوع كامل! كيف تجد التجربة؟ شاركنا رأيك لمساعدتنا على التحسين.",
     "day30Title": "شهر واحد مع English Breakfast! 🏆",
-    "day30Subtitle": "شهر كامل معًا! ساعدنا في جعل تجربة تعلمك أفضل وأكثر فائدة."
+    "day30Subtitle": "شهر كامل معًا! ساعدنا في جعل تجربة تعلمك أفضل وأكثر فائدة.",
+    "day60Title": "شهران مع English Breakfast! 🏆",
+    "day60Subtitle": "60 يوماً من التعلم معاً! شاركنا تقدمك وما الذي يمكننا تحسينه لاحقاً."
   },
   "fa": {
     "congratsTitle": "تبریک! داستان ژاپنی هدیه خود را دریافت کنید 🎁",
@@ -1049,10 +1049,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ ارسال نظر",
     "negSentToast": "متشکریم! حتماً پیشنهاد شما را بررسی خواهیم کرد ❤️",
     "btnClose": "انجام شد",
-    "day7Title": "۷ روز با English Breakfast! 🎉",
-    "day7Subtitle": "یک هفته تمام است که تمرین می‌کنید! یادگیری چطور پیش می‌رود؟ نظر خود را با ما در میان بگذارید.",
     "day30Title": "۱ ماه با English Breakfast! 🏆",
-    "day30Subtitle": "یک ماه کامل همراه هم! به ما کمک کنید تا تجربه یادگیری شما را بهتر کنیم."
+    "day30Subtitle": "یک ماه کامل همراه هم! به ما کمک کنید تا تجربه یادگیری شما را بهتر کنیم.",
+    "day60Title": "۲ ماه با English Breakfast! 🏆",
+    "day60Subtitle": "۶۰ روز یادگیری در کنار هم! پیشرفت خود را با ما به اشتراک بگذارید و بگویید چه چیزی را بهتر کنیم."
   },
   "ur": {
     "congratsTitle": "مبارک ہو! اپنی بونس جاپانی کہانی حاصل کریں 🎁",
@@ -1084,10 +1084,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ رائے بھیجیں",
     "negSentToast": "شکریہ! ہم آپ کی رائے پر توجہ دیں گے ❤️",
     "btnClose": "مکمل",
-    "day7Title": "English Breakfast کے ساتھ 7 دن! 🎉",
-    "day7Subtitle": "آپ کو مشق کرتے ہوئے پورا ایک ہفتہ ہو گیا ہے! کیسا جا رہا ہے؟ اپنی رائے سے آگاہ کریں۔",
     "day30Title": "English Breakfast کے ساتھ 1 مہینہ! 🏆",
-    "day30Subtitle": "پورا ایک مہینہ ساتھ! اپنے سیکھنے کے عمل کو مزید بہتر بنانے میں ہماری مدد کریں۔"
+    "day30Subtitle": "پورا ایک مہینہ ساتھ! اپنے سیکھنے کے عمل کو مزید بہتر بنانے میں ہماری مدد کریں۔",
+    "day60Title": "English Breakfast کے ساتھ 2 ماہ! 🏆",
+    "day60Subtitle": "ساتھ سیکھتے ہوئے 60 دن! اپنی پیشرفت بتائیں اور ہمیں مزید بہتر بنانے میں مدد کریں۔"
   },
   "id": {
     "congratsTitle": "Selamat! Klaim dongeng Jepang bonusmu 🎁",
@@ -1119,10 +1119,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Kirim Masukan",
     "negSentToast": "Terima kasih! Kami akan mempelajari saranmu dengan teliti ❤️",
     "btnClose": "Selesai",
-    "day7Title": "7 Hari bersama English Breakfast! 🎉",
-    "day7Subtitle": "Anda sudah belajar selama seminggu penuh! Bagaimana perkembangannya? Berikan masukan Anda.",
     "day30Title": "1 Bulan bersama English Breakfast! 🏆",
-    "day30Subtitle": "Sebulan penuh bersama! Bantu kami membuat pengalaman belajar Anda semakin hebat."
+    "day30Subtitle": "Sebulan penuh bersama! Bantu kami membuat pengalaman belajar Anda semakin hebat.",
+    "day60Title": "2 Bulan bersama English Breakfast! 🏆",
+    "day60Subtitle": "Sudah 60 hari belajar bersama! Bagikan perkembangan Anda dan apa yang bisa kami tingkatkan."
   },
   "vi": {
     "congratsTitle": "Chúc mừng! Nhận ngay truyện cổ tích Nhật Bản tặng thêm 🎁",
@@ -1154,10 +1154,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Gửi góp ý",
     "negSentToast": "Xin cảm ơn! Chúng tôi sẽ xem xét kỹ lưỡng ý kiến của bạn ❤️",
     "btnClose": "Xong",
-    "day7Title": "7 ngày cùng English Breakfast! 🎉",
-    "day7Subtitle": "Bạn đã luyện tập trọn vẹn một tuần! Tiến độ thế nào rồi? Hãy chia sẻ cảm nghĩ của bạn.",
     "day30Title": "1 tháng cùng English Breakfast! 🏆",
-    "day30Subtitle": "Tròn một tháng đồng hành! Hãy giúp chúng tôi nâng cao chất lượng trải nghiệm học tập của bạn."
+    "day30Subtitle": "Tròn một tháng đồng hành! Hãy giúp chúng tôi nâng cao chất lượng trải nghiệm học tập của bạn.",
+    "day60Title": "2 tháng đồng hành cùng English Breakfast! 🏆",
+    "day60Subtitle": "Đã 60 ngày học cùng nhau! Hãy chia sẻ tiến bộ của bạn và điều chúng tôi có thể cải thiện thêm."
   },
   "th": {
     "congratsTitle": "ยินดีด้วย! รับนิทานญี่ปุ่นตอนพิเศษเป็นของขวัญ 🎁",
@@ -1189,10 +1189,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ ส่งข้อเสนอแนะ",
     "negSentToast": "ขอบคุณมาก! เราจะนำไปพิจารณาอย่างตั้งใจ ❤️",
     "btnClose": "เสร็จสิ้น",
-    "day7Title": "7 วันกับ English Breakfast! 🎉",
-    "day7Subtitle": "คุณฝึกฝนมาครบหนึ่งสัปดาห์แล้ว! เป็นอย่างไรบ้าง? แชร์ความคิดเห็นของคุณกับเราได้เลย",
     "day30Title": "1 เดือนกับ English Breakfast! 🏆",
-    "day30Subtitle": "ครบหนึ่งเดือนเต็มที่เราอยู่ด้วยกัน! ช่วยเราพัฒนาการเรียนรู้ของคุณให้ดียิ่งขึ้น"
+    "day30Subtitle": "ครบหนึ่งเดือนเต็มที่เราอยู่ด้วยกัน! ช่วยเราพัฒนาการเรียนรู้ของคุณให้ดียิ่งขึ้น",
+    "day60Title": "2 เดือนกับ English Breakfast! 🏆",
+    "day60Subtitle": "60 วันแห่งการเรียนรู้ด้วยกัน! แบ่งปันความก้าวหน้าของคุณและสิ่งที่เราควรพัฒนาต่อ"
   },
   "ko": {
     "congratsTitle": "축하합니다! 보너스 일본 전래동화를 받아가세요 🎁",
@@ -1224,10 +1224,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ 의견 보내기",
     "negSentToast": "감사합니다! 소중한 의견 꼼꼼히 검토하겠습니다 ❤️",
     "btnClose": "완료",
-    "day7Title": "English Breakfast와 함께한 7일! 🎉",
-    "day7Subtitle": "벌써 일주일 동안 꾸준히 학습하셨네요! 학습은 어떠신가요? 소중한 의견을 들려주세요.",
     "day30Title": "English Breakfast와 함께한 1달! 🏆",
-    "day30Subtitle": "한 달 동안 함께해 주셔서 감사합니다! 더 나은 학습 경험을 만들 수 있도록 도와주세요."
+    "day30Subtitle": "한 달 동안 함께해 주셔서 감사합니다! 더 나은 학습 경험을 만들 수 있도록 도와주세요.",
+    "day60Title": "English Breakfast와 함께한 2개월! 🏆",
+    "day60Subtitle": "벌써 60일째 함께하고 있어요! 학습 진행 상황과 개선할 점을 알려주세요."
   },
   "ja": {
     "congratsTitle": "おめでとうございます！特典の日本の昔話を受け取ろう 🎁",
@@ -1259,10 +1259,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ 意見を送信する",
     "negSentToast": "ありがとうございます！いただいたご意見を真摯に受け止めます ❤️",
     "btnClose": "完了",
-    "day7Title": "English Breakfastと7日間！🎉",
-    "day7Subtitle": "1週間しっかり学習を続けられましたね！進み具合はいかがですか？ご意見をお聞かせください。",
     "day30Title": "English Breakfastと1ヶ月！🏆",
-    "day30Subtitle": "1ヶ月間一緒に学んでいただき感謝します！より良い学習体験のためにご意見をお寄せください。"
+    "day30Subtitle": "1ヶ月間一緒に学んでいただき感謝します！より良い学習体験のためにご意見をお寄せください。",
+    "day60Title": "English Breakfastと2ヶ月！🏆",
+    "day60Subtitle": "一緒に学んで60日！学習の進み具合や今後改善してほしい点を教えてください。"
   },
   "zh": {
     "congratsTitle": "恭喜！领取您的专属奖励日本神话故事 🎁",
@@ -1294,10 +1294,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ 发送改进建议",
     "negSentToast": "非常感谢！我们会认真研究您的每一条建议 ❤️",
     "btnClose": "完成",
-    "day7Title": "加入 English Breakfast 7天！🎉",
-    "day7Subtitle": "您已经坚持学习了一整周！学习进度如何？欢迎分享您的反馈。",
     "day30Title": "加入 English Breakfast 1个月！🏆",
-    "day30Subtitle": "整整相伴一个月！请帮助我们为您带来更好的学习体验。"
+    "day30Subtitle": "整整相伴一个月！请帮助我们为您带来更好的学习体验。",
+    "day60Title": "加入 English Breakfast 2个月！🏆",
+    "day60Subtitle": "已经相伴学习60天！欢迎分享您的进步以及希望我们继续改进的地方。"
   },
   "kk": {
     "congratsTitle": "Құттықтаймыз! Бонустық жапон ертегісін алыңыз 🎁",
@@ -1329,10 +1329,10 @@ export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
     "negBtnSend": "✉️ Ұсынысты жіберу",
     "negSentToast": "Рақмет! Пікіріңізді мұқият оқып шығамыз ❤️",
     "btnClose": "Дайын",
-    "day7Title": "English Breakfast-пен 7 күн! 🎉",
-    "day7Subtitle": "Бір апта бойы үздіксіз оқып келесіз! Оқу қалай өтуде? Бізге пікіріңізді білдіріңіз.",
     "day30Title": "English Breakfast-пен 1 ай! 🏆",
-    "day30Subtitle": "Бір ай бойы біргеміз! Оқуды одан әрі ыңғайлы етуге көмектесіңіз."
+    "day30Subtitle": "Бір ай бойы біргеміз! Оқуды одан әрі ыңғайлы етуге көмектесіңіз.",
+    "day60Title": "English Breakfast-пен 2 ай! 🏆",
+    "day60Subtitle": "Бірге оқығанымызға 60 күн! Жетістіктеріңізбен бөлісіп, нені жақсартуға болатынын жазыңыз."
   }
 };
 
@@ -1359,16 +1359,16 @@ export function showFairyTaleSurveyModal(triggerSource = 'story_tile') {
         if (Date.now() < delayedUntil) return;
       }
     } catch (e) {}
-  } else if (triggerSource === 'auto_day_7') {
-    try {
-      if (typeof localStorage !== 'undefined') {
-        if (localStorage.getItem('myduo_ft_survey_day7_done') === 'true') return;
-      }
-    } catch (e) {}
   } else if (triggerSource === 'auto_day_30') {
     try {
       if (typeof localStorage !== 'undefined') {
         if (localStorage.getItem('myduo_ft_survey_day30_done') === 'true') return;
+      }
+    } catch (e) {}
+  } else if (triggerSource === 'auto_day_60') {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('myduo_ft_survey_day60_done') === 'true') return;
       }
     } catch (e) {}
   }
@@ -1383,12 +1383,12 @@ export function showFairyTaleSurveyModal(triggerSource = 'story_tile') {
   if (triggerSource === 'auto_lesson_3') {
     displayTitle = strings.congratsTitle || strings.title;
     displaySubtitle = strings.subtitle;
-  } else if (triggerSource === 'auto_day_7') {
-    displayTitle = strings.day7Title || strings.title;
-    displaySubtitle = strings.day7Subtitle || strings.subtitle;
   } else if (triggerSource === 'auto_day_30') {
     displayTitle = strings.day30Title || strings.title;
     displaySubtitle = strings.day30Subtitle || strings.subtitle;
+  } else if (triggerSource === 'auto_day_60') {
+    displayTitle = strings.day60Title || strings.title;
+    displaySubtitle = strings.day60Subtitle || strings.subtitle;
   }
 
   if (window.trackScreen) window.trackScreen('survey_fairy_tale_q1', 'FairyTaleSurveyModal');
@@ -1654,10 +1654,10 @@ export function showFairyTaleSurveyModal(triggerSource = 'story_tile') {
     if (window.trackEvent) window.trackEvent('survey_fairy_tale_dismissed', { source: triggerSource });
     try {
       if (typeof localStorage !== 'undefined') {
-        if (triggerSource === 'auto_day_7') {
-          localStorage.setItem('myduo_ft_survey_day7_done', 'true');
-        } else if (triggerSource === 'auto_day_30') {
+        if (triggerSource === 'auto_day_30') {
           localStorage.setItem('myduo_ft_survey_day30_done', 'true');
+        } else if (triggerSource === 'auto_day_60') {
+          localStorage.setItem('myduo_ft_survey_day60_done', 'true');
         } else {
           const dismissCount = Number(localStorage.getItem('myduo_ft_survey_dismiss_count') || 0);
           if (dismissCount >= 1) {
@@ -1749,10 +1749,10 @@ export function showFairyTaleSurveyModal(triggerSource = 'story_tile') {
     const featureListStr = Array.from(selectedFeatures).join(',');
 
     // Record survey completion and unlock story 0
-    if (triggerSource === 'auto_day_7') {
-      localStorage.setItem('myduo_ft_survey_day7_done', 'true');
-    } else if (triggerSource === 'auto_day_30') {
+    if (triggerSource === 'auto_day_30') {
       localStorage.setItem('myduo_ft_survey_day30_done', 'true');
+    } else if (triggerSource === 'auto_day_60') {
+      localStorage.setItem('myduo_ft_survey_day60_done', 'true');
     } else {
       localStorage.setItem('myduo_fairy_tale_survey_done', 'true');
     }
