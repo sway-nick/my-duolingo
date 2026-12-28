@@ -1784,7 +1784,7 @@ test('Antonyms collection: 150 unique pairs (300 words), 36-locale titles, Cards
 
   const trainingCardSrc = fs.readFileSync(path.join(path.resolve('.'), 'frontend/components/training/TrainingCard.js'), 'utf8');
   assert.ok(
-    /isAntonymsPractice,\s*(?:isIrregularPractice,\s*)?roundComplete:\s*isLastPairInRound\s*&&\s*\(!isFavPractice\s*\|\|\s*isAntonymsPractice(?:\s*\|\|\s*isIrregularPractice)?\)/.test(trainingCardSrc),
+    /isAntonymsPractice,\s*(?:isIrregularPractice,\s*)?(?:isBuiltInCollectionPractice,\s*)?roundComplete:\s*isLastPairInRound\s*&&\s*\(!isFavPractice\s*\|\|\s*isAntonymsPractice(?:\s*\|\|\s*isIrregularPractice)?(?:\s*\|\|\s*isBuiltInCollectionPractice)?\)/.test(trainingCardSrc),
     'TrainingCard.js must pass isAntonymsPractice and enable roundComplete for Antonyms Pairs'
   );
 
@@ -1920,7 +1920,7 @@ test('Irregular verbs packs award standard training XP while generic Favorites r
     'TrainingCard.js must rename local variable in getQuizDistractorWords to avoid shadowing isIrregularPractice'
   );
   assert.ok(
-    /if\s*\(errorsInRound === 0 && \(!isFavPractice \|\| isAntonymsPractice \|\| isIrregularPractice\)\)\s*\{\s*playCoinDropSound\(\);/.test(tcSrc),
+    /if\s*\(errorsInRound === 0 && \(!isFavPractice \|\| isAntonymsPractice \|\| isIrregularPractice(?:\s*\|\|\s*isBuiltInCollectionPractice)?\)\)\s*\{\s*playCoinDropSound\(\);/.test(tcSrc),
     'TrainingCard.js must play coin drop sound on perfect Irregular Verbs Pairs round'
   );
   const saveCallsWithFlag = tcSrc.match(/isIrregularPractice/g) || [];

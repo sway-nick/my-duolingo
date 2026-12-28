@@ -1052,6 +1052,15 @@
           isFavPracticeActive &&
           /^(irregular_|pack_)/.test(String(window._activePracticeCollectionId || ''))
         );
+        const activePracticeColId = String(window._activePracticeCollectionId || '');
+        const isBuiltInCollectionPractice = Boolean(
+          isFavPracticeActive &&
+          activePracticeColId &&
+          activePracticeColId !== 'my_favorites' &&
+          !activePracticeColId.startsWith('col_') &&
+          !isAntonymsPractice &&
+          !isIrregularPractice
+        );
         if (isAntonymsPractice && favoritePracticeMethod !== 'cards' && favoritePracticeMethod !== 'pairs') {
           favoritePracticeMethod = 'cards';
         }
@@ -2890,6 +2899,7 @@
           isFavPractice: isFavPracticeActive,
           isAntonymsPractice,
           isIrregularPractice,
+          isBuiltInCollectionPractice,
           favQuizStage: (isFavPracticeActive && currentMethod === 'quiz')
             ? (((typeof isSfxMuted === 'function' && isSfxMuted()) ? [0, 2, 3] : [0, 1, 2, 3])[Math.min(window._favQuizPassIndex || 0, ((typeof isSfxMuted === 'function' && isSfxMuted()) ? 2 : 3))])
             : null,

@@ -31,3 +31,41 @@ test('Wave 4 Hygiene & A11y: mapping.txt untracked, dead legacy files removed, s
   assert.ok(css.includes(':focus-visible'), 'main.css must define keyboard :focus-visible styles');
   assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'), 'main.css must respect prefers-reduced-motion');
 });
+
+test('Built-in thematic collections (body_parts, food, spoken, etc.) award XP while personal favorites stay 0 XP', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(String(k)); },
+    clear: () => store.clear(),
+    key: (i) => Array.from(store.keys())[i] || null,
+    get length() { return store.size; },
+  };
+  globalThis.window = { dispatchEvent: () => true, addEventListener: () => {} };
+
+  const { saveProgress, getUserWeeklyXP } = await import('../frontend/services/api.js');
+  const { getEffectiveUserId } = await import('../frontend/services/authService.js');
+  const uid = getEffectiveUserId();
+  const startXp = getUserWeeklyXP(uid);
+
+  // Quiz (+1), Pairs (+5), Test (+3) in built-in collection (e.g. body_parts)
+  await saveProgress('bp_word_1', true, 'quiz', { isFavPractice: true, isBuiltInCollectionPractice: true });
+  assert.equal(getUserWeeklyXP(uid), startXp + 1, 'Built-in collection Quiz must award +1 XP');
+
+  await saveProgress('bp_word_1', true, 'pairs', { isFavPractice: true, isBuiltInCollectionPractice: true, roundComplete: true });
+  assert.equal(getUserWeeklyXP(uid), startXp + 6, 'Built-in collection Pairs roundComplete must award +5 XP');
+
+  await saveProgress('bp_word_1', true, 'input', { isFavPractice: true, isBuiltInCollectionPractice: true });
+  assert.equal(getUserWeeklyXP(uid), startXp + 9, 'Built-in collection Test (input) must award +3 XP');
+
+  // Personal favorites (isFavPractice without isBuiltInCollectionPractice) must NOT change XP
+  await saveProgress('fav_word_1', true, 'input', { isFavPractice: true });
+  assert.equal(getUserWeeklyXP(uid), startXp + 9, 'Personal favorites must remain 0 XP');
+
+  // Verify index.html & TrainingCard wire isBuiltInCollectionPractice
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'frontend/index.html'), 'utf8');
+  assert.ok(indexHtml.includes("activePracticeColId !== 'my_favorites'"), 'index.html must enable XP for all non-personal built-in collections');
+  assert.ok(indexHtml.includes("!activePracticeColId.startsWith('col_')"), 'index.html must exclude custom col_* lists from XP');
+});
+

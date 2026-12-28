@@ -2269,7 +2269,7 @@ async function saveProgress(wordId, isCorrect, method = 'cards', options = {}) {
     }
     if (options.isAntonymsPractice && method === 'pairs' && isCorrect && (options.roundComplete || options.perfectRound)) {
       xpDelta = 5; // +5 XP for completing a set of pairs in Antonyms
-    } else if (options.isIrregularPractice) {
+    } else if (options.isIrregularPractice || options.isBuiltInCollectionPractice) {
       if (method === 'quiz') {
         xpDelta = isCorrect ? (options.skipXp ? 0 : 1) : -5;
       } else if (method === 'pairs') {

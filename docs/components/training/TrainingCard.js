@@ -449,6 +449,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
     isFavPractice = false,
     isAntonymsPractice = false,
     isIrregularPractice = false,
+    isBuiltInCollectionPractice = false,
     favQuizStage = null,
     favCollectionTitle = '',
     isBlocksMode = false,
@@ -1070,6 +1071,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
           await saveProgress(currentWord.id, isCorrect, 'quiz', {
             isFavPractice,
             isIrregularPractice,
+            isBuiltInCollectionPractice,
             isSingleRemaining: isSingleWordMode,
           });
           onNextAfterSpeech(onNext, 1000, 8000);
@@ -1114,6 +1116,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             skipXp: isFromSpeechFallback,
             isFavPractice,
             isIrregularPractice,
+            isBuiltInCollectionPractice,
             isSingleRemaining: isSingleWordMode,
           });
           onNextAfterSpeech(onNext, 1000, 8000);
@@ -1444,6 +1447,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
               await saveProgress(currentWord.id, true, 'quiz', {
                 isFavPractice,
                 isIrregularPractice,
+                isBuiltInCollectionPractice,
                 isSingleRemaining: isSingleWordMode,
               });
               onNextAfterSpeech(onNext, 1000, 8000);
@@ -1806,7 +1810,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
           card.classList.add('timeout-failed');
         });
 
-        await saveProgress(currentWord.id, false, 'pairs', { isPairMistake: true, isFavPractice, isIrregularPractice });
+        await saveProgress(currentWord.id, false, 'pairs', { isPairMistake: true, isFavPractice, isIrregularPractice, isBuiltInCollectionPractice });
 
         const timeoutContainer = practiceArea.querySelector('#pairs-timeout-container');
         if (timeoutContainer) {
@@ -1862,8 +1866,9 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             isFavPractice,
             isAntonymsPractice,
             isIrregularPractice,
-            roundComplete: isLastPairInRound && (!isFavPractice || isAntonymsPractice || isIrregularPractice),
-            perfectRound: isLastPairInRound && (errorsInRound === 0) && (!isFavPractice || isAntonymsPractice || isIrregularPractice),
+            isBuiltInCollectionPractice,
+            roundComplete: isLastPairInRound && (!isFavPractice || isAntonymsPractice || isIrregularPractice || isBuiltInCollectionPractice),
+            perfectRound: isLastPairInRound && (errorsInRound === 0) && (!isFavPractice || isAntonymsPractice || isIrregularPractice || isBuiltInCollectionPractice),
           });
           matchedCount++;
 
@@ -1888,7 +1893,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             });
 
             setTimeout(() => {
-              if (errorsInRound === 0 && (!isFavPractice || isAntonymsPractice || isIrregularPractice)) {
+              if (errorsInRound === 0 && (!isFavPractice || isAntonymsPractice || isIrregularPractice || isBuiltInCollectionPractice)) {
                 playCoinDropSound();
               }
             }, 1350);
@@ -1902,7 +1907,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
           playErrorSound();
           curLeft.classList.add('wrong');
           curRight.classList.add('wrong');
-          await saveProgress(leftId, false, 'pairs', { isPairMistake: true, isFavPractice, isIrregularPractice });
+          await saveProgress(leftId, false, 'pairs', { isPairMistake: true, isFavPractice, isIrregularPractice, isBuiltInCollectionPractice });
 
           setTimeout(() => {
             if (!isRoundFinished) {
@@ -2285,6 +2290,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
           isSingleRemaining: isSingleWordMode,
           isFavPractice,
           isIrregularPractice,
+          isBuiltInCollectionPractice,
         }).then((prog) => {
           const inputCount = prog?.inputCorrect || 1;
           if ((prog?.mastered || (inputCount >= 1 && !prog?.needsTestRepeat)) && !favorited) {
@@ -2349,6 +2355,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
                 isSingleRemaining: isSingleWordMode,
                 isFavPractice,
                 isIrregularPractice,
+                isBuiltInCollectionPractice,
               });
             } catch (e) {
               console.warn(e);
@@ -2422,6 +2429,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             isSingleRemaining: isSingleWordMode,
             isFavPractice,
             isIrregularPractice,
+            isBuiltInCollectionPractice,
           }).catch((e) => console.warn(e));
 
           onNextAfterSpeech(async () => {
@@ -2446,6 +2454,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
             isSingleRemaining: isSingleWordMode,
             isFavPractice,
             isIrregularPractice,
+            isBuiltInCollectionPractice,
           }).catch((e) => console.warn(e));
 
           onNextAfterSpeech(async () => {
