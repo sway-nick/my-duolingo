@@ -3,7 +3,7 @@ import { ProService } from '../../services/proService.js?v=434.0';
 import { getStoryStrings } from './storyTranslations.js?v=434.0';
 import { t, getInterfaceLanguage, getWordTranslation } from '../../services/i18n.js?v=434.0';
 import { speakWord } from '../../services/audioService.js?v=434.0';
-import { toggleFavoriteApi, getUserFavorites, getWords } from '../../services/api.js?v=434.0';
+import { toggleFavoriteApi, getUserFavorites, getWords, getUserStudyDaysCount } from '../../services/api.js?v=434.0';
 import { AdService } from '../../services/adService.js?v=434.0';
 import { checkAndPromptReviewFunnel } from './ReviewFunnelModal.js?v=434.0';
 import { QUIZ_WORDS_MAP } from '../favorites/quizWordsTranslations.js?v=434.0';
@@ -3303,7 +3303,7 @@ export async function showMilestoneStoryModal(milestone = 0) {
   function closeModal() {
     stopStoryAudio();
     overlay.remove();
-    if (currentMilestone >= 50) {
+    if (currentMilestone >= 50 && getUserStudyDaysCount() >= 3) {
       try {
         checkAndPromptReviewFunnel('milestone', { milestone: currentMilestone });
       } catch (e) {}

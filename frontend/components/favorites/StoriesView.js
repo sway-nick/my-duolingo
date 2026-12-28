@@ -1,7 +1,7 @@
 import { getStoryStrings } from '../modals/storyTranslations.js?v=434.0';
 import { showMilestoneStoryModal, showStoryToast, MILESTONE_STORIES } from '../modals/MilestoneStoryModal.js?v=434.0';
 import { showFairyTaleSurveyModal, getFairyTaleStrings } from '../modals/FairyTaleSurveyModal.js?v=434.0';
-import { getMasteredWordsCount, scheduleAchievementsCloudSync } from '../../services/api.js?v=434.0';
+import { getMasteredWordsCount, getUserStudyDaysCount, scheduleAchievementsCloudSync } from '../../services/api.js?v=434.0';
 import { t, getInterfaceLanguage } from '../../services/i18n.js?v=434.0';
 import { isProActive } from '../../services/proState.js?v=434.0';
 import { ProService } from '../../services/proService.js?v=434.0';
@@ -22,6 +22,7 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
   const strings = getStoryStrings(lang);
   const sPro = getProStrings(lang);
   const masteredWords = getMasteredWordsCount();
+  const studyDays = getUserStudyDaysCount();
   const isPro = isProActive();
 
   const escapeHtml = (str) =>
@@ -32,7 +33,16 @@ export function renderStoriesView(containerSelector = '#app-content', options = 
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
-  const allMilestones = Object.keys(MILESTONE_STORIES).map(Number).sort((a, b) => a - b);
+  const isJapaneseStoryAlreadyUnlocked =
+    localStorage.getItem('myduo_fairy_tale_survey_done') === 'true' ||
+    localStorage.getItem('myduo_milestone_story_0_completed') === 'true';
+  const canShowJapaneseFairyTale =
+    isPro || isJapaneseStoryAlreadyUnlocked || (studyDays >= 3 && masteredWords >= 50);
+
+  const allMilestones = Object.keys(MILESTONE_STORIES)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .filter((m) => m !== 0 || canShowJapaneseFairyTale);
   const unlockedMilestones = allMilestones.filter(m => isPro || masteredWords >= m);
 
   const storyCardsHtml = allMilestones.map(m => {

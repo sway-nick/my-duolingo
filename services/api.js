@@ -2109,6 +2109,36 @@ function recordStudyDay(userId) {
   } catch (e) {}
 }
 
+function getUserStudyDaysCount(userId = null) {
+  const uId = userId || getEffectiveUserId();
+  const datesSet = new Set();
+  try {
+    const storedDates = JSON.parse(localStorage.getItem(`study_dates_${uId}`) || '[]');
+    if (Array.isArray(storedDates)) {
+      storedDates.forEach((d) => {
+        if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+          datesSet.add(d);
+        }
+      });
+    }
+  } catch (e) {}
+  try {
+    const localProg = JSON.parse(localStorage.getItem(`progress_${uId}`) || '{}');
+    if (localProg && typeof localProg === 'object') {
+      Object.values(localProg).forEach((p) => {
+        if (!p || typeof p !== 'object') return;
+        for (const field of ['lastPracticed', 'masteredAt', 'lastReviewedAt']) {
+          const ts = p[field];
+          if (typeof ts === 'number' && ts > 0) {
+            datesSet.add(getLocalDateStr(new Date(ts)));
+          }
+        }
+      });
+    }
+  } catch (e) {}
+  return datesSet.size;
+}
+
 function calculateUserStreak(userId, localProg = {}) {
   const datesSet = new Set();
 
@@ -5663,6 +5693,7 @@ const ApiService = {
   googleAuthUser,
   saveProgress,
   getUserProgress,
+  getUserStudyDaysCount,
   getUserFavorites,
   isWordMastered,
   getMasteredWordsCount,
@@ -5790,6 +5821,7 @@ export {
   googleAuthUser,
   saveProgress,
   getUserProgress,
+  getUserStudyDaysCount,
   getUserFavorites,
   isWordMastered,
   getMasteredWordsCount,

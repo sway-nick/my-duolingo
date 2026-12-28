@@ -69,3 +69,35 @@ test('Built-in thematic collections (body_parts, food, spoken, etc.) award XP wh
   assert.ok(indexHtml.includes("!activePracticeColId.startsWith('col_')"), 'index.html must exclude custom col_* lists from XP');
 });
 
+test('Japanese fairy tale (m=0) and rating prompt stay hidden until >= 3 study days AND >= 50 mastered words', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(String(k)); },
+    clear: () => store.clear(),
+    key: (i) => Array.from(store.keys())[i] || null,
+    get length() { return store.size; },
+  };
+  globalThis.window = { dispatchEvent: () => true, addEventListener: () => {} };
+
+  const { getUserStudyDaysCount } = await import('../frontend/services/api.js');
+  const { getEffectiveUserId } = await import('../frontend/services/authService.js');
+  const uid = getEffectiveUserId();
+
+  assert.equal(getUserStudyDaysCount(uid), 0, 'New user starts with 0 study days');
+  store.set(`study_dates_${uid}`, JSON.stringify(['2026-12-25', '2026-12-26']));
+  assert.equal(getUserStudyDaysCount(uid), 2, '2 stored study dates must return 2');
+  store.set(`progress_${uid}`, JSON.stringify({
+    w1: { mastered: true, masteredAt: new Date('2026-12-27T10:00:00Z').getTime() },
+  }));
+  assert.equal(getUserStudyDaysCount(uid), 3, 'Additional distinct date from word progress must bring study days to 3');
+
+  const storiesSrc = fs.readFileSync(path.join(ROOT, 'frontend/components/favorites/StoriesView.js'), 'utf8');
+  assert.ok(storiesSrc.includes('studyDays >= 3 && masteredWords >= 50'), 'StoriesView must gate Japanese fairy tale behind >= 3 study days and >= 50 mastered words');
+
+  const milestoneSrc = fs.readFileSync(path.join(ROOT, 'frontend/components/modals/MilestoneStoryModal.js'), 'utf8');
+  assert.ok(milestoneSrc.includes('currentMilestone >= 50 && getUserStudyDaysCount() >= 3'), 'MilestoneStoryModal must require >= 3 study days for review prompt');
+});
+
+
