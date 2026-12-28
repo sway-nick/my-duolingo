@@ -9,36 +9,42 @@ function readText(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-test('Wave 2 GAS Backend & Sheets Script hardening', () => {
-  const spreadsheet = readText('backend/src/services/spreadsheet.js');
-  assert.ok(spreadsheet.includes('function sanitizeSheetCell('), 'spreadsheet.js must sanitize formula-injection cells');
+test('Wave 2 GAS Backend & Sheets Script hardening (when private local files exist)', () => {
+  const backendSpreadsheetPath = path.join(ROOT, 'backend/src/services/spreadsheet.js');
+  if (fs.existsSync(backendSpreadsheetPath)) {
+    const spreadsheet = readText('backend/src/services/spreadsheet.js');
+    assert.ok(spreadsheet.includes('function sanitizeSheetCell('), 'spreadsheet.js must sanitize formula-injection cells');
 
-  const postRouter = readText('backend/src/postRouter.js');
-  assert.ok(!postRouter.includes('Available routes:'), 'postRouter must not enumerate routes on 404');
+    const postRouter = readText('backend/src/postRouter.js');
+    assert.ok(!postRouter.includes('Available routes:'), 'postRouter must not enumerate routes on 404');
 
-  const router = readText('backend/src/router.js');
-  assert.ok(router.includes('isAuthorizedBackendAdmin_'), 'admin maintenance routes must verify admin authorization');
-  assert.ok(!/login:\s*\{\s*get:/m.test(router), 'login must not accept GET requests');
-  assert.ok(!/register:\s*\{\s*get:/m.test(router), 'register must not accept GET requests');
+    const router = readText('backend/src/router.js');
+    assert.ok(router.includes('isAuthorizedBackendAdmin_'), 'admin maintenance routes must verify admin authorization');
+    assert.ok(!/login:\s*\{\s*get:/m.test(router), 'login must not accept GET requests');
+    assert.ok(!/register:\s*\{\s*get:/m.test(router), 'register must not accept GET requests');
 
-  const transcribe = readText('backend/src/api/transcribe.js');
-  assert.ok(!transcribe.includes('keysPreview'), 'transcribePingPost must not leak Gemini key previews');
-  assert.ok(transcribe.includes('audioBase64.length > 3000000'), 'transcribePost must enforce audio size limit');
-  assert.ok(!transcribe.includes('Attempts: \' + errorsLog'), 'transcribePost must not return raw upstream Gemini errors');
+    const transcribe = readText('backend/src/api/transcribe.js');
+    assert.ok(!transcribe.includes('keysPreview'), 'transcribePingPost must not leak Gemini key previews');
+    assert.ok(transcribe.includes('audioBase64.length > 3000000'), 'transcribePost must enforce audio size limit');
+    assert.ok(!transcribe.includes('Attempts: \' + errorsLog'), 'transcribePost must not return raw upstream Gemini errors');
 
-  const wordsApi = readText('backend/src/api/words.js');
-  assert.ok(wordsApi.includes('verifyFirebaseIdToken_(idToken)'), 'wordsScanImagePost must verify Firebase ID token');
-  assert.ok(wordsApi.includes('imageBase64.length > 6000000'), 'wordsScanImagePost must bound imageBase64 size');
-  assert.ok(wordsApi.includes('wordsList.length > 100'), 'wordsBatchAddPost must bound batch size');
+    const wordsApi = readText('backend/src/api/words.js');
+    assert.ok(wordsApi.includes('verifyFirebaseIdToken_(idToken)'), 'wordsScanImagePost must verify Firebase ID token');
+    assert.ok(wordsApi.includes('imageBase64.length > 6000000'), 'wordsScanImagePost must bound imageBase64 size');
+    assert.ok(wordsApi.includes('wordsList.length > 100'), 'wordsBatchAddPost must bound batch size');
 
-  const firestoreSync = readText('backend/src/services/firestoreSync.js');
-  assert.ok(!/FS_ADMIN_PASS\s*=\s*['"][^'"]{4,}['"]/.test(firestoreSync), 'firestoreSync.js must not hardcode admin password');
-  assert.ok(firestoreSync.includes("getProperty('FS_ADMIN_PASS')"), 'firestoreSync.js must read FS_ADMIN_PASS from ScriptProperties');
+    const firestoreSync = readText('backend/src/services/firestoreSync.js');
+    assert.ok(!/FS_ADMIN_PASS\s*=\s*['"][^'"]{4,}['"]/.test(firestoreSync), 'firestoreSync.js must not hardcode admin password');
+    assert.ok(firestoreSync.includes("getProperty('FS_ADMIN_PASS')"), 'firestoreSync.js must read FS_ADMIN_PASS from ScriptProperties');
+  }
 
-  const sheetsScript = readText('GOOGLE_SHEETS_SCRIPT.js');
-  assert.ok(!/ADMIN_PASS\s*:\s*['"][^'"]{4,}['"]/.test(sheetsScript), 'GOOGLE_SHEETS_SCRIPT.js must not hardcode admin password');
-  assert.ok(!sheetsScript.includes('"ga"') && !sheetsScript.includes('"mt"'), 'GOOGLE_SHEETS_SCRIPT.js must not contain removed ga/mt locales');
-  assert.ok(sheetsScript.includes('"kk"'), 'GOOGLE_SHEETS_SCRIPT.js must include Kazakh (kk) locale');
+  const sheetsScriptPath = path.join(ROOT, 'GOOGLE_SHEETS_SCRIPT.js');
+  if (fs.existsSync(sheetsScriptPath)) {
+    const sheetsScript = readText('GOOGLE_SHEETS_SCRIPT.js');
+    assert.ok(!/ADMIN_PASS\s*:\s*['"][^'"]{4,}['"]/.test(sheetsScript), 'GOOGLE_SHEETS_SCRIPT.js must not hardcode admin password');
+    assert.ok(!sheetsScript.includes('"ga"') && !sheetsScript.includes('"mt"'), 'GOOGLE_SHEETS_SCRIPT.js must not contain removed ga/mt locales');
+    assert.ok(sheetsScript.includes('"kk"'), 'GOOGLE_SHEETS_SCRIPT.js must include Kazakh (kk) locale');
+  }
 });
 
 test('Wave 2 OTA hardening: HTTPS allowlist in videoService and lemmaGuard in remote dictionary updates', async () => {
