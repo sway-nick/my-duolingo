@@ -6,9 +6,17 @@ on:
     - cron: '15 */3 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-ga4-stats
+  cancel-in-progress: false
+
 jobs:
   sync-ga4-stats:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Run GA4 to Firestore sync
         env:

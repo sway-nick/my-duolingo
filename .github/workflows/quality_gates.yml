@@ -13,10 +13,18 @@ on:
       - 'main'
       - 'master'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gates-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality-checks:
     name: "Verify Quality Gates"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: "Checkout repository"
@@ -29,9 +37,12 @@ jobs:
           cache: 'npm'
 
       - name: "Install dependencies"
-        run: npm ci || npm install
+        run: npm ci
 
-      - name: "Run Quality Gate Tests (55 suites)"
+      - name: "Typecheck Games (TypeScript)"
+        run: npm run typecheck:games
+
+      - name: "Run Quality Gate Tests"
         run: npm test
 
       - name: "Setup Python"

@@ -464,6 +464,287 @@ test('Firestore Security Rules: Full Verification against Emulator', async (t) =
       })
     );
   });
+
+  // (м) Wave 2 hardening: allowlists, avatar bounds, alltime create cap, tightened growth rate, story_polls allowlist, /users/{userId} & /shared/vocabulary_updates validation
+  await t.test('(м) Wave 2 hardening: схемы лидербордов, потолок all-time, скорость роста, story_polls, /users и /shared', async () => {
+    const { getIsoMonthKey, getIsoMonthStartMs } = await import('../frontend/services/weekKey.js');
+    const currentMonth = getIsoMonthKey();
+    const currentMonthStartMs = getIsoMonthStartMs(currentMonth);
+
+    const w2User = testEnv.authenticatedContext('wave2_user_uid', { email_verified: true });
+    const db = w2User.firestore();
+
+    // 1. Leaderboard schema allowlists & avatar size bounds (> 150,000 rejected)
+    const hugeAvatar = 'x'.repeat(150001);
+    const validAvatar = 'data:image/webp;base64,' + 'A'.repeat(200);
+
+    // Weekly: extraneous field rejected
+    await assertFails(
+      db.doc(`leaderboards/${currentWeek}/players/wave2_user_uid`).set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        xp: 50,
+        weekKey: currentWeek,
+        weekStartMs: currentWeekStartMs,
+        updatedAt: serverTimestamp(),
+        evilField: 'inject'
+      })
+    );
+
+    // Weekly: oversized avatar rejected
+    await assertFails(
+      db.doc(`leaderboards/${currentWeek}/players/wave2_user_uid`).set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        avatar: hugeAvatar,
+        xp: 50,
+        weekKey: currentWeek,
+        weekStartMs: currentWeekStartMs,
+        updatedAt: serverTimestamp()
+      })
+    );
+
+    // Weekly: valid optional fields (avatar, isPro, expireAt) succeed
+    await assertSucceeds(
+      db.doc(`leaderboards/${currentWeek}/players/wave2_user_uid`).set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        avatar: validAvatar,
+        isPro: true,
+        expireAt: firebase.firestore.Timestamp.fromMillis(Date.now() + 35 * 86400000),
+        xp: 50,
+        weekKey: currentWeek,
+        weekStartMs: currentWeekStartMs,
+        updatedAt: serverTimestamp()
+      })
+    );
+
+    // Weekly update: extraneous field rejected (no Update Bypass)
+    await assertFails(
+      db.doc(`leaderboards/${currentWeek}/players/wave2_user_uid`).update({
+        xp: 60,
+        updatedAt: serverTimestamp(),
+        injectedOnUpdate: true
+      })
+    );
+
+    // Monthly: extraneous field & oversized avatar rejected; valid write succeeds
+    await assertFails(
+      db.doc(`leaderboards_monthly/${currentMonth}/players/wave2_user_uid`).set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        xp: 50,
+        monthKey: currentMonth,
+        monthStartMs: currentMonthStartMs,
+        updatedAt: serverTimestamp(),
+        extraKey: 123
+      })
+    );
+    await assertFails(
+      db.doc(`leaderboards_monthly/${currentMonth}/players/wave2_user_uid`).set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        avatar: hugeAvatar,
+        xp: 50,
+        monthKey: currentMonth,
+        monthStartMs: currentMonthStartMs,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertSucceeds(
+      db.doc(`leaderboards_monthly/${currentMonth}/players/wave2_user_uid`).set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        avatar: validAvatar,
+        isPro: false,
+        expireAt: firebase.firestore.Timestamp.fromMillis(Date.now() + 70 * 86400000),
+        xp: 50,
+        monthKey: currentMonth,
+        monthStartMs: currentMonthStartMs,
+        updatedAt: serverTimestamp()
+      })
+    );
+
+    // 2. All-Time: create cap <= 250000, extraneous field & oversized avatar rejected, GDPR delete allowed
+    const spoofer = testEnv.authenticatedContext('spoofer_uid', { email_verified: true });
+    await assertFails(
+      spoofer.firestore().doc('leaderboard_alltime/spoofer_uid').set({
+        userId: 'spoofer_uid',
+        name: 'Spoofer',
+        totalXp: 999999999,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertFails(
+      spoofer.firestore().doc('leaderboard_alltime/spoofer_uid').set({
+        userId: 'spoofer_uid',
+        name: 'Spoofer',
+        totalXp: 250001,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertFails(
+      spoofer.firestore().doc('leaderboard_alltime/spoofer_uid').set({
+        userId: 'spoofer_uid',
+        name: 'Spoofer',
+        avatar: hugeAvatar,
+        totalXp: 100,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertFails(
+      spoofer.firestore().doc('leaderboard_alltime/spoofer_uid').set({
+        userId: 'spoofer_uid',
+        name: 'Spoofer',
+        totalXp: 100,
+        updatedAt: serverTimestamp(),
+        extraField: 'nope'
+      })
+    );
+    await assertSucceeds(
+      spoofer.firestore().doc('leaderboard_alltime/spoofer_uid').set({
+        userId: 'spoofer_uid',
+        name: 'Spoofer',
+        avatar: validAvatar,
+        isPro: false,
+        totalXp: 250000,
+        updatedAt: serverTimestamp()
+      })
+    );
+    // GDPR account deletion by owner
+    await assertSucceeds(spoofer.firestore().doc('leaderboard_alltime/spoofer_uid').delete());
+
+    // 3. Tightened growth rate: immediate +120 rejected (previously allowed under +150), immediate +80 allowed
+    await assertSucceeds(
+      db.doc('leaderboard_alltime/wave2_user_uid').set({
+        userId: 'wave2_user_uid',
+        name: 'Wave2',
+        avatar: validAvatar,
+        isPro: true,
+        totalXp: 100,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertFails(
+      db.doc('leaderboard_alltime/wave2_user_uid').update({
+        totalXp: 220, // +120 immediately > 80 burst limit
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertSucceeds(
+      db.doc('leaderboard_alltime/wave2_user_uid').update({
+        totalXp: 180, // +80 double-XP round allowed
+        updatedAt: serverTimestamp()
+      })
+    );
+
+    // 4. Story polls: arbitrary pollId blocked; allowlisted pollId succeeds
+    const anon = testEnv.unauthenticatedContext();
+    await assertFails(
+      anon.firestore().doc('story_polls/arbitrary_spam_poll_999').set({
+        opt_0: 1, opt_1: 0, opt_2: 0, opt_3: 0,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertFails(anon.firestore().doc('story_polls/arbitrary_spam_poll_999').get());
+    await assertSucceeds(
+      anon.firestore().doc('story_polls/elves_shoemaker').set({
+        opt_0: 1, opt_1: 0, opt_2: 0, opt_3: 0,
+        updatedAt: serverTimestamp()
+      })
+    );
+    await assertSucceeds(anon.firestore().doc('story_polls/elves_shoemaker').get());
+    await assertSucceeds(
+      anon.firestore().doc('story_polls/elves_shoemaker').update({
+        opt_0: 1, opt_1: 1, opt_2: 0, opt_3: 0,
+        updatedAt: serverTimestamp()
+      })
+    );
+
+    // 5. /users/{userId}: allowed profile/session/favorites writes succeed; PII/role/oversized/arbitrary fields rejected; delete allowed
+    await assertFails(
+      db.doc('users/wave2_user_uid').set({
+        name: 'Wave2',
+        email: 'leak@example.com'
+      })
+    );
+    await assertFails(
+      db.doc('users/wave2_user_uid').set({
+        name: 'Wave2',
+        isAdmin: true
+      })
+    );
+    await assertFails(
+      db.doc('users/wave2_user_uid').set({
+        name: 'Wave2',
+        avatar: 'a'.repeat(500001)
+      })
+    );
+    await assertSucceeds(
+      db.doc('users/wave2_user_uid').set({
+        name: 'Wave2',
+        avatar: validAvatar,
+        favorites: ['1', '2'],
+        favorite_words: ['1', '2'],
+        lastActiveAt: Date.now(),
+        lastActiveIso: new Date().toISOString(),
+        totalActiveSeconds: 120,
+        totalActiveMinutes: 2.0,
+        sessionCount: 1,
+        lastSessionId: 'sess_1',
+        campaign: 'direct',
+        source: 'organic',
+        medium: '',
+        referrer: 'direct',
+        gclid: '',
+        fbclid: '',
+        updatedAt: Date.now()
+      })
+    );
+    await assertFails(
+      db.doc('users/wave2_user_uid').update({
+        arbitraryHugeField: 'z'.repeat(600000)
+      })
+    );
+    // Legacy document with a legacy field can still be updated on allowed fields
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc('users/legacy_user_uid').set({
+        legacyField: 'old_val',
+        name: 'Legacy'
+      });
+    });
+    const legacyUser = testEnv.authenticatedContext('legacy_user_uid', { email_verified: true });
+    await assertSucceeds(
+      legacyUser.firestore().doc('users/legacy_user_uid').update({
+        name: 'Legacy Updated',
+        updatedAt: Date.now()
+      })
+    );
+    await assertSucceeds(db.doc('users/wave2_user_uid').delete());
+
+    // 6. /shared/vocabulary_updates: admin schema & size validation
+    const admin = testEnv.authenticatedContext('wB3NVAmBarXHSBrtEzDCriS0XBy2', { email_verified: true });
+    await assertFails(
+      admin.firestore().doc('shared/vocabulary_updates').set({
+        updatesJson: 'a'.repeat(950001),
+        updatedAt: Date.now()
+      })
+    );
+    await assertFails(
+      admin.firestore().doc('shared/vocabulary_updates').set({
+        updatesJson: '{}',
+        updatedAt: Date.now(),
+        unexpectedField: 'nope'
+      })
+    );
+    await assertSucceeds(
+      admin.firestore().doc('shared/vocabulary_updates').set({
+        updatesJson: '{"word_2":{"word":"banana"}}',
+        updatedAt: Date.now(),
+        totalCount: 1
+      })
+    );
+  });
 });
 
 test.after(async () => {

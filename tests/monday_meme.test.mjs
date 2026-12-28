@@ -207,9 +207,11 @@ test('OTA Video Service: ota_manifest exists, resolveVideoUrl and getWeeklyMemeC
   const url = await resolveVideoUrl('cat6.mp4');
   assert.equal(url, 'assets/video/cat6.mp4', 'Fallback URL must point to local bundled asset');
 
-  // Verify direct URLs are preserved
-  const httpUrl = await resolveVideoUrl('https://example.com/test.mp4');
-  assert.equal(httpUrl, 'https://example.com/test.mp4', 'External HTTP URLs must be preserved');
+  // Verify trusted HTTPS CDN URLs are preserved while HTTP and untrusted hosts are rejected
+  const trustedUrl = 'https://cdn.jsdelivr.net/gh/sway-nick/my-duolingo@main/frontend/assets/video/test.mp4';
+  assert.equal(await resolveVideoUrl(trustedUrl), trustedUrl, 'Trusted HTTPS CDN URLs must be preserved');
+  assert.equal(await resolveVideoUrl('http://cdn.jsdelivr.net/test.mp4'), '', 'Unencrypted HTTP URLs must be rejected');
+  assert.equal(await resolveVideoUrl('https://example.com/test.mp4'), '', 'Untrusted external hosts must be rejected');
 });
 
 test('OTA Video Service: syncRemoteVideos downloads new daily/weekly clips, skips bundled, prunes stale, rejects bad HTML', async () => {

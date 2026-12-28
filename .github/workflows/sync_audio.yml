@@ -7,12 +7,18 @@ on:
   workflow_dispatch:
     # Позволяет запустить вручную одной кнопкой из GitHub Actions в любое время
 
-permissions:
-  contents: write
+permissions: {}
+
+concurrency:
+  group: sync-dictionary-and-audio
+  cancel-in-progress: false
 
 jobs:
   sync-dictionary-and-audio:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository

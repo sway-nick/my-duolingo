@@ -36,8 +36,28 @@ const DEFAULT_WEEKLY_MEME_CONFIG = {
 
 const cachedBlobUrls = new Map();
 
+const ALLOWED_OTA_VIDEO_HOSTS = new Set([
+  'raw.githubusercontent.com',
+  'cdn.jsdelivr.net',
+  'sway-nick.github.io',
+  'objects.githubusercontent.com',
+  'firebasestorage.googleapis.com',
+]);
+
+function isAllowedExternalUrl(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' && ALLOWED_OTA_VIDEO_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch (e) {
+    return false;
+  }
+}
+
 function isExternalUrl(value) {
-  return typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'));
+  return isAllowedExternalUrl(value);
 }
 
 function sanitizePlaylist(raw) {
@@ -48,8 +68,12 @@ function sanitizePlaylist(raw) {
     if (typeof item !== 'string') continue;
     const trimmed = item.trim();
     if (!trimmed || seen.has(trimmed)) continue;
-    const isValidExt = /\.(mp4|webm|mov)(\?.*)?$/i.test(trimmed);
-    if (!isExternalUrl(trimmed) && !isValidExt) continue;
+    if (/^https?:\/\//i.test(trimmed)) {
+      if (!isAllowedExternalUrl(trimmed)) continue;
+    } else {
+      const isValidExt = /\.(mp4|webm|mov)(\?.*)?$/i.test(trimmed);
+      if (!isValidExt || trimmed.includes('..') || trimmed.includes('\\')) continue;
+    }
     seen.add(trimmed);
     out.push(trimmed);
   }
@@ -123,8 +147,11 @@ export function getWeeklyMemeConfig() {
  */
 export async function resolveVideoUrl(filename) {
   if (!filename) return '';
-  if (isExternalUrl(filename) || filename.startsWith('blob:')) {
+  if (filename.startsWith('blob:')) {
     return filename;
+  }
+  if (/^https?:\/\//i.test(filename)) {
+    return isAllowedExternalUrl(filename) ? filename : '';
   }
 
   // Check in-memory cached blob URL
@@ -155,8 +182,9 @@ export async function resolveVideoUrl(filename) {
 }
 
 async function fetchValidVideoResponse(filename, remoteVer, customUrl) {
-  const candidates = customUrl
-    ? [customUrl]
+  const safeCustomUrl = isAllowedExternalUrl(customUrl) ? customUrl : null;
+  const candidates = safeCustomUrl
+    ? [safeCustomUrl]
     : VIDEO_BASE_URLS.map((base) => `${base}${encodeURIComponent(filename)}?v=${remoteVer}`);
 
   for (const url of candidates) {

@@ -789,6 +789,7 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
     if (w.id !== undefined && w.id !== null) byId.set(String(w.id), w);
     if (w.word) byWord.set(String(w.word).toLowerCase().trim(), w);
   });
+  const knownWordsSet = new Set(byWord.keys());
 
   const stalePtReg = /^(veado|usar roupas|jantar|espiga|único|couro|mundo|chão|trancar)$/i;
   const allowedCategories = ['Elementary', 'Intermediate', 'Advanced', 'Irregular verbs', 'Pattern'];
@@ -891,12 +892,22 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
         // Never insert incomplete words without a valid translation into conveyor
         return;
       }
+      const targetCategory = u.category || 'Elementary';
+      const lemmaCheck = validateDictionaryLemma(cleanWord, {
+        category: targetCategory,
+        translation: wordTranslation,
+        knownWordsSet,
+      });
+      if (!lemmaCheck.valid) {
+        // Critical Rule #3: Reject non-canonical OTA entries (regular plurals, 3rd-person singulars, conjugated past verbs)
+        return;
+      }
       const newEntry = {
         id: u.id || `w_${cleanWord}`,
         word: cleanWord,
         translation: wordTranslation,
         transcription: u.transcription || '',
-        category: u.category || 'Elementary',
+        category: targetCategory,
         level: u.level || 'A2',
         zipf: u.zipf || 0,
       };
@@ -906,6 +917,7 @@ function applyRemoteVocabularyUpdates(wordsList, updates, currentLang = 'ru') {
       newEntriesToPrepend.push(newEntry);
       byId.set(String(newEntry.id), newEntry);
       byWord.set(cleanWord, newEntry);
+      knownWordsSet.add(cleanWord);
       hasChanges = true;
     }
   });
