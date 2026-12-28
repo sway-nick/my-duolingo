@@ -6,6 +6,7 @@ export class GameLoop {
   private accumulator = 0;
   private running = false;
   private paused = false;
+  private pausedFrameRendered = false;
   private visibilityListener: (() => void) | null = null;
 
   private readonly onFixedUpdate: (dt: number) => void;
@@ -48,6 +49,7 @@ export class GameLoop {
       this.lastTime = now;
 
       if (!this.paused) {
+        this.pausedFrameRendered = false;
         const scale = Math.max(0, this.getTimeScale());
         const scaledDt = rawDt * scale;
         this.accumulator += scaledDt;
@@ -58,8 +60,12 @@ export class GameLoop {
           this.accumulator -= step;
           substeps++;
         }
+        if (substeps >= 6 && this.accumulator > step) {
+          this.accumulator = 0;
+        }
         this.onRender(this.accumulator / step, scaledDt);
-      } else {
+      } else if (!this.pausedFrameRendered) {
+        this.pausedFrameRendered = true;
         this.onRender(0, 0);
       }
 
@@ -75,10 +81,12 @@ export class GameLoop {
 
   pause(): void {
     this.paused = true;
+    this.pausedFrameRendered = false;
   }
 
   resume(): void {
     this.paused = false;
+    this.pausedFrameRendered = false;
     this.lastTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
     this.accumulator = 0;
   }

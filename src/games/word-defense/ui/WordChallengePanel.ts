@@ -57,6 +57,9 @@ export class WordChallengePanel {
 
     this.backdropEl = document.createElement('div');
     this.backdropEl.className = 'wd-word-modal-backdrop';
+    this.backdropEl.addEventListener('click', (e) => {
+      if (e.target === this.backdropEl) this.close();
+    });
     document.body.appendChild(this.backdropEl);
 
     this.keydownHandler = (e: KeyboardEvent) => {
@@ -190,9 +193,6 @@ export class WordChallengePanel {
     });
     this.backdropEl.querySelector('#wd-word-close-btn')?.addEventListener('click', () => {
       this.close();
-    });
-    this.backdropEl.addEventListener('click', (e) => {
-      if (e.target === this.backdropEl) this.close();
     });
 
     const kbMount = this.backdropEl.querySelector('#wd-kb-mount') as HTMLElement | null;

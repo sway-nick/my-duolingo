@@ -16,6 +16,7 @@ function lazyLayoutMod(path) {
 
 let globalAuthChangedCallback = () => {};
 let globalTabChangeCallback = () => {};
+let _drawerKeydownHandler = null;
 
 function detectAndApplyAndroidApp() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -603,13 +604,17 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
     });
   }
 
-  // Close drawers on escape key
-  document.addEventListener('keydown', (e) => {
+  // Close drawers on escape key (deduplicated across re-renders)
+  if (_drawerKeydownHandler) {
+    document.removeEventListener('keydown', _drawerKeydownHandler);
+  }
+  _drawerKeydownHandler = (e) => {
     if (e.key === 'Escape') {
       closeDrawer();
       closeLeaderboardDrawer();
     }
-  });
+  };
+  document.addEventListener('keydown', _drawerKeydownHandler);
 
   bindHeaderActionButtons(app);
   initMondayWinnersTickerListener();

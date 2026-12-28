@@ -65,8 +65,10 @@ export class PixiRenderer {
       backgroundColor: 0x0f172a,
       resolution: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2),
       autoDensity: true,
+      autoStart: false,
       powerPreference: 'high-performance',
     });
+    app.ticker.stop();
 
     if (this.destroyed) {
       app.destroy(true, { children: true, texture: true });
@@ -247,7 +249,10 @@ export class PixiRenderer {
     const state = this.engine.state;
     const map = this.engine.getMapConfig();
 
-    this.portalPhase += Math.max(0.016, dt);
+    const safeDt = dt > 0 ? dt : 0;
+    if (safeDt > 0) {
+      this.portalPhase += safeDt;
+    }
     this.portalGraphics.forEach((pg, idx) => {
       drawPortal(pg, map.palette.portalColor, this.portalPhase + idx * 0.9);
     });
@@ -389,10 +394,12 @@ export class PixiRenderer {
       });
     }
 
-    this.effects.update(Math.max(0.016, dt), liveBeams, this.portalPhase);
+    this.effects.update(safeDt, liveBeams, this.portalPhase);
+    this.app.renderer.render(this.app.stage);
   }
 
   private clearDynamicDisplay(): void {
+    this.effects.clear();
     for (const g of this.portalGraphics) g.destroy();
     this.portalGraphics = [];
     this.portalLayer.removeChildren();

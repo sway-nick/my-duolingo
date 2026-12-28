@@ -60,6 +60,10 @@ export async function ensureLocaleLoaded(lang) {
           const data = await res.json();
           if (data && typeof data === 'object') {
             translations[code] = data;
+            // Background-preload English fallback dictionary so per-key fallback works in browser runtime
+            if (code !== 'en' && !translations['en']) {
+              ensureLocaleLoaded('en').catch(() => {});
+            }
             return data;
           }
         }
@@ -456,12 +460,23 @@ export function t(key, params = null) {
   let val = '';
   const lang = getInterfaceLanguage();
 
+  const applyParams = (str) => {
+    if (params && typeof params === 'object' && typeof str === 'string') {
+      return str.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, prop) => {
+        return Object.prototype.hasOwnProperty.call(params, prop) && params[prop] !== undefined && params[prop] !== null
+          ? String(params[prop])
+          : match;
+      });
+    }
+    return str;
+  };
+
   if (typeof WIDGET_TRANSLATIONS !== 'undefined' && WIDGET_TRANSLATIONS) {
     if (WIDGET_TRANSLATIONS[lang] && typeof WIDGET_TRANSLATIONS[lang][key] === 'string') {
-      return WIDGET_TRANSLATIONS[lang][key];
+      return applyParams(WIDGET_TRANSLATIONS[lang][key]);
     }
     if (WIDGET_TRANSLATIONS['en'] && typeof WIDGET_TRANSLATIONS['en'][key] === 'string') {
-      return WIDGET_TRANSLATIONS['en'][key];
+      return applyParams(WIDGET_TRANSLATIONS['en'][key]);
     }
   }
 
@@ -471,10 +486,13 @@ export function t(key, params = null) {
   if (!translations['en']) {
     loadLocaleSyncInNode('en');
   }
-  const dict = translations[lang] || translations['en'];
+  const dict = translations[lang];
+  const enDict = translations['en'];
 
   if (dict && typeof dict[key] === 'string' && dict[key].length > 0) {
     val = dict[key];
+  } else if (enDict && typeof enDict[key] === 'string' && enDict[key].length > 0) {
+    val = enDict[key];
   } else if (key === 'speech_listening') {
     val = getSpeechPrompt('listening');
   } else if (key === 'speech_evaluating') {

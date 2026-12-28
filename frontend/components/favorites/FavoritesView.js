@@ -824,7 +824,13 @@ function renderFavoritesView(favoriteWords = [], containerSelector = '#app-conte
     }
   };
   updateFavStickyTop();
-  window.addEventListener('resize', updateFavStickyTop, { passive: true });
+  if (typeof window !== 'undefined') {
+    if (window._favStickyResizeHandler) {
+      window.removeEventListener('resize', window._favStickyResizeHandler);
+    }
+    window._favStickyResizeHandler = updateFavStickyTop;
+    window.addEventListener('resize', updateFavStickyTop, { passive: true });
+  }
 
   const scrollToTop = () => {
     try {

@@ -166,16 +166,23 @@ export class SaveService {
     }
   }
 
+  private pendingCloudSave: { userId: string; data: GameSaveData } | null = null;
+
   scheduleCloudSave(data: GameSaveData): void {
     const clean = sanitizeSaveData(data);
     this.saveLocal(clean);
     const user = this.host.getCurrentUser?.();
     if (!user || !user.id || !this.host.saveCloudGameData) return;
 
+    this.pendingCloudSave = { userId: String(user.id), data: clean };
     if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
     this.cloudSyncTimer = setTimeout(() => {
       this.cloudSyncTimer = null;
-      this.host.saveCloudGameData?.(String(user.id), CLOUD_DOC_ID, clean).catch(() => {});
+      const pending = this.pendingCloudSave;
+      this.pendingCloudSave = null;
+      if (pending) {
+        this.host.saveCloudGameData?.(pending.userId, CLOUD_DOC_ID, pending.data).catch(() => {});
+      }
     }, 1200);
   }
 
@@ -183,6 +190,11 @@ export class SaveService {
     if (this.cloudSyncTimer) {
       clearTimeout(this.cloudSyncTimer);
       this.cloudSyncTimer = null;
+    }
+    if (this.pendingCloudSave) {
+      const pending = this.pendingCloudSave;
+      this.pendingCloudSave = null;
+      this.host.saveCloudGameData?.(pending.userId, CLOUD_DOC_ID, pending.data).catch(() => {});
     }
   }
 }

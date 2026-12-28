@@ -57,7 +57,7 @@ const BASIC_FALLBACK_WORDS = new Set([
   'close', 'stop', 'city', 'road', 'park', 'shop', 'school', 'friend', 'family', 'mother',
   'father', 'sister', 'brother', 'happy', 'sad', 'fast', 'slow', 'new', 'old', 'warm', 'cool',
   'bird', 'bear', 'wolf', 'lion', 'duck', 'frog', 'soup', 'salt', 'sugar', 'music', 'movie',
-  'phone', 'clock', 'watch', 'shirt', 'shoes', 'hat', 'bag', 'cup', 'box', 'key', 'map', 'ship',
+  'phone', 'clock', 'watch', 'shirt', 'shoe', 'hat', 'bag', 'cup', 'box', 'key', 'map', 'ship',
   'boat', 'train', 'plane', 'river', 'lake', 'hill', 'rock', 'sand', 'gold', 'king', 'queen',
   'hero', 'magic', 'sword', 'arrow', 'tower', 'wall', 'gate', 'flag', 'tent', 'lamp', 'wood',
   'stone', 'garden', 'flower', 'grass', 'orange', 'banana', 'summer', 'winter', 'spring',

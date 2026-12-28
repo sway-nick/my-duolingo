@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 // Single source of truth for all supported languages
-const REQUIRED_33_LOCALES = SUPPORTED_LOCALE_CODES;
+const REQUIRED_36_LOCALES = SUPPORTED_LOCALE_CODES;
 
 test('Gate 0: Comprehensive JS/Module Syntax Integrity across all frontend files', () => {
   function checkDir(dir) {
@@ -128,8 +128,8 @@ test('Gate 1b: Public live app-ads.txt availability and Unity / Google verificat
   });
 
   const res = await fetchUrl('https://sway-nick.github.io/app-ads.txt');
-  if (res.statusCode === 0 || res.statusCode === 403 || res.statusCode === 404 || res.statusCode === 429 || res.statusCode >= 500 || (process.env.CI && res.statusCode !== 200)) {
-    console.warn(`⚠️ Network offline, rate-limited, 403/404 during deployment, or server busy during Gate 1b probe (${res.statusCode || res.error}), skipping live app-ads.txt verification`);
+  if (res.statusCode === 0 || res.statusCode === 403 || res.statusCode === 429 || res.statusCode >= 500 || (process.env.CI && res.statusCode !== 200 && res.statusCode !== 404)) {
+    console.warn(`⚠️ Network offline, rate-limited, or server busy during Gate 1b probe (${res.statusCode || res.error}), skipping live app-ads.txt verification`);
     return;
   }
 
@@ -141,8 +141,8 @@ test('Gate 1b: Public live app-ads.txt availability and Unity / Google verificat
 
   // Verify root domain is not returning 404
   const rootRes = await fetchUrl('https://sway-nick.github.io/');
-  if (rootRes.statusCode === 0 || rootRes.statusCode === 403 || rootRes.statusCode === 404 || rootRes.statusCode === 429 || rootRes.statusCode >= 500 || (process.env.CI && rootRes.statusCode !== 200)) {
-    console.warn(`⚠️ Network offline, rate-limited, 403/404 during deployment, or server busy during Gate 1b probe (${rootRes.statusCode || rootRes.error}), skipping live homepage verification`);
+  if (rootRes.statusCode === 0 || rootRes.statusCode === 403 || rootRes.statusCode === 429 || rootRes.statusCode >= 500 || (process.env.CI && rootRes.statusCode !== 200 && rootRes.statusCode !== 404)) {
+    console.warn(`⚠️ Network offline, rate-limited, or server busy during Gate 1b probe (${rootRes.statusCode || rootRes.error}), skipping live homepage verification`);
     return;
   }
   assert.equal(rootRes.statusCode, 200, 'Public https://sway-nick.github.io/ root homepage must return 200 OK');
@@ -192,7 +192,7 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
 
   // Sample check: verify multiple words have translations across major locales
   const sample = words.slice(0, 100);
-  const foreignCodes = REQUIRED_33_LOCALES.filter(l => l !== 'ru' && l !== 'en');
+  const foreignCodes = REQUIRED_36_LOCALES.filter(l => l !== 'ru' && l !== 'en');
 
   let totalForeignTranslationsFound = 0;
   for (const w of sample) {
@@ -211,7 +211,7 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
 
   // 2. Verify sharded i18n_lang/<locale>.json files exist for all 36 locales with valid JSON & 0 U+FFFD
   const i18nShardsDir = path.join(ROOT_DIR, 'frontend/assets/data/i18n_lang');
-  for (const locale of REQUIRED_33_LOCALES) {
+  for (const locale of REQUIRED_36_LOCALES) {
     const shardPath = path.join(i18nShardsDir, `${locale}.json`);
     assert.ok(fs.existsSync(shardPath), `Sharded locale file must exist: frontend/assets/data/i18n_lang/${locale}.json`);
     const rawShard = fs.readFileSync(shardPath, 'utf-8');
@@ -264,7 +264,7 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
   // 5. Verify Milestone Story translations support all 36 locales
   const { STORY_TRANSLATIONS } = await import('../frontend/components/modals/storyTranslations.js');
   assert.equal(Object.keys(STORY_TRANSLATIONS).length, 36, 'STORY_TRANSLATIONS must have exactly 36 locales');
-  for (const locale of REQUIRED_33_LOCALES) {
+  for (const locale of REQUIRED_36_LOCALES) {
     assert.ok(STORY_TRANSLATIONS[locale], `STORY_TRANSLATIONS must contain locale '${locale}'`);
     assert.ok(STORY_TRANSLATIONS[locale].modalTitle, `STORY_TRANSLATIONS.${locale} must have modalTitle`);
     assert.ok(STORY_TRANSLATIONS[locale].btnUnderstood, `STORY_TRANSLATIONS.${locale} must have btnUnderstood`);
@@ -279,7 +279,7 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
 
   // 6. Verify Fairy Tale Survey translations support all 36 locales
   const { FAIRY_TALE_SURVEY_TRANSLATIONS } = await import('../frontend/components/modals/FairyTaleSurveyModal.js');
-  for (const locale of REQUIRED_33_LOCALES) {
+  for (const locale of REQUIRED_36_LOCALES) {
     assert.ok(FAIRY_TALE_SURVEY_TRANSLATIONS[locale], `FAIRY_TALE_SURVEY_TRANSLATIONS must contain locale '${locale}'`);
     assert.ok(FAIRY_TALE_SURVEY_TRANSLATIONS[locale].submitBtn, `FAIRY_TALE_SURVEY_TRANSLATIONS.${locale} must have submitBtn`);
     assert.ok(FAIRY_TALE_SURVEY_TRANSLATIONS[locale].optQuiz, `FAIRY_TALE_SURVEY_TRANSLATIONS.${locale} must have optQuiz`);
@@ -293,7 +293,7 @@ test('Gate 3: 36 Languages Dictionary and Widget Translation completeness', asyn
   // 7. Verify Challenge Video Contest translations support all 36 locales
   const { CHALLENGE_TRANSLATIONS } = await import('../frontend/components/modals/challengeTranslations.js');
   assert.equal(Object.keys(CHALLENGE_TRANSLATIONS).length, 36, 'CHALLENGE_TRANSLATIONS must have exactly 36 locales');
-  for (const locale of REQUIRED_33_LOCALES) {
+  for (const locale of REQUIRED_36_LOCALES) {
     const item = CHALLENGE_TRANSLATIONS[locale];
     assert.ok(item, `CHALLENGE_TRANSLATIONS must contain locale '${locale}'`);
     assert.ok(item.title && item.title.trim().length > 0, `CHALLENGE_TRANSLATIONS.${locale} must have title`);
@@ -433,7 +433,7 @@ test('Gate 5: Swipe Gestures and Dual Drawer Architecture (Burger Right & Leader
   // 5. Leaderboard title localized in all 36 sharded locales
   const i18nShardsDir = path.join(ROOT_DIR, 'frontend/assets/data/i18n_lang');
   let lbCount = 0;
-  for (const locale of REQUIRED_33_LOCALES) {
+  for (const locale of REQUIRED_36_LOCALES) {
     const shardPath = path.join(i18nShardsDir, `${locale}.json`);
     assert.ok(fs.existsSync(shardPath), `Missing locale shard ${locale}.json`);
     const rawShard = fs.readFileSync(shardPath, 'utf-8');
@@ -534,7 +534,7 @@ test('Gate 7: Arabic & RTL Layout, SVG Logo Direction, and Dynamic Drawer Locali
   // 4. Verify SPEECH_PROMPTS covers all 36 locales
   const { SPEECH_PROMPTS } = await import('../frontend/services/i18n.js');
   for (const [key, map] of Object.entries(SPEECH_PROMPTS)) {
-    for (const loc of REQUIRED_33_LOCALES) {
+    for (const loc of REQUIRED_36_LOCALES) {
       assert.ok(map[loc] && map[loc].trim().length > 0, `SPEECH_PROMPTS.${key} must include locale '${loc}'`);
     }
   }

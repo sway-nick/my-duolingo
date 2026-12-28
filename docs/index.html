@@ -3,10 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
     <script>
       (function() {
         var q = (window.__ebAnalyticsQueue = window.__ebAnalyticsQueue || []);
@@ -112,6 +108,63 @@
             navigator.serviceWorker.register('./sw.js?v=434.0').catch(function() {});
           });
         }
+
+        // Global Error Boundary & Offline Status Banner
+        var showGlobalRecoveryBanner = function(message, showReload) {
+          try {
+            var existing = document.getElementById('eb-global-status-banner');
+            if (!existing) {
+              existing = document.createElement('div');
+              existing.id = 'eb-global-status-banner';
+              existing.setAttribute('role', 'status');
+              existing.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:2147483000;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,106,0,0.45);border-radius:12px;padding:10px 14px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.35);';
+              document.body && document.body.appendChild(existing);
+            }
+            existing.textContent = '';
+            var span = document.createElement('span');
+            span.textContent = message;
+            existing.appendChild(span);
+            if (showReload) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.textContent = '↻';
+              btn.setAttribute('aria-label', 'Reload');
+              btn.style.cssText = 'background:#ff6a00;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;flex-shrink:0;';
+              btn.onclick = function() { window.location.reload(); };
+              existing.appendChild(btn);
+            }
+          } catch (e) {}
+        };
+        var hideGlobalStatusBanner = function() {
+          try {
+            var el = document.getElementById('eb-global-status-banner');
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+          } catch (e) {}
+        };
+        window.addEventListener('offline', function() {
+          showGlobalRecoveryBanner('📡 Offline mode — saved words remain available', false);
+        });
+        window.addEventListener('online', function() {
+          hideGlobalStatusBanner();
+        });
+        window.addEventListener('error', function(ev) {
+          try {
+            console.error('[GlobalError]', ev && (ev.error || ev.message));
+            var appEl = document.getElementById('app');
+            if (appEl && !appEl.innerHTML.trim()) {
+              showGlobalRecoveryBanner('⚠️ App error occurred. Tap to reload.', true);
+            }
+          } catch (e) {}
+        });
+        window.addEventListener('unhandledrejection', function(ev) {
+          try {
+            var reason = ev && ev.reason;
+            console.error('[UnhandledRejection]', reason);
+            if (reason && /Failed to fetch dynamically imported module|Importing a module script failed/i.test(String(reason.message || reason))) {
+              showGlobalRecoveryBanner('⚠️ Module failed to load. Check connection and reload.', true);
+            }
+          } catch (e) {}
+        });
       })();
     </script>
     <title>English Breakfast</title>
@@ -357,18 +410,20 @@
       let wotdPlaylist = ["cat1.mp4","cat2.mp4","cat3.mp4","cat4.mp4","cat5.mp4","cat6.mp4"];
       wotdPlaylist = getDailyVideoPlaylist(wotdPlaylist);
 
-      // Fetch dynamic playlist if available (OTA playlist always takes priority)
-      try {
-        fetch('assets/video/playlist.json?v=' + Date.now())
-          .then((r) => r.json())
-          .then((list) => {
-            if (Array.isArray(list) && list.length > 0) {
-              wotdPlaylist = getDailyVideoPlaylist(list);
-              preloadNextWotdVideo();
-            }
-          })
-          .catch(() => {});
-      } catch (e) {}
+      // Fetch dynamic playlist only if not already embedded synchronously by build.cjs
+      if (!Array.isArray(wotdPlaylist) || wotdPlaylist.length === 0) {
+        try {
+          fetch('assets/video/playlist.json?v=' + Date.now())
+            .then((r) => r.json())
+            .then((list) => {
+              if (Array.isArray(list) && list.length > 0) {
+                wotdPlaylist = getDailyVideoPlaylist(list);
+                preloadNextWotdVideo();
+              }
+            })
+            .catch(() => {});
+        } catch (e) {}
+      }
 
       window.addEventListener('ota-videos-updated', () => {
         wotdPlaylist = getDailyVideoPlaylist(wotdPlaylist);

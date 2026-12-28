@@ -221,14 +221,20 @@ export class EffectsLayer {
     }
   }
 
-  destroy(): void {
+  clear(): void {
     this.particles.length = 0;
     this.beams.length = 0;
     this.rings.length = 0;
     for (const ft of this.texts) {
+      this.container.removeChild(ft.textObj);
       ft.textObj.destroy();
     }
     this.texts.length = 0;
+    this.fxGraphics.clear();
+  }
+
+  destroy(): void {
+    this.clear();
     this.fxGraphics.destroy();
     this.container.destroy({ children: true });
   }
