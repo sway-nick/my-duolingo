@@ -76,6 +76,8 @@ public class MainActivity extends BridgeActivity {
     private volatile boolean keepScreenOnRequested = false;
     private FirebaseAnalytics firebaseAnalytics;
     private WebView activePrintWebView;
+    private final java.util.concurrent.ExecutorService ocrExecutor =
+        java.util.concurrent.Executors.newSingleThreadExecutor();
 
     private void updateTrustedOriginState(String url) {
         if (url == null || url.trim().isEmpty() || "about:blank".equalsIgnoreCase(url)) {
@@ -619,6 +621,15 @@ public class MainActivity extends BridgeActivity {
         pendingTtsAction = null;
         pendingTtsUtteranceId = null;
         ttsInitialized = false;
+        if (activePrintWebView != null) {
+            try {
+                activePrintWebView.destroy();
+            } catch (Exception ignored) {}
+            activePrintWebView = null;
+        }
+        try {
+            ocrExecutor.shutdownNow();
+        } catch (Exception ignored) {}
         if (tts != null) {
             try {
                 tts.stop();
@@ -686,9 +697,10 @@ public class MainActivity extends BridgeActivity {
 
     private void notifyTtsDone(String utteranceId) {
         if (bridge != null && bridge.getWebView() != null) {
+            final String quotedId = JSONObject.quote(utteranceId != null ? utteranceId : "");
             bridge.getWebView().post(() -> {
                 bridge.getWebView().evaluateJavascript(
-                    "(function() { if (typeof window.onNativeTtsComplete === 'function') { window.onNativeTtsComplete('" + utteranceId + "'); } })()", null);
+                    "(function() { if (typeof window.onNativeTtsComplete === 'function') { window.onNativeTtsComplete(" + quotedId + "); } })()", null);
             });
         }
     }
@@ -743,16 +755,15 @@ public class MainActivity extends BridgeActivity {
                         if (!isTrustedOrigin()) return;
                         runOnUiThread(() -> {
                             try {
+                                if (!BackgroundAudioService.isRunning()) {
+                                    return;
+                                }
                                 Intent intent = new Intent(MainActivity.this, BackgroundAudioService.class);
                                 intent.setAction(BackgroundAudioService.ACTION_UPDATE);
                                 intent.putExtra(BackgroundAudioService.EXTRA_WORD, word);
                                 intent.putExtra(BackgroundAudioService.EXTRA_TRANSLATION, translation);
                                 intent.putExtra(BackgroundAudioService.EXTRA_PLAYING, isPlaying);
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    startForegroundService(intent);
-                                } else {
-                                    startService(intent);
-                                }
+                                startService(intent);
                             } catch (Exception ignored) {}
                         });
                     }
@@ -763,8 +774,7 @@ public class MainActivity extends BridgeActivity {
                         runOnUiThread(() -> {
                             try {
                                 Intent intent = new Intent(MainActivity.this, BackgroundAudioService.class);
-                                intent.setAction(BackgroundAudioService.ACTION_STOP);
-                                startService(intent);
+                                stopService(intent);
                             } catch (Exception ignored) {}
                         });
                     }
@@ -1234,6 +1244,12 @@ public class MainActivity extends BridgeActivity {
                             : "English_Breakfast_Course";
                         runOnUiThread(() -> {
                             try {
+                                if (activePrintWebView != null) {
+                                    try {
+                                        activePrintWebView.destroy();
+                                    } catch (Exception ignored) {}
+                                    activePrintWebView = null;
+                                }
                                 WebView printWebView = new WebView(MainActivity.this);
                                 printWebView.getSettings().setJavaScriptEnabled(false);
                                 printWebView.getSettings().setAllowFileAccess(false);
@@ -1363,27 +1379,33 @@ public class MainActivity extends BridgeActivity {
                             dispatchOcrResult(callbackId, false, "Invalid payload", "");
                             return;
                         }
-                        new Thread(() -> {
+                        ocrExecutor.execute(() -> {
+                            android.graphics.Bitmap bitmap = null;
+                            com.google.mlkit.vision.text.TextRecognizer recognizer = null;
+                            boolean asyncCleanupAttached = false;
                             try {
                                 String cleanBase64 = base64Image;
                                 if (cleanBase64.contains(",")) {
                                     cleanBase64 = cleanBase64.substring(cleanBase64.indexOf(",") + 1);
                                 }
                                 byte[] decodedBytes = android.util.Base64.decode(cleanBase64, android.util.Base64.DEFAULT);
-                                android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+                                bitmap = android.graphics.BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
                                 if (bitmap == null) {
                                     dispatchOcrResult(callbackId, false, "Failed to decode image bitmap", "");
                                     return;
                                 }
 
                                 final int imgHeight = bitmap.getHeight();
+                                final android.graphics.Bitmap bitmapRef = bitmap;
                                 com.google.mlkit.vision.common.InputImage inputImage =
                                         com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap, 0);
-                                com.google.mlkit.vision.text.TextRecognizer recognizer =
+                                recognizer =
                                         com.google.mlkit.vision.text.TextRecognition.getClient(
                                                 com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS
                                         );
+                                final com.google.mlkit.vision.text.TextRecognizer recognizerRef = recognizer;
 
+                                asyncCleanupAttached = true;
                                 recognizer.process(inputImage)
                                         .addOnSuccessListener(visionText -> {
                                             if (visionText == null) {
@@ -1431,11 +1453,27 @@ public class MainActivity extends BridgeActivity {
                                         })
                                         .addOnFailureListener(e -> {
                                             dispatchOcrResult(callbackId, false, e != null ? e.getMessage() : "OCR failed", "");
+                                        })
+                                        .addOnCompleteListener(task -> {
+                                            try { recognizerRef.close(); } catch (Exception ignored) {}
+                                            try {
+                                                if (!bitmapRef.isRecycled()) {
+                                                    bitmapRef.recycle();
+                                                }
+                                            } catch (Exception ignored) {}
                                         });
                             } catch (Throwable t) {
+                                if (!asyncCleanupAttached) {
+                                    if (recognizer != null) {
+                                        try { recognizer.close(); } catch (Exception ignored) {}
+                                    }
+                                    if (bitmap != null && !bitmap.isRecycled()) {
+                                        try { bitmap.recycle(); } catch (Exception ignored) {}
+                                    }
+                                }
                                 dispatchOcrResult(callbackId, false, t != null ? t.getMessage() : "Native OCR error", "");
                             }
-                        }).start();
+                        });
                     }
 
                     private void dispatchOcrResult(final String callbackId, final boolean success, final String error, final String text) {

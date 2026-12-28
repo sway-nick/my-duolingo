@@ -28,6 +28,22 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function sanitizeAvatarUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  const lower = trimmed.toLowerCase();
+  const isAllowed =
+    lower.startsWith('https://') ||
+    lower.startsWith('http://') ||
+    lower.startsWith('data:image/') ||
+    lower.startsWith('assets/') ||
+    lower.startsWith('./') ||
+    lower.startsWith('/');
+  if (!isAllowed) return '';
+  return escapeHtml(trimmed);
+}
+
 async function renderSettingsView(containerSelector = '#app-content', onUserChange = () => {}) {
   const container = document.querySelector(containerSelector);
   if (!container) return;
@@ -35,7 +51,7 @@ async function renderSettingsView(containerSelector = '#app-content', onUserChan
 
   const user = getCurrentUser();
   const isLoggedIn = Boolean(user && user.id && user.id !== 'guest' && !String(user.id).startsWith('guest_') && user.email);
-  const avatar = getUserAvatar();
+  const avatar = sanitizeAvatarUrl(getUserAvatar());
   const currentTheme = getSavedTheme();
   const hasSyncIssue = Boolean(window.__myduo_sync_issue || (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('myduo_sync_issue') === '1'));
   const showBadge = !isLoggedIn || hasSyncIssue;

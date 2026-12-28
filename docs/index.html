@@ -4004,7 +4004,7 @@
         if (_tabUpdateDebounceTimer) clearTimeout(_tabUpdateDebounceTimer);
         _tabUpdateDebounceTimer = setTimeout(() => {
           _tabUpdateDebounceTimer = null;
-          if (!window._isCategorySelectOpen && !(tabName === 'training' && isSmartPathActiveOrOpen())) {
+          if (!window._isCategorySelectOpen && tabName !== 'games' && !(tabName === 'training' && isSmartPathActiveOrOpen())) {
             renderTab(tabName);
           }
         }, delay);

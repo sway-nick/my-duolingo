@@ -598,10 +598,10 @@ export function openGooglePlayStore() {
   try {
     window.location.href = marketUrl;
     setTimeout(() => {
-      window.open(webUrl, '_blank');
+      window.open(webUrl, '_blank', 'noopener,noreferrer');
     }, 400);
   } catch (e) {
-    window.open(webUrl, '_blank');
+    window.open(webUrl, '_blank', 'noopener,noreferrer');
   }
 }
 

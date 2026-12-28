@@ -208,7 +208,7 @@ function renderPodiumCard(player, rank, period = 'week') {
         }
         ${
           avatarSrc
-            ? `<img src="${avatarSrc}" alt="${player.name}" class="podium-avatar-img${(player.isPro || (player.isCurrentUser && isProActive())) ? ' pro-avatar-ring' : ''}" referrerpolicy="no-referrer" />`
+            ? `<img src="${avatarSrc}" alt="${playerName}" class="podium-avatar-img${(player.isPro || (player.isCurrentUser && isProActive())) ? ' pro-avatar-ring' : ''}" referrerpolicy="no-referrer" />`
             : `<div class="podium-avatar-placeholder${(player.isPro || (player.isCurrentUser && isProActive())) ? ' pro-avatar-ring' : ''}">${initial}</div>`
         }
       </div>

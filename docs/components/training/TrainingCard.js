@@ -678,7 +678,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
               <div class="word-header-row">
                 <div class="training-word-container">
                   <h2 class="training-word" style="font-size: 20px; margin: 0; color: var(--text-main); line-height: 1.25;">
-                    ${getWordTranslation(activeTargetWord)}
+                    ${escapeHtml(getWordTranslation(activeTargetWord))}
                   </h2>
                   ${notesBtnHtml}
                 </div>
@@ -695,7 +695,7 @@ function renderTrainingCard(currentWord, allWords = [], options = {}) {
               <div class="word-header-row">
                 <div class="training-word-container">
                   <h2 class="training-word" style="font-size: 20px; margin: 0; color: var(--text-main); line-height: 1.25;">
-                    ${getWordTranslation(currentWord)}
+                    ${escapeHtml(getWordTranslation(currentWord))}
                   </h2>
                   ${notesBtnHtml}
                 </div>

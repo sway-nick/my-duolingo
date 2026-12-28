@@ -85,6 +85,14 @@ public class BackgroundAudioService extends Service {
                 break;
 
             case ACTION_UPDATE:
+                if (!running) {
+                    // Defensive guard: if triggered via startForegroundService while stopped,
+                    // satisfy Android's startForeground() contract before stopping immediately.
+                    startForegroundWithNotification();
+                    stopForeground(true);
+                    stopSelf();
+                    break;
+                }
                 if (intent.hasExtra(EXTRA_WORD)) {
                     currentWord = intent.getStringExtra(EXTRA_WORD);
                 }

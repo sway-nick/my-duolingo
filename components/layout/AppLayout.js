@@ -32,6 +32,32 @@ function detectAndApplyAndroidApp() {
 }
 detectAndApplyAndroidApp();
 
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeAvatarUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  const lower = trimmed.toLowerCase();
+  const isAllowed =
+    lower.startsWith('https://') ||
+    lower.startsWith('http://') ||
+    lower.startsWith('data:image/') ||
+    lower.startsWith('assets/') ||
+    lower.startsWith('./') ||
+    lower.startsWith('/');
+  if (!isAllowed) return '';
+  return escapeHtml(trimmed);
+}
+
 function getSavedTheme() {
   const saved = localStorage.getItem('myduo_theme');
   if (saved === 'notebook') {
@@ -185,19 +211,19 @@ function renderAppLayout(onTabChange = () => {}, onUserAuthChanged = () => {}, o
   const currentTheme = getSavedTheme();
   const guestCount = getGuestTrainingCount();
 
-  const avatar = getUserAvatar();
+  const avatar = sanitizeAvatarUrl(getUserAvatar());
   const proRingClass = isProActive() ? ' pro-avatar-ring' : '';
   let avatarHtml = '';
   if (avatar) {
-    avatarHtml = `<img src="${avatar}" alt="${t('settings_avatar_edit_tooltip') || 'Avatar'}" class="drawer-avatar-img${proRingClass}" referrerpolicy="no-referrer" />`;
+    avatarHtml = `<img src="${avatar}" alt="${escapeHtml(t('settings_avatar_edit_tooltip') || 'Avatar')}" class="drawer-avatar-img${proRingClass}" referrerpolicy="no-referrer" />`;
   } else {
     const initial = user && user.name != null ? String(user.name).trim().charAt(0).toUpperCase() || '👤' : '👤';
-    avatarHtml = `<div class="drawer-avatar-placeholder${proRingClass}">${initial}</div>`;
+    avatarHtml = `<div class="drawer-avatar-placeholder${proRingClass}">${escapeHtml(initial)}</div>`;
   }
-  const username = user ? user.name : (t('drawer_guest_user') || 'Гость (Демо)');
-  const email = user ? '' : (t('drawer_guest_progress') || 'Прогресс: {current}/{limit} слов')
+  const username = escapeHtml(user ? user.name : (t('drawer_guest_user') || 'Гость (Демо)'));
+  const email = escapeHtml(user ? '' : (t('drawer_guest_progress') || 'Прогресс: {current}/{limit} слов')
     .replace('{current}', guestCount)
-    .replace('{limit}', GUEST_WORD_LIMIT);
+    .replace('{limit}', GUEST_WORD_LIMIT));
 
   app.innerHTML = `
     <div class="mobile-app ${currentTheme === 'dark' ? 'dark-theme' : ''}">
@@ -996,7 +1022,7 @@ function bindHeaderActionButtons(container) {
 
 function updateDrawerProfile() {
   const user = getCurrentUser();
-  const avatar = getUserAvatar();
+  const avatar = sanitizeAvatarUrl(getUserAvatar());
   const guestCount = getGuestTrainingCount();
 
   const drawer = document.querySelector('#burger-drawer');
@@ -1006,10 +1032,10 @@ function updateDrawerProfile() {
   const proRingClass = isProActive() ? ' pro-avatar-ring' : '';
   if (avatarWrapper) {
     if (avatar) {
-      avatarWrapper.innerHTML = `<img src="${avatar}" alt="${t('settings_avatar_edit_tooltip') || 'Avatar'}" class="drawer-avatar-img${proRingClass}" referrerpolicy="no-referrer" />`;
+      avatarWrapper.innerHTML = `<img src="${avatar}" alt="${escapeHtml(t('settings_avatar_edit_tooltip') || 'Avatar')}" class="drawer-avatar-img${proRingClass}" referrerpolicy="no-referrer" />`;
     } else {
       const initial = user && user.name != null ? String(user.name).trim().charAt(0).toUpperCase() || '👤' : '👤';
-      avatarWrapper.innerHTML = `<div class="drawer-avatar-placeholder${proRingClass}">${initial}</div>`;
+      avatarWrapper.innerHTML = `<div class="drawer-avatar-placeholder${proRingClass}">${escapeHtml(initial)}</div>`;
     }
   }
 
