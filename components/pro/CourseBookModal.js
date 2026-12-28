@@ -1,12 +1,12 @@
-import { getInterfaceLanguage } from '../../services/i18n.js?v=434.0';
-import { RTL_LOCALES } from '../../config/locales.js?v=434.0';
-import { isProActive } from '../../services/proState.js?v=434.0';
-import { ProService } from '../../services/proService.js?v=434.0';
-import { getWords, getUserFavorites } from '../../services/api.js?v=434.0';
-import { getCurrentUser } from '../../services/authService.js?v=434.0';
-import { getCourseBookStrings } from './courseBookI18n.js?v=434.0';
-import { buildCourseBookHtml, exportCourseBookPdf } from '../../services/courseBookExportService.js?v=434.0';
-import { getAllCollectionsSummary, getCollectionWords } from '../../services/collectionsService.js?v=434.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=435.0';
+import { RTL_LOCALES } from '../../config/locales.js?v=435.0';
+import { isProActive } from '../../services/proState.js?v=435.0';
+import { ProService } from '../../services/proService.js?v=435.0';
+import { getWords, getUserFavorites } from '../../services/api.js?v=435.0';
+import { getCurrentUser } from '../../services/authService.js?v=435.0';
+import { getCourseBookStrings } from './courseBookI18n.js?v=435.0';
+import { buildCourseBookHtml, exportCourseBookPdf } from '../../services/courseBookExportService.js?v=435.0';
+import { getAllCollectionsSummary, getCollectionWords } from '../../services/collectionsService.js?v=435.0';
 
 function escapeHtml(str) {
   return String(str ?? '')

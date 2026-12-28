@@ -1,22 +1,22 @@
-import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=434.0';
-import { getTenseConstructionsStrings } from '../components/favorites/grammarUiTranslations.js?v=434.0';
-import { ACTIVE_MATRIX_EXAMPLES, formatColorCodedFormulaHtml } from '../components/favorites/TenseConstructionsView.js?v=434.0';
-import { PASSIVE_MATRIX_CELLS, getPassiveMatrixStrings } from '../components/favorites/passiveMatrixData.js?v=434.0';
-import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=434.0';
-import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from '../components/favorites/prepositionsData.js?v=434.0';
-import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from '../components/favorites/pronounsData.js?v=434.0';
-import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from '../components/favorites/conjunctionsData.js?v=434.0';
+import { TENSE_CONSTRUCTIONS, getLocalizedTenseConstruction } from '../components/favorites/tenseConstructionsData.js?v=435.0';
+import { getTenseConstructionsStrings } from '../components/favorites/grammarUiTranslations.js?v=435.0';
+import { ACTIVE_MATRIX_EXAMPLES, formatColorCodedFormulaHtml } from '../components/favorites/TenseConstructionsView.js?v=435.0';
+import { PASSIVE_MATRIX_CELLS, getPassiveMatrixStrings } from '../components/favorites/passiveMatrixData.js?v=435.0';
+import { MICRO_RULES, getLocalizedMicroRule } from '../components/favorites/microRulesData.js?v=435.0';
+import { PREPOSITIONS_GROUPS, PREPOSITIONS_META_I18N } from '../components/favorites/prepositionsData.js?v=435.0';
+import { PRONOUNS_MATRIX, PRONOUNS_GROUPS, PRONOUNS_META_I18N } from '../components/favorites/pronounsData.js?v=435.0';
+import { CONJUNCTIONS_SECTIONS, CONJUNCTIONS_META_I18N } from '../components/favorites/conjunctionsData.js?v=435.0';
 import {
   IRREGULAR_VERB_PACKS,
   getIrregularPacksStrings,
   getLocalizedPackText,
   groupIrregularVerbsByPack,
-} from '../components/favorites/irregularVerbsPacksData.js?v=434.0';
-import { SPOKEN_ENGLISH_ITEMS, getLocalizedSpokenItem } from '../components/favorites/spokenEnglishData.js?v=434.0';
-import { ANTONYMS_PAIRS, TRICKY_SOUNDS_PAIRS, CONFUSING_WORDS_PAIRS } from './confusablePairsData.js?v=434.0';
-import { getWordTranslation, getWordNotes, getInterfaceLanguage } from './i18n.js?v=434.0';
-import { RTL_LOCALES } from '../config/locales.js?v=434.0';
-import { getCourseBookStrings } from '../components/pro/courseBookI18n.js?v=434.0';
+} from '../components/favorites/irregularVerbsPacksData.js?v=435.0';
+import { SPOKEN_ENGLISH_ITEMS, getLocalizedSpokenItem } from '../components/favorites/spokenEnglishData.js?v=435.0';
+import { ANTONYMS_PAIRS, TRICKY_SOUNDS_PAIRS, CONFUSING_WORDS_PAIRS } from './confusablePairsData.js?v=435.0';
+import { getWordTranslation, getWordNotes, getInterfaceLanguage } from './i18n.js?v=435.0';
+import { RTL_LOCALES } from '../config/locales.js?v=435.0';
+import { getCourseBookStrings } from '../components/pro/courseBookI18n.js?v=435.0';
 
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.englishbreakfast.app';
 const GOOGLE_PLAY_QR_SVG = '<svg role="img" aria-label="Google Play QR" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#0f172a" d="M2 2.5h7m2 0h2m4 0h2m4 0h1m1 0h1m1 0h2m1 0h1m1 0h7M2 3.5h1m5 0h1m4 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h4m2 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h1m4 0h3m2 0h1m3 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h4m1 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h2m2 0h2m3 0h7m4 0h1m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h4m1 0h1m1 0h3m3 0h1m3 0h1m1 0h2m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m2 0h8m2 0h3m4 0h1M2 10.5h1m1 0h5m2 0h5m2 0h1m5 0h5m3 0h5M4 11.5h4m4 0h6m1 0h2m1 0h5m3 0h1m2 0h1m3 0h1M3 12.5h2m2 0h4m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h4m2 0h2m1 0h1m1 0h2M3 13.5h1m1 0h3m1 0h1m1 0h3m1 0h3m3 0h3m4 0h2m2 0h2m1 0h1m2 0h1M3 14.5h1m1 0h1m1 0h3m1 0h4m1 0h4m1 0h2m1 0h1m1 0h3m2 0h4m1 0h3M7 15.5h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h4m1 0h2m3 0h1m2 0h1M3 16.5h1m1 0h4m1 0h1m2 0h3m1 0h1m2 0h1m2 0h1m4 0h4m1 0h3m1 0h2M2 17.5h2m1 0h2m2 0h1m1 0h1m2 0h5m4 0h1m4 0h1m1 0h1m2 0h2m2 0h2M4 18.5h8m1 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h3m1 0h2m1 0h1m1 0h1M3 19.5h1m1 0h1m5 0h4m2 0h2m5 0h2m1 0h1m2 0h1m2 0h1m2 0h2M3 20.5h4m1 0h2m1 0h1m1 0h3m6 0h1m1 0h1m3 0h4m2 0h1m2 0h2M3 21.5h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h4m5 0h3m3 0h1M3 22.5h3m1 0h4m1 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h3M2 23.5h1m7 0h2m4 0h1m1 0h8m4 0h1m4 0h1M4 24.5h2m2 0h3m1 0h1m1 0h1m2 0h3m2 0h2m5 0h1m1 0h5m1 0h2M6 25.5h2m8 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2m2 0h1M3 26.5h1m3 0h4m1 0h1m2 0h1m2 0h1m4 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h2M2 27.5h4m1 0h1m2 0h3m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m4 0h1m4 0h1M2 28.5h1m1 0h1m3 0h3m4 0h1m1 0h2m2 0h1m6 0h3m1 0h2m2 0h3M2 29.5h1m1 0h2m1 0h1m1 0h3m1 0h3m1 0h1m3 0h3m2 0h1m1 0h2m1 0h4M2 30.5h1m1 0h1m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h9M10 31.5h1m4 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h2m3 0h2m1 0h1M2 32.5h7m2 0h1m2 0h5m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1M2 33.5h1m5 0h1m1 0h2m3 0h1m1 0h1m3 0h2m2 0h2m1 0h3m3 0h2m1 0h1M2 34.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m2 0h5m1 0h9m1 0h1m1 0h1M2 35.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m4 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1M2 36.5h1m1 0h3m1 0h1m1 0h2m2 0h1m7 0h3m1 0h6m4 0h3M2 37.5h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m2 0h1m3 0h1M2 38.5h7m1 0h2m2 0h3m2 0h1m6 0h3m3 0h1m1 0h5"/></svg>';

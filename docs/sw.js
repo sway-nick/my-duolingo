@@ -7,7 +7,7 @@ const APP_SHELL_URLS = [
   './',
   './index.html',
   './site.webmanifest',
-  './assets/css/main.css?v=434.0',
+  './assets/css/main.css?v=435.0',
   './favicon.svg',
 ];
 

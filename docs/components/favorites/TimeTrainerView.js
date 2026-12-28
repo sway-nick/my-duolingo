@@ -6,9 +6,9 @@ import {
   playFanfareSound,
   getSavedVoiceAccent,
   triggerHaptic,
-} from '../../services/audioService.js?v=434.0';
-import { getInterfaceLanguage } from '../../services/i18n.js?v=434.0';
-import { addWeeklyXP } from '../../services/api.js?v=434.0';
+} from '../../services/audioService.js?v=435.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=435.0';
+import { addWeeklyXP } from '../../services/api.js?v=435.0';
 
 export const TIME_TRAINER_TRANSLATIONS = {
   ru: {

@@ -1,5 +1,5 @@
-import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken, normalizeAvatarAssetUrl } from './authService.js?v=434.0';
-import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=434.0';
+import { getCurrentUser, getEffectiveUserId, getGuestId, getDeterministicUserId, getAuthToken, normalizeAvatarAssetUrl } from './authService.js?v=435.0';
+import { isProActive, PRO_LIMITS, isPatternText } from './proState.js?v=435.0';
 import { 
   syncLeaderboardScoreFirestore, 
   commitXpDeltaFirestore,
@@ -29,11 +29,11 @@ import {
   updateUserSessionSummaryFirestore,
   loadFullUserDataFirestore,
   mergeWordProgressEntry
-} from './firebase.js?v=434.0';
-import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=434.0';
-import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=434.0';
-import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=434.0';
-import { validateDictionaryLemma, formatLemmaRejectMessage } from './lemmaGuard.js?v=434.0';
+} from './firebase.js?v=435.0';
+import { getIsoWeekKey, getRecentWeekKeys, getIsoWeekStartMs, getIsoMonthKey, getTimeUntilMonthEnd } from './weekKey.js?v=435.0';
+import { t, applyInterfaceDirection, getInterfaceLanguage, getWordTranslation, getWordNotes } from './i18n.js?v=435.0';
+import { SUPPORTED_LOCALE_CODES } from '../config/locales.js?v=435.0';
+import { validateDictionaryLemma, formatLemmaRejectMessage } from './lemmaGuard.js?v=435.0';
 
 async function getHealth() {
   return { success: true, status: 'ok', engine: 'firebase' };
@@ -5887,4 +5887,4 @@ export {
   FUNCTIONAL_GRAMMAR_WORDS,
 };
 
-export { getWordTranslation, getWordNotes } from './i18n.js?v=434.0';
+export { getWordTranslation, getWordNotes } from './i18n.js?v=435.0';

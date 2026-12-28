@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=434.0';
+import { t } from './i18n.js?v=435.0';
 
 let currentWordKey = null;
 let clickCount = 0;
