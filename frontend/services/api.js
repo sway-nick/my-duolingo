@@ -2521,6 +2521,32 @@ let hasPendingCloudSync = false;
 let autoSyncInterval = null;
 const cloudHydratedUids = new Set();
 let cloudSyncInFlightCount = 0;
+const cloudSyncSnapshots = new Map();
+
+function getCloudSyncSnapshot(uid) {
+  const key = String(uid || '');
+  if (!cloudSyncSnapshots.has(key)) {
+    cloudSyncSnapshots.set(key, {});
+  }
+  return cloudSyncSnapshots.get(key);
+}
+
+function syncCloudSectionIfChanged(uid, sectionKey, serializedValue, writeFn) {
+  const snap = getCloudSyncSnapshot(uid);
+  if (snap[sectionKey] === serializedValue) return false;
+  snap[sectionKey] = serializedValue;
+  try {
+    const p = writeFn();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (snap[sectionKey] === serializedValue) delete snap[sectionKey];
+      });
+    }
+  } catch (e) {
+    if (snap[sectionKey] === serializedValue) delete snap[sectionKey];
+  }
+  return true;
+}
 
 function mergeWordProgressMaps(...maps) {
   const result = {};
@@ -2540,6 +2566,7 @@ function isCloudHydratedForUid(uid) {
 
 function resetCloudHydrationStateForTests() {
   cloudHydratedUids.clear();
+  cloudSyncSnapshots.clear();
   cloudSyncInFlightCount = 0;
 }
 
@@ -2548,15 +2575,29 @@ async function flushProgressQueue() {
   const batch = [...pendingProgressQueue];
   pendingProgressQueue = [];
 
+  // Compact bulk progress sync: avoid writing individual /users/{uid}/progress/{wordId} docs
+  // (which multiply writes and cause thousands of reads on every cloud load).
+  // All word progress is stored atomically in /users/{uid}/data/progress via saveBulkProgressFirestore.
+  const touchedUserIds = new Set();
   for (const item of batch) {
-    if (!item.userId || String(item.userId).startsWith('guest_')) {
-      continue; // Skip guests from cloud progress sync
+    if (item && item.userId && !String(item.userId).startsWith('guest_')) {
+      touchedUserIds.add(String(item.userId));
     }
+  }
+  for (const uId of touchedUserIds) {
     try {
-      const { route, action, userId: _uid, wordId, isCorrect, method, xpDelta, ...cleanItem } = item;
-      saveUserProgressFirestore(getFirestoreUserId(item.userId), wordId, cleanItem).catch(() => {});
+      const firestoreUid = getFirestoreUserId(uId);
+      if (!firestoreUid || String(firestoreUid).startsWith('guest')) continue;
+      if (!cloudHydratedUids.has(String(firestoreUid)) || cloudSyncInFlightCount > 0) continue;
+      const progress = JSON.parse(localStorage.getItem(`progress_${uId}`) || '{}');
+      if (progress && typeof progress === 'object' && Object.keys(progress).length > 0) {
+        const serialized = JSON.stringify(progress);
+        syncCloudSectionIfChanged(firestoreUid, 'progress', serialized, () =>
+          saveBulkProgressFirestore(firestoreUid, progress)
+        );
+      }
     } catch (e) {
-      console.warn('Failed to sync progress item to Firestore:', item, e);
+      console.warn('Failed to flush bulk progress to Firestore:', e);
     }
   }
 }
@@ -2615,8 +2656,13 @@ async function fetchUserDataFromCloud(userId = null, weekKey = null) {
       const mergedMasteredCount = Object.values(mergedProg).filter(isWordMastered).length;
       const remoteBulkKeys = Number(fullDoc.bulkProgressKeyCount || 0);
       const remoteBulkMastered = Number(fullDoc.bulkProgressMasteredCount || 0);
+      const mergedProgJson = mergedKeysCount > 0 ? JSON.stringify(mergedProg) : '';
       if (mergedKeysCount > 0 && (mergedKeysCount > remoteBulkKeys || mergedMasteredCount > remoteBulkMastered)) {
-        saveBulkProgressFirestore(firestoreUid, mergedProg).catch(() => {});
+        syncCloudSectionIfChanged(firestoreUid, 'progress', mergedProgJson, () =>
+          saveBulkProgressFirestore(firestoreUid, mergedProg)
+        );
+      } else if (mergedProgJson) {
+        getCloudSyncSnapshot(firestoreUid).progress = mergedProgJson;
       }
     }
 
@@ -2951,46 +2997,108 @@ function pushUserDataToCloud(userId = null, weekKey = null, immediate = false) {
     const avatar = localStorage.getItem(`avatar_${uId}`) || '';
     const userName = user && user.name ? user.name : (user.email.split('@')[0] || t('lead_student_default') || 'Student');
 
-    // 100% Cloud Firestore sync using Firebase UID
+    // 100% Cloud Firestore sync using Firebase UID (dirty-checked per section to avoid redundant writes)
     hasPendingCloudSync = false;
     try {
-      saveUserProfileFirestore(firestoreUid, { name: userName, avatar }).catch(() => {});
+      syncCloudSectionIfChanged(
+        firestoreUid,
+        'profile',
+        JSON.stringify({ name: userName, avatar }),
+        () => saveUserProfileFirestore(firestoreUid, { name: userName, avatar })
+      );
+
       if (weeklyXp > 0) {
-        reconcileWeeklyXpFirestore(firestoreUid, wKey, weeklyXp, userName, avatar).catch(() => {});
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          `weeklyXp_${wKey}`,
+          `${weeklyXp}|${userName}|${avatar}`,
+          () => reconcileWeeklyXpFirestore(firestoreUid, wKey, weeklyXp, userName, avatar)
+        );
       }
-      reconcileAllTimeXpFirestore(firestoreUid, userName, avatar).catch(() => {});
+
+      const allTimeKey = `${weeklyXp}|${getUserMonthlyXP(uId)}|${userName}|${avatar}`;
+      syncCloudSectionIfChanged(
+        firestoreUid,
+        'alltimeXp',
+        allTimeKey,
+        () => reconcileAllTimeXpFirestore(firestoreUid, userName, avatar)
+      );
+
       const delFavsList = Array.from(getDeletedFavoritesSet(uId));
       if (favorites.length > 0 || delFavsList.length > 0) {
-        saveUserFavoritesFirestore(firestoreUid, favorites).catch(() => {});
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          'favorites',
+          JSON.stringify(favorites),
+          () => saveUserFavoritesFirestore(firestoreUid, favorites)
+        );
       }
       if (delFavsList.length > 0) {
-        saveUserDeletedFavoritesFirestore(firestoreUid, delFavsList).catch(() => {});
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          'deletedFavorites',
+          JSON.stringify(delFavsList),
+          () => saveUserDeletedFavoritesFirestore(firestoreUid, delFavsList)
+        );
       }
-      saveUserSettingsFirestore(firestoreUid, settings).catch(() => {});
+
+      syncCloudSectionIfChanged(
+        firestoreUid,
+        'settings',
+        JSON.stringify(settings),
+        () => saveUserSettingsFirestore(firestoreUid, settings)
+      );
+
       if (progress && typeof progress === 'object' && Object.keys(progress).length > 0) {
-        saveBulkProgressFirestore(firestoreUid, progress).catch(() => {});
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          'progress',
+          JSON.stringify(progress),
+          () => saveBulkProgressFirestore(firestoreUid, progress)
+        );
       }
 
       const localNotes = getUserNotesLocal();
       if (Object.keys(localNotes).length > 0) {
-        saveUserNotesFirestore(firestoreUid, localNotes).catch(() => {});
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          'notes',
+          JSON.stringify(localNotes),
+          () => saveUserNotesFirestore(firestoreUid, localNotes)
+        );
       }
 
       const localOverrides = getUserWordOverridesLocal();
       if (Object.keys(localOverrides).length > 0) {
-        saveUserWordOverridesFirestore(firestoreUid, localOverrides).catch(() => {});
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          'wordOverrides',
+          JSON.stringify(localOverrides),
+          () => saveUserWordOverridesFirestore(firestoreUid, localOverrides)
+        );
       }
 
       const localAchievements = collectLocalAchievementsSnapshot();
       if (hasAnyAchievements(localAchievements)) {
-        _lastPushedAchievementsJson = JSON.stringify(localAchievements);
-        saveUserAchievementsFirestore(firestoreUid, localAchievements).catch(() => {});
+        const achJson = JSON.stringify(localAchievements);
+        _lastPushedAchievementsJson = achJson;
+        syncCloudSectionIfChanged(
+          firestoreUid,
+          'achievements',
+          achJson,
+          () => saveUserAchievementsFirestore(firestoreUid, localAchievements)
+        );
       }
 
       if (cachedWordsList && Array.isArray(cachedWordsList)) {
         const customOnly = cachedWordsList.filter(w => String(w.id || '').startsWith('custom_'));
         if (customOnly.length > 0) {
-          saveUserCustomWordsFirestore(firestoreUid, customOnly).catch(() => {});
+          syncCloudSectionIfChanged(
+            firestoreUid,
+            'customWords',
+            JSON.stringify(customOnly),
+            () => saveUserCustomWordsFirestore(firestoreUid, customOnly)
+          );
         }
       }
     } catch (fsErr) {
@@ -3043,6 +3151,7 @@ if (typeof window !== 'undefined') {
     flushProgressQueue();
     pushUserDataToCloud(null, null, true);
     cloudHydratedUids.clear();
+    cloudSyncSnapshots.clear();
   });
   if (typeof document !== 'undefined') {
     document.addEventListener('pause', () => {
@@ -4636,6 +4745,11 @@ function tickSessionActiveTime() {
   return window._sessionAccumulatedSeconds || 0;
 }
 
+let _lastSessionSummarySentAt = 0;
+let _lastSessionSummaryClosingAt = 0;
+const SESSION_SUMMARY_ACTIVE_THROTTLE_MS = 180000; // 3 minutes between active updates
+const SESSION_SUMMARY_CLOSING_DEDUPE_MS = 15000; // 15s dedupe for visibilitychange + pagehide + beforeunload bursts
+
 async function sendUserAnalytics(isClosing = false, customStatus = null) {
   const currentUser = getCurrentUser();
   if (!currentUser || !currentUser.email || !currentUser.id || String(currentUser.id).startsWith('guest')) {
@@ -4646,11 +4760,17 @@ async function sendUserAnalytics(isClosing = false, customStatus = null) {
   tickSessionActiveTime();
 
   const now = Date.now();
+  if (isClosing) {
+    if (now - _lastSessionSummaryClosingAt < SESSION_SUMMARY_CLOSING_DEDUPE_MS) return;
+    _lastSessionSummaryClosingAt = now;
+  } else {
+    if (now - _lastSessionSummarySentAt < SESSION_SUMMARY_ACTIVE_THROTTLE_MS) return;
+  }
+  _lastSessionSummarySentAt = now;
+
   const sessionStartTime = window._appSessionStartTime || now;
   const sessionId = window._appSessionId || `sess_${currentUserId}_${now}`;
   const durationSec = Math.max(1, window._sessionAccumulatedSeconds || Math.round((now - sessionStartTime) / 1000));
-  const durationMin = Number((durationSec / 60).toFixed(2));
-  const status = customStatus || (isClosing ? 'completed' : 'active');
 
   const totalTimeKey = `myduo_total_usage_seconds_${currentUserId}`;
   const totalUserUsageSeconds = Number(localStorage.getItem(totalTimeKey) || durationSec);
@@ -4658,49 +4778,9 @@ async function sendUserAnalytics(isClosing = false, customStatus = null) {
   const totalUserSessions = Number(localStorage.getItem(sessCountKey) || 1);
 
   try {
-    const currentUser = getCurrentUser();
-    const email = currentUser && currentUser.email ? currentUser.email : 'guest';
-    const name = currentUser && currentUser.name ? currentUser.name : (t('lead_guest_name') || 'Guest');
-
-    const env = getClientEnvironmentMetrics();
-    const geo = await fetchGeoLocation();
-
-    const tabSwitches = Number(window._tabSwitchCount || 0);
-    const roundsCompleted = Number(localStorage.getItem(`myduo_rounds_count_${currentUserId}`) || 0);
-    const audioClicks = Number(localStorage.getItem(`myduo_audio_clicks_${currentUserId}`) || 0);
-    let favsAdded = 0;
-    try {
-      const favs = JSON.parse(localStorage.getItem(`favs_${currentUserId}`) || '[]');
-      favsAdded = favs.length;
-    } catch(e) {}
-    const wordsStudied = getWordsStudiedCount(currentUserId);
-
-    const sessionPayload = {
-      sessionId,
-      userId: currentUserId,
-      email,
-      name,
-      sessionStart: sessionStartTime,
-      sessionStartIso: new Date(sessionStartTime).toISOString(),
-      sessionEnd: now,
-      sessionEndIso: new Date(now).toISOString(),
-      durationSeconds: durationSec,
-      durationMinutes: durationMin,
-      status,
-      ...env,
-      location: geo.location || 'Unknown Location',
-      ipAddress: geo.ipAddress || '',
-      tabSwitches,
-      roundsCompleted,
-      audioClicks,
-      favsAdded,
-      wordsStudied
-    };
-
-    // 1. Write full session record to Firestore /sessions/{sessionId}
-    saveSessionFirestore(sessionId, sessionPayload, isClosing);
-
-    // 2. Update user profile document /users/{userId} with aggregated usage stats
+    // Detailed session telemetry is handled by Firebase Analytics / GA4 (analyticsService.js).
+    // Keep only the lightweight aggregated usage summary on /users/{userId} (throttled) to avoid
+    // unbounded /users/{userId}/sessions/* subcollection growth and quota burn.
     const attr = getAttributionData();
     updateUserSessionSummaryFirestore(currentUserId, {
       lastActiveAt: now,
