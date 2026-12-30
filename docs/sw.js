@@ -1,13 +1,13 @@
 // Service Worker: versioned App Shell + offline support while preserving OTA video cache
 // Uses Network-First for HTML/JS/CSS/JSON (prevents stale ESM export mismatches across deployments)
 // and Stale-While-Revalidate for immutable media/image/font assets.
-const SW_CACHE_NAME = 'eb-pwa-shell-v435';
+const SW_CACHE_NAME = 'eb-pwa-shell-v436';
 const PRESERVED_CACHES = new Set([SW_CACHE_NAME, 'myduo-video-cache-v1']);
 const APP_SHELL_URLS = [
   './',
   './index.html',
   './site.webmanifest',
-  './assets/css/main.css?v=435.0',
+  './assets/css/main.css?v=436.0',
   './favicon.svg',
 ];
 

@@ -4,7 +4,7 @@ import {
   GRAMMAR_TOPICS_I18N,
   getMicroRulesStrings,
   getTopicTitle,
-} from './grammarUiTranslations.js?v=435.0';
+} from './grammarUiTranslations.js?v=436.0';
 
 export { MICRO_RULES_I18N, GRAMMAR_TOPICS_I18N, getMicroRulesStrings, getTopicTitle };
 

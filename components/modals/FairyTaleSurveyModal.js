@@ -1,7 +1,7 @@
-import { getInterfaceLanguage } from '../../services/i18n.js?v=435.0';
-import { openGooglePlayStore } from './ReviewFunnelModal.js?v=435.0';
-import { submitSurveyFeedbackApi } from '../../services/api.js?v=435.0';
-import { StorageService } from '../../services/storageService.js?v=435.0';
+import { getInterfaceLanguage } from '../../services/i18n.js?v=436.0';
+import { openGooglePlayStore } from './ReviewFunnelModal.js?v=436.0';
+import { submitSurveyFeedbackApi } from '../../services/api.js?v=436.0';
+import { StorageService } from '../../services/storageService.js?v=436.0';
 
 export const FAIRY_TALE_SURVEY_TRANSLATIONS = {
   "en": {

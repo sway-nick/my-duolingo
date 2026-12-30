@@ -1,5 +1,5 @@
-import { getInterfaceLanguage } from './i18n.js?v=435.0';
-import { isProActive, consumeFreeShield, getFreeShieldsLeft } from './proState.js?v=435.0';
+import { getInterfaceLanguage } from './i18n.js?v=436.0';
+import { isProActive, consumeFreeShield, getFreeShieldsLeft } from './proState.js?v=436.0';
 /**
  * Google AdMob Integration Service
  * Manages Rewarded Ads, Interstitials, Banners and Shield mechanisms

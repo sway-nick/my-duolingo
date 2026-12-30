@@ -1,13 +1,13 @@
-import { getStoryStrings } from '../modals/storyTranslations.js?v=435.0';
-import { showMilestoneStoryModal, showStoryToast, MILESTONE_STORIES } from '../modals/MilestoneStoryModal.js?v=435.0';
-import { showFairyTaleSurveyModal, getFairyTaleStrings } from '../modals/FairyTaleSurveyModal.js?v=435.0';
-import { getMasteredWordsCount, getUserStudyDaysCount, scheduleAchievementsCloudSync } from '../../services/api.js?v=435.0';
-import { t, getInterfaceLanguage } from '../../services/i18n.js?v=435.0';
-import { isProActive } from '../../services/proState.js?v=435.0';
-import { ProService } from '../../services/proService.js?v=435.0';
-import { getProStrings } from '../../services/proI18n.js?v=435.0';
-import { AdService } from '../../services/adService.js?v=435.0';
-import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=435.0';
+import { getStoryStrings } from '../modals/storyTranslations.js?v=436.0';
+import { showMilestoneStoryModal, showStoryToast, MILESTONE_STORIES } from '../modals/MilestoneStoryModal.js?v=436.0';
+import { showFairyTaleSurveyModal, getFairyTaleStrings } from '../modals/FairyTaleSurveyModal.js?v=436.0';
+import { getMasteredWordsCount, getUserStudyDaysCount, scheduleAchievementsCloudSync } from '../../services/api.js?v=436.0';
+import { t, getInterfaceLanguage } from '../../services/i18n.js?v=436.0';
+import { isProActive } from '../../services/proState.js?v=436.0';
+import { ProService } from '../../services/proService.js?v=436.0';
+import { getProStrings } from '../../services/proI18n.js?v=436.0';
+import { AdService } from '../../services/adService.js?v=436.0';
+import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=436.0';
 
 export function renderStoriesView(containerSelector = '#app-content', options = {}) {
   const container = document.querySelector(containerSelector);
