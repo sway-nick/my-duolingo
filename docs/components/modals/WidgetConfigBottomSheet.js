@@ -1,5 +1,5 @@
-import { t } from '../../services/i18n.js?v=436.0';
-import { showToast } from '../layout/AppLayout.js?v=436.0';
+import { t } from '../../services/i18n.js?v=437.0';
+import { showToast } from '../layout/AppLayout.js?v=437.0';
 
 export function openWidgetConfigBottomSheet() {
   if (window.trackScreen) {

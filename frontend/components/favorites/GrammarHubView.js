@@ -1,12 +1,12 @@
-import { getStoryStrings } from '../modals/storyTranslations.js?v=436.0';
-import { getMicroRulesStrings, getTenseConstructionsStrings } from './grammarUiTranslations.js?v=436.0';
-import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=436.0';
-import { getSpokenUnlockedLimit } from './SpokenEnglishView.js?v=436.0';
-import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=436.0';
-import { getMasteredWordsCount } from '../../services/api.js?v=436.0';
-import { getInterfaceLanguage, t } from '../../services/i18n.js?v=436.0';
-import { isProActive } from '../../services/proState.js?v=436.0';
-import { getCourseBookStrings } from '../pro/courseBookI18n.js?v=436.0';
+import { getStoryStrings } from '../modals/storyTranslations.js?v=437.0';
+import { getMicroRulesStrings, getTenseConstructionsStrings } from './grammarUiTranslations.js?v=437.0';
+import { getSpokenEnglishStrings } from './spokenEnglishI18n.js?v=437.0';
+import { getSpokenUnlockedLimit } from './SpokenEnglishView.js?v=437.0';
+import { SPOKEN_ENGLISH_ITEMS } from './spokenEnglishData.js?v=437.0';
+import { getMasteredWordsCount } from '../../services/api.js?v=437.0';
+import { getInterfaceLanguage, t } from '../../services/i18n.js?v=437.0';
+import { isProActive } from '../../services/proState.js?v=437.0';
+import { getCourseBookStrings } from '../pro/courseBookI18n.js?v=437.0';
 
 function escapeHtml(str) {
   return String(str ?? '')

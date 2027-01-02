@@ -8,6 +8,7 @@ import {
   PRO_LIMITS,
   isProActive,
   setEntitlement,
+  getEntitlement,
   clearEntitlement,
   getFreeShieldsLeft,
   consumeFreeShield,
@@ -1493,5 +1494,324 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
     resetSvc();
     clearEntitlement();
     globalThis.window = prevWin;
+  }
+});
+
+test('PRO Billing Audit Behavioral Checks: rewarded isolation, GA4 stage/attempt/success, transient UI & PENDING->PURCHASED', async () => {
+  installMockLocalStorage();
+  const prevWin = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevFetch = globalThis.fetch;
+  const events = [];
+
+  let purchaseUpdatedListener = null;
+  let getDetailsImpl = async () => null;
+  let purchaseImpl = async () => ({ status: 'cancelled', responseCode: 1 });
+  let queryPurchasesImpl = async () => ({ ok: true, responseCode: 0, purchases: [] });
+  let ackImpl = async () => ({ ok: true, responseCode: 0 });
+  const ackedTokensCalled = [];
+
+  const resetSvc = () => {
+    ProService._initialized = true;
+    ProService._initPromise = null;
+    ProService._listenerHandle = null;
+    ProService._cachedOffer = null;
+    ProService._cachedOfferAt = 0;
+    ProService._billingUnavailable = false;
+    ProService._lastBillingCode = 0;
+    ProService._unavailableReason = null;
+    ProService._lastOfferError = null;
+    ProService._hasPendingPurchase = false;
+    ProService._ackInFlight = new Set();
+    ProService._ackedTokens = new Set();
+    ProService._unackedTokens = new Set();
+    ProService._offerPromise = null;
+    ProService._revalidatePromise = null;
+    events.length = 0;
+    ackedTokensCalled.length = 0;
+  };
+
+  globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+
+  globalThis.window = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        Billing: {
+          addListener: async (eventName, cb) => {
+            if (eventName === 'purchaseUpdated') purchaseUpdatedListener = cb;
+            return { remove: () => {} };
+          },
+          init: async () => ({ ready: true, responseCode: 0, billingUnavailable: false }),
+          getProductDetails: async () => getDetailsImpl(),
+          purchase: async (p) => purchaseImpl(p),
+          queryPurchases: async () => queryPurchasesImpl(),
+          acknowledge: async (p) => {
+            ackedTokensCalled.push(p?.purchaseToken);
+            return ackImpl(p);
+          },
+        },
+      },
+    },
+    trackEvent: (name, params) => events.push({ name, params: params || {} }),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => true,
+  };
+
+  try {
+    // 1. Rewarded PRO isolation in restore() & already_owned
+    resetSvc();
+    clearEntitlement();
+    setEntitlement({
+      active: true,
+      source: 'rewarded',
+      productId: 'eb_pro_lifetime',
+      verifiedAt: Date.now(),
+      expiresAt: Date.now() + 86_400_000,
+    });
+    queryPurchasesImpl = async () => ({ ok: true, responseCode: 0, purchases: [] });
+    const restoreRewarded = await ProService.restore();
+    assert.equal(restoreRewarded.restored, false, 'restore() must NOT treat rewarded PRO as a restored Play purchase');
+    assert.equal(restoreRewarded.status, 'none');
+    assert.equal(events.some((e) => e.name === 'pro_restore_success'), false);
+
+    purchaseImpl = async () => ({ status: 'already_owned', responseCode: 7, flowLaunched: true });
+    const alreadyOwnedRewarded = await ProService.purchase();
+    assert.notEqual(alreadyOwnedRewarded.status, 'purchased', 'already_owned must NOT treat rewarded PRO as purchased');
+    assert.equal(events.some((e) => e.name === 'pro_restore_success'), false);
+
+    // Real Play purchase in queryPurchases restores properly
+    resetSvc();
+    clearEntitlement();
+    queryPurchasesImpl = async () => ({
+      ok: true,
+      responseCode: 0,
+      purchases: [{
+        productId: 'eb_pro_lifetime',
+        state: 'PURCHASED',
+        purchaseToken: 'tok_play_real',
+        orderId: 'GPA.999',
+        acknowledged: true,
+      }],
+    });
+    const restorePlay = await ProService.restore();
+    assert.equal(restorePlay.restored, true, 'restore() must succeed for real Play purchase');
+    assert.equal(restorePlay.status, 'restored');
+    assert.equal(getEntitlement()?.source, 'play');
+    assert.equal(events.some((e) => e.name === 'pro_restore_success'), true);
+
+    // Promo entitlement is also recognized by restore()
+    resetSvc();
+    clearEntitlement();
+    setEntitlement({
+      active: true,
+      source: 'promo',
+      productId: 'eb_pro_lifetime',
+      verifiedAt: Date.now(),
+    });
+    queryPurchasesImpl = async () => ({ ok: true, responseCode: 0, purchases: [] });
+    const restorePromo = await ProService.restore();
+    assert.equal(restorePromo.restored, true, 'restore() must recognize promo entitlement');
+    assert.equal(restorePromo.status, 'restored');
+    assert.equal(events.some((e) => e.name === 'pro_restore_success'), true);
+
+    // 2. GA4 Telemetry: pro_offer_load_success (attempt 2), stage on errors
+    resetSvc();
+    clearEntitlement();
+    let offerCalls = 0;
+    getDetailsImpl = async () => {
+      offerCalls += 1;
+      if (offerCalls === 1) {
+        const err = new Error('An internal error occurred.');
+        err.code = 6;
+        throw err;
+      }
+      return {
+        productId: 'eb_pro_lifetime',
+        formattedPrice: '$9.99',
+        priceMicros: 9990000,
+        currency: 'USD',
+        offers: [{ offerToken: 'tok_retry_ok', formattedPrice: '$9.99', priceMicros: 9990000 }],
+      };
+    };
+    const retryOffer = await ProService.getOffer();
+    assert.ok(retryOffer && retryOffer.formattedPrice === '$9.99');
+    const offerOkEv = events.find((e) => e.name === 'pro_offer_load_success');
+    assert.ok(offerOkEv, 'pro_offer_load_success must be emitted on success');
+    assert.equal(offerOkEv.params.attempt, 2);
+    assert.equal(offerOkEv.params.currency, 'USD');
+
+    // Permanent code 4 offer load error includes stage & attempt
+    resetSvc();
+    getDetailsImpl = async () => {
+      const err = new Error('Item unavailable');
+      err.code = 4;
+      throw err;
+    };
+    await ProService.getOffer({ forceRefresh: true });
+    const offerErr4 = events.find((e) => e.name === 'pro_offer_load_error');
+    assert.equal(offerErr4?.params?.stage, 'get_offer');
+    assert.equal(offerErr4?.params?.attempt, 1);
+    assert.equal(offerErr4?.params?.error_code, '4');
+
+    // Purchase error stage: product_details vs billing_flow
+    resetSvc();
+    getDetailsImpl = async () => {
+      const err = new Error('An internal error occurred.');
+      err.code = 6;
+      throw err;
+    };
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 6,
+      debugMessage: 'An internal error occurred.',
+      flowLaunched: false,
+    });
+    await ProService.purchase();
+    assert.equal(events.find((e) => e.name === 'pro_purchase_error')?.params?.stage, 'product_details');
+
+    resetSvc();
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 6,
+      debugMessage: 'Payment declined',
+      flowLaunched: true,
+    });
+    await ProService.purchase();
+    assert.equal(events.find((e) => e.name === 'pro_purchase_error')?.params?.stage, 'billing_flow');
+
+    // 3. ProPaywallModal UI behavior: transient error keeps Buy button visible + shows rewarded alongside
+    const makeEl = (id = '') => {
+      const listeners = new Map();
+      return {
+        id,
+        style: { display: '' },
+        disabled: false,
+        textContent: '',
+        innerHTML: '',
+        isConnected: true,
+        addEventListener: (type, fn) => listeners.set(type, fn),
+        removeEventListener: (type) => listeners.delete(type),
+        clickAsync: async () => {
+          const fn = listeners.get('click');
+          if (fn) await fn();
+        },
+        remove: () => {},
+      };
+    };
+    const elementsById = new Map();
+    for (const id of [
+      'eb-pro-buy-btn',
+      'eb-pro-rewarded-btn',
+      'eb-pro-restore-btn',
+      'eb-pro-price-box',
+      'eb-pro-price',
+      'eb-pro-full-price',
+      'eb-pro-discount-badge',
+      'eb-pro-status-msg',
+      'eb-pro-close-btn',
+      'eb-pro-modal-header',
+      'eb-pro-promo-input',
+      'eb-pro-promo-btn',
+    ]) {
+      elementsById.set(id, makeEl(id));
+    }
+    const overlayEl = makeEl('eb-pro-paywall-modal');
+    overlayEl.querySelector = (sel) => elementsById.get(String(sel).replace(/^#/, '')) || null;
+    globalThis.document = {
+      getElementById: () => null,
+      createElement: () => overlayEl,
+      body: { appendChild: () => {} },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+
+    const { showProPaywall } = await import('../frontend/components/pro/ProPaywallModal.js');
+    resetSvc();
+    clearEntitlement();
+    elementsById.get('eb-pro-buy-btn').style.display = 'block';
+    elementsById.get('eb-pro-rewarded-btn').style.display = 'none';
+    getDetailsImpl = async () => {
+      const err = new Error('An internal error occurred.');
+      err.code = 6;
+      throw err;
+    };
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 6,
+      debugMessage: 'An internal error occurred.',
+      flowLaunched: false,
+    });
+    showProPaywall({ reason: 'settings' });
+    await new Promise((r) => setTimeout(r, 20));
+    elementsById.get('eb-pro-buy-btn').disabled = false;
+    await elementsById.get('eb-pro-buy-btn').clickAsync();
+    assert.notEqual(
+      elementsById.get('eb-pro-buy-btn').style.display,
+      'none',
+      'Transient error code 6 must keep Buy/Retry button visible'
+    );
+    assert.equal(
+      elementsById.get('eb-pro-rewarded-btn').style.display,
+      'block',
+      'Transient error code 6 must show rewarded fallback alongside Buy button'
+    );
+
+    // Permanent billing_unavailable (code 3) hides Buy button and shows only rewarded fallback
+    purchaseImpl = async () => ({
+      status: 'error',
+      responseCode: 3,
+      debugMessage: 'Billing Unavailable',
+      flowLaunched: false,
+    });
+    elementsById.get('eb-pro-buy-btn').disabled = false;
+    await elementsById.get('eb-pro-buy-btn').clickAsync();
+    assert.equal(
+      elementsById.get('eb-pro-buy-btn').style.display,
+      'none',
+      'Permanent billing_unavailable (code 3) must hide Buy button'
+    );
+    assert.equal(
+      elementsById.get('eb-pro-rewarded-btn').style.display,
+      'block',
+      'Permanent billing_unavailable (code 3) must show rewarded fallback'
+    );
+
+    // 4. PENDING -> PURCHASED transition via purchaseUpdated listener
+    resetSvc();
+    ProService._initialized = false;
+    clearEntitlement();
+    queryPurchasesImpl = async () => ({ ok: true, responseCode: 0, purchases: [] });
+    ackImpl = async () => ({ ok: true, responseCode: 0 });
+    await ProService.init();
+    assert.equal(typeof purchaseUpdatedListener, 'function', 'ProService.init() must register purchaseUpdated listener');
+
+    purchaseImpl = async () => ({ status: 'pending', responseCode: 0, flowLaunched: true });
+    const pendingRes = await ProService.purchase();
+    assert.equal(pendingRes.status, 'pending');
+    assert.equal(ProService.hasPendingPurchase(), true);
+
+    purchaseUpdatedListener({
+      purchases: [{
+        productId: 'eb_pro_lifetime',
+        state: 'PURCHASED',
+        purchaseToken: 'tok_pending_done',
+        orderId: 'GPA.555',
+        acknowledged: false,
+      }],
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(ackedTokensCalled.includes('tok_pending_done'), true, 'PENDING->PURCHASED must acknowledge token');
+    assert.equal(getEntitlement()?.active, true);
+    assert.equal(getEntitlement()?.source, 'play');
+    assert.equal(ProService.hasPendingPurchase(), false);
+  } finally {
+    resetSvc();
+    clearEntitlement();
+    globalThis.window = prevWin;
+    globalThis.document = prevDoc;
+    globalThis.fetch = prevFetch;
   }
 });

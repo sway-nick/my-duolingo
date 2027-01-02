@@ -848,6 +848,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         return;
                     }
                     billingFlowActive = true;
+                    pendingPurchaseStartedAtMs = System.currentTimeMillis();
                 }
                 BillingResult result = client.launchBillingFlow(activity, flowParams);
                 int responseCode = result.getResponseCode();
