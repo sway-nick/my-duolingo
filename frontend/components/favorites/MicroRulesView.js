@@ -31,6 +31,7 @@ const STORAGE_KEY_CARD_IDX = 'myduo_microrules_card_idx';
 const STORAGE_KEY_LEVEL = 'myduo_microrules_level';
 const STORAGE_KEY_PAGE_PREFIX = 'myduo_microrules_page_';
 const RTL_LOCALES = new Set(['ar', 'fa', 'ur']);
+const NON_LATIN_LOCALES = new Set(['ru', 'uk', 'bg', 'kk', 'el', 'ar', 'fa', 'ur', 'hi', 'bn', 'ja', 'ko', 'zh', 'th']);
 const TILES_ONLY_RULE_IDS = new Set([9, 157]);
 const PAGE_SIZE = 10;
 const levels = ['A1', 'A2', 'B1', 'B2'];
@@ -48,6 +49,35 @@ function escapeHtml(str) {
 
 function formatMistakeTextHtml(str) {
   return escapeHtml(str).replace(/~~([^~]+)~~/g, '<s class="mr-strike">$1</s>');
+}
+
+export function formatMicroRuleTextHtml(str, lang = 'ru') {
+  const raw = String(str ?? '');
+  const base = String(lang || 'ru').toLowerCase().split('-')[0];
+  if (!NON_LATIN_LOCALES.has(base)) {
+    return escapeHtml(raw);
+  }
+  // Split out square-bracket IPA transcriptions like [juː], [ðə] so phonetic notation stays neutral
+  const parts = raw.split(/(\[[^\]]+\])/g);
+  const enPattern = /(?:(?<![A-Za-z0-9])-[A-Za-z]{1,4}\b|[A-Za-z]+[0-9]*(?:[’'\-][A-Za-z0-9]+)*(?:\s+[A-Za-z]+[0-9]*(?:[’'\-][A-Za-z0-9]+)*)*)/g;
+  return parts.map((segment, idx) => {
+    if (idx % 2 === 1) return escapeHtml(segment);
+    let out = '';
+    let lastIdx = 0;
+    enPattern.lastIndex = 0;
+    let m;
+    while ((m = enPattern.exec(segment)) !== null) {
+      if (m.index > lastIdx) {
+        out += escapeHtml(segment.slice(lastIdx, m.index));
+      }
+      out += `<span class="mr-en-word">${escapeHtml(m[0])}</span>`;
+      lastIdx = m.index + m[0].length;
+    }
+    if (lastIdx < segment.length) {
+      out += escapeHtml(segment.slice(lastIdx));
+    }
+    return out;
+  }).join('');
 }
 
 function loadNumSetFromStorage(key) {
@@ -159,6 +189,7 @@ function getStylesHtml() {
         --mr-a1-color: #15803d;
         --mr-b1-color: #b45309;
         --mr-b2-color: #7e22ce;
+        --mr-en-color: #0369a1;
         padding: 4px 16px calc(max(52px, var(--safe-bottom, env(safe-area-inset-bottom, 0px))) + 20px);
         width: 100%;
         max-width: 720px;
@@ -178,6 +209,7 @@ function getStylesHtml() {
         --mr-a1-color: #22c55e;
         --mr-b1-color: #f59e0b;
         --mr-b2-color: #c084fc;
+        --mr-en-color: #2dd4bf;
       }
       .mr-topbar {
         display: flex;
@@ -408,6 +440,10 @@ function getStylesHtml() {
         color: var(--text-main);
         margin: 0 0 12px;
         white-space: pre-line;
+      }
+      .mr-en-word {
+        color: var(--mr-en-color, #0369a1);
+        font-weight: 700;
       }
       .mr-ex-heading {
         font-size: 12px;
@@ -1193,7 +1229,7 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
             <span class="mr-lock-badge" aria-label="Locked">🔒</span>
           </div>
 
-          <h3 class="mr-rule-title">${escapeHtml(displayTitle)}</h3>
+          <h3 class="mr-rule-title">${formatMicroRuleTextHtml(displayTitle, rawLang)}</h3>
           ${canUnlockWithAd ? `
             <button type="button" class="mr-unlock-btn btn-orange" data-unlock-rule="${item.id}">
               <span>🎬</span>
@@ -1225,7 +1261,7 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
             }
           </div>
           <div class="mr-collapsed-row">
-            <h3 class="mr-rule-title">${escapeHtml(displayTitle)}</h3>
+            <h3 class="mr-rule-title">${formatMicroRuleTextHtml(displayTitle, rawLang)}</h3>
           </div>
         </article>
       `;
@@ -1247,8 +1283,8 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
           </div>
         </div>
 
-        <h3 class="mr-rule-title">${escapeHtml(displayTitle)}</h3>
-        <p class="mr-rule-text">${escapeHtml(loc.rule)}</p>
+        <h3 class="mr-rule-title">${formatMicroRuleTextHtml(displayTitle, rawLang)}</h3>
+        <p class="mr-rule-text">${formatMicroRuleTextHtml(loc.rule, rawLang)}</p>
         ${Array.isArray(RULE_MISTAKE_CARDS[item.id]) && RULE_MISTAKE_CARDS[item.id].length > 0 ? `
           <div class="mr-mistakes-list">
             ${RULE_MISTAKE_CARDS[item.id].map((pair) => {
@@ -1281,7 +1317,7 @@ export async function renderMicroRulesView(containerSelector = '#app-content', o
               ` : ''}
               <tbody>
                 ${loc.table.rows.map((row) => `
-                  <tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>
+                  <tr>${row.map((cell) => `<td>${formatMicroRuleTextHtml(cell, rawLang)}</td>`).join('')}</tr>
                 `).join('')}
               </tbody>
             </table>

@@ -1257,6 +1257,77 @@ test('Cloud Progress Recovery & Guard: monotonic merge, multi-page /progress/* p
   }
 });
 
+test('loadFullUserDataFirestore & loadUserProgressFirestore skip legacy /progress/* once /data/progress is stamped legacyMerged: true', async () => {
+  const prevStorage = globalThis.localStorage;
+  const prevFetch = globalThis.fetch;
+  try {
+    const store = new Map();
+    globalThis.localStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+      clear: () => store.clear(),
+    };
+
+    const uid = 'uid_migrated_skip_legacy';
+    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({ user_id: uid, sub: uid, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
+    const mockJwt = `${header}.${payload}.`;
+    localStorage.setItem('myduo_firebase_user', JSON.stringify({ id: uid, idToken: mockJwt, expiresAt: Date.now() + 3600000 }));
+    localStorage.setItem('myduo_current_user', JSON.stringify({ id: uid, firebaseUid: uid, email: 'migrated@example.com', name: 'Migrated', idToken: mockJwt }));
+    let savedBody = null;
+    const requestedUrls = [];
+
+    globalThis.fetch = async (url, opts = {}) => {
+      const s = String(url);
+      requestedUrls.push(s);
+      if (opts && opts.method === 'PATCH' && s.includes(`/users/${uid}/data/progress`)) {
+        savedBody = JSON.parse(opts.body);
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      if (s.includes(`/users/${uid}/data`)) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            documents: [{
+              name: `projects/english-breakfast-181ba/databases/(default)/documents/users/${uid}/data/progress`,
+              fields: {
+                progressJson: { stringValue: JSON.stringify({ w_1: { mastered: true, inputCorrect: 1 } }) },
+                legacyMerged: { booleanValue: true },
+              },
+            }],
+          }),
+        };
+      }
+      if (s.includes(`/users/${uid}/progress`)) {
+        throw new Error('Legacy /progress/* subcollection must NOT be queried when legacyMerged is true');
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+
+    const fbMod = await import('../frontend/services/firebase.js');
+    await fbMod.saveBulkProgressFirestore(uid, { w_1: { mastered: true, inputCorrect: 1 } });
+    assert.equal(savedBody?.fields?.legacyMerged?.booleanValue, true, 'saveBulkProgressFirestore must stamp legacyMerged: true');
+
+    const full = await fbMod.loadFullUserDataFirestore(uid);
+    assert.equal(full.legacyProgressMerged, true);
+    assert.equal(Object.keys(full.progress).length, 1);
+
+    const progOnly = await fbMod.loadUserProgressFirestore(uid);
+    assert.equal(Object.keys(progOnly).length, 1);
+
+    assert.equal(
+      requestedUrls.some((u) => u.includes(`/users/${uid}/progress`)),
+      false,
+      'Must never query legacy /progress/* subcollection once legacyMerged: true'
+    );
+  } finally {
+    globalThis.localStorage = prevStorage;
+    globalThis.fetch = prevFetch;
+  }
+});
+
 test('Irregular verbs cleanup & small-card layout + Quiz audio overlap protection', async () => {
   const irregWords = wordsData.filter((w) => w.category === 'Irregular verbs');
   const slashVerbs = irregWords.filter((w) => String(w.word || '').includes('/'));

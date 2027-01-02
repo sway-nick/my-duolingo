@@ -2656,8 +2656,9 @@ async function fetchUserDataFromCloud(userId = null, weekKey = null) {
       const mergedMasteredCount = Object.values(mergedProg).filter(isWordMastered).length;
       const remoteBulkKeys = Number(fullDoc.bulkProgressKeyCount || 0);
       const remoteBulkMastered = Number(fullDoc.bulkProgressMasteredCount || 0);
+      const needsLegacyMergeStamp = !fullDoc.legacyProgressMerged;
       const mergedProgJson = mergedKeysCount > 0 ? JSON.stringify(mergedProg) : '';
-      if (mergedKeysCount > 0 && (mergedKeysCount > remoteBulkKeys || mergedMasteredCount > remoteBulkMastered)) {
+      if (mergedKeysCount > 0 && (needsLegacyMergeStamp || mergedKeysCount > remoteBulkKeys || mergedMasteredCount > remoteBulkMastered)) {
         syncCloudSectionIfChanged(firestoreUid, 'progress', mergedProgJson, () =>
           saveBulkProgressFirestore(firestoreUid, mergedProg)
         );

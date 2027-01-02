@@ -1181,6 +1181,7 @@ export async function saveBulkProgressFirestore(userId, progressMap) {
         };
         if (idx === 0) {
           fields.shardCount = { integerValue: String(finalShards.length) };
+          fields.legacyMerged = { booleanValue: true };
         } else {
           fields.shardIndex = { integerValue: String(idx) };
         }
@@ -1207,21 +1208,21 @@ export async function loadUserProgressFirestore(userId, preloadedDataDocs = null
   const combinedMap = {};
   try {
     const authHeaders = getAuthHeaders();
-    // Fetch collections in parallel with full pagination — REST default caps list calls at 20 docs!
-    const [subDocs, dataColRes] = await Promise.all([
-      fetchAllProgressSubcollectionDocs(uid, authHeaders).catch(() => []),
-      Array.isArray(preloadedDataDocs)
-        ? Promise.resolve(null)
-        : firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data`), { headers: authHeaders }).catch(() => null)
-    ]);
+    const dataColRes = Array.isArray(preloadedDataDocs)
+      ? null
+      : await firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/data`), { headers: authHeaders }).catch(() => null);
 
     const docs = Array.isArray(preloadedDataDocs)
       ? preloadedDataDocs
       : (dataColRes && dataColRes.ok ? ((await dataColRes.json().catch(() => null))?.documents || []) : []);
 
+    let legacyProgressMerged = false;
     if (Array.isArray(docs) && docs.length > 0) {
       const progDocs = docs.filter(d => isProgressShardDocName(d.name ? d.name.split('/').pop() : ''));
       for (const progDoc of progDocs) {
+        if (progDoc?.fields?.legacyMerged?.booleanValue === true) {
+          legacyProgressMerged = true;
+        }
         if (progDoc?.fields?.progressJson?.stringValue) {
           try {
             const bulk = JSON.parse(progDoc.fields.progressJson.stringValue);
@@ -1234,6 +1235,11 @@ export async function loadUserProgressFirestore(userId, preloadedDataDocs = null
         }
       }
     }
+
+    // Skip legacy /users/{uid}/progress/* subcollection reads once /data/progress is stamped legacyMerged: true
+    const subDocs = legacyProgressMerged
+      ? []
+      : await fetchAllProgressSubcollectionDocs(uid, authHeaders).catch(() => []);
 
     if (Array.isArray(subDocs)) {
       for (const doc of subDocs) {
@@ -2628,9 +2634,9 @@ export async function loadFullUserDataFirestore(userId) {
         return docs;
       };
 
-      // Fetch /users/{uid}, /users/{uid}/data, /users/{uid}/progress (all paginated docs), and /users/{uid}/settings ONCE in parallel
-      const [subDocs, userDocRes, dataDocs, setDocRes] = await Promise.all([
-        fetchAllProgressSubcollectionDocs(uid, authHeaders).catch(() => []),
+      // Fetch /users/{uid}, /users/{uid}/data, and /users/{uid}/settings ONCE in parallel.
+      // Legacy /users/{uid}/progress/* subcollection is only queried if /data/progress is not yet stamped legacyMerged: true.
+      const [userDocRes, dataDocs, setDocRes] = await Promise.all([
         firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}`), { headers: authHeaders }).catch(() => null),
         fetchAllDataDocs().catch(() => []),
         firestoreFetch(getFirestoreUrl(`/users/${encodeURIComponent(uid)}/settings`), { headers: authHeaders }).catch(() => null),
@@ -2639,6 +2645,7 @@ export async function loadFullUserDataFirestore(userId) {
       let progress = {};
       let bulkProgressKeyCount = 0;
       let bulkProgressMasteredCount = 0;
+      let legacyProgressMerged = false;
       let userProfile = {};
       let favorites = [];
       let deletedFavorites = [];
@@ -2695,6 +2702,9 @@ export async function loadFullUserDataFirestore(userId) {
                 } catch (e) {}
               }
             } else if (isProgressShardDocName(docName)) {
+              if (doc.fields?.legacyMerged?.booleanValue === true) {
+                legacyProgressMerged = true;
+              }
               if (doc.fields?.progressJson?.stringValue) {
                 try {
                   const bulk = JSON.parse(doc.fields.progressJson.stringValue);
@@ -2727,6 +2737,10 @@ export async function loadFullUserDataFirestore(userId) {
           }
         } catch (e) {}
       }
+
+      const subDocs = legacyProgressMerged
+        ? []
+        : await fetchAllProgressSubcollectionDocs(uid, authHeaders).catch(() => []);
 
       if (Array.isArray(subDocs) && subDocs.length > 0) {
         try {
@@ -2787,6 +2801,7 @@ export async function loadFullUserDataFirestore(userId) {
         progress,
         bulkProgressKeyCount,
         bulkProgressMasteredCount,
+        legacyProgressMerged,
         profile: userProfile,
         favorites,
         deletedFavorites: Array.from(new Set(deletedFavorites.map(String))),
