@@ -1309,7 +1309,7 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
     'utf8'
   );
   assert.ok(billingJava.includes('recycleStaleClientIfIdle()'), 'BillingPlugin must define recycleStaleClientIfIdle()');
-  assert.ok(billingJava.includes('if (pendingPurchaseCall != null || isConnecting)'), 'recycleStaleClientIfIdle must guard active purchase/connect');
+  assert.ok(billingJava.includes('if (billingFlowActive || isConnecting)'), 'recycleStaleClientIfIdle must guard active billing flow/connect');
   assert.ok(billingJava.includes('BillingClient.ConnectionState.CLOSED'), 'connectOnce must detect CLOSED client before startConnection');
   assert.equal(billingJava.includes('resetClient('), false, 'BillingPlugin must NOT use resetClient mid-retry');
   const qpIdx = billingJava.indexOf('public void queryPurchases(');

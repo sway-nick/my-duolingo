@@ -48,6 +48,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private static final long CONNECT_TIMEOUT_MS = 12_000L;
     private volatile PluginCall pendingPurchaseCall = null;
     private volatile long pendingPurchaseStartedAtMs = 0L;
+    private volatile boolean billingFlowActive = false;
     private volatile ProductDetails cachedProductDetails = null;
     private volatile String cachedProductId = null;
     private volatile long cachedProductDetailsAtMs = 0L;
@@ -100,7 +101,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     }
 
     private synchronized void recycleStaleClientIfIdle() {
-        if (pendingPurchaseCall != null || isConnecting) {
+        if (billingFlowActive || isConnecting) {
             return;
         }
         clearCachedProductDetails();
@@ -127,6 +128,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             pendingPurchaseCall = null;
             pendingPurchaseStartedAtMs = 0L;
             pendingPurchaseProductId = null;
+            billingFlowActive = false;
             clearCachedProductDetails();
             if (billingClient != null) {
                 try {
@@ -415,6 +417,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 if (client == null || !client.isReady()) {
                     if (attempt < 2) {
                         clearCachedProductDetails();
+                        recycleStaleClientIfIdle();
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -470,6 +473,11 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                                 && (productDetailsList == null || productDetailsList.isEmpty())));
                     if (attempt < 2 && shouldRetry) {
                         clearCachedProductDetails();
+                        if (code == BillingClient.BillingResponseCode.ERROR
+                            || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
+                            || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
+                            recycleStaleClientIfIdle();
+                        }
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -704,6 +712,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             pendingPurchaseCall = null;
             pendingPurchaseStartedAtMs = 0L;
             pendingPurchaseProductId = null;
+            billingFlowActive = false;
         }
     }
 
@@ -764,6 +773,11 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             pd -> launchFlow(activity, pd, call),
             (code, msg) -> {
                 releasePendingPurchase(call);
+                if (code == BillingClient.BillingResponseCode.ERROR
+                    || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
+                    || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
+                    recycleStaleClientIfIdle();
+                }
                 JSObject ret = new JSObject();
                 ret.put("status", "error");
                 ret.put("responseCode", code);
@@ -806,6 +820,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 synchronized (this) {
                     pendingPurchaseCall = call;
                     pendingPurchaseStartedAtMs = System.currentTimeMillis();
+                    billingFlowActive = true;
                 }
                 BillingResult result = client.launchBillingFlow(activity, flowParams);
                 int responseCode = result.getResponseCode();
@@ -879,6 +894,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 pendingPurchaseCall = null;
                 pendingPurchaseStartedAtMs = 0L;
                 pendingPurchaseProductId = null;
+                billingFlowActive = false;
             }
             if (call != null) {
                 JSObject ret = matchedProRet != null ? matchedProRet : (firstRet != null ? firstRet : new JSObject());
@@ -909,6 +925,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             pendingPurchaseCall = null;
             pendingPurchaseStartedAtMs = 0L;
             pendingPurchaseProductId = null;
+            billingFlowActive = false;
         }
         if (call != null) {
             JSObject ret = new JSObject();
