@@ -49,6 +49,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private volatile PluginCall pendingPurchaseCall = null;
     private volatile long pendingPurchaseStartedAtMs = 0L;
     private volatile boolean billingFlowActive = false;
+    private volatile boolean destroyed = false;
     private volatile ProductDetails cachedProductDetails = null;
     private volatile String cachedProductId = null;
     private volatile long cachedProductDetailsAtMs = 0L;
@@ -117,10 +118,9 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     protected void handleOnDestroy() {
         PluginCall orphanedCall = null;
         synchronized (this) {
-            if (connectTimeoutRunnable != null) {
-                mainHandler.removeCallbacks(connectTimeoutRunnable);
-                connectTimeoutRunnable = null;
-            }
+            destroyed = true;
+            mainHandler.removeCallbacksAndMessages(null);
+            connectTimeoutRunnable = null;
             pendingReadyCallbacks.clear();
             pendingErrorCallbacks.clear();
             isConnecting = false;
@@ -162,9 +162,15 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     }
 
     private void withConnectedClientWithRetry(int attempt, Runnable onReady, Runnable onError) {
+        if (destroyed) {
+            return;
+        }
         connectOnce(
             onReady,
             () -> {
+                if (destroyed) {
+                    return;
+                }
                 int code = lastSetupResponseCode;
                 if (attempt < 2 && isRetryableBillingCode(code)) {
                     long delayMs = attempt == 0 ? 400L : 900L;
@@ -174,11 +180,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     );
                     return;
                 }
-                if (code == BillingClient.BillingResponseCode.ERROR
-                    || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
-                    || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
-                    recycleStaleClientIfIdle();
-                }
                 if (onError != null) {
                     onError.run();
                 }
@@ -187,11 +188,15 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     }
 
     private void connectOnce(Runnable onReady, Runnable onError) {
+        if (destroyed) {
+            return;
+        }
         BillingClient client;
+        boolean autoReconnecting = false;
         synchronized (this) {
             if (billingClient != null
                 && billingClient.getConnectionState() == BillingClient.ConnectionState.CLOSED
-                && pendingPurchaseCall == null
+                && !billingFlowActive
                 && !isConnecting) {
                 try {
                     billingClient.endConnection();
@@ -206,12 +211,37 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 onReady.run();
                 return;
             }
-            pendingReadyCallbacks.add(onReady);
-            pendingErrorCallbacks.add(onError);
-            if (isConnecting) {
-                return;
+            if (client != null
+                && client.getConnectionState() == BillingClient.ConnectionState.CONNECTING
+                && !isConnecting) {
+                autoReconnecting = true;
+            } else {
+                pendingReadyCallbacks.add(onReady);
+                pendingErrorCallbacks.add(onError);
+                if (isConnecting) {
+                    return;
+                }
+                isConnecting = true;
             }
-            isConnecting = true;
+        }
+
+        if (autoReconnecting) {
+            mainHandler.postDelayed(() -> {
+                if (destroyed) return;
+                BillingClient cur = billingClient;
+                if (cur != null && cur.isReady()) {
+                    lastSetupResponseCode = BillingClient.BillingResponseCode.OK;
+                    lastSetupDebugMessage = "";
+                    onReady.run();
+                } else {
+                    lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE;
+                    lastSetupDebugMessage = "Billing auto-reconnection in progress";
+                    if (onError != null) {
+                        onError.run();
+                    }
+                }
+            }, 350L);
+            return;
         }
 
         if (client == null) {
@@ -261,9 +291,12 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     List<Runnable> callbacksToRun;
                     int code = billingResult.getResponseCode();
                     boolean ok = code == BillingClient.BillingResponseCode.OK;
-                    lastSetupResponseCode = code;
-                    lastSetupDebugMessage = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
                     synchronized (BillingPlugin.this) {
+                        if (destroyed || billingClient != client) {
+                            return;
+                        }
+                        lastSetupResponseCode = code;
+                        lastSetupDebugMessage = billingResult.getDebugMessage() != null ? billingResult.getDebugMessage() : "";
                         if (connectTimeoutRunnable != null) {
                             mainHandler.removeCallbacks(connectTimeoutRunnable);
                             connectTimeoutRunnable = null;
@@ -283,9 +316,12 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 @Override
                 public void onBillingServiceDisconnected() {
                     List<Runnable> callbacksToRun;
-                    lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_DISCONNECTED;
-                    lastSetupDebugMessage = "Billing service disconnected";
                     synchronized (BillingPlugin.this) {
+                        if (destroyed || billingClient != client) {
+                            return;
+                        }
+                        lastSetupResponseCode = BillingClient.BillingResponseCode.SERVICE_DISCONNECTED;
+                        lastSetupDebugMessage = "Billing service disconnected";
                         if (connectTimeoutRunnable != null) {
                             mainHandler.removeCallbacks(connectTimeoutRunnable);
                             connectTimeoutRunnable = null;
@@ -411,13 +447,18 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
         ProductDetailsSuccessCallback onSuccess,
         ProductDetailsErrorCallback onError
     ) {
+        if (destroyed) {
+            return;
+        }
         withConnectedClient(
             () -> {
+                if (destroyed) {
+                    return;
+                }
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
                     if (attempt < 2) {
                         clearCachedProductDetails();
-                        recycleStaleClientIfIdle();
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -425,7 +466,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         );
                         return;
                     }
-                    recycleStaleClientIfIdle();
                     onError.onError(BillingClient.BillingResponseCode.SERVICE_DISCONNECTED, "Billing client not ready");
                     return;
                 }
@@ -473,11 +513,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                                 && (productDetailsList == null || productDetailsList.isEmpty())));
                     if (attempt < 2 && shouldRetry) {
                         clearCachedProductDetails();
-                        if (code == BillingClient.BillingResponseCode.ERROR
-                            || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
-                            || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
-                            recycleStaleClientIfIdle();
-                        }
                         long delayMs = attempt == 0 ? 450L : 1000L;
                         mainHandler.postDelayed(
                             () -> queryProductDetailsWithRetry(productId, attempt + 1, onSuccess, onError),
@@ -487,10 +522,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     }
 
                     clearCachedProductDetails();
-                    if (code == BillingClient.BillingResponseCode.ERROR
-                        || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
-                        recycleStaleClientIfIdle();
-                    }
                     String finalMsg;
                     if (!msg.isEmpty() && !unfetchedReason.isEmpty()) {
                         finalMsg = msg + " (" + unfetchedReason + ")";
@@ -738,6 +769,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             pendingPurchaseCall = call;
             pendingPurchaseStartedAtMs = System.currentTimeMillis();
             pendingPurchaseProductId = productId;
+            billingFlowActive = false;
         }
         if (stale != null) {
             try {
@@ -773,11 +805,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             pd -> launchFlow(activity, pd, call),
             (code, msg) -> {
                 releasePendingPurchase(call);
-                if (code == BillingClient.BillingResponseCode.ERROR
-                    || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
-                    || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
-                    recycleStaleClientIfIdle();
-                }
                 JSObject ret = new JSObject();
                 ret.put("status", "error");
                 ret.put("responseCode", code);
@@ -795,7 +822,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                 if (client == null || !client.isReady()) {
                     releasePendingPurchase(call);
                     clearCachedProductDetails();
-                    recycleStaleClientIfIdle();
                     JSObject ret = new JSObject();
                     ret.put("status", "error");
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -818,18 +844,15 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     .build();
 
                 synchronized (this) {
-                    pendingPurchaseCall = call;
-                    pendingPurchaseStartedAtMs = System.currentTimeMillis();
+                    if (destroyed || pendingPurchaseCall != call) {
+                        return;
+                    }
                     billingFlowActive = true;
                 }
                 BillingResult result = client.launchBillingFlow(activity, flowParams);
                 int responseCode = result.getResponseCode();
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
                     releasePendingPurchase(call);
-                    if (responseCode == BillingClient.BillingResponseCode.ERROR
-                        || responseCode == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
-                        recycleStaleClientIfIdle();
-                    }
                     if (responseCode != BillingClient.BillingResponseCode.USER_CANCELED
                         && responseCode != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
                         clearCachedProductDetails();
@@ -850,7 +873,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             } catch (Exception e) {
                 releasePendingPurchase(call);
                 clearCachedProductDetails();
-                recycleStaleClientIfIdle();
                 JSObject ret = new JSObject();
                 ret.put("status", "error");
                 ret.put("responseCode", -1);
@@ -949,7 +971,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             () -> {
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
-                    recycleStaleClientIfIdle();
                     JSObject ret = new JSObject();
                     ret.put("ok", false);
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -968,9 +989,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         for (Purchase p : purchases) {
                             arr.put(purchaseToJS(p));
                         }
-                    } else if (code == BillingClient.BillingResponseCode.ERROR
-                        || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
-                        recycleStaleClientIfIdle();
                     }
                     JSObject ret = new JSObject();
                     ret.put("ok", ok);
@@ -1004,8 +1022,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     }
 
     private void acknowledgeWithRetry(String token, int attempt, PluginCall call) {
+        if (destroyed) {
+            return;
+        }
         withConnectedClient(
             () -> {
+                if (destroyed) {
+                    return;
+                }
                 BillingClient client = billingClient;
                 if (client == null || !client.isReady()) {
                     if (attempt < 2) {
@@ -1016,7 +1040,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                         );
                         return;
                     }
-                    recycleStaleClientIfIdle();
                     JSObject ret = new JSObject();
                     ret.put("ok", false);
                     ret.put("responseCode", BillingClient.BillingResponseCode.SERVICE_DISCONNECTED);
@@ -1045,10 +1068,6 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                             delayMs
                         );
                         return;
-                    }
-                    if (code == BillingClient.BillingResponseCode.ERROR
-                        || code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED) {
-                        recycleStaleClientIfIdle();
                     }
                     JSObject ret = new JSObject();
                     ret.put("ok", false);

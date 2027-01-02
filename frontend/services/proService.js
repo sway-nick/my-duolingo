@@ -553,6 +553,13 @@ class ProServiceImpl {
               offerToken: bestOffer?.offerToken || details.offerToken || null,
             };
             this._cachedOfferAt = Date.now();
+            if (typeof window !== 'undefined' && window.trackEvent) {
+              window.trackEvent('pro_offer_load_success', {
+                attempt: attempt + 1,
+                currency: currency || '',
+                discount_percent: discountPercent || 0,
+              });
+            }
             return this._cachedOffer;
           } catch (err) {
             const rawCode = err?.code ?? err?.responseCode;
@@ -569,6 +576,8 @@ class ProServiceImpl {
                   code: numCode,
                   error_code: String(numCode),
                   reason: msg.slice(0, 100),
+                  stage: 'get_offer',
+                  attempt: attempt + 1,
                   permanent: true,
                 });
               }
@@ -585,6 +594,8 @@ class ProServiceImpl {
                 code: numCode,
                 error_code: String(numCode),
                 reason: msg.slice(0, 100),
+                stage: 'get_offer',
+                attempt: attempt + 1,
                 permanent: false,
               });
             }
@@ -716,8 +727,10 @@ class ProServiceImpl {
         return { status: 'pending' };
       }
       if (res.status === 'already_owned') {
-        const reval = await this.revalidate({ forceFirestore: true });
-        if (reval) {
+        await this.revalidate({ forceFirestore: true });
+        const ent = getEntitlement();
+        const isPaidOrPromo = Boolean(ent && ent.active && (ent.source === 'play' || ent.source === 'promo'));
+        if (isPaidOrPromo) {
           if (typeof window !== 'undefined' && window.trackEvent) {
             window.trackEvent('pro_restore_success', { restored_existing: true });
           }
@@ -757,6 +770,7 @@ class ProServiceImpl {
           code: errCode,
           error_code: String(errCode),
           reason: String(res?.debugMessage || 'unknown_error').slice(0, 100),
+          stage: res?.flowLaunched ? 'billing_flow' : 'product_details',
         });
       }
       return {
@@ -825,11 +839,13 @@ class ProServiceImpl {
     if (!Billing || !isNative()) {
       return { restored: false, status: 'unavailable' };
     }
-    const active = await this.revalidate({ forceFirestore: true });
-    if (active && typeof window !== 'undefined' && window.trackEvent) {
+    await this.revalidate({ forceFirestore: true });
+    const ent = getEntitlement();
+    const restored = Boolean(ent && ent.active && (ent.source === 'play' || ent.source === 'promo'));
+    if (restored && typeof window !== 'undefined' && window.trackEvent) {
       window.trackEvent('pro_restore_success');
     }
-    return { restored: Boolean(active), status: active ? 'restored' : 'none' };
+    return { restored, status: restored ? 'restored' : 'none' };
   }
 
   async redeemPromoCode(code) {

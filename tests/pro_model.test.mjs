@@ -1303,7 +1303,13 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
   const prevWin = globalThis.window;
   const events = [];
 
-  // 1. Gap #1: BillingPlugin.java source guards
+  // 1. Gap #1: BillingPlugin.java & AndroidManifest.xml source guards
+  const manifestXml = fs.readFileSync(
+    path.resolve('android/app/src/main/AndroidManifest.xml'),
+    'utf8'
+  );
+  assert.ok(manifestXml.includes('android:launchMode="singleTop"'), 'MainActivity must use singleTop (not singleTask) to prevent Play Billing cancellation on bank-app switch');
+
   const billingJava = fs.readFileSync(
     path.resolve('android/app/src/main/java/com/englishbreakfast/app/BillingPlugin.java'),
     'utf8'
@@ -1311,13 +1317,18 @@ test('PRO Billing Live-GA4 Fixes: stale client recycling, code 6 rewarded fallba
   assert.ok(billingJava.includes('recycleStaleClientIfIdle()'), 'BillingPlugin must define recycleStaleClientIfIdle()');
   assert.ok(billingJava.includes('if (billingFlowActive || isConnecting)'), 'recycleStaleClientIfIdle must guard active billing flow/connect');
   assert.ok(billingJava.includes('BillingClient.ConnectionState.CLOSED'), 'connectOnce must detect CLOSED client before startConnection');
+  assert.ok(billingJava.includes('BillingClient.ConnectionState.CONNECTING'), 'connectOnce must guard CONNECTING state during auto-reconnection');
+  assert.ok(billingJava.includes('if (destroyed || billingClient != client)'), 'BillingClientStateListener must ignore late callbacks from old client');
+  assert.ok(billingJava.includes('if (destroyed || pendingPurchaseCall != call)'), 'launchFlow must verify slot ownership before launching billing sheet');
+  assert.ok(billingJava.includes('mainHandler.removeCallbacksAndMessages(null)'), 'handleOnDestroy must cancel all pending retry callbacks');
   assert.equal(billingJava.includes('resetClient('), false, 'BillingPlugin must NOT use resetClient mid-retry');
   const qpIdx = billingJava.indexOf('public void queryPurchases(');
   const ackIdx = billingJava.indexOf('public void acknowledge(');
   assert.ok(qpIdx >= 0 && ackIdx > qpIdx, 'BillingPlugin must contain queryPurchases before acknowledge');
-  assert.ok(
+  assert.equal(
     billingJava.slice(qpIdx, ackIdx).includes('recycleStaleClientIfIdle()'),
-    'queryPurchases must call recycleStaleClientIfIdle() on ERROR / SERVICE_DISCONNECTED'
+    false,
+    'queryPurchases must NOT call endConnection()/recycleStaleClientIfIdle() mid-flight (breaks concurrent operations)'
   );
 
   // 2. Gap #4: ProService.isNativePlatform() web vs native + paywall source guards

@@ -326,7 +326,15 @@ export function showProPaywall({ reason = 'settings', wordsNeeded = 0 } = {}) {
           const hadOffer =
             Boolean(res.hadOffer) ||
             (typeof ProService.getCachedOffer === 'function' && Boolean(ProService.getCachedOffer()));
+          const codeNum = Number(res.responseCode);
+          const isTransient = codeNum === -1 || codeNum === 2 || codeNum === 6 || codeNum === 12;
           if (!hadOffer && !res.flowLaunched) {
+            if (isTransient) {
+              // Keep Buy/Retry button visible on transient Google Play errors; show rewarded ad alongside as optional fallback
+              if (rewardedBtn) rewardedBtn.style.display = 'block';
+              showStatus(s.pro_purchase_err || s.pro_restore_none, false);
+              return;
+            }
             switchToRewardedFallback();
             return;
           }
